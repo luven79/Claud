@@ -157,7 +157,11 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       r += n;
     } }
   const ROWS = SEGMENTS[SEGMENTS.length - 1].r0 + 1, START_ROW = ROWS - 1;
-  const COLS = 11, NEST_COLS = [1, 3, 5, 7, 9];
+  // a phone held sideways gets a wider board that fills the screen
+  const WIDE = window.innerWidth > window.innerHeight * 1.3;
+  const COLS = WIDE ? 19 : 11;
+  const NEST_COLS = WIDE ? [1, 5, 9, 13, 17] : [1, 3, 5, 7, 9];
+  const MID = Math.floor(COLS / 2);
   const TIME_LIMIT = 60, PERIOD = COLS + 6;
   const CAR_COLORS = [0xff5a4e, 0x4ea8ff, 0xb07cff, 0xff7fc8, 0x3fe0c5, 0xf4f4f0, 0xffa62b];
 
@@ -319,7 +323,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     box(40, 0.34, 0.12, 0x6b5a3a, COLS / 2, -0.15, r0 + n - 0.02, world);
     for (let i = 0; i < n * 9; i++) {
       const sp = new THREE.Mesh(new THREE.PlaneGeometry(.25, .04), sparkMat.clone());
-      sp.rotation.x = -Math.PI / 2; sp.position.set(rand(-5, 16), -0.12, rand(r0 + .2, r0 + n - .2));
+      sp.rotation.x = -Math.PI / 2; sp.position.set(rand(-5, COLS + 5), -0.12, rand(r0 + .2, r0 + n - .2));
       sp.userData = { v: rand(-.3, .3), ph: rand(0, 6) }; sparks.push(sp); world.add(sp);
     }
   }
@@ -1004,7 +1008,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       if (L.kind === "mixed") {
         const lane = { ...L, mixed: true, v: 0, items: [] };
         let ahead = null;
-        for (let i = 0; i < L.n; i++) {
+        for (let i = 0; i < Math.round(L.n * COLS / 11); i++) {
           const it = { phase: Math.random() * 6 };
           if (!ahead) { setVehicle(lane, it, pickKind(lane)); it.u = COLS - rand(0, 3) - it.len; }
           else { const need = spawnBehind(lane, it, ahead); it.u = ahead.u - it.len - (L.only ? rand(2.6, 5) : rand(1.7, 4.5)) - need; }
@@ -1013,8 +1017,9 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
         }
         return lane;
       }
-      const items = Array.from({ length: L.n }, (_, i) => {
-        const it = { x: (i * PERIOD) / L.n + Math.random() * .6, sinks: !!L.sink && i % 2 === 0, phase: Math.random() * 6 };
+      const nItems = Math.round(L.n * COLS / 11);
+      const items = Array.from({ length: nItems }, (_, i) => {
+        const it = { x: (i * PERIOD) / nItems + Math.random() * .6, sinks: !!L.sink && i % 2 === 0, phase: Math.random() * 6 };
         let m;
         if (L.kind === "car") m = makeCar(CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)]);
         else if (L.kind === "truck") m = makeTruck();
@@ -1085,7 +1090,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
 
   // ================= LOGIC =================
-  function resetDuck() { if (lanes && lanes.length) clearCharges(); duck = { x: 5, row: START_ROW, fromX: 5, fromRow: START_ROW, hop: 1, face: "up" }; timeLeft = TIME_LIMIT; furthest = START_ROW; player.scale.set(1, 1, 1); player.visible = true; }
+  function resetDuck() { if (lanes && lanes.length) clearCharges(); duck = { x: MID, row: START_ROW, fromX: MID, fromRow: START_ROW, hop: 1, face: "up" }; timeLeft = TIME_LIMIT; furthest = START_ROW; player.scale.set(1, 1, 1); player.visible = true; }
   function newGame() { clearSplats(); score = 0; level = 1; lives = 3; nests = NEST_COLS.map(() => false); syncNests(); buildLanes(); resetDuck(); state = "play"; hideOverlay(); updateHud(); }
   function syncNests() { nestGroups.forEach((n, i) => { n.chick.visible = nests[i]; n.eggs.visible = !nests[i]; }); }
 
@@ -1303,7 +1308,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     scene.add(g); return g;
   }
   function spawnLurkers() {
-    for (const sgm of SEGMENTS) if (sgm.type === "river") for (let i = 0; i < 2; i++) {
+    for (const sgm of SEGMENTS) if (sgm.type === "river") for (let i = 0; i < (WIDE ? 3 : 2); i++) {
       const m = makeLurker();
       const row = sgm.r0 + Math.floor(Math.random() * sgm.n);
       lurkers.push({ m, x: rand(1, COLS - 1), row, y: -.7, v: rand(.15, .3) * (Math.random() < .5 ? -1 : 1), phase: rand(0, 10), r0: sgm.r0, n: sgm.n });
