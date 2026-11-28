@@ -123,6 +123,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     { type: "grass" },
     { type: "sidewalk", laneType: "road", lanes: [
       { dir: 1, n: 4, kind: "mixed", only: "ped" } ] },
+    { type: "grass" },
     { type: "road", lanes: [
       { dir: 1,  n: 3, kind: "mixed" },
       { dir: -1, n: 3, kind: "mixed" },
@@ -1726,7 +1727,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     if (vk === "ped") { item.kicking = true; item.kickFrom = duck.x; setTimeout(() => SFX.kick(), 500); } else SFX.bonk();
     burst(duck.x + .5, cz(duck.row), .4, "feather", furOf());
     const options = [];
-    for (const r of [duck.row - 1, duck.row + 1]) {
+    // a pedestrian's kick is strong enough to reach the road across a strip of grass
+    for (const r of vk === "ped" ? [duck.row + 1, duck.row + 2, duck.row - 1, duck.row - 2] : [duck.row - 1, duck.row + 1]) {
       const l = laneAt(r);
       if (!l || !l.mixed || l.only) continue;
       for (const v of l.items) {
