@@ -1151,7 +1151,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     rev: (base = 70) => { tone("sawtooth", base, base * 3.2, .9, .12); tone("square", base / 2, base * 1.6, .9, .06); },
     whoosh: () => noise(.35, .2, 800, 1, 0, 3000),
     trainHorn: () => { tone("sawtooth", 233, 230, .9, .1); tone("sawtooth", 294, 290, .9, .08); },
-    bell: () => tone("triangle", 1500, 1480, .15, .08),
+    bell: (vol = .08) => { tone("sine", 1180, 1170, .32, vol); tone("sine", 2360, 2340, .2, vol * .4); },
     nest: () => [660, 880, 1320].forEach((f, i) => tone("triangle", f, f, .18, .12, i * .1)),
     over: () => [440, 370, 311, 262].forEach((f, i) => tone("triangle", f, f * .98, .25, .15, i * .22)),
     // engine: detuned saws + sub through a soft-clip and a lowpass that opens with the revs, plus exhaust rasp.
@@ -1251,7 +1251,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
     src.buffer = buf; f.type = kind === "hat" ? "highpass" : "bandpass"; f.frequency.value = kind === "hat" ? 7000 : 1800;
-    g.gain.value = kind === "hat" ? .08 : .22; src.connect(f).connect(g).connect(mBus); src.start(t);
+    g.gain.value = kind === "hat" ? .035 : .22; src.connect(f).connect(g).connect(mBus); src.start(t);
   }
   function musicTick() {
     if (!musicOn || muted || !actx || state === "paused" || document.hidden) { mNext = 0; return; }
@@ -1269,7 +1269,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       if (note) mNote(round % 2 ? "triangle" : "square", N(note[0] + (round % 2 ? 12 : 0)), t, STEP * note[1] * .9, round % 2 ? .09 : .07, .01);
       if (beat === 0) mDrum("kick", t);
       if (beat === 2) mDrum("snare", t);
-      mDrum("hat", t);
+      if (beat % 2 === 1) mDrum("hat", t);                // only on the off-beats
       mStep++; mNext += STEP * (fast ? .8 : 1);
     }
   }
@@ -2017,7 +2017,11 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     updateLurkers(dt);
     // level-crossing lights blink while a train is coming
     const warn = trainWarning(), blinkOn = Math.floor(clock * 4) % 2 === 0;
-    if (warn && state === "play" && Math.floor(clock * 4) !== Math.floor((clock - dt) * 4)) SFX.bell();
+    // crossing bell: only when the animal is close to the tracks, quieter the further away, and a calm two dings a second
+    if (warn && state === "play" && duck && Math.floor(clock * 2) !== Math.floor((clock - dt) * 2)) {
+      const tl0 = lanes.find(q => q.kind === "train"), near = tl0 ? Math.abs(duck.row - tl0.row) : 99;
+      if (near <= 5) SFX.bell(.07 * (1 - near / 6));
+    }
     { const tl = lanes.find(q => q.kind === "train"), ti = tl && tl.items[0];
       if (ti && state === "play") { const onScreen = ti.wait <= 0 && ti.x < COLS && ti.x + tl.len > 0; if (onScreen && !ti.honked) { ti.honked = true; SFX.trainHorn(); } if (ti.wait > 0) ti.honked = false; } }
     for (const s of signalLights) { const on = warn && (s.odd ? blinkOn : !blinkOn); s.lamp.material.color.setHex(on ? 0xff3030 : 0x551111); s.lamp.material.emissive.setHex(on ? 0xff2020 : 0x000000); }
