@@ -1274,6 +1274,10 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   paperPage(paperFlap, .137, 1); paperPage(paperFlap, .137, -1); paperFlap.visible = false;   // the page being turned
   const spine = new THREE.Mesh(boxGeo, M(0xd8d3c4)); spine.scale.set(.008, .4, .012); paper.add(spine);
   const rustle = () => noise(.25, .12, 2500, .8, 0, 4000);
+  // a soft page turn: a quick swish and a light flap of paper
+  const pageTurn = () => { noise(.28, .05, 3200, .7, 0, 5500); noise(.06, .06, 1800, 1.5, .26); };
+  // the bobber landing: a hollow "bloop" with a small splash
+  const bloop = () => { tone("sine", 520, 160, .18, .22); tone("sine", 900, 300, .1, .08, .05); noise(.25, .12, 1400, 1, .02, 500); };
   const blanket = (() => {
     const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
     for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { x.fillStyle = (i + j) % 2 ? "#e63946" : "#fdf6ec"; x.fillRect(i * 8, j * 8, 8, 8); }
@@ -1883,7 +1887,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
           duck.restMode = modes[Math.floor(Math.random() * modes.length)]; duck.fishRow = riverAhead(duck.row); rustle(); }
         const before = duck.rest; duck.rest += dt;
         if (before < .8 && duck.rest >= .8) rustle();
-        if (duck.rest > 1.2 && Math.floor((duck.rest - 1.2) / 4.5) !== Math.floor((before - 1.2) / 4.5)) rustle();   // page turn
+        if (duck.restMode === "paper" && duck.rest > 1.2 && Math.floor((duck.rest - 1.2) / 4.5) !== Math.floor((before - 1.2) / 4.5)) pageTurn();
       }
     } else if (duck.rest !== undefined || duck.idle) endRest();
     if (duck.stunned) {
@@ -2246,7 +2250,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
           if (reel > 0 && reel < .1 && duck.restReel !== cyc) { duck.restReel = cyc; tone("square", 1200, 1400, .3, .04); }
           bobber.visible = rc > 1.3 && reel < 1; bobber.position.copy(bob);
           if (duck.restCast === undefined && fly > 0) { duck.restCast = 1; SFX.whoosh(); }
-          if (duck.restCast === 1 && fly >= 1) { duck.restCast = 2; noise(.3, .25, 900, 1, 0, 300); burst(target.x, target.z, -.05, "splash"); }
+          if (duck.restCast === 1 && fly >= 1) { duck.restCast = 2; bloop(); burst(target.x, target.z, -.05, "splash"); }
           // the line: tight while flying, sagging once the bobber floats
           fishLine.visible = rc > 1.3 && reel < 1;
           const pos = fishLine.geometry.attributes.position, sag = fly < 1 ? .1 : .6;
