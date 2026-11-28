@@ -90,6 +90,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       <span class="pill">Kolo <b id="level">1</b></span>
     </div>
     <div class="lives" id="lives" aria-label="Životy"></div>
+    <button class="sound" id="musicBtn" type="button" aria-label="Hudba">🎵</button>
     <button class="sound" id="soundBtn" type="button" aria-label="Zvuk">🔊</button>
   </div>
   <div class="timebar" aria-hidden="true"><div id="time"></div></div>
@@ -1155,6 +1156,56 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     over: () => [440, 370, 311, 262].forEach((f, i) => tone("triangle", f, f * .98, .25, .15, i * .22)),
     kick: () => { tone("sine", 200, 60, .15, .35); noise(.1, .2, 1200, 1); },
   };
+
+  // ================= MUSIC: a bouncy original tune, synthesised and scheduled ahead =================
+  let musicOn = true; try { musicOn = localStorage.getItem("kachni-music") !== "0"; } catch (e) {}
+  const BPM = 132, STEP = 60 / BPM / 2;                         // eighth notes
+  const N = n => 440 * Math.pow(2, (n - 69) / 12);
+  // 4 bars per chord pattern, 8 eighths per bar; melody uses MIDI note numbers, 0 = rest
+  const CHORDS = [[60, 64, 67], [57, 60, 64], [65, 69, 72], [67, 71, 74]];     // C  Am  F  G
+  const BASS = [48, 45, 41, 43];
+  const MELODY = [
+    [72, 0, 76, 79, 76, 0, 74, 72], [69, 0, 72, 76, 72, 0, 71, 69], [69, 72, 77, 0, 76, 74, 72, 0], [71, 0, 74, 0, 79, 77, 74, 71],
+    [72, 76, 79, 84, 79, 76, 72, 0], [76, 74, 72, 69, 72, 0, 0, 0], [77, 0, 76, 0, 74, 0, 72, 74], [74, 72, 71, 67, 71, 74, 79, 0],
+  ];
+  let mNext = 0, mStep = 0, mBus = null;
+  function mNote(type, f, t, dur, vol, attack = .005) {
+    const a = actx, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    o.connect(g).connect(mBus); o.start(t); o.stop(t + dur + .02);
+  }
+  function mDrum(kind, t) {
+    const a = actx;
+    if (kind === "kick") { const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(g).connect(mBus); o.start(t); o.stop(t + .2); return; }
+    const n = Math.floor(a.sampleRate * (kind === "hat" ? .04 : .12)), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = buf; f.type = kind === "hat" ? "highpass" : "bandpass"; f.frequency.value = kind === "hat" ? 7000 : 1800;
+    g.gain.value = kind === "hat" ? .08 : .22; src.connect(f).connect(g).connect(mBus); src.start(t);
+  }
+  function musicTick() {
+    if (!musicOn || muted || !actx || state === "paused" || document.hidden) { mNext = 0; return; }
+    if (!mBus) { mBus = actx.createGain(); mBus.gain.value = .5; mBus.connect(actx.destination); }
+    if (mNext < actx.currentTime) mNext = actx.currentTime + .05;
+    while (mNext < actx.currentTime + .25) {
+      const bar = Math.floor(mStep / 8), beat = mStep % 8, ci = bar % 4, t = mNext;
+      const fast = state === "play" && timeLeft < 12;                          // hurry up when time runs low
+      // bass on the beats, walking up on the off-beat of beat 4
+      if (beat % 2 === 0) mNote("triangle", N(BASS[ci] + (beat === 6 ? 7 : 0)), t, STEP * 1.8, .28);
+      // offbeat chord stabs like a ukulele
+      if (beat % 2 === 1) CHORDS[ci].forEach((n, k) => mNote("square", N(n), t + k * .008, STEP * .7, .035));
+      // melody
+      const mel = MELODY[bar % 8][beat];
+      if (mel) mNote("square", N(mel), t, STEP * (MELODY[bar % 8][beat + 1] === 0 ? 1.8 : .9), .07, .01);
+      // drums
+      if (beat === 0 || beat === 4) mDrum("kick", t);
+      if (beat === 2 || beat === 6) mDrum("snare", t);
+      mDrum("hat", t);
+      mStep++; mNext += STEP * (fast ? .8 : 1);
+    }
+  }
+  setInterval(musicTick, 60);
 
   // ---- waiting too long on safe ground: fishing stool and a newspaper ----
   const REST_AFTER = 4;
@@ -2365,6 +2416,9 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   for (const ev of ["touchstart", "touchmove"]) cvs.addEventListener(ev, e => e.preventDefault(), { passive: false });
   const soundIcon = () => { $("soundBtn").textContent = muted ? "🔇" : "🔊"; $("soundBtn").setAttribute("aria-label", muted ? "Zapnout zvuk" : "Vypnout zvuk"); };
   soundIcon();
+  const musicIcon = () => { $("musicBtn").style.opacity = musicOn ? "1" : ".35"; $("musicBtn").setAttribute("aria-label", musicOn ? "Vypnout hudbu" : "Zapnout hudbu"); };
+  musicIcon();
+  $("musicBtn").addEventListener("click", () => { musicOn = !musicOn; try { localStorage.setItem("kachni-music", musicOn ? "1" : "0"); } catch (e) {} musicIcon(); audio(); });
   $("soundBtn").addEventListener("click", () => { muted = !muted; try { localStorage.setItem("kachni-muted", muted ? "1" : "0"); } catch (e) {} soundIcon(); if (!muted) SFX.hop(); });
   $("startBtn").addEventListener("click", () => {
     audio(); if (state === "paused") { state = "play"; hideOverlay(); } else newGame(); });
