@@ -101,13 +101,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       <button class="btn" id="startBtn" type="button">Hrát</button>
     </div>
   </div>
-  <div class="pad" aria-label="Ovládání">
-    <button class="up" type="button" data-d="up" aria-label="Nahoru">▲</button>
-    <button class="left" type="button" data-d="left" aria-label="Doleva">◀</button>
-    <button class="down" type="button" data-d="down" aria-label="Dolů">▼</button>
-    <button class="right" type="button" data-d="right" aria-label="Doprava">▶</button>
-  </div>
-  <div class="help">Ovládání: přejetí prstem po hrací ploše, ťuknutí = skok vpřed, nebo tlačítka. Na počítači šipky, mezerník pozastaví hru.</div>
+
+  <div class="help">Ovládání: přejetí prstem po hrací ploše, ťuknutí = skok vpřed. Na počítači šipky, mezerník pozastaví hru.</div>
 </div>
 
 <script src="three.min.js"></script>
@@ -1788,7 +1783,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   function layout() {
     const land = window.innerWidth > window.innerHeight && window.innerHeight <= 620;
     const w = land ? window.innerWidth : stage.clientWidth;
-    const h = land ? window.innerHeight : Math.max(300, Math.min(window.innerHeight - 270, w * 1.12));
+    const h = land ? window.innerHeight : Math.max(300, Math.min(window.innerHeight - 150, w * 1.3));
     stage.style.height = h + "px";
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -2234,7 +2229,6 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     else if (e.key === " ") { e.preventDefault(); togglePause(); }
     else if (e.key === "Enter" && (state === "menu" || state === "over")) newGame();
   });
-  document.querySelectorAll(".pad button").forEach(b => b.addEventListener("pointerdown", e => { e.preventDefault(); move(b.dataset.d); }));
   const cvs = renderer.domElement; let sx = 0, sy = 0, st = 0;
   // swipes: decide as soon as the finger has moved far enough (the host may cancel the touch later),
   // and match the swipe to the board's directions as they appear on screen (the roads are slanted)
