@@ -935,8 +935,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     const gapToDuck = duckU - (it.u + it.len);
     if (c.phase === "approach") {
       if (gapToDuck <= 2.4 && it.u > -it.len + .2) { c.phase = "windup"; c.t = 0;
-        if (it.kind === "car" || it.kind === "moto") { SFX.engineRev(it.kind === "moto" ? 95 : 55); setTimeout(() => SFX.tyreSpin(.9), 250); }
-        else if (it.kind === "tractor") SFX.engineRev(32);
+        if (it.kind === "car" || it.kind === "moto") { SFX.engineRev(it.kind === "moto" ? 45 : 27, 3, it.kind); setTimeout(() => SFX.tyreSpin(.9), 300); }
+        else if (it.kind === "tractor") SFX.engineRev(11, 2, "tractor");
         else if (it.kind === "truck") { SFX.honk(); setTimeout(() => SFX.honk(), 380); }
         return 0; }
       return it.speed * 1.8;
@@ -950,7 +950,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       }
       if (it.kind === "tractor" && Math.random() < dt * 12) burst(wx - l.dir * .3, cz(l.row), .2, "feather", 0x6b4a2b);   // dirt from the rear wheels
       const wind = it.kind === "bike" || it.kind === "ped" ? .3 : 1.0;
-      if (c.t >= wind) { c.phase = "charge"; c.t = 0; SFX.launch(it.kind === "moto" ? 100 : it.kind === "tractor" ? 35 : it.kind === "truck" ? 40 : 60); }
+      if (c.t >= wind) { c.phase = "charge"; c.t = 0; SFX.launch(it.kind === "moto" ? 45 : it.kind === "tractor" ? 11 : it.kind === "truck" ? 15 : 27, it.kind === "moto" ? "moto" : it.kind === "car" ? "car" : "tractor"); }
       return it.kind === "car" || it.kind === "moto" ? .05 : 0;
     }
     c.t += dt;
@@ -1154,42 +1154,70 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     bell: () => tone("triangle", 1500, 1480, .15, .08),
     nest: () => [660, 880, 1320].forEach((f, i) => tone("triangle", f, f, .18, .12, i * .1)),
     over: () => [440, 370, 311, 262].forEach((f, i) => tone("triangle", f, f * .98, .25, .15, i * .22)),
-    // engine revved three times, each higher: "vrrm, vrrm, VRRRM"
-    engineRev: (base = 55, pulses = 3) => {
+    // engine: detuned saws + sub through a soft-clip and a lowpass that opens with the revs, plus exhaust rasp.
+    // curve = [[time, firing frequency Hz], ...]; a 4-cylinder at 800 rpm fires ~27 Hz, near redline ~200 Hz
+    engine: (curve, vol = .3, kind = "car") => {
       const a = audio(); if (!a) return;
-      for (let i = 0; i < pulses; i++) {
-        const t = a.currentTime + i * .34, peak = base * (2.2 + i * .7), o = a.createOscillator(), o2 = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
-        o.type = "sawtooth"; o2.type = "square";
-        o.frequency.setValueAtTime(base, t); o.frequency.exponentialRampToValueAtTime(peak, t + .16); o.frequency.exponentialRampToValueAtTime(base * 1.2, t + .32);
-        o2.frequency.setValueAtTime(base / 2, t); o2.frequency.exponentialRampToValueAtTime(peak / 2, t + .16); o2.frequency.exponentialRampToValueAtTime(base * .6, t + .32);
-        f.type = "lowpass"; f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(1800 + i * 600, t + .16); f.frequency.linearRampToValueAtTime(600, t + .32);
-        g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(.22 + i * .05, t + .04); g.gain.exponentialRampToValueAtTime(.01, t + .33);
-        o.connect(f); o2.connect(f); f.connect(g).connect(a.destination); o.start(t); o2.start(t); o.stop(t + .35); o2.stop(t + .35);
+      const t0 = a.currentTime + .01, end = curve[curve.length - 1][0];
+      const out = a.createGain(), lp = a.createBiquadFilter(), shaper = a.createWaveShaper();
+      const k = kind === "moto" ? 6 : kind === "tractor" ? 3 : 4, curveArr = new Float32Array(256);
+      for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curveArr[i] = Math.tanh(x * k); }
+      shaper.curve = curveArr; lp.type = "lowpass"; lp.Q.value = kind === "moto" ? 4 : 2;
+      out.gain.setValueAtTime(.0001, t0); out.gain.linearRampToValueAtTime(vol, t0 + .05);
+      out.gain.setValueAtTime(vol, t0 + end - .12); out.gain.exponentialRampToValueAtTime(.001, t0 + end);
+      const oscs = [[1, "sawtooth", .45], [1.012, "sawtooth", .35], [.5, "square", .35], [2, "sawtooth", kind === "moto" ? .25 : .1]];
+      for (const [m, type, g] of oscs) {
+        const o = a.createOscillator(), og = a.createGain(); o.type = type; og.gain.value = g;
+        o.frequency.setValueAtTime(curve[0][1] * m, t0);
+        for (const [t, f] of curve.slice(1)) o.frequency.exponentialRampToValueAtTime(Math.max(5, f * m), t0 + t);
+        o.connect(og).connect(shaper); o.start(t0); o.stop(t0 + end + .05);
       }
+      // the lowpass follows the revs so high revs sound brighter and louder
+      lp.frequency.setValueAtTime(curve[0][1] * 7, t0);
+      for (const [t, f] of curve.slice(1)) lp.frequency.exponentialRampToValueAtTime(Math.min(6000, f * (kind === "moto" ? 14 : 9)), t0 + t);
+      // exhaust rasp: noise pulsing at the firing rate
+      const n = Math.floor(a.sampleRate * (end + .1)), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      const src = a.createBufferSource(), bp = a.createBiquadFilter(), am = a.createGain(), lfo = a.createOscillator(), lfoG = a.createGain();
+      src.buffer = buf; bp.type = "bandpass"; bp.frequency.value = kind === "tractor" ? 300 : 900; bp.Q.value = .8;
+      am.gain.value = kind === "tractor" ? .35 : .18; lfo.type = "square"; lfoG.gain.value = am.gain.value;
+      lfo.frequency.setValueAtTime(curve[0][1], t0); for (const [t, f] of curve.slice(1)) lfo.frequency.exponentialRampToValueAtTime(Math.max(5, f), t0 + t);
+      lfo.connect(lfoG).connect(am.gain); src.connect(bp).connect(am).connect(shaper);
+      src.start(t0); lfo.start(t0); lfo.stop(t0 + end + .05);
+      shaper.connect(lp).connect(out).connect(a.destination);
     },
-    // tyres spinning on the spot: a wavering squeal plus hissing smoke
+    // three blips of the throttle, each one higher, then held at high revs
+    engineRev: (base = 27, pulses = 3, kind = "car") => {
+      const c = [[0, base]]; let t = 0;
+      for (let i = 0; i < pulses; i++) { const peak = base * (3 + i * 1.6); c.push([t + .12, peak], [t + .3, base * 1.3]); t += .32; }
+      c.push([t + .15, base * 6]);
+      SFX.engine(c, kind === "moto" ? .26 : kind === "tractor" ? .32 : .3, kind);
+    },
+    // tyres spinning on the spot: several narrow noise bands that wander, with uneven flutter
     tyreSpin: (dur = 1.0) => {
       const a = audio(); if (!a) return;
-      const t = a.currentTime, o = a.createOscillator(), lfo = a.createOscillator(), lg = a.createGain(), f = a.createBiquadFilter(), g = a.createGain();
-      o.type = "sawtooth"; o.frequency.value = 1150; lfo.frequency.value = 13; lg.gain.value = 120; lfo.connect(lg).connect(o.frequency);
-      f.type = "bandpass"; f.frequency.value = 2400; f.Q.value = 5;
-      g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(.09, t + .08); g.gain.setValueAtTime(.09, t + dur - .15); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-      o.connect(f).connect(g).connect(a.destination); o.start(t); lfo.start(t); o.stop(t + dur + .05); lfo.stop(t + dur + .05);
-      noise(dur, .18, 3500, 3, 0, 2800);
+      const t = a.currentTime, n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      const src = a.createBufferSource(); src.buffer = buf;
+      const g = a.createGain(); g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(.7, t + .1); g.gain.setValueAtTime(.7, t + dur - .2); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+      for (const [f, q, v] of [[1750, 22, 3.2], [2350, 25, 2.4], [3100, 18, 1.6]]) {
+        const bp = a.createBiquadFilter(), bg = a.createGain(); bp.type = "bandpass"; bp.Q.value = q; bg.gain.value = v;
+        for (let k = 0; k <= 12; k++) bp.frequency.setValueAtTime(f * (1 + (Math.random() - .5) * .06), t + k * dur / 12);
+        src.connect(bp).connect(bg).connect(g);
+      }
+      const fl = a.createGain(); g.connect(fl).connect(a.destination);
+      for (let k = 0; k < dur * 25; k++) fl.gain.setValueAtTime(.5 + Math.random() * .5, t + k / 25);
+      src.start(t);
+      noise(dur, .1, 5000, .5, .1, 4000);                      // smoke hiss
     },
-    // full throttle launch
-    launch: (base = 60) => {
-      const a = audio(); if (!a) return;
-      const t = a.currentTime, o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
-      o.type = "sawtooth"; o.frequency.setValueAtTime(base * 1.5, t); o.frequency.exponentialRampToValueAtTime(base * 5, t + .7);
-      f.type = "lowpass"; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(3000, t + .7);
-      g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.01, t + .8);
-      o.connect(f).connect(g).connect(a.destination); o.start(t); o.stop(t + .85);
-    },
-    // the impact: a dull thud, crunching metal and a little tinkle of glass
+    // pulling away at full throttle
+    launch: (base = 30, kind = "car") => SFX.engine([[0, base * 3], [.25, base * 5.5], [.7, base * 7.5], [1.0, base * 7.8]], kind === "moto" ? .28 : .32, kind),
+    // the impact: a deep thud, crunching sheet metal, bits of plastic and a tinkle of glass
     impact: () => {
-      tone("sine", 120, 40, .3, .5); noise(.35, .4, 900, .8, 0, 200); noise(.25, .25, 300, 1.5, .02);
-      for (let i = 0; i < 5; i++) tone("triangle", 2500 + Math.random() * 1500, 2000, .08, .05, .08 + i * .05);
+      tone("sine", 95, 38, .35, .6);
+      noise(.18, .55, 700, .6, 0, 250); noise(.4, .3, 2200, 2.5, .03, 900);
+      for (const f of [523, 787, 1240, 1610]) tone("triangle", f, f * .97, .45, .04, .02);     // panel ringing
+      for (let i = 0; i < 7; i++) tone("sine", 3000 + Math.random() * 3000, 2500, .06, .035, .12 + i * .04 + Math.random() * .03);
     },
     kick: () => { tone("sine", 200, 60, .15, .35); noise(.1, .2, 1200, 1); },
   };
@@ -1198,13 +1226,17 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   let musicOn = true; try { musicOn = localStorage.getItem("kachni-music") !== "0"; } catch (e) {}
   const BPM = 132, STEP = 60 / BPM / 2;                         // eighth notes
   const N = n => 440 * Math.pow(2, (n - 69) / 12);
-  // 4 bars per chord pattern, 8 eighths per bar; melody uses MIDI note numbers, 0 = rest
-  const CHORDS = [[60, 64, 67], [57, 60, 64], [65, 69, 72], [67, 71, 74]];     // C  Am  F  G
-  const BASS = [48, 45, 41, 43];
-  const MELODY = [
-    [72, 0, 76, 79, 76, 0, 74, 72], [69, 0, 72, 76, 72, 0, 71, 69], [69, 72, 77, 0, 76, 74, 72, 0], [71, 0, 74, 0, 79, 77, 74, 71],
-    [72, 76, 79, 84, 79, 76, 72, 0], [76, 74, 72, 69, 72, 0, 0, 0], [77, 0, 76, 0, 74, 0, 72, 74], [74, 72, 71, 67, 71, 74, 79, 0],
+  // "Skákal pes přes oves" (Czech folk song, public domain) in C, 2/4: [MIDI note, length in eighths]
+  const SONG = [
+    [79, 1], [79, 1], [76, 2],   [79, 1], [79, 1], [76, 2],          // Ská-kal pes / přes o-ves
+    [79, 1], [79, 1], [81, 1], [79, 1],   [77, 2], [76, 2],          // přes ze-le-nou / lou-ku
+    [77, 1], [77, 1], [74, 2],   [77, 1], [77, 1], [74, 2],          // šel za ním / my-sli-vec
+    [77, 1], [77, 1], [79, 1], [77, 1],   [76, 2], [72, 2],          // pé-ro na klo- / bou-ku
   ];
+  const SONG_CHORDS = [[60, 64, 67], [60, 64, 67], [60, 64, 67], [65, 69, 72], [67, 71, 74], [67, 71, 74], [67, 71, 77], [60, 64, 67]];   // one per bar
+  const SONG_BASS = [48, 48, 48, 41, 43, 43, 43, 48];
+  const SONG_LEN = SONG.reduce((a, n) => a + n[1], 0);             // in eighths (8 bars x 4)
+  const songAt = (() => { const m = {}; let pos = 0; for (const [n, l] of SONG) { m[pos] = [n, l]; pos += l; } return m; })();
   let mNext = 0, mStep = 0, mBus = null;
   function mNote(type, f, t, dur, vol, attack = .005) {
     const a = actx, o = a.createOscillator(), g = a.createGain();
@@ -1223,21 +1255,20 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
   function musicTick() {
     if (!musicOn || muted || !actx || state === "paused" || document.hidden) { mNext = 0; return; }
-    if (!mBus) { mBus = actx.createGain(); mBus.gain.value = .5; mBus.connect(actx.destination); }
+    if (!mBus) { mBus = actx.createGain(); mBus.gain.value = .85; mBus.connect(actx.destination); }
     if (mNext < actx.currentTime) mNext = actx.currentTime + .05;
     while (mNext < actx.currentTime + .25) {
-      const bar = Math.floor(mStep / 8), beat = mStep % 8, ci = bar % 4, t = mNext;
+      const pos = mStep % SONG_LEN, bar = Math.floor(pos / 4), beat = pos % 4, t = mNext, round = Math.floor(mStep / SONG_LEN);
       const fast = state === "play" && timeLeft < 12;                          // hurry up when time runs low
       // bass on the beats, walking up on the off-beat of beat 4
-      if (beat % 2 === 0) mNote("triangle", N(BASS[ci] + (beat === 6 ? 7 : 0)), t, STEP * 1.8, .28);
-      // offbeat chord stabs like a ukulele
-      if (beat % 2 === 1) CHORDS[ci].forEach((n, k) => mNote("square", N(n), t + k * .008, STEP * .7, .035));
-      // melody
-      const mel = MELODY[bar % 8][beat];
-      if (mel) mNote("square", N(mel), t, STEP * (MELODY[bar % 8][beat + 1] === 0 ? 1.8 : .9), .07, .01);
-      // drums
-      if (beat === 0 || beat === 4) mDrum("kick", t);
-      if (beat === 2 || beat === 6) mDrum("snare", t);
+      // oom-pah: bass on the beat, ukulele chord on the off-beat
+      if (beat % 2 === 0) mNote("triangle", N(SONG_BASS[bar] + (beat === 2 ? 7 : 0)), t, STEP * 1.8, .28);
+      if (beat % 2 === 1) SONG_CHORDS[bar].forEach((n, k) => mNote("square", N(n), t + k * .008, STEP * .7, .035));
+      // the tune; every other time round it is played an octave higher on a brighter sound
+      const note = songAt[pos];
+      if (note) mNote(round % 2 ? "triangle" : "square", N(note[0] + (round % 2 ? 12 : 0)), t, STEP * note[1] * .9, round % 2 ? .09 : .07, .01);
+      if (beat === 0) mDrum("kick", t);
+      if (beat === 2) mDrum("snare", t);
       mDrum("hat", t);
       mStep++; mNext += STEP * (fast ? .8 : 1);
     }
