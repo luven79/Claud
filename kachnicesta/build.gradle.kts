@@ -13,8 +13,8 @@ android {
         applicationId = "cz.kachnicesta"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "2.0"
+        versionCode = 4
+        versionName = "2.1"
     }
 
     // Pevný klíč uložený v repozitáři, aby šla každá nová verze nainstalovat
