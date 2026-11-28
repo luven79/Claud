@@ -2017,11 +2017,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     updateLurkers(dt);
     // level-crossing lights blink while a train is coming
     const warn = trainWarning(), blinkOn = Math.floor(clock * 4) % 2 === 0;
-    // crossing bell: only when the animal is close to the tracks, quieter the further away, and a calm two dings a second
-    if (warn && state === "play" && duck && Math.floor(clock * 2) !== Math.floor((clock - dt) * 2)) {
-      const tl0 = lanes.find(q => q.kind === "train"), near = tl0 ? Math.abs(duck.row - tl0.row) : 99;
-      if (near <= 5) SFX.bell(.07 * (1 - near / 6));
-    }
+    // no crossing bell: the blinking lights and the horn are enough
     { const tl = lanes.find(q => q.kind === "train"), ti = tl && tl.items[0];
       if (ti && state === "play") { const onScreen = ti.wait <= 0 && ti.x < COLS && ti.x + tl.len > 0; if (onScreen && !ti.honked) { ti.honked = true; SFX.trainHorn(); } if (ti.wait > 0) ti.honked = false; } }
     for (const s of signalLights) { const on = warn && (s.odd ? blinkOn : !blinkOn); s.lamp.material.color.setHex(on ? 0xff3030 : 0x551111); s.lamp.material.emissive.setHex(on ? 0xff2020 : 0x000000); }
