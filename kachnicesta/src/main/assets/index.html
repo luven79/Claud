@@ -1523,11 +1523,12 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     });
   }
   function rearHit(lane, it) {
+    if (it.kind === "truck") { bounceBack(lane, it); return; }     // bounces off the doors, sits dizzy, the next vehicle runs it over
     state = "dying"; dieT = 0; endRest();
     dieCarry = { lane, it }; dieFrom.set(duck.fromX + .5 + (duck.x - duck.fromX) * duck.hop, .3, cz(duck.row));
     shake = .2;
     if (it.kind === "car") { dieKind = "trunk"; SFX.bonk(); }
-    else if (it.kind === "moto") { dieKind = "soot"; noise(.6, .35, 400, .7, 0, 120); for (let i = 0; i < 26; i++) burst(dieFrom.x, dieFrom.z, .35, "feather", 0x222226); }
+    else if (it.kind === "moto") { dieKind = "motoRide"; SFX.hop(); setTimeout(() => SFX.rev(110), 300); }
     else if (it.kind === "tractor") { dieKind = "tractorFling"; SFX.crash(); }
     else { dieKind = "rearTruck"; SFX.splat(); }
     if (navigator.vibrate) try { navigator.vibrate(70); } catch (e) {}
@@ -1712,6 +1713,11 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     }
     if (state === "dying") {
       dieT += dt;
+      if (dieKind === "motoRide" && dieCarry) {
+        const { it: mi } = dieCarry;
+        if (mi.x < -2 || mi.x > COLS + 1 || dieT > 7) afterDeath();
+        return;
+      }
       if (dieKind === "trunk" && dieCarry) {
         const { it: ti } = dieCarry;
         if (dieT > 1.2 && Math.floor(dieT * 3) !== Math.floor((dieT - dt) * 3) && dieT < 3.5) tone("square", 120, 80, .08, .25);   // knocking from inside
@@ -1951,6 +1957,14 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
           const tl = dieTrain ? dieTrain.lane : null;
           py = .55; player.rotation.set(0, tl && tl.v > 0 ? Math.PI / 2 : -Math.PI / 2, Math.sin(clock * 20) * .06);   // face pressed against the locomotive
           player.scale.set(1.12, 1.08, .7);
+        } else if (dieKind === "motoRide" && dieCarry) {
+          // hops onto the pillion seat and rides off the screen
+          const { lane: ml, it: mi } = dieCarry, q = Math.min(1, dieT / .35);
+          const seatX = mi.x + .5 - ml.dir * .3, seatZ = cz(ml.row);
+          ox = dieFrom.x + (seatX - dieFrom.x) * q; oz = dieFrom.z + (seatZ - dieFrom.z) * q;
+          py = .45 + Math.sin(q * Math.PI) * .7;
+          player.rotation.set(0, ml.dir > 0 ? -Math.PI / 2 : Math.PI / 2, q < 1 ? 0 : Math.sin(clock * 14) * .08);
+          player.scale.setScalar(.62);
         } else if (dieKind === "trunk" && dieCarry) {
           // the boot pops open, the animal tumbles in, the lid slams and the car drives off
           const { lane: tl, it: ti } = dieCarry, dir = tl.dir;
