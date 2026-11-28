@@ -727,6 +727,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     const g = new THREE.Group(), dark = new THREE.Color(color).multiplyScalar(.72).getHex();
     box(.86, .28, .56, color, 0, .27, 0, g);
     box(.46, .24, .5, dark, -.06, .5, 0, g);
+    const lid = new THREE.Group(); lid.name = "trunkLid"; lid.position.set(-.44, .42, 0); g.add(lid);
+    box(.16, .035, .52, dark, .08, 0, 0, lid);
     box(.06, .2, .46, 0x2a3a4c, .18, .5, 0, g); box(.06, .18, .44, 0x2a3a4c, -.3, .5, 0, g);
     for (const z of [-.26, .26]) box(.3, .16, .02, 0x2a3a4c, -.06, .5, z, g);            // side windows
     for (const z of [-.285, .285]) box(.02, .14, .01, dark, .06, .28, z, g);              // door seam
@@ -783,6 +785,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     box(.42, .16, .16, col, 0, .34, 0, g);                         // body / tank
     box(.24, .06, .18, 0x222222, -.12, .45, 0, g);                 // seat
     box(.1, .12, .1, 0x9aa0a8, -.02, .22, 0, g);                   // engine
+    const ex = cyl(.035, .045, .3, 0x6b7078, 8, g); ex.rotation.z = Math.PI / 2 + .25; ex.position.set(-.3, .2, .1);   // exhaust pipe
     box(.04, .2, .04, 0x9aa0a8, .26, .38, 0, g); box(.04, .04, .3, 0x333333, .24, .5, 0, g);   // fork + handlebar
     box(.03, .07, .1, 0xfff6b0, .31, .4, 0, g, { emissive: 0x665d20 });
     box(.18, .26, .2, 0x2b2d42, .0, .62, 0, g);                    // rider jacket
@@ -1432,7 +1435,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
 
   // ---- deaths: each kind has its own animation; a bike crash throws the animal under the next vehicle ----
-  const DIE_TIME = { car: 1.6, truck: 1.5, water: 5.2, time: 1.1, reeds: 1.1, tractor: 2.8, moto: 6 };
+  const DIE_TIME = { soot: 2.6, rearTruck: 3.2, tractorFling: 3.2, car: 1.6, truck: 1.5, water: 5.2, time: 1.1, reeds: 1.1, tractor: 2.8, moto: 6 };
   let dieCarry = null;
   // dizzy stars for the tractor landing
   const dizzy = new THREE.Group(); dizzy.visible = false; scene.add(dizzy);
@@ -1511,6 +1514,24 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     scene.add(g); furrows.push(g);
   }
   function clearFurrows() { while (furrows.length) scene.remove(furrows.pop()); }
+  const sootMat = new THREE.MeshToonMaterial({ color: 0x26262a, gradientMap: toonRamp });
+  function sootify(on) {
+    player.traverse(o => {
+      if (!o.isMesh || o.userData.isOutline || o.userData.isEye) return;
+      if (on && !o.userData.origMat) { o.userData.origMat = o.material; o.material = sootMat; }
+      if (!on && o.userData.origMat) { o.material = o.userData.origMat; delete o.userData.origMat; }
+    });
+  }
+  function rearHit(lane, it) {
+    state = "dying"; dieT = 0; endRest();
+    dieCarry = { lane, it }; dieFrom.set(duck.fromX + .5 + (duck.x - duck.fromX) * duck.hop, .3, cz(duck.row));
+    shake = .2;
+    if (it.kind === "car") { dieKind = "trunk"; SFX.bonk(); }
+    else if (it.kind === "moto") { dieKind = "soot"; noise(.6, .35, 400, .7, 0, 120); for (let i = 0; i < 26; i++) burst(dieFrom.x, dieFrom.z, .35, "feather", 0x222226); }
+    else if (it.kind === "tractor") { dieKind = "tractorFling"; SFX.crash(); }
+    else { dieKind = "rearTruck"; SFX.splat(); }
+    if (navigator.vibrate) try { navigator.vibrate(70); } catch (e) {}
+  }
   function hitByVehicle(lane, it) {
     SFX.crash();
     if (it.kind === "moto") {
@@ -1628,6 +1649,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     return rubber[nm];
   }
   function afterDeath() {
+    sootify(false);
     for (const k in rubber) rubber[k].visible = false;
     if (player) for (const nm of ["legL", "legR", "armL", "armR"]) { const lb = player.getObjectByName(nm); if (lb) lb.visible = true; }
     if (player) for (const nm of ["legL", "legR", "armL", "armR"]) { const lb = player.getObjectByName(nm); if (lb) lb.scale.set(1, 1, 1); }
@@ -1690,6 +1712,14 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     }
     if (state === "dying") {
       dieT += dt;
+      if (dieKind === "trunk" && dieCarry) {
+        const { it: ti } = dieCarry;
+        if (dieT > 1.2 && Math.floor(dieT * 3) !== Math.floor((dieT - dt) * 3) && dieT < 3.5) tone("square", 120, 80, .08, .25);   // knocking from inside
+        if (ti.x < -2 || ti.x > COLS + 1 || dieT > 6) { const lid = ti.mesh.getObjectByName("trunkLid"); if (lid) lid.rotation.z = 0; afterDeath(); }
+        return;
+      }
+      if (dieKind === "soot" && dieT > .3 && dieT < 2.2 && Math.floor(dieT * 2.5) !== Math.floor((dieT - dt) * 2.5)) { noise(.15, .3, 600, 1); burst(duck.x + .5, cz(duck.row), .7, "feather", 0x55555a); }
+      if (dieKind === "tractorFling" && dieT > 2 && !dieCarry.landed) { dieCarry.landed = true; SFX.bonk(); setTimeout(() => SFX.tweet(), 200); }
       if (dieKind === "tractor" && dieCarry) {
         // dragged behind the tractor, ploughing a furrow in the road
         const { lane: tl, it: ti } = dieCarry;
@@ -1771,6 +1801,9 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       for (const it of lane.items) { const a = it.x + .12, b = it.x + (it.len || lane.len) - .12; if (cx + .3 > a && cx - .3 < b) {
         // jumping into the side of a road vehicle bounces the animal back (pedestrians and trains still hit)
         if (duck.hop < 1 && !duck.bouncing && lane.mixed && it.kind !== "ped" && duck.fromRow !== duck.row) { bounceBack(lane, it); return; }
+        // hopping along the lane into the back of a vehicle
+        if (duck.hop < 1 && lane.mixed && !lane.only && duck.fromRow === duck.row && ["car", "moto", "tractor", "truck"].includes(it.kind)
+            && (duck.fromX + .5 - (it.x + it.len / 2)) * lane.dir < 0) { rearHit(lane, it); return; }
         if (duck.bouncing) continue;
         die("hit", lane, it); return; } }
     } else if (lane && lane.type === "river" && duck.hop === 1) {
@@ -1918,6 +1951,60 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
           const tl = dieTrain ? dieTrain.lane : null;
           py = .55; player.rotation.set(0, tl && tl.v > 0 ? Math.PI / 2 : -Math.PI / 2, Math.sin(clock * 20) * .06);   // face pressed against the locomotive
           player.scale.set(1.12, 1.08, .7);
+        } else if (dieKind === "trunk" && dieCarry) {
+          // the boot pops open, the animal tumbles in, the lid slams and the car drives off
+          const { lane: tl, it: ti } = dieCarry, dir = tl.dir;
+          const rx = ti.x + ti.len / 2 - dir * .32, rz = cz(tl.row);
+          const lid = ti.mesh.getObjectByName("trunkLid");
+          const t = dieT, open = t < .15 ? t / .15 : t < .75 ? 1 : Math.max(0, 1 - (t - .75) / .08);
+          if (lid) lid.rotation.z = -1.6 * open;
+          if (t < .7) {
+            const q = Math.min(1, t / .6);
+            ox = dieFrom.x + (rx - dieFrom.x) * q; oz = dieFrom.z + (rz - dieFrom.z) * q;
+            py = .3 + Math.sin(q * Math.PI) * .9 + (.45 - .3) * q;
+            player.rotation.set(q * 6, faceAngle, 0); player.scale.setScalar(1 - q * .35);
+          } else { player.visible = false; }
+          if (t >= .83 && !dieCarry.slam) { dieCarry.slam = true; tone("square", 200, 60, .15, .3); shake = .15; }
+        } else if (dieKind === "soot") {
+          // blackened by the exhaust: sooty, coughing, then falls over
+          sootify(true);
+          const t = dieT, cough = Math.max(0, Math.sin(t * 15)) * (t < 2.2 ? 1 : 0);
+          py = 0; player.rotation.set(-cough * .25, faceAngle, t > 2.2 ? Math.min(1, (t - 2.2) / .3) * Math.PI / 2 : 0);
+          player.scale.set(1, 1 - cough * .08, 1);
+        } else if (dieKind === "tractorFling" && dieCarry) {
+          // scooped up by the big rear wheel, spun round and hurled into the air; lands dizzy
+          const { lane: tl, it: ti } = dieCarry, dir = tl.dir, t = dieT;
+          const wx = ti.x + ti.len / 2 - dir * .2, wz = cz(tl.row) + .42;
+          if (t < .6) {
+            const a = -dir * (t / .6) * Math.PI * 2.5;
+            ox = wx + Math.cos(a) * .4; oz = wz; py = .26 + Math.sin(a) * .4;
+            player.rotation.set(0, faceAngle, a);
+          } else {
+            if (!dieCarry.fling) dieCarry.fling = { x: wx, z: wz, tx: Math.max(.5, Math.min(COLS - .5, wx - dir * rand(2.5, 3.5))), tz: cz(tl.row) + rand(-.4, .4) };
+            const f = dieCarry.fling, q = Math.min(1, (t - .6) / 1.4);
+            ox = f.x + (f.tx - f.x) * q; oz = f.z + (f.tz - f.z) * q; py = .3 + Math.sin(q * Math.PI) * 3.2;
+            if (q < 1) player.rotation.set(q * 14, faceAngle, q * 9);
+            else {
+              py = .12; player.rotation.set(0, faceAngle + Math.sin(clock * 5) * .4, Math.PI / 2);
+              dizzy.visible = true;
+              dizzy.children.forEach((st, i) => { const a = clock * 4 + i * 2.1; st.position.set(ox + Math.cos(a) * .3, .55 + Math.sin(clock * 6 + i) * .04, oz + Math.sin(a) * .3); st.rotation.y = clock * 5; });
+            }
+          }
+        } else if (dieKind === "rearTruck" && dieCarry) {
+          // splats flat against the rear doors, then slowly slides down them and peels off
+          const { lane: tl, it: ti } = dieCarry, dir = tl.dir, t = dieT;
+          const doorX = ti.x + ti.len / 2 - dir * .95, dz = cz(tl.row);
+          const slide = Math.min(1, Math.max(0, (t - .5) / 1.6));
+          if (t < 2.1) {
+            ox = doorX - dir * .06; oz = dz; py = .25 - slide * .25;
+            player.rotation.set(0, dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0);
+            player.scale.set(1.25, 1.15 - slide * .2, .25);
+          } else {
+            const q = Math.min(1, (t - 2.1) / .3);
+            ox = dieCarry.peelX !== undefined ? dieCarry.peelX : (dieCarry.peelX = doorX - dir * .06);
+            oz = dz; py = .02; player.rotation.set(-Math.PI / 2 * q, dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0);
+            player.scale.set(1.25, 1, .25 + .2 * q);
+          }
         } else if (dieKind === "truck") {
           const f = Math.min(1, dieT / .08);
           player.scale.set(1 + f * .7, Math.max(.05, 1 - f), 1 + f * .7); py = .01;
