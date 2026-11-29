@@ -1674,7 +1674,9 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     outline(g, .03);
     scene.add(g); return g;
   }
+  const HIPPOS = false;                                                  // no predators in the water: falling in just means a splash
   function spawnLurkers() {
+    if (!HIPPOS) return;
     for (const sgm of SEGMENTS) if (sgm.type === "river") for (let i = 0; i < (WIDE ? 3 : 2); i++) {
       const m = makeLurker();
       const row = sgm.r0 + Math.floor(Math.random() * sgm.n);
@@ -1799,7 +1801,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
 
   // ---- deaths: each kind has its own animation; a bike crash throws the animal under the next vehicle ----
-  const DIE_TIME = { soot: 2.6, rearTruck: 3.2, tractorFling: 3.2, car: 1.6, truck: 1.5, water: 5.2, time: 1.1, reeds: 1.1, tractor: 2.8, moto: 6 };
+  const DIE_TIME = { soot: 2.6, rearTruck: 3.2, tractorFling: 3.2, car: 1.6, truck: 1.5, water: 5.2, drown: 1.8, time: 1.1, reeds: 1.1, tractor: 2.8, moto: 6 };
   let dieCarry = null;
   // dizzy stars for the tractor landing
   const dizzy = new THREE.Group(); dizzy.visible = false; scene.add(dizzy);
@@ -1933,6 +1935,11 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     state = "dying"; dieT = 0;
     if (kind !== "hit") {
       dieKind = kind; shake = .15;
+      if (kind === "water" && !HIPPOS) {
+        SFX.splash(); dieKind = "drown";
+        burst(duck.x + .5, cz(duck.row), .4, "splash", furOf());
+        return;
+      }
       if (kind === "water") {
         SFX.splash(); setTimeout(() => SFX.chomp(), (SWIM + .85) * 1000); setTimeout(() => SFX.boing(), (SWIM + 1) * 1000);
         boinged = false;
@@ -2439,6 +2446,13 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
           player.rotation.set(t * 6.3, faceAngle, t < 1 ? t * 3 : Math.PI / 2);
           if (t >= 1) { py = .18; player.rotation.set(0, faceAngle + Math.sin(clock * 6) * .3, Math.PI / 2); }
           }
+        } else if (dieKind === "drown") {
+          const fx = Math.min(COLS - .3, Math.max(.3, duck.x + .5)), fz = cz(duck.row), sinkQ = Math.max(0, (dieT - .5) / .7);
+          ox = fx; oz = fz; py = -.3 - sinkQ * 1.3 + (sinkQ < 1 ? Math.sin(clock * 14) * .05 : 0);
+          player.rotation.z = Math.sin(clock * 16) * .35 * (1 - sinkQ);
+          player.visible = sinkQ < .95;
+          if (Math.random() < .25) bubble(fx + rand(-.15, .15), fz + rand(-.15, .15));
+          if (dieT < .5 && Math.random() < .15) burst(fx, fz, -.05, "splash");
         } else if (dieKind === "water") {
           hippoAnim(dieT);
           const t = dieT - SWIM;
