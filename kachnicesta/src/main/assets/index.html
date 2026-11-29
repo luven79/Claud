@@ -75,7 +75,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .help { color: var(--muted); font-size: .85rem; text-align: center; line-height: 1.4; }
 .err { color: var(--danger); text-align: center; }
 .sound { background: var(--panel); border: 1px solid var(--edge); color: var(--ink); border-radius: 99px; width: 36px; height: 32px; font-size: 1rem; cursor: pointer; }
-.btn.alt { background: #9fd7f0; color: #123; font-size: .95rem; padding: 8px 16px; }
+.btn.alt { background: #9fd7f0; color: #123; font-size: .85rem; padding: 6px 12px; box-shadow: 0 3px 0 #6aa3c0; }
+.lvls { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 460px; }
 .animals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 320px; }
 .animals button { display: flex; align-items: center; gap: 6px; padding: 8px 8px; border-radius: 12px; border: 2px solid var(--edge); background: var(--panel); color: var(--ink); font-family: var(--display); font-size: .9rem; cursor: pointer; min-width: 0; }
 .animals button i { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: inset -2px -2px 0 rgba(0,0,0,.2); }
@@ -130,7 +131,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       <p id="ovText">Vyber si zvířátko a doveď ho přes silnice s cyklopruhem, koleje, chodník a potoky do hnízd. Pozor na lekníny, které se třesou.</p>
       <div class="animals" id="animals" role="group" aria-label="Vyber zvířátko"></div>
       <button class="btn" id="startBtn" type="button">Hrát</button>
-      <button class="btn alt" id="winterBtn" type="button">❄ Rovnou level 2 – zima</button>
+      <div class="lvls" id="lvls"></div>
     </div>
   </div>
 
@@ -237,11 +238,75 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       { dir: -1, n: 3, kind: "mixed", only: "bike", zOff: -(1 - .64) / 2 } ] },
     { type: "grass" },
     ],
+    [   // world 3: desert
+    { type: "river", lanes: [
+      { speed: 1.2, dir: 1,  len: 3, n: 3, kind: "raft" },
+      { speed: 1.6, dir: -1, len: 2, n: 4, kind: "lily", sink: true },
+      { speed: 0.9, dir: 1,  len: 4, n: 2, kind: "log" } ] },
+    { type: "grass" },
+    { type: "rail", lanes: [
+      { speed: 12, dir: -1, len: 9, n: 1, kind: "train" } ] },
+    { type: "grass" },
+    { type: "road", lanes: [
+      { dir: 1,  n: 3, kind: "mixed" },
+      { dir: -1, n: 3, kind: "mixed" },
+      { dir: 1,  n: 3, kind: "mixed" },
+      { dir: -1, n: 3, kind: "mixed" } ] },
+    { type: "grass" },
+    { type: "sidewalk", laneType: "road", lanes: [
+      { dir: 1, n: 4, kind: "mixed", only: "ped" } ] },
+    { type: "grass" },
+    { type: "road", lanes: [
+      { dir: -1, n: 3, kind: "mixed" },
+      { dir: 1,  n: 3, kind: "mixed" },
+      { dir: -1, n: 3, kind: "mixed" } ] },
+    { type: "bikelane", laneType: "road", lanes: [
+      { dir: 1, n: 3, kind: "mixed", only: "bike", zOff: -(1 - .64) / 2 } ] },
+    { type: "grass" },
+    ],
+    [   // world 4: jungle
+    { type: "river", lanes: [
+      { speed: 1.4, dir: -1, len: 2, n: 4, kind: "lily", sink: true },
+      { speed: 1.0, dir: 1,  len: 4, n: 2, kind: "log" },
+      { speed: 1.8, dir: 1,  len: 3, n: 3, kind: "raft" },
+      { speed: 1.2, dir: -1, len: 3, n: 3, kind: "lily", sink: true } ] },
+    { type: "grass" },
+    { type: "road", lanes: [
+      { dir: -1, n: 3, kind: "mixed" },
+      { dir: 1,  n: 3, kind: "mixed" },
+      { dir: -1, n: 3, kind: "mixed" },
+      { dir: 1,  n: 3, kind: "mixed" } ] },
+    { type: "grass" },
+    { type: "rail", lanes: [
+      { speed: 9, dir: 1, len: 8, n: 1, kind: "train" },
+      { speed: 10, dir: -1, len: 7, n: 1, kind: "train" } ] },
+    { type: "grass" },
+    { type: "sidewalk", laneType: "road", lanes: [
+      { dir: -1, n: 4, kind: "mixed", only: "ped" } ] },
+    { type: "grass" },
+    { type: "river", lanes: [
+      { speed: 1.1, dir: 1,  len: 3, n: 3, kind: "raft" },
+      { speed: 1.5, dir: -1, len: 2, n: 4, kind: "lily", sink: true },
+      { speed: 0.9, dir: 1,  len: 5, n: 2, kind: "log" } ] },
+    { type: "grass" },
+    { type: "road", lanes: [
+      { dir: 1,  n: 3, kind: "mixed" },
+      { dir: -1, n: 3, kind: "mixed" },
+      { dir: 1,  n: 3, kind: "mixed" } ] },
+    { type: "bikelane", laneType: "road", lanes: [
+      { dir: -1, n: 3, kind: "mixed", only: "bike", zOff: -(1 - .64) / 2 } ] },
+    { type: "grass" },
+    ],
   ];
   const worldOf = lv => (lv - 1) % WORLDS.length;
   const SEGMENTS_DEF = WORLDS[worldOf(START_LEVEL)];
   const WINTER = worldOf(START_LEVEL) === 1;
-  const SN = (c, w = 0xeef4fa) => WINTER ? w : c;                  // snow instead of grass
+  const WORLD = worldOf(START_LEVEL), SUMMER = WORLD === 0, DESERT = WORLD === 2, JUNGLE = WORLD === 3;
+  const WORLD_NAMES = ["Louka", "Zima", "Poušť", "Džungle"];
+  // palettes of the worlds that recolour the whole ground (desert, jungle)
+  const PAL = DESERT ? { g1: 0xe6c87c, g2: 0xcfae60, g3: 0xdcbe70, bank: 0xb89a55, tuft: 0xa88a3a, sky: ["#5fb4e8", "#f4d9a0", "#fbe9c0"], fog: 0xf3dcae, hemiG: 0xc9a25a, hemiI: .72, water: 0x2fb5b0, waterOp: .88, bed: 0x2b5a55, ripple: .5 }
+    : JUNGLE ? { g1: 0x2f7a30, g2: 0x266628, g3: 0x2a6e2c, bank: 0x4a3a22, tuft: 0x2a6a2a, sky: ["#3f9a8a", "#8fd0b0", "#d6f0dc"], fog: 0xa7d9bf, hemiG: 0x2f5f2f, hemiI: .6, water: 0x3a8a6a, waterOp: .9, bed: 0x1f3d30, ripple: .4 } : null;
+  const SN = (c, w = 0xeef4fa) => WINTER ? w : PAL ? (c === 0x4f8f3a ? PAL.g2 : (c === 0x5ea83a || c === 0x6cb04a) ? PAL.g3 : c === 0x6b5a3a ? PAL.bank : c === 0x4f9e35 ? PAL.tuft : PAL.g1) : c;   // snow / sand / jungle floor instead of grass
   const SEGMENTS = [], LANES = [];
   { let r = 1;
     for (const d of SEGMENTS_DEF) {
@@ -255,7 +320,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   const WIDE = window.innerWidth > window.innerHeight * 1.3;
   const COLS = WIDE ? 19 : 11;
   // every world has 2 nests; the traffic speeds up after each of them
-  const NEST_SETS = [WIDE ? [5, 13] : [3, 7], WIDE ? [5, 13] : [3, 7]];
+  const NEST_SETS = [WIDE ? [5, 13] : [3, 7]];
   const NEST_COLS = NEST_SETS[worldOf(START_LEVEL) % NEST_SETS.length];
   const MID = Math.floor(COLS / 2);
   const TIME_LIMIT = 60, PERIOD = COLS + 6;
@@ -279,11 +344,11 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   stage.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = (() => { const c = document.createElement("canvas"); c.width = 2; c.height = 256; const x = c.getContext("2d"); const gr = x.createLinearGradient(0, 0, 0, 256); if (WINTER) { gr.addColorStop(0, "#8fa9c4"); gr.addColorStop(.6, "#c9d8e6"); gr.addColorStop(1, "#eef3f8"); } else { gr.addColorStop(0, "#5fb4e8"); gr.addColorStop(.6, "#a9dcf5"); gr.addColorStop(1, "#e6f6ff"); } x.fillStyle = gr; x.fillRect(0, 0, 2, 256); const t = new THREE.CanvasTexture(c); return t; })();
-  scene.fog = new THREE.Fog(WINTER ? 0xd5e1ec : 0x9fd7f0, 24, 45);
+  scene.background = (() => { const c = document.createElement("canvas"); c.width = 2; c.height = 256; const x = c.getContext("2d"); const gr = x.createLinearGradient(0, 0, 0, 256); if (WINTER) { gr.addColorStop(0, "#8fa9c4"); gr.addColorStop(.6, "#c9d8e6"); gr.addColorStop(1, "#eef3f8"); } else if (PAL) { gr.addColorStop(0, PAL.sky[0]); gr.addColorStop(.6, PAL.sky[1]); gr.addColorStop(1, PAL.sky[2]); } else { gr.addColorStop(0, "#5fb4e8"); gr.addColorStop(.6, "#a9dcf5"); gr.addColorStop(1, "#e6f6ff"); } x.fillStyle = gr; x.fillRect(0, 0, 2, 256); const t = new THREE.CanvasTexture(c); return t; })();
+  scene.fog = new THREE.Fog(WINTER ? 0xd5e1ec : PAL ? PAL.fog : 0x9fd7f0, 24, 45);
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
 
-  scene.add(new THREE.HemisphereLight(0xeaf6ff, WINTER ? 0x9fb4c8 : 0x55703a, WINTER ? .78 : 0.62));
+  scene.add(new THREE.HemisphereLight(0xeaf6ff, WINTER ? 0x9fb4c8 : PAL ? PAL.hemiG : 0x55703a, WINTER ? .78 : PAL ? PAL.hemiI : 0.62));
   const sun = new THREE.DirectionalLight(0xfff1d6, 0.72);
   sun.position.set(-6, 14, 6);
   sun.castShadow = true;
@@ -359,6 +424,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   const rnd = (a, b) => a + Math.random() * (b - a);
   const TEX = {
     grass: canvasTex(128, (x, n) => {
+      if (DESERT) { x.fillStyle = "#ffffff"; x.fillRect(0, 0, n, n); for (let i = 0; i < 500; i++) { const g = 200 + Math.random() * 55 | 0; x.fillStyle = `rgb(${g},${g - 14},${g - 50})`; x.fillRect(Math.random() * n, Math.random() * n, 1 + Math.random() * 2, 1 + Math.random() * 1.5); } for (let i = 0; i < 5; i++) { x.strokeStyle = "rgba(190,150,80,.35)"; x.lineWidth = 2; x.beginPath(); const py = Math.random() * n; x.moveTo(0, py); x.quadraticCurveTo(n / 2, py + 8, n, py); x.stroke(); } return; }
       if (WINTER) { x.fillStyle = "#ffffff"; x.fillRect(0, 0, n, n); for (let i = 0; i < 260; i++) { const g = 215 + Math.random() * 40 | 0; x.fillStyle = `rgb(${g - 18},${g - 6},${g})`; x.beginPath(); x.arc(Math.random() * n, Math.random() * n, 1 + Math.random() * 2.2, 0, 7); x.fill(); } for (let i = 0; i < 40; i++) { x.fillStyle = "#fff"; x.fillRect(Math.random() * n, Math.random() * n, 2, 2); } return; }
       x.fillStyle = "#ffffff"; x.fillRect(0, 0, n, n);
       for (let i = 0; i < 900; i++) { const g = 200 + Math.random() * 55 | 0; x.strokeStyle = `rgb(${g - 30},${g},${g - 40})`; x.lineWidth = 1.3; const px = Math.random() * n, py = Math.random() * n; x.beginPath(); x.moveTo(px, py); x.lineTo(px + rnd(-2, 2), py - rnd(3, 7)); x.stroke(); }
@@ -411,12 +477,12 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   const sparks = [], waters = [], ripplesTex = [];
   function riverBlock(r0, n) {
     const zc = r0 + n / 2;
-    box(40, 0.2, n, WINTER ? 0x5d8aa3 : 0x2b5a55, COLS / 2, -0.55, zc, world);
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(40, n, 40, n * 2), new THREE.MeshPhongMaterial({ color: WINTER ? 0x2b86ae : 0x2aa0c0, transparent: true, opacity: WINTER ? .92 : 0.85, shininess: WINTER ? 140 : 90, specular: WINTER ? 0xffffff : 0x99e6ff }));
+    box(40, 0.2, n, WINTER ? 0x5d8aa3 : PAL ? PAL.bed : 0x2b5a55, COLS / 2, -0.55, zc, world);
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(40, n, 40, n * 2), new THREE.MeshPhongMaterial({ color: WINTER ? 0x2b86ae : PAL ? PAL.water : 0x2aa0c0, transparent: true, opacity: WINTER ? .92 : PAL ? PAL.waterOp : 0.85, shininess: WINTER ? 140 : 90, specular: WINTER ? 0xffffff : 0x99e6ff }));
     w.rotation.x = -Math.PI / 2; w.position.set(COLS / 2, -0.18, zc); w.receiveShadow = true; world.add(w);
     waters.push({ mesh: w, base: w.geometry.attributes.position.array.slice() });
     const rt = TEX.ripples.clone(); rt.needsUpdate = true; rt.repeat.set(10, n / 4);
-    const rip = new THREE.Mesh(new THREE.PlaneGeometry(40, n), new THREE.MeshBasicMaterial({ map: rt, transparent: true, opacity: WINTER ? .35 : .55, depthWrite: false }));
+    const rip = new THREE.Mesh(new THREE.PlaneGeometry(40, n), new THREE.MeshBasicMaterial({ map: rt, transparent: true, opacity: WINTER ? .35 : PAL ? PAL.ripple : .55, depthWrite: false }));
     rip.rotation.x = -Math.PI / 2; rip.position.set(COLS / 2, -0.12, zc); world.add(rip); ripplesTex.push(rt);
     box(40, 0.34, 0.12, SN(0x6b5a3a, 0xe8f0f6), COLS / 2, -0.15, r0 + 0.02, world);
     box(40, 0.34, 0.12, SN(0x6b5a3a, 0xe8f0f6), COLS / 2, -0.15, r0 + n - 0.02, world);
@@ -495,6 +561,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     groundStrip(row, SN(0x7fc94f));
     for (let i = 0; i < 40; i++) {
       const x = rand(-8, 19), z = cz(row) + rand(-0.4, 0.4);
+      if (DESERT) { if (i % 4 === 0) { const m = ell(rand(.1, .24), rand(.05, .12), rand(.1, .2), 0xc9a35a, x, .03, z, world); m.castShadow = false; } else if (i % 11 === 0) ell(.09, .06, .08, 0x8a7a68, x, .04, z, world); continue; }
       if (WINTER) { const m = ell(rand(.1, .22), rand(.05, .1), rand(.1, .2), i % 3 ? 0xffffff : 0xdbe7f3, x, .03, z, world); m.castShadow = false; }
       else if (Math.random() < .5) box(0.08, 0.12, 0.08, [0xffffff, 0xffe45c, 0xff9ecf, 0xb9a6ff][i % 4], x, 0.06, z, world);
       else box(0.14, 0.1, 0.14, 0x5aa036, x, 0.05, z, world);
@@ -505,23 +572,39 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   for (const x of [-10, COLS + 10]) { const s = new THREE.Mesh(new THREE.PlaneGeometry(20, ROWS), shadeMat); s.rotation.x = -Math.PI / 2; s.position.set(x, 0.2, ROWS / 2); s.renderOrder = 5; world.add(s); }
 
   // trees, bushes, fence, house decor
+  function palm(x, z, s = 1) {
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s);
+    for (let i = 0; i < 5; i++) box(.15 - i * .014, .36, .15 - i * .014, 0x9a7a4a, i * .05, .18 + i * .34, 0, g);
+    for (let k = 0; k < 7; k++) { const a = k * Math.PI * 2 / 7; const fr = ell(.5, .035, .13, k % 2 ? 0x2f8f3a : 0x3fa04a, .25 + Math.cos(a) * .32, 1.78 - .05, Math.sin(a) * .32, g); fr.rotation.y = -a; fr.rotation.z = -.35; }
+    for (const [dx, dz] of [[.08, .05], [-.08, .06], [.0, -.09]]) ell(.06, .06, .06, 0x6b4a1f, .25 + dx, 1.7, dz, g);
+    world.add(g); return g;
+  }
+  function cactus(x, z) {
+    const g = new THREE.Group(); g.position.set(x, 0, z); const gr = 0x3f9a4a;
+    cyl(.1, .1, .7, gr, 10, g).position.y = .35; ell(.1, .06, .1, gr, 0, .72, 0, g);
+    for (const sx of [-1, 1]) { box(.2, .09, .09, gr, sx * .16, .35 + (sx > 0 ? .08 : 0), 0, g); box(.09, .24, .09, gr, sx * .27, .46 + (sx > 0 ? .08 : 0), 0, g); }
+    world.add(g);
+  }
   function tree(x, z, s = 1) {
+    if (DESERT) return palm(x, z, s);
     const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s);
     box(0.25, 0.8, 0.25, 0x7a4f24, 0, 0.4, 0, g);
     for (const [r, y, c, dx] of [[.55, 1.05, 0x3f8f35, 0], [.42, 1.45, 0x56a845, .08], [.26, 1.78, 0x6cc255, -.04]]) {
-      const b = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), M(WINTER ? 0x2f6b48 : c)); b.position.set(dx, y, 0); b.castShadow = true; b.receiveShadow = true; g.add(b);
+      const b = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), M(WINTER ? 0x2f6b48 : JUNGLE ? new THREE.Color(c).multiplyScalar(.72).getHex() : c)); b.position.set(dx, y, 0); b.castShadow = true; b.receiveShadow = true; g.add(b);
       if (WINTER) { const cap = new THREE.Mesh(new THREE.SphereGeometry(r * .93, 12, 8, 0, Math.PI * 2, 0, Math.PI * .42), M(0xffffff)); cap.position.set(dx, y + r * .1, 0); g.add(cap); }
     }
-    if (!WINTER && Math.random() < .4) for (let i = 0; i < 4; i++) { const a = new THREE.Mesh(new THREE.SphereGeometry(.06, 8, 6), M(0xe63946)); const ang = i * 1.6 + Math.random(); a.position.set(Math.cos(ang) * .5, 1.0 + Math.random() * .4, Math.sin(ang) * .5); g.add(a); }
+    if (SUMMER && Math.random() < .4) for (let i = 0; i < 4; i++) { const a = new THREE.Mesh(new THREE.SphereGeometry(.06, 8, 6), M(0xe63946)); const ang = i * 1.6 + Math.random(); a.position.set(Math.cos(ang) * .5, 1.0 + Math.random() * .4, Math.sin(ang) * .5); g.add(a); }
     world.add(g); return g;
   }
   function bush(x, z) {
+    if (DESERT) { if (Math.random() < .6) cactus(x, z); return; }
     const g = new THREE.Group(); g.position.set(x, 0, z);
     for (const [r, dx, dy, c0] of [[.3, -.15, .22, 0x3f8f35], [.34, .12, .25, 0x4a9c3c], [.22, 0, .45, 0x56a845]]) { const c = WINTER ? 0xe6eff7 : c0; const b = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), M(c)); b.position.set(dx, dy, 0); b.castShadow = true; g.add(b); }
     for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.045, 6, 5), M([0xffffff, 0xff9ecf, 0xffe45c][i])); f.position.set(-.2 + i * .2, .35 + (i % 2) * .15, .28); f.visible = !WINTER; g.add(f); }
     world.add(g);
   }
   function house(x, z, roof) {
+    if (DESERT) { const g = new THREE.Group(); g.position.set(x, 0, z); const p = new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.6, 4), M(0xe0c070)); p.rotation.y = Math.PI / 4; p.position.y = .8; p.castShadow = true; g.add(p); box(.5, .6, .06, 0x3a2a1a, 0, .3, 1.02, g); world.add(g); return; }
     const g = new THREE.Group(); g.position.set(x, 0, z);
     box(2, 1.3, 1.6, 0xf3ead6, 0, 0.65, 0, g);
     const r = new THREE.Mesh(new THREE.ConeGeometry(1.6, 0.9, 4), M(roof)); r.rotation.y = Math.PI / 4; r.position.y = 1.75; r.scale.set(1, 1, 0.8); r.castShadow = true; g.add(r);
@@ -564,7 +647,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       for (let k = 0; k < 3; k++) { const bl = cone(.025, rnd(.12, .22), SN(0x4f9e35, 0xa9bdb0), (k - 1) * .03, .07, 0, tg); bl.rotation.z = (k - 1) * .35; }
     }
     for (let i = 0; i < 3; i++) { const r = ell(rnd(.06, .12), rnd(.04, .07), rnd(.05, .1), 0x9aa0a8, rnd(-6, COLS + 6), .02, cz(sg.r0) + rnd(-.4, .4), world); }
-    if (!WINTER && Math.random() < .6) { const mx = Math.random() < .5 ? rnd(-3, -.8) : rnd(COLS + .8, COLS + 3), mz = cz(sg.r0) + rnd(-.3, .3);   // toadstool beside the board
+    if (SUMMER && Math.random() < .6) { const mx = Math.random() < .5 ? rnd(-3, -.8) : rnd(COLS + .8, COLS + 3), mz = cz(sg.r0) + rnd(-.3, .3);   // toadstool beside the board
       const st = cyl(.04, .05, .12, 0xf4f0e0, 8, world); st.position.set(mx, .06, mz);
       const cap = ell(.1, .06, .1, 0xe63946, mx, .14, mz, world); for (let k = 0; k < 3; k++) ell(.015, .01, .015, 0xffffff, mx + Math.cos(k * 2) * .05, .19, mz + Math.sin(k * 2) * .05, world); }
   });
@@ -938,6 +1021,160 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       const beam = new THREE.Mesh(new THREE.ConeGeometry(.3, 1.4, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff6b0, transparent: true, opacity: .25, depthWrite: false })); beam.rotation.z = Math.PI / 2; beam.position.set(ox + 1.3, .32, z); flash.add(beam); }
     return g;
   }
+  // ================= desert & jungle vehicles =================
+  function chargeFlash(g, x, y, zs) {
+    const flash = new THREE.Group(); flash.visible = false; g.add(flash); g.userData.flash = flash;
+    for (const z of zs) { const f = new THREE.Mesh(new THREE.SphereGeometry(.1, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfffbd0 })); f.position.set(x, y, z); flash.add(f);
+      const beam = new THREE.Mesh(new THREE.ConeGeometry(.3, 1.4, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff6b0, transparent: true, opacity: .25, depthWrite: false })); beam.rotation.z = Math.PI / 2; beam.position.set(x + .8, y, z); flash.add(beam); }
+  }
+  function person(g, x, y, robe, hat) {
+    box(.18, .26, .22, robe, x, y, 0, g);
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 8), M(0xe8b88a)); hd.position.set(x + .02, y + .22, 0); hd.castShadow = true; g.add(hd);
+    box(.02, .03, .03, 0x111111, x + .1, y + .24, -.04, g); box(.02, .03, .03, 0x111111, x + .1, y + .24, .04, g);
+    if (hat === "turban") ell(.12, .08, .12, 0xf4efe6, x + .01, y + .32, 0, g);
+    else if (hat === "safari") { const br = cyl(.17, .17, .02, 0xd9b36a, 14, g); br.position.set(x, y + .3, 0); const tp = cyl(.08, .09, .08, 0xd9b36a, 10, g); tp.position.set(x, y + .35, 0); }
+    else if (hat === "helmet") { const h = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), M(0xd62839)); h.position.set(x + .01, y + .26, 0); g.add(h); }
+  }
+  function makeJeep(color) {                                                            // open safari jeep (built facing +x)
+    const g = new THREE.Group();
+    box(.82, .2, .52, color, 0, .27, 0, g); box(.3, .16, .5, color, .31, .39, 0, g);
+    box(.04, .15, .46, 0x9fd7f0, .16, .52, 0, g).rotation.z = -.3;
+    for (const z of [-.24, .24]) box(.04, .34, .04, 0x333333, -.22, .55, z, g);
+    box(.04, .04, .52, 0x333333, -.22, .73, 0, g);
+    box(.22, .06, .4, 0x6b3f1f, -.08, .4, 0, g);
+    person(g, -.05, .6, 0xc9a35a, "safari");
+    const lid = new THREE.Group(); lid.name = "trunkLid"; lid.position.set(-.44, .36, 0); g.add(lid); const sp = cyl(.12, .12, .06, 0x18191c, 12, lid); sp.rotation.z = Math.PI / 2; sp.position.set(-.04, 0, 0);
+    box(.02, .08, .1, 0xfff6b0, .47, .32, -.16, g, { emissive: 0x665d20 }); box(.02, .08, .1, 0xfff6b0, .47, .32, .16, g, { emissive: 0x665d20 });
+    wheelSet(g, [-.28, .28], [-.29, .29], .13, .1);
+    chargeFlash(g, .5, .32, [-.16, .16]);
+    return g;
+  }
+  function makeCamel(parent, x, sc, rider, cargo) {
+    const c = new THREE.Group(); c.position.set(x, 0, 0); c.scale.setScalar(sc); parent.add(c);
+    const FUR = 0xc9985a, DK = 0x8a5a2b;
+    ell(.38, .2, .17, FUR, 0, .62, 0, c); ell(.11, .14, .11, FUR, -.05, .84, 0, c);
+    const neck = box(.1, .42, .1, FUR, .36, .85, 0, c); neck.rotation.z = -.35;
+    ell(.14, .09, .09, FUR, .5, 1.06, 0, c); ell(.06, .05, .06, 0x8a5a2b, .62, 1.03, 0, c);
+    for (const z of [-.05, .05]) { box(.03, .06, .02, 0x111111, .55, 1.1, z * 1.1, c); }
+    for (const z of [-.04, .04]) box(.04, .09, .03, DK, .42, 1.17, z * 2, c);
+    const tail = box(.05, .25, .04, DK, -.42, .55, 0, c); tail.rotation.z = .2;
+    c.userData.legs = [];
+    for (const [lx, lz, ph] of [[.24, -.1, 0], [.24, .1, Math.PI], [-.24, -.1, Math.PI], [-.24, .1, 0]]) {
+      const lg = new THREE.Group(); lg.position.set(lx, .48, lz); c.add(lg); box(.07, .48, .07, FUR, 0, -.24, 0, lg); box(.09, .05, .09, DK, 0, -.5, 0, lg);
+      (parent.userData.gallop = parent.userData.gallop || []).push({ lg, ph: ph + x * 2, f: 8, amp: .45 });
+    }
+    if (rider) { box(.4, .05, .3, 0xd62839, -.05, .98, 0, c); person(c, -.05, 1.12, 0xf4efe6, "turban"); }
+    if (cargo) { ell(.2, .15, .2, 0xb8782f, -.05, 1.0, 0, c); box(.18, .18, .3, 0x2d7dd2, -.05, 1.0, 0, c); }
+    return c;
+  }
+  function makeCamelRider() { const g = new THREE.Group(); makeCamel(g, 0, .85, true, false); const sm = box(.01, .01, .01, 0xffffff, 0, 0, 0, g); sm.visible = false; g.userData.smoke = sm; return g; }
+  function makeCaravan() {                                                              // two camels roped together (2 cells)
+    const g = new THREE.Group(); makeCamel(g, .5, .85, true, false); makeCamel(g, -.5, .85, false, true);
+    box(.35, .02, .02, 0x6b4a1f, 0, .72, 0, g); return g;
+  }
+  function makeBuggy() {                                                                // dune buggy (built facing +x)
+    const g = new THREE.Group(), col = [0xe63946, 0xf77f00, 0x2a9d8f, 0xffd23f][Math.floor(Math.random() * 4)];
+    box(.6, .12, .34, col, 0, .22, 0, g); box(.2, .1, .3, col, .28, .26, 0, g);
+    for (const z of [-.17, .17]) { box(.04, .3, .04, 0x333333, -.1, .42, z, g); box(.04, .04, .04, 0x333333, .1, .3, z, g); }
+    box(.04, .04, .38, 0x333333, -.1, .58, 0, g);
+    box(.18, .06, .26, 0x222222, -.12, .32, 0, g);
+    person(g, -.12, .5, 0x2b2d42, "helmet");
+    wheelSet(g, [.26], [-.2, .2], .1, .08); wheelSet(g, [-.24], [-.22, .22], .15, .14, 0xd9d9d9);
+    box(.03, .07, .1, 0xfff6b0, .42, .28, 0, g, { emissive: 0x665d20 });
+    chargeFlash(g, .45, .28, [-.1, .1]);
+    return g;
+  }
+  function makeSteamTrain(len) {                                                        // old steam train (built facing +x)
+    const g = new THREE.Group(), half = len / 2, loco = new THREE.Group(); loco.position.x = half - 1.1; g.add(loco);
+    const boiler = cyl(.34, .34, 1.4, 0x222428, 14, loco); boiler.rotation.z = Math.PI / 2; boiler.position.set(.3, .68, 0);
+    cyl(.1, .13, .4, 0x1a1a1d, 10, loco).position.set(.75, 1.2, 0); cyl(.2, .1, .08, 0x1a1a1d, 10, loco).position.set(.75, 1.42, 0);
+    ell(.16, .16, .16, 0xe8c040, .25, 1.07, 0, loco);
+    box(.7, .7, .8, 0xb01e1e, -.55, .85, 0, loco); box(.76, .06, .86, 0x333333, -.55, 1.22, 0, loco);
+    for (const dz of [-.41, .41]) box(.34, .24, .02, 0x9fd7f0, -.55, .95, dz, loco);
+    const cow = box(.1, .3, .8, 0x777777, 1.05, .22, 0, loco); cow.rotation.z = .5;
+    box(.04, .12, .16, 0xfff6b0, 1.02, .6, 0, loco, { emissive: 0x888040 });
+    const cars = Math.max(1, Math.floor((len - 2.3) / 2.25));
+    for (let c = 0; c < cars; c++) {
+      const cx = half - 2.3 - c * 2.25 - 1.05, col = c % 2 ? 0xc9a35a : 0x8a5a2b;
+      box(2.05, .7, .8, col, cx, .66, 0, g); box(2.05, .08, .84, 0x3a2a1a, cx, 1.04, 0, g);
+      for (let w = 0; w < 4; w++) for (const dz of [-.41, .41]) box(.32, .22, .02, 0xcfe8ff, cx - .75 + w * .5, .78, dz, g);
+      box(.2, .3, .6, 0x333333, cx + 1.12, .6, 0, g);
+    }
+    for (let x = -half + .4; x < half - .2; x += .75) for (const dz of [-.3, .3]) { const w = cyl(.14, .14, .08, 0x222222, 10, g); w.rotation.x = Math.PI / 2; w.position.set(x, .18, dz); }
+    return g;
+  }
+  function makeTukTuk(color) {                                                          // three-wheeler with a canopy (built facing +x)
+    const g = new THREE.Group();
+    box(.7, .2, .46, color, -.02, .26, 0, g); box(.22, .16, .3, color, .38, .3, 0, g);
+    box(.5, .04, .5, 0x2e8b2a, -.1, .8, 0, g); for (const z of [-.2, .2]) for (const x of [-.32, .14]) box(.03, .34, .03, 0x333333, x, .6, z, g);
+    box(.3, .06, .4, 0x6b3f1f, -.2, .4, 0, g);
+    person(g, -.1, .55, 0x2a9d8f, null);
+    const w = cyl(.11, .11, .06, 0x18191c, 12, g); w.rotation.x = Math.PI / 2; w.position.set(.4, .11, 0);
+    wheelSet(g, [-.28], [-.26, .26], .12, .08);
+    box(.02, .07, .08, 0xfff6b0, .52, .32, 0, g, { emissive: 0x665d20 });
+    const lid = new THREE.Group(); lid.name = "trunkLid"; lid.position.set(-.42, .36, 0); g.add(lid); box(.06, .2, .4, 0xd9a300, 0, 0, 0, lid);
+    chargeFlash(g, .55, .32, [-.0]);
+    return g;
+  }
+  function makeElephant() {                                                             // elephant with a rider (2 cells)
+    const g = new THREE.Group(), GR = 0x8e949c, GD = 0x70767e;
+    ell(.62, .4, .36, GR, -.1, .66, 0, g); ell(.28, .26, .27, GR, .62, .78, 0, g);
+    for (const z of [-1, 1]) ell(.04, .3, .26, GD, .5, .8, z * .3, g);
+    box(.13, .35, .13, GR, .9, .64, 0, g); box(.12, .2, .12, GR, .98, .38, 0, g).rotation.z = -.4; box(.11, .08, .11, GD, 1.0, .26, 0, g);
+    for (const z of [-.1, .1]) cone(.04, .3, 0xfff6dc, .88, .56, z * 2.2, g).rotation.z = -1.1;
+    ell(.04, .05, .04, 0x111111, .86, .86, -.15, g); ell(.04, .05, .04, 0x111111, .86, .86, .15, g);
+    const tail = box(.04, .3, .04, GD, -.72, .55, 0, g); tail.rotation.z = .3;
+    for (const [lx, lz, ph] of [[.32, -.2, 0], [.32, .2, Math.PI], [-.5, -.2, Math.PI], [-.5, .2, 0]]) {
+      const lg = new THREE.Group(); lg.position.set(lx, .5, lz); g.add(lg); box(.2, .5, .2, GR, 0, -.25, 0, lg); box(.22, .06, .22, 0x3a3a3a, 0, -.52, 0, lg);
+      (g.userData.gallop = g.userData.gallop || []).push({ lg, ph, f: 6, amp: .35 });
+    }
+    box(.6, .06, .46, 0xd62839, -.1, .98, 0, g); box(.5, .03, .4, 0xffd23f, -.1, 1.02, 0, g);
+    person(g, -.1, 1.15, 0xf4efe6, "turban");
+    return g;
+  }
+  function makeGorilla() {                                                              // knuckle-walking gorilla (built facing +x)
+    const g = new THREE.Group(), FUR = 0x2f3036;
+    ell(.2, .3, .24, FUR, -.02, .46, 0, g); ell(.12, .14, .16, 0x5a5c66, .08, .46, 0, g);
+    ell(.14, .13, .13, FUR, .22, .62, 0, g); ell(.07, .06, .1, 0x8a8c96, .31, .6, 0, g);
+    ell(.03, .03, .03, 0xffffff, .32, .66, -.05, g); ell(.03, .03, .03, 0xffffff, .32, .66, .05, g);
+    g.userData.gallop = [];
+    for (const z of [-1, 1]) {
+      const arm = new THREE.Group(); arm.position.set(.12, .62, z * .26); g.add(arm); box(.1, .5, .1, FUR, 0, -.25, 0, arm); ell(.08, .07, .08, FUR, .02, -.52, 0, arm);
+      g.userData.gallop.push({ lg: arm, ph: z > 0 ? 0 : Math.PI, f: 7, amp: .5 });
+      const leg = new THREE.Group(); leg.position.set(-.14, .3, z * .14); g.add(leg); box(.1, .3, .1, FUR, 0, -.15, 0, leg);
+      g.userData.gallop.push({ lg: leg, ph: z > 0 ? Math.PI : 0, f: 7, amp: .4 });
+    }
+    const smoke = box(.01, .01, .01, 0xffffff, 0, 0, 0, g); smoke.visible = false; g.userData.smoke = smoke;
+    return g;
+  }
+  function makeJaguar() {                                                               // fast spotted cat (built facing +x)
+    const g = new THREE.Group(), FUR = 0xe8a02a;
+    ell(.34, .13, .13, FUR, 0, .3, 0, g); ell(.13, .12, .11, FUR, .36, .36, 0, g); ell(.06, .04, .06, 0xffd6a0, .48, .32, 0, g);
+    for (const z of [-.06, .06]) { cone(.04, .08, FUR, .33, .5, z * 1.6, g); ell(.02, .03, .02, 0x2a8a2a, .46, .4, z, g); }
+    for (const [x, z] of [[-.1, -.1], [.0, .08], [.12, -.06], [-.22, .06], [.2, .08], [-.05, 0]]) ell(.04, .02, .04, 0x2a1a0a, x, .43, z, g);
+    const tail = box(.4, .05, .05, FUR, -.5, .36, 0, g); tail.rotation.z = .3; ell(.04, .04, .04, 0x2a1a0a, -.7, .42, 0, g);
+    g.userData.gallop = [];
+    for (const [lx, lz, ph] of [[.26, -.08, 0], [.26, .08, Math.PI], [-.24, -.08, Math.PI], [-.24, .08, 0]]) {
+      const lg = new THREE.Group(); lg.position.set(lx, .28, lz); g.add(lg); box(.06, .3, .06, FUR, 0, -.15, 0, lg); box(.08, .04, .08, 0x2a1a0a, .01, -.31, 0, lg);
+      g.userData.gallop.push({ lg, ph, f: 18, amp: .9 });
+    }
+    chargeFlash(g, .52, .36, [-.05, .05]);
+    return g;
+  }
+  function makeSnake(len) {                                                             // giant snake crossing the path (built facing +x)
+    const g = new THREE.Group(), n = Math.floor(len / .34); g.userData.sway = [];
+    for (let i = 0; i < n; i++) {
+      const x = -len / 2 + .2 + i * (len - .6) / (n - 1), r = i > n - 3 ? .1 : i < 2 ? .11 : .17 - Math.abs(i - n / 2) * .0006;
+      const seg = ell(r * 1.15, r, r, i % 2 ? 0x3f9a3a : 0x2d7a2a, x, .17, 0, g);
+      if (i % 3 === 0) ell(r * .5, r * .3, r * .6, 0xe8c040, x, .3, 0, g);
+      g.userData.sway.push({ m: seg, i, amp: .2 });
+    }
+    const hx = len / 2 - .1;
+    const head = ell(.2, .13, .15, 0x3f9a3a, hx, .17, 0, g); g.userData.sway.push({ m: head, i: n, amp: .2 });
+    for (const z of [-.07, .07]) { ell(.04, .05, .04, 0xffe45c, hx + .08, .27, z, g); ell(.015, .04, .015, 0x111111, hx + .1, .27, z, g); }
+    box(.2, .02, .03, 0xd62839, hx + .28, .15, 0, g);
+    return g;
+  }
   function makeSnowTruck() {                                                            // snow groomer (2 cells), built facing +x
     const g = new THREE.Group(), ORANGE = 0xe8590c, DARK = 0x1c1d21;
     for (const z of [-.33, .33]) {                                                      // caterpillar tracks
@@ -989,10 +1226,10 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     for (const z of [-.24, .24]) { const a = box(.06, .06, .2, 0x264653, 0, .56, z * .9, g); a.rotation.x = z * 1.2; }
     return g;
   }
-  const vehCar = c => WINTER ? makeSnowmobile(c) : makeCar(c);
-  const vehTruck = () => WINTER ? makeSnowTruck() : makeTruck();
-  const vehTractor = () => WINTER ? makeSkier() : makeTractor();
-  const vehMoto = () => WINTER ? makeSnowboarder() : makeMoto();
+  const vehCar = c => WINTER ? makeSnowmobile(c) : DESERT ? makeJeep(c) : JUNGLE ? makeTukTuk(c) : makeCar(c);
+  const vehTruck = () => WINTER ? makeSnowTruck() : DESERT ? makeCaravan() : JUNGLE ? makeElephant() : makeTruck();
+  const vehTractor = () => WINTER ? makeSkier() : DESERT ? makeCamelRider() : JUNGLE ? makeGorilla() : makeTractor();
+  const vehMoto = () => WINTER ? makeSnowboarder() : DESERT ? makeBuggy() : JUNGLE ? makeJaguar() : makeMoto();
   const MOTO_COLORS = [0xe63946, 0x1d3557, 0xf77f00, 0x2a9d8f];
   function makeMoto() {
     // built facing +x
@@ -1037,6 +1274,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
   function makeTrain(len) {
     if (WINTER) return makeSledTeam(len);
+    if (DESERT) return makeSteamTrain(len);
+    if (JUNGLE) return makeSnake(len);
     // built facing +x: locomotive at the +x end, carriages behind it
     const g = new THREE.Group(), half = len / 2;
     const loco = new THREE.Group(); loco.position.x = half - 1.1; g.add(loco);
@@ -1351,7 +1590,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   function newGame(force) { if (!force && worldOf(level) !== 0) { goWorld(1, false); return; } clearSplats(); if (!force || !SAVE) { score = 0; level = 1; lives = 3; } nests = NEST_COLS.map(() => false); syncNests(); buildLanes(); resetDuck(); state = "play"; hideOverlay(); updateHud(); }
   function newWorld() {
     state = "cut"; const nw = $("nw");
-    $("nwLv").textContent = "Kolo " + (level + 1);
+    $("nwLv").textContent = "Kolo " + (level + 1) + " – " + WORLD_NAMES[worldOf(level + 1)];
     nw.className = ""; nw.hidden = false; void nw.offsetWidth; nw.className = "play";
     [0, 1, 2, 3].forEach(i => setTimeout(SFX.nest, i * 260));
     setTimeout(() => goWorld(level + 1, true), 3600);
@@ -1643,7 +1882,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
 
   // ---- hippo that eats animals falling into the water ----
-  const HIPPO = WINTER ? 0x7d8794 : 0x8a7fa0, HIPPO_DARK = WINTER ? 0x555e6b : 0x6f6487;     // in winter a seal
+  const HIPPO = WINTER ? 0x7d8794 : (DESERT || JUNGLE) ? 0x5c8a3a : 0x8a7fa0, HIPPO_DARK = WINTER ? 0x555e6b : (DESERT || JUNGLE) ? 0x3d6128 : 0x6f6487;     // in winter a seal
   const hippo = new THREE.Group(); hippo.visible = false; hippo.scale.setScalar(1.35); scene.add(hippo);
   const HIPPO_SNOUT = 0xa497bd;
   const upperJaw = new THREE.Group(); upperJaw.position.set(0, .14, -.12); hippo.add(upperJaw);
@@ -1670,10 +1909,12 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   box(1.15, .7, 1.1, HIPPO, 0, -.45, -.55, hippo);                       // body (mostly under water)
   box(.95, .28, .75, HIPPO, 0, -.02, .2, hippo);                          // lower jaw
   box(.8, .06, .6, 0xff8fa8, 0, .13, .22, hippo);                          // tongue
-  if (!WINTER) for (const x of [-.32, .32]) box(.1, .16, .09, 0xffffff, x, .2, .5, hippo);
+  if (SUMMER) for (const x of [-.32, .32]) box(.1, .16, .09, 0xffffff, x, .2, .5, hippo);
+  if (DESERT || JUNGLE) for (let k = 0; k < 6; k++) { box(.06, .1, .05, 0xffffff, -.35 + k * .14, .14, .58, hippo); }   // crocodile teeth
   box(1.0, .36, .86, HIPPO, 0, .19, .34, upperJaw);
   box(.84, .05, .7, 0xe0607e, 0, .0, .34, upperJaw);                       // roof of the mouth
-  if (!WINTER) for (const x of [-.32, .32]) box(.1, .14, .09, 0xffffff, x, -.07, .68, upperJaw);
+  if (SUMMER) for (const x of [-.32, .32]) box(.1, .14, .09, 0xffffff, x, -.07, .68, upperJaw);
+  if (DESERT || JUNGLE) for (let k = 0; k < 6; k++) box(.06, .1, .05, 0xffffff, -.35 + k * .14, -.06, .74, upperJaw);
   if (WINTER) for (const sx of [-1, 1]) for (const dy of [-.04, .04]) { const wk = box(.4, .012, .012, 0xffffff, sx * .38, .22 + dy * 2, .7, upperJaw); wk.rotation.y = sx * (.5 + dy * 4); }
   for (const x of [-.16, .16]) box(.1, .06, .1, 0x3a3048, x, .38, .66, upperJaw);   // nostrils
   for (const x of [-.27, .27]) {
@@ -1684,7 +1925,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     box(.1, .12, .04, 0x111111, x, .47, .13, upperJaw);                     // black pupil (front)
     box(.1, .03, .1, 0x111111, x, .585, .05, upperJaw);                     // black pupil (seen from above)
     box(.035, .035, .02, 0xffffff, x + .025, .51, .15, upperJaw);            // shine
-    if (!WINTER) box(.12, .1, .08, HIPPO_DARK, x * 1.45, .44, -.18, upperJaw);          // ears
+    if (SUMMER) box(.12, .1, .08, HIPPO_DARK, x * 1.45, .44, -.18, upperJaw);          // ears
   }
   }
   hippo.traverse(o => { if (o.isMesh) o.castShadow = false; });
@@ -1720,7 +1961,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       box(.1, .03, .1, 0x1b1b1f, x, .205, .09, head);                     // pupil on top, visible from above
       box(.08, .1, .03, 0x1b1b1f, x, .12, .16, head);                      // pupil, front
       const lid = box(.24, .23, .22, HIPPO_DARK, x, .1, .05, head); lid.visible = false; lids.push(lid);
-      if (!WINTER) box(.1, .09, .07, HIPPO_DARK, x * 1.6, .1, -.2, head);
+      if (SUMMER) box(.1, .09, .07, HIPPO_DARK, x * 1.6, .1, -.2, head);
     }
     }
     g.userData = { head, lids }; g.scale.setScalar(1.25);
@@ -2874,7 +3115,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
   // ================= UI =================
   const DUCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3.2 4.5 7 4.5c2.1 0 3.6 1.1 5 3 1.4-1.9 2.9-3 5-3 3.8 0 6 3.8 4.5 7.3C19.5 16.4 12 21 12 21z" fill="#ff6b8a"/></svg>';
-  function showOverlay(t, p, b) { $("ovTitle").textContent = t; $("ovText").textContent = p; $("startBtn").textContent = b; $("animals").hidden = state === "paused"; $("winterBtn").hidden = state === "paused"; $("overlay").hidden = false; }
+  function showOverlay(t, p, b) { $("ovTitle").textContent = t; $("ovText").textContent = p; $("startBtn").textContent = b; $("animals").hidden = state === "paused"; $("lvls").hidden = state === "paused"; $("overlay").hidden = false; }
   ANIMALS.forEach(a => {
     const btn = document.createElement("button"); btn.type = "button"; btn.dataset.a = a.id;
     const dot = document.createElement("i"); dot.style.background = a.css; btn.append(dot, a.name);
@@ -2930,7 +3171,9 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   musicIcon();
   $("musicBtn").addEventListener("click", () => { musicOn = !musicOn; try { localStorage.setItem("kachni-music", musicOn ? "1" : "0"); } catch (e) {} musicIcon(); audio(); });
   $("soundBtn").addEventListener("click", () => { muted = !muted; try { localStorage.setItem("kachni-muted", muted ? "1" : "0"); } catch (e) {} soundIcon(); if (!muted) SFX.hop(); });
-  $("winterBtn").addEventListener("click", () => { audio(); goWorld(2, false); });
+  WORLD_NAMES.forEach((nm, i) => { if (i === 0) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn alt"; b.textContent = "Level " + (i + 1) + " – " + nm;
+    b.addEventListener("click", () => { audio(); goWorld(i + 1, false); }); $("lvls").appendChild(b); });
   $("startBtn").addEventListener("click", () => {
     audio(); if (state === "paused") { state = "play"; hideOverlay(); } else newGame(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden && state === "play") togglePause(); });
@@ -2972,6 +3215,13 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     for (const sx of [-1, 1]) { const e = cone(.18, .45, 0xe8692a, sx * .45, 1.0, 0, face); e.rotation.z = -sx * .3; snowEars.push(e); }
     const nose = cone(.1, .3, 0xff8a1f, 0, .1, 1.05, face); nose.rotation.x = Math.PI / 2;
     outline(snowBall, .03); }
+  function updateAnim() {
+    for (const l of lanes) for (const it of l.items) {
+      const m = it.mesh; if (!m || it.crashed) continue; const u = m.userData;
+      if (u.gallop) for (const q of u.gallop) q.lg.rotation.z = Math.sin(clock * (q.f || 16) + q.ph) * (q.amp || .8);
+      if (u.sway) for (const q of u.sway) q.m.position.z = Math.sin(clock * 4 + q.i * .8) * q.amp;
+    }
+  }
   function updateWinter(dt) {
     if (snow) {
       const a = snow.geometry.attributes.position.array;
@@ -2981,8 +3231,6 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       }
       snow.geometry.attributes.position.needsUpdate = true;
     }
-    for (const l of lanes) if (l.kind === "train") for (const it of l.items) if (it.mesh && it.mesh.userData.gallop && it.x > -l.len && it.x < COLS + 2)
-      for (const q of it.mesh.userData.gallop) q.lg.rotation.z = Math.sin(clock * 16 + q.ph) * .8;
     steamT -= dt;
     if (steamT <= 0 && player && player.visible && (state === "play" || state === "cut")) {
       steamT = duck && duck.rest !== undefined ? rand(.9, 1.5) : rand(1.6, 2.6);
@@ -3004,7 +3252,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (state !== "paused") { update(dt); updateParticles(dt); if (WINTER) updateWinter(dt); }
+    if (state !== "paused") { update(dt); updateParticles(dt); updateAnim(); if (WINTER) updateWinter(dt); }
     render(state === "paused" ? 0 : dt);
     if (state === "play" || state === "dying") { const f = Math.max(0, timeLeft / TIME_LIMIT), bar = $("time"); bar.style.transform = `scaleX(${f})`; bar.className = f < .25 ? "low" : ""; }
     requestAnimationFrame(frame);
