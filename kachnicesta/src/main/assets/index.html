@@ -442,7 +442,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     ],
   ];
   const worldOf = lv => (lv - 1) % WORLDS.length;
-  const SEGMENTS_DEF = WORLDS[worldOf(START_LEVEL)];
+  const SEGMENTS_DEF = WORLDS[worldOf(START_LEVEL)].filter(d => !(worldOf(START_LEVEL) > 0 && d.type === "bikelane"));   // only the first world has a cycle lane
   const WINTER = worldOf(START_LEVEL) === 1;
   const WORLD = worldOf(START_LEVEL), SUMMER = WORLD === 0, DESERT = WORLD === 2, JUNGLE = WORLD === 3, CITY = WORLD === 4, BEACH = WORLD === 5, FARM = WORLD === 6, VOLCANO = WORLD === 7, SPACE = WORLD === 8;
   const WORLD_NAMES = ["Louka", "Zima", "Poušť", "Džungle", "Město v noci", "Pláž", "Farma", "Sopka", "Vesmír"];
