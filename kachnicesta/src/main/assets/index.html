@@ -1342,7 +1342,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
 
   // ================= LOGIC =================
-  function resetDuck() { if (lanes && lanes.length) clearCharges(); duck = { x: MID, row: START_ROW, fromX: MID, fromRow: START_ROW, hop: 1, face: "up" }; timeLeft = TIME_LIMIT; furthest = START_ROW; player.scale.set(1, 1, 1); player.visible = true; snowBall.visible = false; stuckPole.visible = false; reachPole.visible = reachArm.visible = false; snowMound.visible = false; }
+  function resetDuck() { if (lanes && lanes.length) clearCharges(); duck = { x: MID, row: START_ROW, fromX: MID, fromRow: START_ROW, hop: 1, face: "up" }; timeLeft = TIME_LIMIT; furthest = START_ROW; player.scale.set(1, 1, 1); player.visible = true; snowBall.visible = false; stuckPole.visible = false; reachPole.visible = reachArm.visible = false; snowMound.visible = false; iceSlab.visible = false; }
   function goWorld(lv, keep) {
     try { sessionStorage.setItem("kc-next", JSON.stringify({ level: lv, score: keep ? score : 0, lives: keep ? lives : 3 })); location.reload(); } catch (e) { level = lv; if (!keep) { score = 0; lives = 3; } nests = NEST_COLS.map(() => false); syncNests(); clearSplats(); buildLanes(); resetDuck(); state = "play"; $("nw").hidden = true; updateHud(); }
   }
@@ -1853,7 +1853,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
 
   // ---- deaths: each kind has its own animation; a bike crash throws the animal under the next vehicle ----
-  const DIE_TIME = { soot: 2.6, rearTruck: 3.2, tractorFling: 3.2, car: 1.6, truck: 1.5, water: 5.2, drown: 1.8, snowball: 3.1, snowDive: 2.8, skiBury: 3.6, time: 1.1, reeds: 1.1, tractor: 2.8, moto: 6 };
+  const DIE_TIME = { soot: 2.6, rearTruck: 3.2, tractorFling: 3.2, car: 1.6, truck: 1.5, water: 5.2, drown: 1.8, snowball: 3.1, snowDive: 2.8, skiBury: 3.6, groomFlat: 3.4, time: 1.1, reeds: 1.1, tractor: 2.8, moto: 6 };
   let dieCarry = null;
   // dizzy stars for the tractor landing
   const dizzy = new THREE.Group(); dizzy.visible = false; scene.add(dizzy);
@@ -1957,7 +1957,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     SFX.bonk(); shake = .25; dieT = 0; dieFrom.set(duck.x + .5, .3, cz(duck.row));
     burst(duck.x + .5, cz(duck.row), .3, "splash"); if (it.kind !== "car") burst(duck.x + .5, cz(duck.row), .4, "feather", furOf());
     if (it.kind === "car") { dieKind = "snowball"; dieCarry = { lane, it, popped: false }; snowEars.forEach(e => e.material.color.setHex(furOf())); setTimeout(() => SFX.boing(), 350); }
-    else if (it.kind === "truck") { dieKind = "ride"; dieCarry = { lane, it, off: .85, py: .62, sc: .6 }; setTimeout(() => SFX.hop(), 300); }
+    else if (it.kind === "truck") { dieKind = "groomFlat"; dieCarry = { lane, it, px: dieFrom.x, pz: dieFrom.z, flat: false, iced: false }; }
     else if (it.kind === "moto") { dieKind = "ride"; dieCarry = { lane, it, off: .28, py: .2, sc: .8 }; setTimeout(() => SFX.hop(), 300); }
     else { dieKind = "skiBury"; dieCarry = { lane, it, sprayed: false }; setTimeout(() => SFX.boing(), 200); }
     if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {}
@@ -2429,6 +2429,23 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
           snowBall.position.set(bx, r, z); snowBall.scale.setScalar(r); snowBall.userData.spin.rotation.z = -dir * (t * 2 + tr / r) * .9;
           if (Math.random() < .3 && grow < 1) burst(bx, z, r, "splash");
           if (off && !dieCarry.popped) { dieCarry.popped = true; burst(Math.max(0, Math.min(COLS, bx)), z, .4, "splash"); SFX.splash(); }
+        } else if (dieKind === "groomFlat" && dieCarry) {
+          // run over by the groomer: pressed flat, a little blood; then the rear tiller smooths the snow into ice over it
+          const { lane: tl, it: gr } = dieCarry, dir = tl.dir, t = dieT, cx = gr.x + gr.len / 2;
+          const px = dieCarry.px, pz = dieCarry.pz, sq = Math.min(1, t / .3);
+          ox = px; oz = pz; py = 0; player.rotation.set(0, faceAngle, 0);
+          player.scale.set(1 + sq * .55, 1 - sq * .93, 1 + sq * .45);
+          if (sq >= 1 && !dieCarry.flat) {
+            dieCarry.flat = true; SFX.splat(); shake = .25; addSplat(px, pz);
+            burst(px, pz, .1, "feather", 0xc8102e);
+            if (navigator.vibrate) try { navigator.vibrate([50, 30, 100]); } catch (e) {}
+          }
+          const passed = (cx - px) * dir >= 1.05;                       // the tiller at the very end has gone over it
+          if (passed) {
+            if (!dieCarry.iced) { dieCarry.iced = true; dieCarry.t0 = t; burst(px, pz, .1, "splash"); SFX.tweet && 0; }
+            const g = Math.min(1, (t - dieCarry.t0) / .35);
+            iceSlab.visible = true; iceSlab.position.set(px, .05, pz); iceSlab.material.opacity = .6 * g; iceSlab.scale.set(.2 + .8 * g, 1, 1);
+          }
         } else if (dieKind === "skiBury" && dieCarry) {
           // knocked away, then the skier brakes hard sideways and a wave of snow buries the animal in a heap
           const { lane: tl, it: ski } = dieCarry, dir = tl.dir, t = dieT, sz = cz(tl.row);
@@ -2942,6 +2959,9 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     for (const sx of [-1, 1]) { const e = cone(.1, .34, 0xe8692a, sx * .16, .42, -.05, snowMound); e.rotation.z = -sx * .3; moundEars.push(e); }
     ell(.1, .1, .1, 0xd62839, 0, .5, .08, snowMound); ell(.05, .05, .05, 0xffffff, 0, .62, .08, snowMound);
     outline(snowMound, .025, .05); }
+  // the smooth sheet of ice the groomer leaves over the flattened animal
+  const iceSlab = new THREE.Mesh(new THREE.BoxGeometry(1.05, .05, .96), new THREE.MeshPhongMaterial({ color: 0xcfeeff, transparent: true, opacity: .6, shininess: 140, specular: 0xffffff, depthWrite: false }));
+  iceSlab.visible = false; scene.add(iceSlab);
   const reachPole = box(1, 1, 1, 0x2b2d33, 0, 0, 0, scene), reachArm = box(1, 1, 1, 0xd62839, 0, 0, 0, scene); reachPole.visible = reachArm.visible = false;
   reachPole.castShadow = reachArm.castShadow = false;
   { const spin = new THREE.Group(); snowBall.add(spin); snowBall.userData.spin = spin; const face = new THREE.Group(); spin.add(face); snowBall.userData.face = face;
