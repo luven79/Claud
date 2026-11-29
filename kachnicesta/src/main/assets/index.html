@@ -1346,7 +1346,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   // ================= LOGIC =================
   function resetDuck() { if (lanes && lanes.length) clearCharges(); duck = { x: MID, row: START_ROW, fromX: MID, fromRow: START_ROW, hop: 1, face: "up" }; timeLeft = TIME_LIMIT; furthest = START_ROW; player.scale.set(1, 1, 1); player.visible = true; snowBall.visible = false; stuckPole.visible = false; reachPole.visible = reachArm.visible = false; snowMound.visible = false; iceSlab.visible = false; }
   function goWorld(lv, keep) {
-    try { sessionStorage.setItem("kc-next", JSON.stringify({ level: lv, score: keep ? score : 0, lives: keep ? lives : 3 })); location.reload(); } catch (e) { level = lv; if (!keep) { score = 0; lives = 3; } nests = NEST_COLS.map(() => false); syncNests(); clearSplats(); buildLanes(); resetDuck(); state = "play"; $("nw").hidden = true; updateHud(); }
+    try { sessionStorage.setItem("kc-next", JSON.stringify({ level: lv, score: keep ? score : 0, lives: keep ? Math.min(3, lives + 1) : 3, bonus: keep && lives < 3 })); location.reload(); } catch (e) { level = lv; if (!keep) { score = 0; lives = 3; } else lives = Math.min(3, lives + 1); nests = NEST_COLS.map(() => false); syncNests(); clearSplats(); buildLanes(); resetDuck(); state = "play"; $("nw").hidden = true; updateHud(); }
   }
   function newGame(force) { if (!force && worldOf(level) !== 0) { goWorld(1, false); return; } clearSplats(); if (!force || !SAVE) { score = 0; level = 1; lives = 3; } nests = NEST_COLS.map(() => false); syncNests(); buildLanes(); resetDuck(); state = "play"; hideOverlay(); updateHud(); }
   function newWorld() {
@@ -3000,7 +3000,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   // ================= LOOP =================
   spawnLurkers();
   nests = NEST_COLS.map((_, i) => i === 1); setAnimal(animalId); syncNests(); buildLanes(); resetDuck(); updateHud(); layout();
-  if (SAVE) { score = SAVE.score; lives = SAVE.lives; if (score > best) best = score; newGame(true); updateHud(); const nw = $("nw"); nw.className = "reveal"; setTimeout(() => { nw.hidden = true; nw.className = ""; }, 1500); }
+  if (SAVE) { score = SAVE.score; lives = SAVE.lives; if (score > best) best = score; newGame(true); updateHud(); if (SAVE.bonus) setTimeout(() => { SFX.nest(); popup("+1 život!", COLS / 2, 1.5, START_ROW - 1); }, 1200); const nw = $("nw"); nw.className = "reveal"; setTimeout(() => { nw.hidden = true; nw.className = ""; }, 1500); }
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
