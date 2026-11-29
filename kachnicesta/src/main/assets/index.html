@@ -1834,7 +1834,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
 
   // ---- deaths: each kind has its own animation; a bike crash throws the animal under the next vehicle ----
-  const DIE_TIME = { soot: 2.6, rearTruck: 3.2, tractorFling: 3.2, car: 1.6, truck: 1.5, water: 5.2, drown: 1.8, snowball: 2.3, snowDive: 2.8, time: 1.1, reeds: 1.1, tractor: 2.8, moto: 6 };
+  const DIE_TIME = { soot: 2.6, rearTruck: 3.2, tractorFling: 3.2, car: 1.6, truck: 1.5, water: 5.2, drown: 1.8, snowball: 3.2, snowDive: 2.8, time: 1.1, reeds: 1.1, tractor: 2.8, moto: 6 };
   let dieCarry = null;
   // dizzy stars for the tractor landing
   const dizzy = new THREE.Group(); dizzy.visible = false; scene.add(dizzy);
@@ -2394,12 +2394,27 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
           player.rotation.set(0, ml.dir > 0 ? -Math.PI / 2 : Math.PI / 2, q < 1 ? 0 : Math.sin(clock * 10) * .12);
           player.scale.setScalar(sc);
         } else if (dieKind === "snowball" && dieCarry) {
-          // rolled into a snowball that trundles off along the road and bursts
-          const { lane: tl } = dieCarry, dir = tl.dir, t = dieT, grow = Math.min(1, t / .35), roll = Math.max(0, t - .35);
-          const bx = Math.max(-1, Math.min(COLS + 1, dieFrom.x + dir * roll * 2.6)), bz = dieFrom.z, r = .2 + .38 * grow;
-          player.visible = false; snowBall.visible = t < 2.1;
-          snowBall.position.set(bx, r, bz); snowBall.scale.setScalar(r); snowBall.userData.spin.rotation.z = -dir * roll * 6; snowBall.userData.spin.rotation.x = Math.sin(roll * 5) * .2;
-          if (t >= 2.1 && !dieCarry.popped) { dieCarry.popped = true; burst(bx, bz, .4, "splash"); burst(bx, bz, .4, "star"); SFX.splash(); }
+          // thrown clear of the snowmobile, then snow starts sticking to it: it rolls away as a growing snowball
+          const { lane: tl } = dieCarry, dir = tl.dir, t = dieT;
+          if (!dieCarry.f) dieCarry.f = { x0: Math.max(.6, Math.min(COLS - .6, dieFrom.x + dir * rand(1, 1.3))), z0: dieFrom.z + rand(-.05, .05) };
+          const f = dieCarry.f;
+          if (t < .5) {
+            const q = t / .5;
+            ox = dieFrom.x + (f.x0 - dieFrom.x) * q; oz = dieFrom.z + (f.z0 - dieFrom.z) * q;
+            py = .3 + Math.sin(q * Math.PI) * 1.1; player.rotation.set(q * 6, faceAngle, q * 4);
+            snowBall.visible = false;
+          } else {
+            const r0 = t - .5, grow = Math.min(1, r0 / 1.3);
+            const d = r0 < 1.6 ? .8 * r0 * r0 : .8 * 2.56 + 2.6 * (r0 - 1.6), r = .12 + .5 * grow;
+            const bx = Math.max(-1, Math.min(COLS + 1, f.x0 + dir * d));
+            ox = bx; oz = f.z0; py = r * .35;
+            player.rotation.set(0, faceAngle, -dir * d / r * .9); player.scale.setScalar(1 - grow * .6);
+            player.visible = grow < .75; snowBall.userData.face.visible = grow >= .75;
+            snowBall.visible = t < 3.0;
+            snowBall.position.set(bx, r, f.z0); snowBall.scale.setScalar(r); snowBall.userData.spin.rotation.z = -dir * d / r * .9;
+            if (Math.random() < .35 && grow < 1) burst(bx, f.z0, r, "splash");
+            if (t >= 3.0 && !dieCarry.popped) { dieCarry.popped = true; burst(bx, f.z0, .4, "splash"); burst(bx, f.z0, .4, "star"); SFX.splash(); }
+          }
         } else if (dieKind === "snowDive" && dieCarry) {
           // flung up by the ski poles, lands head first in the snow with the feet kicking in the air
           const { lane: tl } = dieCarry, dir = tl.dir, t = dieT;
@@ -2878,11 +2893,11 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   // the snowball the animal gets rolled into (face and ears spin with it)
   const snowBall = new THREE.Group(); snowBall.visible = false; scene.add(snowBall);
   const snowEars = [];
-  { const spin = new THREE.Group(); snowBall.add(spin); snowBall.userData.spin = spin;
+  { const spin = new THREE.Group(); snowBall.add(spin); snowBall.userData.spin = spin; const face = new THREE.Group(); spin.add(face); snowBall.userData.face = face;
     const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), M(0xffffff)); ball.castShadow = true; spin.add(ball);
-    for (const sx of [-1, 1]) { ell(.12, .12, .12, 0xffffff, sx * .6, .5, .05, spin); ell(.1, .1, .1, 0x111111, sx * .3, .35, .92, spin).scale.z = .4; }
-    for (const sx of [-1, 1]) { const e = cone(.18, .45, 0xe8692a, sx * .45, 1.0, 0, spin); e.rotation.z = -sx * .3; snowEars.push(e); }
-    const nose = cone(.1, .3, 0xff8a1f, 0, .1, 1.05, spin); nose.rotation.x = Math.PI / 2;
+    for (const sx of [-1, 1]) { ell(.12, .12, .12, 0xffffff, sx * .6, .5, .05, face); ell(.1, .1, .1, 0x111111, sx * .3, .35, .92, face).scale.z = .4; }
+    for (const sx of [-1, 1]) { const e = cone(.18, .45, 0xe8692a, sx * .45, 1.0, 0, face); e.rotation.z = -sx * .3; snowEars.push(e); }
+    const nose = cone(.1, .3, 0xff8a1f, 0, .1, 1.05, face); nose.rotation.x = Math.PI / 2;
     outline(snowBall, .03); }
   function updateWinter(dt) {
     if (snow) {
