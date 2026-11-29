@@ -75,6 +75,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .help { color: var(--muted); font-size: .85rem; text-align: center; line-height: 1.4; }
 .err { color: var(--danger); text-align: center; }
 .sound { background: var(--panel); border: 1px solid var(--edge); color: var(--ink); border-radius: 99px; width: 36px; height: 32px; font-size: 1rem; cursor: pointer; }
+.btn.alt { background: #9fd7f0; color: #123; font-size: .95rem; padding: 8px 16px; }
 .animals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 320px; }
 .animals button { display: flex; align-items: center; gap: 6px; padding: 8px 8px; border-radius: 12px; border: 2px solid var(--edge); background: var(--panel); color: var(--ink); font-family: var(--display); font-size: .9rem; cursor: pointer; min-width: 0; }
 .animals button i { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: inset -2px -2px 0 rgba(0,0,0,.2); }
@@ -129,6 +130,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       <p id="ovText">Vyber si zvířátko a doveď ho přes silnice s cyklopruhem, koleje, chodník a potoky do hnízd. Pozor na lekníny, které se třesou.</p>
       <div class="animals" id="animals" role="group" aria-label="Vyber zvířátko"></div>
       <button class="btn" id="startBtn" type="button">Hrát</button>
+      <button class="btn alt" id="winterBtn" type="button">❄ Rovnou level 2 – zima</button>
     </div>
   </div>
 
@@ -2845,7 +2847,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
   // ================= UI =================
   const DUCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3.2 4.5 7 4.5c2.1 0 3.6 1.1 5 3 1.4-1.9 2.9-3 5-3 3.8 0 6 3.8 4.5 7.3C19.5 16.4 12 21 12 21z" fill="#ff6b8a"/></svg>';
-  function showOverlay(t, p, b) { $("ovTitle").textContent = t; $("ovText").textContent = p; $("startBtn").textContent = b; $("animals").hidden = state === "paused"; $("overlay").hidden = false; }
+  function showOverlay(t, p, b) { $("ovTitle").textContent = t; $("ovText").textContent = p; $("startBtn").textContent = b; $("animals").hidden = state === "paused"; $("winterBtn").hidden = state === "paused"; $("overlay").hidden = false; }
   ANIMALS.forEach(a => {
     const btn = document.createElement("button"); btn.type = "button"; btn.dataset.a = a.id;
     const dot = document.createElement("i"); dot.style.background = a.css; btn.append(dot, a.name);
@@ -2901,6 +2903,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   musicIcon();
   $("musicBtn").addEventListener("click", () => { musicOn = !musicOn; try { localStorage.setItem("kachni-music", musicOn ? "1" : "0"); } catch (e) {} musicIcon(); audio(); });
   $("soundBtn").addEventListener("click", () => { muted = !muted; try { localStorage.setItem("kachni-muted", muted ? "1" : "0"); } catch (e) {} soundIcon(); if (!muted) SFX.hop(); });
+  $("winterBtn").addEventListener("click", () => { audio(); goWorld(2, false); });
   $("startBtn").addEventListener("click", () => {
     audio(); if (state === "paused") { state = "play"; hideOverlay(); } else newGame(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden && state === "play") togglePause(); });
