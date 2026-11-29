@@ -1625,17 +1625,36 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   const HIPPO = WINTER ? 0x7d8794 : 0x8a7fa0, HIPPO_DARK = WINTER ? 0x555e6b : 0x6f6487;     // in winter a seal
   const hippo = new THREE.Group(); hippo.visible = false; hippo.scale.setScalar(1.35); scene.add(hippo);
   const HIPPO_SNOUT = 0xa497bd;
+  const upperJaw = new THREE.Group(); upperJaw.position.set(0, .14, -.12); hippo.add(upperJaw);
+  const hippoLids = [];
+  if (WINTER) {
+    // ---- winter: a seal with a round head, big black eyes and whiskers ----
+    const SEAL_L = 0xe3e8ee;
+    ell(.58, .4, .85, HIPPO, 0, -.45, -.55, hippo);                          // body
+    ell(.44, .16, .38, HIPPO, 0, -.02, .28, hippo);                          // lower jaw
+    box(.5, .05, .4, 0xff8fa8, 0, .13, .3, hippo);                           // tongue
+    ell(.55, .27, .52, HIPPO, 0, .2, .3, upperJaw);                          // round head
+    ell(.3, .15, .22, SEAL_L, 0, .1, .62, upperJaw);                         // pale muzzle
+    box(.46, .04, .38, 0xe0607e, 0, .0, .38, upperJaw);                      // roof of the mouth
+    ell(.1, .07, .07, 0x111111, 0, .21, .82, upperJaw);                      // nose
+    for (const sx of [-1, 1]) for (const dy of [-.04, .04]) { const wk = box(.36, .012, .012, 0xffffff, sx * .28, .12 + dy * 2, .72, upperJaw); wk.rotation.y = sx * (.5 + dy * 4); }
+    for (const [x, z] of [[-.2, .1], [.15, .0], [0, -.05], [.28, .2], [-.3, .25]]) ell(.06, .02, .05, HIPPO_DARK, x, .45, z, upperJaw);   // spots
+    for (const x of [-.26, .26]) {
+      const lid = ell(.15, .16, .1, HIPPO_DARK, x, .33, .5, upperJaw); lid.visible = false; hippoLids.push(lid);     // eyes shut while chewing
+      const sm = box(.14, .025, .02, 0x111111, x, .31, .6, upperJaw); sm.visible = false; hippoLids.push(sm);
+      ell(.12, .14, .08, 0x0d0d10, x, .33, .52, upperJaw);                   // big black eye
+      ell(.035, .04, .02, 0xffffff, x + .03, .38, .59, upperJaw);            // shine
+    }
+  } else {
   box(1.15, .7, 1.1, HIPPO, 0, -.45, -.55, hippo);                       // body (mostly under water)
   box(.95, .28, .75, HIPPO, 0, -.02, .2, hippo);                          // lower jaw
   box(.8, .06, .6, 0xff8fa8, 0, .13, .22, hippo);                          // tongue
   if (!WINTER) for (const x of [-.32, .32]) box(.1, .16, .09, 0xffffff, x, .2, .5, hippo);
-  const upperJaw = new THREE.Group(); upperJaw.position.set(0, .14, -.12); hippo.add(upperJaw);
   box(1.0, .36, .86, HIPPO, 0, .19, .34, upperJaw);
   box(.84, .05, .7, 0xe0607e, 0, .0, .34, upperJaw);                       // roof of the mouth
   if (!WINTER) for (const x of [-.32, .32]) box(.1, .14, .09, 0xffffff, x, -.07, .68, upperJaw);
   if (WINTER) for (const sx of [-1, 1]) for (const dy of [-.04, .04]) { const wk = box(.4, .012, .012, 0xffffff, sx * .38, .22 + dy * 2, .7, upperJaw); wk.rotation.y = sx * (.5 + dy * 4); }
   for (const x of [-.16, .16]) box(.1, .06, .1, 0x3a3048, x, .38, .66, upperJaw);   // nostrils
-  const hippoLids = [];
   for (const x of [-.27, .27]) {
     const lid = box(.23, .23, .21, HIPPO_DARK, x, .46, .02, upperJaw); lid.visible = false; hippoLids.push(lid);      // closed, happy eye
     for (const [dx, dy] of [[-.06, -.02], [0, .01], [.06, -.02]]) { const c = box(.06, .03, .03, 0x2a2238, x + dx, .5 + dy, .13, upperJaw); c.visible = false; hippoLids.push(c); }
@@ -1645,6 +1664,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     box(.1, .03, .1, 0x111111, x, .585, .05, upperJaw);                     // black pupil (seen from above)
     box(.035, .035, .02, 0xffffff, x + .025, .51, .15, upperJaw);            // shine
     if (!WINTER) box(.12, .1, .08, HIPPO_DARK, x * 1.45, .44, -.18, upperJaw);          // ears
+  }
   }
   hippo.traverse(o => { if (o.isMesh) o.castShadow = false; });
   outline(hippo, .03);
@@ -1657,11 +1677,23 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   const lurkers = [];
   function makeLurker() {
     const g = new THREE.Group(), head = new THREE.Group(); g.add(head);
+    if (WINTER) {
+      ell(.42, .18, .38, HIPPO, 0, -.04, .05, head);
+      ell(.22, .1, .15, 0xe3e8ee, 0, -.04, .38, head);
+      ell(.06, .045, .045, 0x111111, 0, .01, .5, head);
+      for (const sx of [-1, 1]) { const wk = box(.28, .012, .012, 0xffffff, sx * .24, -.04, .44, head); wk.rotation.y = sx * .5; }
+    }
+    const lids = [];
+    for (const x of WINTER ? [-.17, .17] : []) {
+      ell(.095, .11, .065, 0x0d0d10, x, .09, .3, head);
+      ell(.03, .035, .02, 0xffffff, x + .025, .13, .35, head);
+      const lid = ell(.11, .12, .08, HIPPO_DARK, x, .09, .3, head); lid.visible = false; lids.push(lid);
+    }
+    if (!WINTER) {
     box(.72, .2, .62, HIPPO, 0, -.06, 0, head);
     box(.5, .14, .26, HIPPO, 0, -.04, .34, head);
     for (const x of [-.12, .12]) box(.08, .05, .08, 0x3a3048, x, .04, .42, head);
     if (WINTER) for (const sx of [-1, 1]) { const wk = box(.3, .012, .012, 0xffffff, sx * .3, .0, .46, head); wk.rotation.y = sx * .5; }
-    const lids = [];
     for (const x of [-.2, .2]) {
       box(.22, .2, .2, 0xffffff, x, .1, .05, head);
       box(.1, .03, .1, 0x1b1b1f, x, .205, .09, head);                     // pupil on top, visible from above
@@ -1669,12 +1701,13 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       const lid = box(.24, .23, .22, HIPPO_DARK, x, .1, .05, head); lid.visible = false; lids.push(lid);
       if (!WINTER) box(.1, .09, .07, HIPPO_DARK, x * 1.6, .1, -.2, head);
     }
+    }
     g.userData = { head, lids }; g.scale.setScalar(1.25);
     g.traverse(o => { if (o.isMesh) o.castShadow = false; });
     outline(g, .03);
     scene.add(g); return g;
   }
-  const HIPPOS = false;                                                  // no predators in the water: falling in just means a splash
+  const HIPPOS = true;                                                   // false = no predator, falling in just means a splash
   function spawnLurkers() {
     if (!HIPPOS) return;
     for (const sgm of SEGMENTS) if (sgm.type === "river") for (let i = 0; i < (WIDE ? 3 : 2); i++) {
