@@ -2079,6 +2079,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     return rubber[nm];
   }
   function afterDeath() {
+    if (dieKind === "skiStab" && dieCarry && dieCarry.sp0 !== undefined) dieCarry.it.speed = dieCarry.sp0;     // the skier glides on again
     sootify(false);
     for (const k in rubber) rubber[k].visible = false;
     if (player) for (const nm of ["legL", "legR", "armL", "armR"]) { const lb = player.getObjectByName(nm); if (lb) lb.visible = true; }
@@ -2419,20 +2420,20 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
           ox = dieFrom.x + (f.x0 - dieFrom.x) * q; oz = dieFrom.z + (f.z0 - dieFrom.z) * q;
           if (q < 1) { py = .3 + Math.sin(q * Math.PI) * 1.5; player.rotation.set(q * 5, faceAngle, q * 3); }
           else { py = .1; player.rotation.set(0, faceAngle, Math.PI / 2); }
-          if (q >= 1 && dieCarry.ts === undefined && (Math.abs(f.x0 - cx) <= 1.35 || t > 1.6)) dieCarry.ts = t;
-          const ts = dieCarry.ts, rq = ts === undefined ? 0 : Math.min(1, (t - ts) / .25);
+          if (q >= 1 && dieCarry.ts === undefined && (Math.abs(f.x0 - cx) <= 1.35 || t > 1.6)) { dieCarry.ts = t; dieCarry.sp0 = ski.speed; ski.speed = 0; }   // the skier stops and reaches out
+          const ts = dieCarry.ts, rq = ts === undefined ? 0 : Math.min(1, (t - ts) / .4);
           const reaching = ts !== undefined && rq < 1;
           reachPole.visible = reachArm.visible = reaching;
           if (reaching) {
             const hand = new THREE.Vector3(cx, .55, sz + .12), tip = new THREE.Vector3(f.x0, .05, f.z0);
             const e = hand.clone().lerp(tip, rq), len = hand.distanceTo(e) + .001, dv = e.clone().sub(hand);
-            reachPole.position.copy(hand).addScaledVector(dv, .5); reachPole.lookAt(e); reachPole.scale.set(.04, .04, len);
-            const al = Math.min(len, .45); reachArm.position.copy(hand).addScaledVector(dv.clone().normalize(), al / 2); reachArm.lookAt(e); reachArm.scale.set(.09, .09, al);
+            reachPole.position.copy(hand).addScaledVector(dv, .5); reachPole.lookAt(e); reachPole.scale.set(.07, .07, len);
+            const al = Math.min(len, .45); reachArm.position.copy(hand).addScaledVector(dv.clone().normalize(), al / 2); reachArm.lookAt(e); reachArm.scale.set(.13, .13, al);
           }
-          if (ts !== undefined && t >= ts + .25) {
-            const sq = Math.min(1, (t - ts - .25) / .15);
+          if (ts !== undefined && t >= ts + .4) {
+            const sq = Math.min(1, (t - ts - .4) / .15);
             player.scale.set(1, 1 - sq * .35, 1 + sq * .1);
-            player.rotation.z = Math.PI / 2 + Math.sin(clock * 40) * .08 * Math.max(0, 1 - (t - ts - .25) / .6);
+            player.rotation.z = Math.PI / 2 + Math.sin(clock * 40) * .08 * Math.max(0, 1 - (t - ts - .4) / .6);
             stuckPole.visible = true; stuckPole.position.set(f.x0 + .02, (1 - Math.min(1, sq * 3)) * .3 - .02, f.z0); stuckPole.rotation.set(0, 0, .12);
             if (!dieCarry.stabbed) {
               dieCarry.stabbed = true; SFX.splat(); shake = .25; addSplat(f.x0, f.z0);
