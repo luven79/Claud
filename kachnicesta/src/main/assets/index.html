@@ -423,6 +423,12 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     }
   }
   function roadBlock(r0, n, bikeLaneBelow) {
+    if (WINTER) {                                                        // packed snow with ski and runner tracks
+      tbox(40, 0.3, n, 0xcdd9e6, "grass", COLS / 2, -0.17, r0 + n / 2);
+      for (let r = r0; r < r0 + n; r++) for (const dz of [.3, .7]) box(40, 0.02, 0.05, 0xa7b9cc, COLS / 2, -0.012, r + dz, world);
+      for (const z of bikeLaneBelow ? [r0 + 0.02] : [r0 + 0.02, r0 + n - 0.02]) box(40, 0.36, 0.1, 0xffffff, COLS / 2, -0.1, z, world);
+      return;
+    }
     tbox(40, 0.3, n, 0x4a4f58, "asphalt", COLS / 2, -0.17, r0 + n / 2);
     for (let i = 0; i < n; i++) if (Math.random() < .5) { const mh = cyl(.16, .16, .02, 0x2f3238, 14, world); mh.position.set(rnd(0, COLS), -0.015, r0 + i + .5); mh.castShadow = false; }   // manhole covers
     for (const z of bikeLaneBelow ? [r0 + 0.02] : [r0 + 0.02, r0 + n - 0.02]) box(40, 0.36, 0.1, 0xd9d9d0, COLS / 2, -0.1, z, world);
@@ -460,15 +466,21 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   const signalLights = [];
   function railBlock(r0) {
     const z = cz(r0);
+    if (WINTER) {                                                        // trail for the dog sleds
+      tbox(40, 0.24, 0.96, 0xc3d3e2, "grass", COLS / 2, -0.14, z);
+      for (const dz of [-0.2, 0.2]) box(40, 0.03, 0.07, 0x8fa5ba, COLS / 2, -0.01, z + dz, world);
+      for (let x = -14; x < 26; x += 1.5) { const pw = ell(.14, .05, .12, 0xffffff, x + Math.random() * .6, .0, z + rnd(-.3, .3), world); pw.castShadow = false; }
+    } else {
     tbox(40, 0.24, 0.96, 0xffffff, "gravel", COLS / 2, -0.14, z);         // gravel bed
     for (let x = -14; x < 26; x += 0.5) box(0.16, 0.06, 0.82, 0x6b4a2b, x, 0.0, z, world);   // sleepers
     for (const dz of [-0.24, 0.24]) box(40, 0.07, 0.06, 0xb8bec6, COLS / 2, 0.06, z + dz, world);   // rails
+    }
     for (const x of [0.25, COLS - 0.25]) {
       const g = new THREE.Group(); g.position.set(x, 0, z - 0.62); g.scale.setScalar(1.6); world.add(g);
       box(0.08, 1.1, 0.08, 0xeeeeee, 0, 0.55, 0, g);
       box(0.34, 0.18, 0.08, 0x222222, 0, 1.05, 0, g);
-      const cross1 = box(0.5, 0.06, 0.03, 0xffffff, 0, 0.82, 0.05, g); cross1.rotation.z = .6;
-      const cross2 = box(0.5, 0.06, 0.03, 0xffffff, 0, 0.82, 0.05, g); cross2.rotation.z = -.6;
+      if (!WINTER) { const cross1 = box(0.5, 0.06, 0.03, 0xffffff, 0, 0.82, 0.05, g); cross1.rotation.z = .6;
+      const cross2 = box(0.5, 0.06, 0.03, 0xffffff, 0, 0.82, 0.05, g); cross2.rotation.z = -.6; }
       for (const dx of [-0.09, 0.09]) {
         const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), new THREE.MeshLambertMaterial({ color: 0x551111, emissive: 0x000000 }));
         lamp.position.set(dx, 1.05, 0.06); g.add(lamp); signalLights.push({ lamp, odd: dx > 0 });
@@ -891,6 +903,75 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     const smoke = box(.12, .12, .12, 0xcfcfcf, .28, .85, -.08, g, { transparent: true, opacity: .6 }); smoke.castShadow = false; g.userData.smoke = smoke;
     return g;
   }
+  // ---- winter traffic: eskimos on snowmobiles, a snowmobile with a sled, cross-country skiers, a snowboarder ----
+  function eskimo(g, x, y, parka) {
+    box(.2, .3, .26, parka, x, y, 0, g);
+    box(.22, .06, .27, 0xf4efe6, x, y - .12, 0, g);                                    // fur trim
+    const hood = new THREE.Mesh(new THREE.SphereGeometry(.15, 12, 10), M(0xf4efe6)); hood.position.set(x + .02, y + .27, 0); hood.castShadow = true; g.add(hood);
+    const face = new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 8), M(0xf2c9a0)); face.position.set(x + .1, y + .26, 0); g.add(face);
+    box(.02, .03, .03, 0x111111, x + .18, y + .29, -.04, g); box(.02, .03, .03, 0x111111, x + .18, y + .29, .04, g);
+  }
+  function makeSnowmobile(color, ox = 0, withBox = true) {
+    const g = new THREE.Group(), dark = new THREE.Color(color).multiplyScalar(.7).getHex();
+    for (const z of [-.2, .2]) { box(.5, .035, .08, 0x2a2d33, ox + .28, .05, z, g); const tip = box(.14, .03, .08, 0x2a2d33, ox + .58, .09, z, g); tip.rotation.z = .5; }
+    box(.55, .13, .3, 0x1c1d21, ox - .12, .13, 0, g);                                    // caterpillar track
+    for (let k = 0; k < 5; k++) box(.03, .16, .32, 0x3a3c42, ox - .34 + k * .11, .13, 0, g);
+    box(.62, .2, .38, color, ox - .02, .3, 0, g);
+    box(.26, .15, .34, color, ox + .36, .3, 0, g);
+    box(.05, .14, .3, 0xcfe8ff, ox + .3, .47, 0, g).rotation.z = -.4;                   // windshield
+    box(.34, .06, .3, 0x222222, ox - .2, .43, 0, g);                                       // seat
+    box(.04, .04, .36, 0x333333, ox + .2, .5, 0, g);
+    box(.03, .07, .1, 0xfff6b0, ox + .5, .32, -.1, g, { emissive: 0x665d20 }); box(.03, .07, .1, 0xfff6b0, ox + .5, .32, .1, g, { emissive: 0x665d20 });
+    box(.04, .06, .12, 0xff3b3b, ox - .36, .32, 0, g, { emissive: 0x551010 });
+    if (withBox) {
+      const lid = new THREE.Group(); lid.name = "trunkLid"; lid.position.set(ox - .38, .42, 0); g.add(lid);
+      box(.14, .035, .3, dark, .07, 0, 0, lid);
+    }
+    eskimo(g, ox - .1, .62, [0x7a4a2a, 0xb5472e, 0x3b5f8a, 0x4f7a3a][Math.floor(Math.random() * 4)]);
+    for (const z of [-.15, .15]) { const a = box(.22, .06, .06, 0x7a4a2a, ox + .1, .58, z, g); a.rotation.z = -.35; }
+    const flash = new THREE.Group(); flash.visible = false; g.add(flash); g.userData.flash = flash;
+    for (const z of [-.12, .12]) { const f = new THREE.Mesh(new THREE.SphereGeometry(.1, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfffbd0 })); f.position.set(ox + .55, .32, z); flash.add(f);
+      const beam = new THREE.Mesh(new THREE.ConeGeometry(.3, 1.4, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff6b0, transparent: true, opacity: .25, depthWrite: false })); beam.rotation.z = Math.PI / 2; beam.position.set(ox + 1.3, .32, z); flash.add(beam); }
+    return g;
+  }
+  function makeSnowTruck() {                                                            // snowmobile pulling a loaded sled (2 cells)
+    const g = makeSnowmobile(0xe85d3a, .5, false);
+    for (const z of [-.17, .17]) { box(1.0, .04, .05, 0x2a2d33, -.45, .05, z, g); const tip = box(.14, .04, .05, 0x2a2d33, .1, .08, z, g); tip.rotation.z = .5; }
+    box(.95, .06, .42, 0xb98045, -.45, .12, 0, g);
+    const lid = new THREE.Group(); lid.name = "trunkLid"; lid.position.set(-.9, .3, 0); g.add(lid); box(.06, .3, .4, 0x8a5a2b, 0, 0, 0, lid);
+    box(.4, .26, .32, 0xd62839, -.62, .28, 0, g); box(.3, .2, .3, 0x2d7dd2, -.25, .25, 0, g);
+    box(.7, .03, .36, 0xf4efe6, -.45, .43, 0, g);                                       // tarp
+    box(.5, .03, .04, 0x333333, .1, .12, 0, g);                                          // tow bar
+    return g;
+  }
+  function makeSkier() {                                                                // cross-country skier (built facing +x)
+    const g = new THREE.Group(), jacket = [0xd62839, 0x2d7dd2, 0xf2c230, 0x47c25a][Math.floor(Math.random() * 4)];
+    for (const z of [-.1, .1]) { box(.95, .03, .06, 0xf2c230, .0, .03, z, g); const tip = box(.16, .03, .06, 0xf2c230, .5, .06, z, g); tip.rotation.z = .5; }
+    const legs = [];
+    for (const z of [-.1, .1]) { const l = box(.09, .34, .09, 0x2b3a55, z < 0 ? .05 : -.05, .22, z, g); legs.push(l); }
+    box(.2, .32, .26, jacket, 0, .54, 0, g);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.1, 10, 8), M(0xf2c9a0)); head.position.set(.02, .8, 0); head.castShadow = true; g.add(head);
+    const hat = new THREE.Mesh(new THREE.SphereGeometry(.105, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0xffffff)); hat.position.set(.02, .82, 0); g.add(hat);
+    box(.03, .04, .03, 0x111111, .11, .81, -.04, g); box(.03, .04, .03, 0x111111, .11, .81, .04, g);
+    for (const z of [-.2, .2]) { const arm = box(.26, .06, .06, jacket, .08, .56, z * .85, g); arm.rotation.z = -.5;
+      const pole = box(.03, .7, .03, 0x333333, .27, .33, z, g); pole.rotation.z = .35; }
+    const smoke = box(.01, .01, .01, 0xffffff, 0, 0, 0, g); smoke.visible = false; g.userData.smoke = smoke;
+    return g;
+  }
+  function makeSnowboarder() {
+    const g = new THREE.Group(), col = [0xe63946, 0x1d3557, 0xf77f00, 0x2a9d8f][Math.floor(Math.random() * 4)];
+    box(.82, .035, .2, col, 0, .05, 0, g); const tip = box(.14, .035, .2, col, .44, .09, 0, g); tip.rotation.z = .4;
+    for (const dx of [-.14, .14]) box(.1, .3, .1, 0x2b3a55, dx, .22, 0, g);
+    box(.2, .3, .3, 0x264653, 0, .5, 0, g);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), M(col)); head.position.set(.02, .78, 0); head.castShadow = true; g.add(head);
+    box(.04, .06, .18, 0x2a3a4c, .12, .78, 0, g);
+    for (const z of [-.24, .24]) { const a = box(.06, .06, .2, 0x264653, 0, .56, z * .9, g); a.rotation.x = z * 1.2; }
+    return g;
+  }
+  const vehCar = c => WINTER ? makeSnowmobile(c) : makeCar(c);
+  const vehTruck = () => WINTER ? makeSnowTruck() : makeTruck();
+  const vehTractor = () => WINTER ? makeSkier() : makeTractor();
+  const vehMoto = () => WINTER ? makeSnowboarder() : makeMoto();
   const MOTO_COLORS = [0xe63946, 0x1d3557, 0xf77f00, 0x2a9d8f];
   function makeMoto() {
     // built facing +x
@@ -909,7 +990,32 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     box(.04, .07, .16, 0x2a3a4c, .14, .84, 0, g);                  // visor
     return g;
   }
+  function makeSledTeam(len) {                                                          // built facing +x, huskies lead
+    const g = new THREE.Group(), half = len / 2, FURS = [0x8a8f98, 0xdadde2, 0x5a3f2a, 0x2a2a2e, 0xb9b2a6];
+    g.userData.gallop = [];
+    const nPairs = Math.max(2, Math.floor((len - 2.6) / .95));
+    for (let i = 0; i < nPairs; i++) for (const z of [-.22, .22]) {
+      const dog = new THREE.Group(), fur = FURS[Math.floor(Math.random() * FURS.length)], x = half - .55 - i * .95;
+      dog.position.set(x, 0, z); g.add(dog);
+      box(.5, .22, .2, fur, 0, .33, 0, dog); box(.22, .2, .21, 0xf4efe6, .14, .3, 0, dog);
+      box(.22, .2, .2, fur, .34, .45, 0, dog); box(.12, .09, .12, 0xf4efe6, .46, .4, 0, dog); box(.04, .04, .05, 0x111111, .53, .42, 0, dog);
+      for (const dz of [-.06, .06]) { box(.04, .06, .04, 0x111111, .44, .5, dz, dog); box(.05, .1, .05, fur, .3, .6, dz, dog); }
+      const tail = box(.2, .06, .06, fur, -.32, .48, 0, dog); tail.rotation.z = .6;
+      for (const [lx, ph] of [[.2, 0], [.2, Math.PI], [-.2, Math.PI * .5], [-.2, Math.PI * 1.5]]) {
+        const lg = new THREE.Group(); lg.position.set(lx, .25, (ph < 3 ? -1 : 1) * .07); dog.add(lg);
+        box(.06, .26, .07, 0x2a2a2e, 0, -.12, 0, lg); g.userData.gallop.push({ lg, ph: ph + i * .7 + (z > 0 ? 1.2 : 0) });
+      }
+    }
+    { const x1 = half - .55, x0 = -half + 1.3 + .7; box(x1 - x0, .025, .025, 0xd62839, (x1 + x0) / 2, .34, 0, g); }   // gang line
+    const sx = -half + 1.3;
+    for (const z of [-.2, .2]) { box(1.6, .04, .06, 0x2a2d33, sx, .05, z, g); const tip = box(.2, .04, .06, 0x2a2d33, sx + .85, .09, z, g); tip.rotation.z = .5; }
+    box(1.3, .06, .5, 0xb98045, sx, .13, 0, g); box(.7, .3, .48, 0x8a5a2b, sx - .1, .3, 0, g); box(.74, .04, .52, 0xd62839, sx - .1, .46, 0, g);
+    box(.05, .5, .4, 0x8a5a2b, sx - .72, .42, 0, g);                                       // handlebar
+    eskimo(g, sx - .62, .6, 0x3b5f8a);
+    return g;
+  }
   function makeTrain(len) {
+    if (WINTER) return makeSledTeam(len);
     // built facing +x: locomotive at the +x end, carriages behind it
     const g = new THREE.Group(), half = len / 2;
     const loco = new THREE.Group(); loco.position.x = half - 1.1; g.add(loco);
@@ -1019,8 +1125,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
   function setVehicle(l, it, kind) {
     if (it.mesh) laneGroup.remove(it.mesh);
-    const m = outline(kind === "car" ? makeCar(CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)])
-      : kind === "truck" ? makeTruck() : kind === "tractor" ? makeTractor() : kind === "moto" ? makeMoto() : kind === "ped" ? makePed() : makeBike());
+    const m = outline(kind === "car" ? vehCar(CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)])
+      : kind === "truck" ? vehTruck() : kind === "tractor" ? vehTractor() : kind === "moto" ? vehMoto() : kind === "ped" ? makePed() : makeBike());
     if (kind === "bike" && l.only) m.scale.setScalar(.85);
     if (kind === "ped") m.scale.setScalar(1.2);
     if (l.dir < 0) m.rotation.y = Math.PI;
@@ -1148,9 +1254,9 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       const items = Array.from({ length: nItems }, (_, i) => {
         const it = { x: (i * PERIOD) / nItems + Math.random() * .6, sinks: !!L.sink && i % 2 === 0, phase: Math.random() * 6 };
         let m;
-        if (L.kind === "car") m = makeCar(CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)]);
-        else if (L.kind === "truck") m = makeTruck();
-        else if (L.kind === "tractor") m = makeTractor();
+        if (L.kind === "car") m = vehCar(CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)]);
+        else if (L.kind === "truck") m = vehTruck();
+        else if (L.kind === "tractor") m = vehTractor();
         else if (L.kind === "bike") m = makeBike();
         else if (L.kind === "train") { m = makeTrain(L.len); it.wait = rand(1.5, 3.5); it.x = L.dir > 0 ? -L.len - 4 : COLS + 4; }
         else if (L.kind === "raft") m = makeRaft(L.len);
@@ -1516,17 +1622,18 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
 
   // ---- hippo that eats animals falling into the water ----
-  const HIPPO = 0x8a7fa0, HIPPO_DARK = 0x6f6487;
+  const HIPPO = WINTER ? 0x7d8794 : 0x8a7fa0, HIPPO_DARK = WINTER ? 0x555e6b : 0x6f6487;     // in winter a seal
   const hippo = new THREE.Group(); hippo.visible = false; hippo.scale.setScalar(1.35); scene.add(hippo);
   const HIPPO_SNOUT = 0xa497bd;
   box(1.15, .7, 1.1, HIPPO, 0, -.45, -.55, hippo);                       // body (mostly under water)
   box(.95, .28, .75, HIPPO, 0, -.02, .2, hippo);                          // lower jaw
   box(.8, .06, .6, 0xff8fa8, 0, .13, .22, hippo);                          // tongue
-  for (const x of [-.32, .32]) box(.1, .16, .09, 0xffffff, x, .2, .5, hippo);
+  if (!WINTER) for (const x of [-.32, .32]) box(.1, .16, .09, 0xffffff, x, .2, .5, hippo);
   const upperJaw = new THREE.Group(); upperJaw.position.set(0, .14, -.12); hippo.add(upperJaw);
   box(1.0, .36, .86, HIPPO, 0, .19, .34, upperJaw);
   box(.84, .05, .7, 0xe0607e, 0, .0, .34, upperJaw);                       // roof of the mouth
-  for (const x of [-.32, .32]) box(.1, .14, .09, 0xffffff, x, -.07, .68, upperJaw);
+  if (!WINTER) for (const x of [-.32, .32]) box(.1, .14, .09, 0xffffff, x, -.07, .68, upperJaw);
+  if (WINTER) for (const sx of [-1, 1]) for (const dy of [-.04, .04]) { const wk = box(.4, .012, .012, 0xffffff, sx * .38, .22 + dy * 2, .7, upperJaw); wk.rotation.y = sx * (.5 + dy * 4); }
   for (const x of [-.16, .16]) box(.1, .06, .1, 0x3a3048, x, .38, .66, upperJaw);   // nostrils
   const hippoLids = [];
   for (const x of [-.27, .27]) {
@@ -1537,7 +1644,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     box(.1, .12, .04, 0x111111, x, .47, .13, upperJaw);                     // black pupil (front)
     box(.1, .03, .1, 0x111111, x, .585, .05, upperJaw);                     // black pupil (seen from above)
     box(.035, .035, .02, 0xffffff, x + .025, .51, .15, upperJaw);            // shine
-    box(.12, .1, .08, HIPPO_DARK, x * 1.45, .44, -.18, upperJaw);          // ears
+    if (!WINTER) box(.12, .1, .08, HIPPO_DARK, x * 1.45, .44, -.18, upperJaw);          // ears
   }
   hippo.traverse(o => { if (o.isMesh) o.castShadow = false; });
   outline(hippo, .03);
@@ -1553,13 +1660,14 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     box(.72, .2, .62, HIPPO, 0, -.06, 0, head);
     box(.5, .14, .26, HIPPO, 0, -.04, .34, head);
     for (const x of [-.12, .12]) box(.08, .05, .08, 0x3a3048, x, .04, .42, head);
+    if (WINTER) for (const sx of [-1, 1]) { const wk = box(.3, .012, .012, 0xffffff, sx * .3, .0, .46, head); wk.rotation.y = sx * .5; }
     const lids = [];
     for (const x of [-.2, .2]) {
       box(.22, .2, .2, 0xffffff, x, .1, .05, head);
       box(.1, .03, .1, 0x1b1b1f, x, .205, .09, head);                     // pupil on top, visible from above
       box(.08, .1, .03, 0x1b1b1f, x, .12, .16, head);                      // pupil, front
       const lid = box(.24, .23, .22, HIPPO_DARK, x, .1, .05, head); lid.visible = false; lids.push(lid);
-      box(.1, .09, .07, HIPPO_DARK, x * 1.6, .1, -.2, head);
+      if (!WINTER) box(.1, .09, .07, HIPPO_DARK, x * 1.6, .1, -.2, head);
     }
     g.userData = { head, lids }; g.scale.setScalar(1.25);
     g.traverse(o => { if (o.isMesh) o.castShadow = false; });
@@ -2688,6 +2796,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       }
       snow.geometry.attributes.position.needsUpdate = true;
     }
+    for (const l of lanes) if (l.kind === "train") for (const it of l.items) if (it.mesh && it.mesh.userData.gallop && it.x > -l.len && it.x < COLS + 2)
+      for (const q of it.mesh.userData.gallop) q.lg.rotation.z = Math.sin(clock * 16 + q.ph) * .8;
     steamT -= dt;
     if (steamT <= 0 && player && player.visible && (state === "play" || state === "cut")) {
       steamT = duck && duck.rest !== undefined ? rand(.9, 1.5) : rand(1.6, 2.6);
