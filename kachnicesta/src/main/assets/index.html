@@ -1724,7 +1724,17 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     // cyclist: the bike falls over and throws the animal into a neighbouring car/truck lane
     // pedestrian: pushes the animal away, then kicks it like a football into the road
     item.crashed = true; crashedBike = item; dieKind = "bike"; shake = .2;
-    if (vk === "ped") { item.kicking = true; item.kickFrom = duck.x; setTimeout(() => SFX.kick(), 500); } else SFX.bonk();
+    // pedestrian plan: bump the animal away, run after it, then kick it into the road
+    let ped = null;
+    if (vk === "ped") {
+      const B = .45, W = .3, cx0 = duck.x + .5, dirP = lane.dir;
+      let bumpC = Math.min(COLS - .6, Math.max(.6, cx0 + dirP * 3.4));
+      if (Math.abs(bumpC - cx0) < 2.2) bumpC = Math.min(COLS - .6, Math.max(.6, cx0 - dirP * 3.4));
+      const standC = bumpC - Math.sign(bumpC - cx0) * .8, pedX0 = item.x, pedX1 = standC - item.len / 2;
+      const run = Math.abs(pedX1 - pedX0) / 4.6;
+      ped = { B, W, run, delay: B + run + W, bumpC, pedX0, pedX1, lane };
+      item.kicking = true; item.kickFrom = duck.x; SFX.bonk(); setTimeout(() => SFX.kick(), ped.delay * 1000);
+    } else SFX.bonk();
     burst(duck.x + .5, cz(duck.row), .4, "feather", furOf());
     const options = [];
     // a pedestrian's kick is strong enough to reach the road across a strip of grass
@@ -1734,12 +1744,12 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       for (const v of l.items) {
         if (v.kind === "bike" || v.crashed) continue;
         const vx = l.dir * v.speed, front = l.dir > 0 ? v.x + v.len : v.x;
-        const land = front + vx * (vk === "ped" ? 1.6 : 1.1);   // where this vehicle will be when the animal lands
+        const land = front + vx * (ped ? ped.delay + .55 : 1.1);   // where this vehicle will be when the animal lands
         if (land > .3 && land < COLS - 1.3) options.push({ lane: l, v, land });
       }
     }
     const pick = options.length ? options[Math.floor(Math.random() * options.length)] : null;
-    toss = { fromX: duck.x, fromRow: duck.row, toX: pick ? pick.land - .5 : duck.x, toRow: pick ? pick.lane.row : duck.row, target: pick, t: 0, delay: vk === "ped" ? .5 : 0, ped: vk === "ped" ? item : null };
+    toss = { fromX: ped ? ped.bumpC - .5 : duck.x, startX: duck.x, fromRow: duck.row, toX: pick ? pick.land - .5 : (ped ? ped.bumpC - .5 : duck.x), toRow: pick ? pick.lane.row : duck.row, target: pick, t: 0, delay: ped ? ped.delay : 0, ped: ped ? item : null, B: ped ? ped.B : 0, run: ped ? ped.run : 0, pedX0: ped ? ped.pedX0 : 0, pedX1: ped ? ped.pedX1 : 0, lane };
     if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
   }
   // hide everything but the head (used while the hippo holds the animal in its mouth)
@@ -1881,6 +1891,11 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       }
       if (dieKind === "bike") {
         toss.t += dt;
+        if (toss.ped) {                       // the pedestrian runs after the animal
+          const it = toss.ped, k = toss.t;
+          const x = k < toss.B ? toss.pedX0 : toss.pedX0 + (toss.pedX1 - toss.pedX0) * Math.min(1, (k - toss.B) / Math.max(.01, toss.run));
+          it.u = toss.lane.dir > 0 ? x : COLS - x - it.len; it.x = x;
+        }
         if (toss.t >= toss.delay + .55) { duck.x = toss.toX; duck.row = toss.toRow; duck.fromX = duck.x; duck.fromRow = duck.row; }
         const tg = toss.target;
         if (tg && toss.t >= toss.delay + .55) {
@@ -1982,10 +1997,22 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
         if (it.kind === "ped") {
           const ud = m.userData;
           if (it.kicking && toss) {
-            m.rotation.y = -Math.PI / 2;                       // turn to face the road
-            const k = toss.t, wind = k < toss.delay * .7 ? -1.1 * (k / (toss.delay * .7)) : k < toss.delay + .15 ? 1.6 : 1.6 - (k - toss.delay - .15);
-            ud.legs[0].rotation.z = Math.max(-1.1, Math.min(1.6, wind)); ud.legs[1].rotation.z = 0;
-            ud.arms[0].rotation.z = -wind * .4; ud.arms[1].rotation.z = wind * .4;
+            const k = toss.t, B = toss.B, Rn = toss.run, delay = toss.delay;
+            if (k < B) {                                       // lunges into the animal
+              m.rotation.y = l.dir < 0 ? Math.PI : 0;
+              const q = Math.sin(k / B * Math.PI);
+              ud.arms[0].rotation.z = ud.arms[1].rotation.z = -1.3 * q; ud.legs[0].rotation.z = .5 * q; ud.legs[1].rotation.z = -.5 * q;
+            } else if (k < B + Rn) {                           // runs after it
+              m.rotation.y = toss.pedX1 >= toss.pedX0 ? 0 : Math.PI;
+              const sw = Math.sin(clock * 22) * .95;
+              ud.legs[0].rotation.z = sw; ud.legs[1].rotation.z = -sw; ud.arms[0].rotation.z = -sw; ud.arms[1].rotation.z = sw;
+              m.position.y = Math.abs(Math.sin(clock * 22)) * .07;
+            } else {                                           // turns to the road, winds up, kicks
+              m.rotation.y = -Math.PI / 2;
+              const kk = k - delay, wind = kk < 0 ? -1.1 * Math.min(1, (k - B - Rn) / .3) : kk < .15 ? -1.1 + 2.7 * (kk / .15) : 1.6 - (kk - .15) * 1.2;
+              ud.legs[0].rotation.z = Math.max(-1.1, Math.min(1.6, wind)); ud.legs[1].rotation.z = 0;
+              ud.arms[0].rotation.z = -wind * .4; ud.arms[1].rotation.z = wind * .4;
+            }
           } else {
             m.rotation.y = l.dir < 0 ? Math.PI : 0;
             const sw = Math.sin(clock * 7 + it.phase) * .5;
@@ -2151,10 +2178,16 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
         } else if (dieKind === "bike") {
           const t = Math.max(0, Math.min(1, (toss.t - toss.delay) / .55));
           if (toss.t < toss.delay) {
-            // shoved back by the pedestrian, wobbling before the kick
-            const q = toss.t / toss.delay;
-            ox = toss.fromX + .5 - Math.sin(q * Math.PI * .5) * .25; oz = cz(toss.fromRow) - .05;
-            py = Math.sin(q * Math.PI) * .25; player.rotation.set(0, faceAngle + Math.sin(clock * 12) * .4, Math.sin(q * 9) * .3);
+            if (toss.t < toss.B) {                             // bumped away from the pedestrian
+              const q = toss.t / toss.B;
+              ox = toss.startX + (toss.fromX - toss.startX) * q + .5; oz = cz(toss.fromRow);
+              py = Math.sin(q * Math.PI) * .7; player.rotation.set(q * 5, faceAngle, 0);
+            } else {                                           // lies dazed until kicked
+              ox = toss.fromX + .5; oz = cz(toss.fromRow); py = .12;
+              player.rotation.set(0, faceAngle + Math.sin(clock * 5) * .4, Math.PI / 2);
+              dizzy.visible = true;
+              dizzy.children.forEach((st, i) => { const a = clock * 4 + i * 2.1; st.position.set(ox + Math.cos(a) * .3, .55 + Math.sin(clock * 6 + i) * .04, oz + Math.sin(a) * .3); st.rotation.y = clock * 5; });
+            }
           } else {
           ox = toss.fromX + (toss.toX - toss.fromX) * t + .5;
           oz = cz(toss.fromRow + (toss.toRow - toss.fromRow) * t);
