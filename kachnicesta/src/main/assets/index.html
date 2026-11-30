@@ -1266,14 +1266,14 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     for (const dz of [-.41, .41]) box(.34, .24, .02, 0x9fd7f0, -.55, .95, dz, loco);
     const cow = box(.1, .3, .8, 0x777777, 1.05, .22, 0, loco); cow.rotation.z = .5;
     box(.04, .12, .16, 0xfff6b0, 1.02, .6, 0, loco, { emissive: 0x888040 });
-    const cars = Math.max(1, Math.floor((len - 2.3) / 2.25));
+    const cars = Math.max(1, Math.ceil((len - 2.3) / 2.25));
     for (let c = 0; c < cars; c++) {
       const cx = half - 2.3 - c * 2.25 - 1.05, col = c % 2 ? 0xc9a35a : 0x8a5a2b;
       box(2.05, .7, .8, col, cx, .66, 0, g); box(2.05, .08, .84, 0x3a2a1a, cx, 1.04, 0, g);
       for (let w = 0; w < 4; w++) for (const dz of [-.41, .41]) box(.32, .22, .02, 0xcfe8ff, cx - .75 + w * .5, .78, dz, g);
       box(.2, .3, .6, 0x333333, cx + 1.12, .6, 0, g);
     }
-    for (let x = -half + .4; x < half - .2; x += .75) for (const dz of [-.3, .3]) { const w = cyl(.14, .14, .08, 0x222222, 10, g); w.rotation.x = Math.PI / 2; w.position.set(x, .18, dz); }
+    for (let x = Math.max(-half + .4, half - 2.3 - cars * 2.25 + .4); x < half - .2; x += .75) for (const dz of [-.3, .3]) { const w = cyl(.14, .14, .08, 0x222222, 10, g); w.rotation.x = Math.PI / 2; w.position.set(x, .18, dz); }
     return g;
   }
   function makeTukTuk(color) {                                                          // three-wheeler with a canopy (built facing +x)
@@ -1337,16 +1337,16 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   function makeSnake(len) {                                                             // giant snake crossing the path (built facing +x)
     const g = new THREE.Group(), n = Math.floor(len / .34); g.userData.sway = [];
     for (let i = 0; i < n; i++) {
-      const x = -len / 2 + .2 + i * (len - .6) / (n - 1), r = i > n - 3 ? .1 : i < 2 ? .11 : .17 - Math.abs(i - n / 2) * .0006;
-      const seg = ell(r * 1.15, r, r, i % 2 ? 0x3f9a3a : 0x2d7a2a, x, .17, 0, g);
-      if (i % 3 === 0) ell(r * .5, r * .3, r * .6, 0xe8c040, x, .3, 0, g);
+      const x = -len / 2 + .2 + i * (len - .6) / (n - 1), r = i > n - 3 ? .15 : i < 2 ? .16 : .24 - Math.abs(i - n / 2) * .001;
+      const seg = ell(r * 1.15, r, r, i % 2 ? 0x3f9a3a : 0x2d7a2a, x, r, 0, g);
+      if (i % 3 === 0) ell(r * .5, r * .3, r * .6, 0xe8c040, x, r * 1.8, 0, g);
       g.userData.sway.push({ m: seg, i, amp: .2 });
     }
     const hx = len / 2 - .1;
-    const head = ell(.2, .13, .15, 0x3f9a3a, hx, .17, 0, g); g.userData.sway.push({ m: head, i: n, amp: .2 });
-    for (const z of [-.07, .07]) { ell(.04, .05, .04, 0xffe45c, hx + .08, .27, z, g); ell(.015, .04, .015, 0x111111, hx + .1, .27, z, g); }
-    box(.2, .02, .03, 0xd62839, hx + .28, .15, 0, g);
-    const bulge = ell(.25, .22, .22, 0xe8c040, 0, .2, 0, g); bulge.visible = false; g.userData.bulge = bulge;
+    const head = ell(.3, .17, .2, 0x3f9a3a, hx, .22, 0, g); g.userData.sway.push({ m: head, i: n, amp: .2 });
+    for (const z of [-.09, .09]) { ell(.06, .07, .05, 0xffe45c, hx + .1, .36, z, g); ell(.02, .05, .02, 0x111111, hx + .13, .36, z, g); }
+    box(.26, .03, .04, 0xd62839, hx + .36, .2, 0, g);
+    const bulge = ell(.34, .3, .3, 0xe8c040, 0, .28, 0, g); bulge.visible = false; g.userData.bulge = bulge;
     return g;
   }
   // ================= worlds 5-9: city, beach, farm, volcano, space =================
@@ -1388,14 +1388,14 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     wheelSet(g, [-.24, .26], [0], .1, .06); chargeFlash(g, .32, .3, [0]); return g;
   }
   function makeTram(len, colA, colB, loco) {                                           // a long tram / freight train (built facing +x)
-    const g = new THREE.Group(), half = len / 2, n = Math.max(2, Math.floor((len - .4) / 2.25));
+    const g = new THREE.Group(), half = len / 2, n = Math.max(2, Math.ceil((len - .2) / 2.25));
     for (let c = 0; c < n; c++) {
       const cx = half - 1.2 - c * 2.25, col = c % 2 ? colB : colA;
       box(2.05, .7, .8, col, cx, .66, 0, g); box(2.05, .08, .84, 0xe8e8e8, cx, 1.04, 0, g);
       for (let w = 0; w < 4; w++) for (const dz of [-.41, .41]) box(.32, .22, .02, 0xcfe8ff, cx - .75 + w * .5, .78, dz, g, { emissive: 0x445566 });
       if (loco && c === 0) { box(.7, .1, .06, 0x333333, cx, 1.15, 0, g); box(.04, .24, .04, 0x333333, cx, 1.27, 0, g); }
     }
-    for (let x = -half + .4; x < half - .2; x += .75) for (const dz of [-.3, .3]) { const w = cyl(.14, .14, .08, 0x222222, 10, g); w.rotation.x = Math.PI / 2; w.position.set(x, .18, dz); }
+    for (let x = Math.max(-half + .4, half - 1.2 - n * 2.25 + 1.2); x < half - .2; x += .75) for (const dz of [-.3, .3]) { const w = cyl(.14, .14, .08, 0x222222, 10, g); w.rotation.x = Math.PI / 2; w.position.set(x, .18, dz); }
     box(.04, .12, .16, 0xfff6b0, half + .02, .55, 0, g, { emissive: 0x888040 }); return g;
   }
   // --- beach ---
@@ -1586,9 +1586,10 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     return g;
   }
   const vehCar = c => WINTER ? makeSnowmobile(c) : DESERT ? makeJeep(c) : JUNGLE ? makeTukTuk(c) : CITY ? makeTaxi() : BEACH ? makeBeachCar(c) : FARM ? makePickup() : VOLCANO ? makeStoneCar() : SPACE ? makeUFO(c) : makeCar(c);
+  const scaled = (m, k) => { m.scale.setScalar(k); return m; };
   const vehTruck = () => WINTER ? makeSnowTruck() : DESERT ? makeCaravan() : JUNGLE ? makeElephant() : CITY ? makeBus() : BEACH ? makeBoatTrailer() : FARM ? makeCombine() : VOLCANO ? makeDino(2, 0x6a9a5a, true) : SPACE ? makeRocket() : makeTruck();
-  const vehTractor = () => WINTER ? makeSkier() : DESERT ? makeCamelRider() : JUNGLE ? makeGorilla() : CITY ? makeGarbageTruck() : BEACH ? makeLifeguardATV() : FARM ? makeBull() : VOLCANO ? makeBoulder() : SPACE ? makeAsteroid() : makeTractor();
-  const vehMoto = () => WINTER ? makeSnowboarder() : DESERT ? makeBuggy() : JUNGLE ? makeJaguar() : CITY ? makeScooter() : BEACH ? makeSkater() : FARM ? makeQuad() : VOLCANO ? makeDino(1, 0x4a9a3a, false) : SPACE ? makeHoverAlien() : makeMoto();
+  const vehTractor = () => WINTER ? makeSkier() : DESERT ? makeCamelRider() : JUNGLE ? scaled(makeGorilla(), 1.35) : CITY ? makeGarbageTruck() : BEACH ? makeLifeguardATV() : FARM ? makeBull() : VOLCANO ? makeBoulder() : SPACE ? scaled(makeAsteroid(), 1.25) : makeTractor();
+  const vehMoto = () => WINTER ? makeSnowboarder() : DESERT ? makeBuggy() : JUNGLE ? scaled(makeJaguar(), 1.2) : CITY ? scaled(makeScooter(), 1.25) : BEACH ? scaled(makeSkater(), 1.3) : FARM ? scaled(makeQuad(), 1.15) : VOLCANO ? scaled(makeDino(1, 0x4a9a3a, false), 1.45) : SPACE ? scaled(makeHoverAlien(), 1.5) : makeMoto();
   const MOTO_COLORS = [0xe63946, 0x1d3557, 0xf77f00, 0x2a9d8f];
   function makeMoto() {
     // built facing +x
@@ -1635,11 +1636,11 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     if (WINTER) return makeSledTeam(len);
     if (DESERT) return makeSteamTrain(len);
     if (JUNGLE) return makeSnake(len);
-    if (CITY) return makeTram(len, 0xd62839, 0xf4efe6, true);
+    if (CITY) return makeTram(len, 0xd62839, 0xf0c060, true);
     if (BEACH) return makeTram(len, 0xffd23f, 0x2a9d8f, false);
     if (FARM) return makeTram(len, 0x8a5a2b, 0x3a7a3a, false);
     if (VOLCANO) return makeTram(len, 0x4a3a38, 0x7a2210, false);
-    if (SPACE) return makeTram(len, 0xc0c8ff, 0x7a6aff, false);
+    if (SPACE) return makeTram(len, 0x9ab0ff, 0x6a5ae8, false);
     // built facing +x: locomotive at the +x end, carriages behind it
     const g = new THREE.Group(), half = len / 2;
     const loco = new THREE.Group(); loco.position.x = half - 1.1; g.add(loco);
@@ -1650,7 +1651,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     for (const dz of [-0.38, 0.38]) box(0.5, 0.22, 0.02, 0x9fd7f0, -0.45, 1.14, dz, loco);
     box(0.04, 0.12, 0.16, 0xfff6b0, 1.02, 0.52, -0.25, loco, { emissive: 0x888040 }); box(0.04, 0.12, 0.16, 0xfff6b0, 1.02, 0.52, 0.25, loco, { emissive: 0x888040 });
     box(0.3, 0.12, 0.84, 0x333333, 1.02, 0.24, 0, loco);
-    const cars = Math.max(1, Math.floor((len - 2.3) / 2.25));
+    const cars = Math.max(1, Math.ceil((len - 2.3) / 2.25));
     for (let c = 0; c < cars; c++) {
       const cx = half - 2.3 - c * 2.25 - 1.05, col = c % 2 ? 0x2a9d8f : 0x3a7bd5;
       box(2.05, 0.7, 0.8, col, cx, 0.66, 0, g);
@@ -1658,7 +1659,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       for (let w = 0; w < 4; w++) for (const dz of [-0.41, 0.41]) box(0.32, 0.22, 0.02, 0xcfe8ff, cx - 0.75 + w * 0.5, 0.78, dz, g);
       box(0.2, 0.3, 0.6, 0x333333, cx + 1.12, 0.6, 0, g);
     }
-    for (let x = -half + 0.4; x < half - 0.2; x += 0.75) for (const dz of [-0.3, 0.3]) { const w = cyl(0.14, 0.14, 0.08, 0x222222, 10, g); w.rotation.x = Math.PI / 2; w.position.set(x, 0.18, dz); }
+    for (let x = Math.max(-half + 0.4, half - 2.3 - cars * 2.25 + 0.4); x < half - 0.2; x += 0.75) for (const dz of [-0.3, 0.3]) { const w = cyl(0.14, 0.14, 0.08, 0x222222, 10, g); w.rotation.x = Math.PI / 2; w.position.set(x, 0.18, dz); }
     return g;
   }
   const SHIRTS = [0xe63946, 0x457b9d, 0x2a9d8f, 0xf4a261, 0x8e44ad, 0x264653];
