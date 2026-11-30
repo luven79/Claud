@@ -2590,7 +2590,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
 
   // ---- deaths: each kind has its own animation; a bike crash throws the animal under the next vehicle ----
-  const DIE_TIME = { soot: 2.6, rearTruck: 3.2, tractorFling: 3.2, car: 1.6, truck: 1.5, water: 5.2, drown: 1.8, snowball: 3.1, snowDive: 2.8, skiBury: 3.6, groomFlat: 3.4, absorb: 1.8, abduct: 2.2, explode: 3.4, orbit: 2.2, chimney: 3.8, swallow: 3.4, slam: 2.6, time: 1.1, reeds: 1.1, tractor: 2.8, moto: 6 };
+  const DIE_TIME = { soot: 2.6, rearTruck: 3.2, tractorFling: 3.2, car: 1.6, truck: 1.5, water: 5.2, drown: 1.8, snowball: 3.1, snowDive: 2.8, skiBury: 3.6, groomFlat: 3.4, absorb: 1.8, abduct: 2.2, explode: 3.4, fling: 2.8, bounce: 2.9, pop: 3.2, drag: 5, burn: 3.2, orbit: 2.2, chimney: 3.8, swallow: 3.4, slam: 2.6, time: 1.1, reeds: 1.1, tractor: 2.8, moto: 6 };
   let dieCarry = null;
   // dizzy stars for the tractor landing
   const dizzy = new THREE.Group(); dizzy.visible = false; scene.add(dizzy);
@@ -2706,12 +2706,12 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     burst(duck.x + .5, cz(duck.row), .3, "feather", dust);
     if (DESERT) {
       if (it.kind === "car") { dieKind = "ride"; dieCarry = { lane, it, off: 0, py: .82, sc: .55 }; setTimeout(() => SFX.hop(), 300); }          // jeep: carried on the roof
-      else if (it.kind === "truck") { dieKind = "ride"; dieCarry = { lane, it, off: -.5, py: 1.1, sc: .5 }; setTimeout(() => SFX.hop(), 300); }    // caravan: on the hump
+      else if (it.kind === "truck") { dieKind = "slam"; dieCarry = { lane, it, flat: false, prints: 0x4a3418 }; }                                  // caravan: trampled by hooves
       else if (it.kind === "tractor") { dieKind = "orbit"; dieCarry = { lane, it }; setTimeout(() => SFX.boing(), 150); }                        // camel kicks it into orbit
       else { dieKind = "skiBury"; dieCarry = { lane, it, sprayed: false, cfg: { mound: 0xe0b860, mound2: 0xd6ab52, kind: "feather", col: 0xe0b860 } }; setTimeout(() => SFX.splash(), 100); }   // buggy: sand spray buries it
     } else {
-      if (it.kind === "car") { dieKind = "ride"; dieCarry = { lane, it, off: -.1, py: .6, sc: .55 }; setTimeout(() => SFX.hop(), 300); }           // tuk-tuk: passenger
-      else if (it.kind === "truck") { dieKind = "ride"; dieCarry = { lane, it, off: .2, py: 1.15, sc: .5, spray: true }; setTimeout(() => SFX.hop(), 300); }   // elephant: on its back, sprayed
+      if (it.kind === "car") { dieKind = "ride"; dieCarry = { lane, it, off: -.1, py: .98, sc: .55, pose: "hang" }; setTimeout(() => SFX.hop(), 300); }   // tuk-tuk: dangles from the canopy
+      else if (it.kind === "truck") { dieKind = "fling"; dieCarry = { lane, it, cfg: { dist: 3.4, h: 3.0, kind: "splash" } }; setTimeout(() => SFX.splash(), 100); }   // elephant: trunk toss
       else if (it.kind === "tractor") { dieKind = "slam"; dieCarry = { lane, it, flat: false }; }                                                  // gorilla squashes it
       else { dieKind = "ride"; dieCarry = { lane, it, off: .48, py: .28, sc: .42 }; setTimeout(() => SFX.hop(), 200); }                           // jaguar carries it in its mouth
     }
@@ -2719,13 +2719,13 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
   // crash table of the later worlds: kind -> [dieKind, params]
   const CRASH_TABLE = {
-    4: { car: ["ride", { off: .3, py: .55, sc: .6 }], truck: ["absorb", {}], tractor: ["skiBury", { cfg: { mound: 0x4a6a3a, mound2: 0x3a5a2a, kind: "feather", col: 0x66aa44 } }], moto: ["ride", { off: -.15, py: .5, sc: .5 }] },
-    5: { car: ["ride", { off: 0, py: .8, sc: .55 }], truck: ["ride", { off: -.3, py: .75, sc: .5 }], tractor: ["skiBury", { cfg: { mound: 0xf1dba0, mound2: 0xe6c98a, kind: "feather", col: 0xf1dba0 } }], moto: ["ride", { off: 0, py: .45, sc: .5 }] },
-    6: { car: ["ride", { off: -.3, py: .6, sc: .5 }], truck: ["snowball", { cfg: { col: 0xe8c040 } }], tractor: ["orbit", {}], moto: ["ride", { off: -.1, py: .55, sc: .5 }] },
-    7: { car: ["ride", { off: -.05, py: .7, sc: .5 }], truck: ["slam", {}], tractor: ["slam", {}], moto: ["ride", { off: .48, py: .3, sc: .42 }] },
+    4: { car: ["ride", { off: .3, py: .62, sc: .6, pose: "splat" }], truck: ["absorb", {}], tractor: ["skiBury", { cfg: { mound: 0x4a6a3a, mound2: 0x3a5a2a, kind: "feather", col: 0x66aa44 } }], moto: ["pop", {}] },
+    5: { car: ["bounce", {}], truck: ["ride", { off: -.3, py: .75, sc: .5 }], tractor: ["skiBury", { cfg: { mound: 0xf1dba0, mound2: 0xe6c98a, kind: "feather", col: 0xf1dba0 } }], moto: ["fling", { cfg: { dist: 3.4, h: 2.2, kind: "splash" } }] },
+    6: { car: ["ride", { off: -.3, py: .6, sc: .5 }], truck: ["snowball", { cfg: { col: 0xe8c040 } }], tractor: ["fling", { cfg: { dist: 2.6, h: 2.8, kind: "feather", col: 0xd9b34a } }], moto: ["drag", {}] },
+    7: { car: ["bounce", {}], truck: ["fling", { cfg: { dist: 3.6, h: 3.2, kind: "feather", col: 0xff6a1a } }], tractor: ["slam", {}], moto: ["ride", { off: .48, py: .3, sc: .42 }] },
     8: { car: ["abduct", {}], truck: ["explode", {}], tractor: ["slam", {}], moto: ["ride", { off: 0, py: .5, sc: .5 }] },
   };
-  const TRAIN_CRASH = { 4: ["orbit", {}], 5: ["ride", { off: 3.4, py: .9, sc: .5 }], 6: ["ride", { off: -.6, py: .95, sc: .5 }], 7: ["orbit", {}], 8: ["ride", { off: 1.8, py: 1.0, sc: .5 }] };
+  const TRAIN_CRASH = { 4: ["orbit", {}], 5: ["snowball", { cfg: { col: 0xff6b6b } }], 6: ["fling", { cfg: { dist: 4, h: 3, kind: "feather", col: 0xd9b34a } }], 7: ["burn", {}], 8: ["pop", {}] };
   function tableHit(lane, it, tab) {
     const e = tab[it.kind] || tab.car;
     SFX.bonk(); shake = .25; dieT = 0; dieFrom.set(duck.x + .5, .3, cz(duck.row)); burst(duck.x + .5, cz(duck.row), .3, "feather", furOf());
@@ -2953,7 +2953,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     }
     if (state === "dying") {
       dieT += dt;
-      if ((dieKind === "motoRide" || dieKind === "ride") && dieCarry) {
+      if ((dieKind === "motoRide" || dieKind === "ride" || dieKind === "drag") && dieCarry) {
         const { it: mi } = dieCarry;
         if (mi.x < -2 || mi.x > COLS + 1 || dieT > 7) afterDeath();
         return;
@@ -3203,11 +3203,13 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
           py = rpy + Math.sin(q * Math.PI) * .7 + (q < 1 ? 0 : Math.abs(Math.sin(clock * 9)) * .04);
           player.rotation.set(0, ml.dir > 0 ? -Math.PI / 2 : Math.PI / 2, q < 1 ? 0 : Math.sin(clock * 10) * .12);
           player.scale.setScalar(sc);
+          if (dieCarry.pose === "hang") { player.rotation.set(Math.PI, ml.dir > 0 ? -Math.PI / 2 : Math.PI / 2, Math.sin(clock * 6) * .4); py = rpy + Math.sin(clock * 5) * .03; }
+          else if (dieCarry.pose === "splat") { player.rotation.set(Math.PI / 2, ml.dir > 0 ? -Math.PI / 2 : Math.PI / 2, 0); py = rpy + Math.sin(clock * 8) * .01; player.scale.set(sc * 1.1, sc * .5, sc * 1.1); }
           if (dieCarry.spray && Math.random() < .5) burst(sx + ml.dir * rand(.6, 1.1), sz, rand(.5, .9), "splash");
         } else if (dieKind === "snowball" && dieCarry) {
           // snow piles up on the animal right in front of the snowmobile, which pushes the growing ball along
           const { lane: tl, it: ski } = dieCarry, dir = tl.dir, t = dieT, z = cz(tl.row);
-          const cx = ski.x + ski.len / 2;
+          const cx = ski.x + (ski.len || tl.len) / 2 + (ski.len ? 0 : tl.dir * (tl.len / 2 - .6));
           if (dieCarry.cx0 === undefined) { dieCarry.cx0 = cx; snowBall.userData.ball.material = M((dieCarry.cfg && dieCarry.cfg.col) || 0xffffff); snowEars.forEach(e => e.material.color.setHex(furOf())); }
           const grow = Math.min(1, t / 1.4), r = .12 + .42 * grow, tr = Math.abs(cx - dieCarry.cx0);
           const bx = cx + dir * (.52 + r), enter = Math.min(1, t / .25);
@@ -3262,6 +3264,55 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
             if (o.p.y < .07) { o.p.y = .07; o.v.y *= -.45; o.v.x *= .65; o.v.z *= .65; o.sp.multiplyScalar(.6); if (Math.abs(o.v.y) < .5) { o.v.set(0, 0, 0); o.sp.set(0, 0, 0); } }
             o.p.x = Math.max(-.5, Math.min(COLS + .5, o.p.x));
             o.b.position.copy(o.p); o.b.rotation.x += o.sp.x * dtt; o.b.rotation.y += o.sp.y * dtt; o.b.rotation.z += o.sp.z * dtt;
+          }
+        } else if (dieKind === "fling" && dieCarry) {
+          // tossed far through the air, lands dizzy
+          const { lane: tl } = dieCarry, dir = tl.dir, t = dieT, cfg = dieCarry.cfg || {};
+          if (!dieCarry.f) dieCarry.f = { x0: Math.max(.6, Math.min(COLS - .6, dieFrom.x + dir * (cfg.dist || 3.2))), z0: dieFrom.z + (cfg.dz || 0) };
+          const f = dieCarry.f, q = Math.min(1, t / (cfg.T || .9));
+          ox = dieFrom.x + (f.x0 - dieFrom.x) * q; oz = dieFrom.z + (f.z0 - dieFrom.z) * q;
+          if (q < 1) { py = .3 + Math.sin(q * Math.PI) * (cfg.h || 2.4); player.rotation.set(q * 7, faceAngle, q * 4); }
+          else {
+            py = .1; player.rotation.set(0, faceAngle + Math.sin(clock * 5) * .3, Math.PI / 2); dizzy.visible = true;
+            dizzy.children.forEach((st, i) => { const a = clock * 4 + i * 2.1; st.position.set(ox + Math.cos(a) * .3, .55 + Math.sin(clock * 6 + i) * .04, oz + Math.sin(a) * .3); st.rotation.y = clock * 5; });
+            if (!dieCarry.landed) { dieCarry.landed = true; burst(f.x0, f.z0, .2, cfg.kind || "splash", cfg.col); burst(f.x0, f.z0, .3, cfg.kind || "splash", cfg.col); SFX.bonk(); }
+          }
+        } else if (dieKind === "bounce" && dieCarry) {
+          // bounces up and down on the vehicle like on a trampoline
+          const { lane: tl, it: bv } = dieCarry, t = dieT, cxx = bv.x + bv.len / 2, zz = cz(tl.row), per = .55, ph = (t % per) / per, n = Math.floor(t / per);
+          const h = Math.max(0, Math.sin(ph * Math.PI)) * Math.max(.3, 2.1 - n * .4);
+          ox = cxx; oz = zz; py = .5 + h; player.rotation.set(0, faceAngle, Math.sin(t * 4) * .3);
+          const low = ph < .12 || ph > .88; player.scale.set(low ? 1.2 : 1, low ? .75 : 1, low ? 1.2 : 1);
+          if (n !== dieCarry.n) { dieCarry.n = n; if (t < 2.4) SFX.boing(); }
+        } else if (dieKind === "pop" && dieCarry) {
+          // inflates like a balloon and floats away
+          const t = dieT, k = Math.min(1, t / 1.0);
+          ox = dieFrom.x + Math.sin(t * 2) * .3; oz = dieFrom.z - Math.max(0, t - 1) * .3; py = .3 + k * .4 + Math.max(0, t - 1.0) * 2.4;
+          player.scale.setScalar(1 + k * 1.3); player.rotation.set(Math.sin(t * 3) * .2, faceAngle, Math.sin(t * 2.4) * .2);
+          if (t < 1.0 && Math.floor(t * 8) !== Math.floor((t - .02) * 8)) tone("sine", 500 + t * 900, 520 + t * 900, .06, .05);
+          if (t >= 2.5) { player.visible = false; if (!dieCarry.popped) { dieCarry.popped = true; burst(ox, oz, py, "star"); burst(ox, oz, py, "star"); tone("square", 900, 90, .15, .25); } }
+        } else if (dieKind === "drag" && dieCarry) {
+          // dragged behind the vehicle on a rope
+          const { lane: tl, it: dv } = dieCarry, dir = tl.dir, t = dieT, cxx = dv.x + dv.len / 2, zz = cz(tl.row), q = Math.min(1, t / .35);
+          const tx = cxx - dir * (dv.len / 2 + 1.15);
+          ox = dieFrom.x + (tx - dieFrom.x) * q; oz = zz; py = .1 + Math.abs(Math.sin(t * 15)) * .06;
+          player.rotation.set(Math.PI / 2, dir > 0 ? Math.PI / 2 : -Math.PI / 2, Math.sin(t * 12) * .1);
+          const hand = new THREE.Vector3(cxx - dir * dv.len / 2, .3, zz), tip = new THREE.Vector3(ox, .12, oz), dvv = tip.clone().sub(hand);
+          reachPole.visible = true; reachPole.position.copy(hand).addScaledVector(dvv, .5); reachPole.lookAt(tip); reachPole.scale.set(.03, .03, hand.distanceTo(tip) + .001);
+          if (Math.random() < .4) burst(ox, oz, .1, "feather", 0xc9b080);
+        } else if (dieKind === "burn" && dieCarry) {
+          // set on fire, charred, collapses into a pile of ash
+          const t = dieT;
+          if (!dieCarry.f) dieCarry.f = { x: dieFrom.x, z: dieFrom.z };
+          const f = dieCarry.f; ox = f.x; oz = f.z; py = 0;
+          if (t < 1.7) {
+            sootify(true); player.rotation.set(0, faceAngle, Math.sin(t * 30) * .12); player.scale.set(1, 1 - Math.min(1, t / 1.7) * .25, 1);
+            if (Math.random() < .8) burst(f.x + rand(-.15, .15), f.z + rand(-.15, .15), rand(.2, .6), "feather", Math.random() < .5 ? 0xff6a1a : 0xffd23f);
+            if (Math.random() < .3) burst(f.x, f.z, .7, "feather", 0x333333);
+          } else {
+            player.visible = false;
+            if (!dieCarry.ash) { dieCarry.ash = true; moundBody.forEach((m, i) => { m.material = M(i ? 0x3a3a3a : 0x555555); }); dieCarry.tinted = true; burst(f.x, f.z, .4, "feather", 0x555555); SFX.bonk(); }
+            snowMound.visible = true; snowMound.position.set(f.x, 0, f.z); snowMound.scale.setScalar(.7);
           }
         } else if (dieKind === "absorb" && dieCarry) {
           // sucked in through the doors of the bus
@@ -3319,7 +3370,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
         } else if (dieKind === "slam" && dieCarry) {
           // the gorilla stops and slams a fist down: flat as a pancake
           const { lane: tl, it: gr } = dieCarry, t = dieT;
-          if (dieCarry.sp0 === undefined) { dieCarry.sp0 = gr.speed; gr.speed = 0; dieCarry.px = dieFrom.x; dieCarry.pz = dieFrom.z; }
+          if (dieCarry.sp0 === undefined) { dieCarry.sp0 = gr.speed; gr.speed = 0; dieCarry.px = dieFrom.x; dieCarry.pz = dieFrom.z;
+            if (dieCarry.prints) { printGroup.visible = true; printGroup.position.set(dieFrom.x, 0, dieFrom.z); prints.forEach((m, i) => { m.material = M(dieCarry.prints); const a = i * 1.05; m.position.set(Math.cos(a) * rand(.25, .5), .012, Math.sin(a) * rand(.2, .4)); m.rotation.y = rand(0, 3); }); } }
           const sq = Math.min(1, Math.max(0, (t - .25) / .15));
           ox = dieCarry.px; oz = dieCarry.pz; py = 0; player.rotation.set(0, faceAngle, 0);
           player.scale.set(1 + sq * .55, 1 - sq * .93, 1 + sq * .45);
@@ -3867,7 +3919,9 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   const blastRing = new THREE.Mesh(new THREE.TorusGeometry(1, .06, 6, 28), new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: .8, depthWrite: false }));
   blastRing.rotation.x = Math.PI / 2; for (const m of [blastBall, blastCore, blastRing]) { m.visible = false; scene.add(m); }
   const limbBits = [0, 1, 2, 3].map(i => { const g = new THREE.Group(); g.visible = false; const l = ell(.06, .15, .06, 0xe8692a, 0, 0, 0, g); l.name = "limb"; ell(.08, .05, .08, 0x2a1a12, 0, -.15, 0, g); scene.add(g); return g; });
-  function boomReset() { blastBall.visible = blastCore.visible = blastRing.visible = false; limbBits.forEach(b => { b.visible = false; }); }
+  const printGroup = new THREE.Group(); printGroup.visible = false; scene.add(printGroup);
+  const prints = [0, 1, 2, 3, 4, 5].map(i => { const m = ell(.06, .008, .09, 0x3a2a1a, 0, .012, 0, printGroup); m.castShadow = false; return m; });
+  function boomReset() { printGroup.visible = false; blastBall.visible = blastCore.visible = blastRing.visible = false; limbBits.forEach(b => { b.visible = false; }); }
   const reachPole = box(1, 1, 1, 0x2b2d33, 0, 0, 0, scene), reachArm = box(1, 1, 1, 0xd62839, 0, 0, 0, scene); reachPole.visible = reachArm.visible = false;
   reachPole.castShadow = reachArm.castShadow = false;
   { const spin = new THREE.Group(); snowBall.add(spin); snowBall.userData.spin = spin; const face = new THREE.Group(); spin.add(face); snowBall.userData.face = face;
