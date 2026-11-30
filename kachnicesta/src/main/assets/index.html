@@ -1514,7 +1514,11 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     for (const z of [-1, 1]) box(.3, .04, .3, 0xe63946, -.65, .5, z * .28, g); box(.3, .4, .04, 0xe63946, -.65, .7, 0, g);
     const fl = cone(.15, .5, 0xffa62b, -1.05, .5, 0, g, { emissive: 0xff6a00 }); fl.rotation.z = Math.PI / 2; fl.material = new THREE.MeshBasicMaterial({ color: 0xffa62b });
     const lid = new THREE.Group(); lid.name = "trunkLid"; lid.position.set(-.82, .5, 0); g.add(lid); box(.05, .3, .3, 0xcccccc, 0, 0, 0, lid);
-    chargeFlash(g, .95, .5, [0]); return g;
+    // the rocket does not flash headlights: it fires its engines (a big flame at the tail) when it charges
+    const eng = new THREE.Group(); eng.visible = false; g.add(eng); g.userData.flash = eng;
+    const f1 = cone(.2, 1.0, 0xffa62b, -1.4, .5, 0, eng); f1.rotation.z = Math.PI / 2; f1.material = new THREE.MeshBasicMaterial({ color: 0xffa62b });
+    const f2 = cone(.1, .6, 0xfff1a0, -1.2, .5, 0, eng); f2.rotation.z = Math.PI / 2; f2.material = new THREE.MeshBasicMaterial({ color: 0xfff1a0 });
+    return g;
   }
   function makeAsteroid() {
     const g = new THREE.Group();
@@ -3130,7 +3134,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
             const up = ch.phase === "windup" ? Math.min(1, ch.t * 3) : Math.max(.4, 1 - ch.t);
             m.rotation.z = .45 * up; m.position.y += .18 * up + Math.abs(Math.sin(clock * 40)) * .02;
           } else if (it.kind === "truck") {                                // high beams flashing
-            m.userData.flash.visible = ch.phase === "windup" ? Math.floor(clock * 8) % 2 === 0 : true;
+            const fl = m.userData.flash, on = ch.phase === "windup" ? Math.floor(clock * 8) % 2 === 0 : true;
+            if (fl) fl.visible = on; else m.position.y += Math.abs(Math.sin(clock * 30)) * .03;      // animals without lights stomp instead
           }
         } else if (m.rotation.z && it.kind !== "bike") m.rotation.z = 0;
       } else {
