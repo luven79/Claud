@@ -3245,7 +3245,11 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
           const { it: rk } = dieCarry, t = dieT;
           if (!dieCarry.f) {
             dieCarry.f = { x: dieFrom.x, z: dieFrom.z }; dieCarry.bits = [];
-            if (rk.mesh) rk.mesh.visible = false;
+            if (rk.mesh) rk.mesh.visible = false;                       // the rocket is destroyed: it re-enters later from behind the queue
+            { const l = dieCarry.lane, others = l.items.filter(o => o !== rk), last = others.reduce((m, o) => o.u < m.u ? o : m, others[0]);
+              rk.u = Math.min(-rk.len - 2 - rand(0, 2), (last ? last.u : 0) - rk.len - 2.5); rk.x = uToX(l, rk); }
+            rocketBits.forEach((m, i) => { const a = rand(0, 6.28), sp = rand(2.4, 4.6); m.visible = true;
+              dieCarry.bits.push({ b: m, p: new THREE.Vector3(dieFrom.x, .4, dieFrom.z), v: new THREE.Vector3(Math.cos(a) * sp, rand(3, 5.5), Math.sin(a) * sp * .7), sp: new THREE.Vector3(rand(-16, 16), rand(-16, 16), rand(-16, 16)) }); });
             for (const nm of ["legL", "legR", "armL", "armR", "fl", "fr"]) { const lb = player.getObjectByName(nm); if (lb) lb.visible = false; }
             limbBits.forEach((b, i) => { const a = i * Math.PI / 2 + rand(-.45, .45), sp = rand(2.6, 4.2); b.visible = true; b.children[0].material = M(furOf());
               dieCarry.bits.push({ b, p: new THREE.Vector3(dieFrom.x, .3, dieFrom.z), v: new THREE.Vector3(Math.cos(a) * sp, rand(3.2, 5), Math.sin(a) * sp * .7), sp: new THREE.Vector3(rand(-14, 14), rand(-14, 14), rand(-14, 14)) }); });
@@ -3922,7 +3926,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   const limbBits = [0, 1, 2, 3].map(i => { const g = new THREE.Group(); g.visible = false; const l = ell(.06, .15, .06, 0xe8692a, 0, 0, 0, g); l.name = "limb"; ell(.08, .05, .08, 0x2a1a12, 0, -.15, 0, g); scene.add(g); return g; });
   const printGroup = new THREE.Group(); printGroup.visible = false; scene.add(printGroup);
   const prints = [0, 1, 2, 3, 4, 5].map(i => { const m = ell(.06, .008, .09, 0x3a2a1a, 0, .012, 0, printGroup); m.castShadow = false; return m; });
-  function boomReset() { printGroup.visible = false; blastBall.visible = blastCore.visible = blastRing.visible = false; limbBits.forEach(b => { b.visible = false; }); }
+  const rocketBits = [0, 1, 2, 3, 4].map(i => { const m = box(i % 2 ? .18 : .12, .1, i % 2 ? .1 : .14, i % 2 ? 0xe63946 : 0xf4efe6, 0, 0, 0, scene); m.visible = false; m.castShadow = false; return m; });
+  function boomReset() { rocketBits.forEach(m => { m.visible = false; }); printGroup.visible = false; blastBall.visible = blastCore.visible = blastRing.visible = false; limbBits.forEach(b => { b.visible = false; }); }
   const reachPole = box(1, 1, 1, 0x2b2d33, 0, 0, 0, scene), reachArm = box(1, 1, 1, 0xd62839, 0, 0, 0, scene); reachPole.visible = reachArm.visible = false;
   reachPole.castShadow = reachArm.castShadow = false;
   { const spin = new THREE.Group(); snowBall.add(spin); snowBall.userData.spin = spin; const face = new THREE.Group(); spin.add(face); snowBall.userData.face = face;
