@@ -1947,7 +1947,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
 
   // ================= LOGIC =================
-  function resetDuck() { if (lanes && lanes.length) clearCharges(); duck = { x: MID, row: START_ROW, fromX: MID, fromRow: START_ROW, hop: 1, face: "up" }; timeLeft = TIME_LIMIT; furthest = START_ROW; player.scale.set(1, 1, 1); player.visible = true; snowBall.visible = false; stuckPole.visible = false; reachPole.visible = reachArm.visible = false; snowMound.visible = false; iceSlab.visible = false; abductBeam.visible = false; }
+  function resetDuck() { if (lanes && lanes.length) clearCharges(); duck = { x: MID, row: START_ROW, fromX: MID, fromRow: START_ROW, hop: 1, face: "up" }; timeLeft = TIME_LIMIT; furthest = START_ROW; player.scale.set(1, 1, 1); player.visible = true; snowBall.visible = false; stuckPole.visible = false; reachPole.visible = reachArm.visible = false; snowMound.visible = false; iceSlab.visible = false; abductBeam.visible = false; boomReset(); }
   function goWorld(lv, keep) {
     try { sessionStorage.setItem("kc-next", JSON.stringify({ level: lv, score: keep ? score : 0, lives: keep ? Math.min(3, lives + 1) : 3, bonus: keep && lives < 3 })); location.reload(); } catch (e) { level = lv; if (!keep) { score = 0; lives = 3; } else lives = Math.min(3, lives + 1); nests = NEST_COLS.map(() => false); syncNests(); clearSplats(); buildLanes(); resetDuck(); state = "play"; $("nw").hidden = true; updateHud(); }
   }
@@ -2590,7 +2590,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
 
   // ---- deaths: each kind has its own animation; a bike crash throws the animal under the next vehicle ----
-  const DIE_TIME = { soot: 2.6, rearTruck: 3.2, tractorFling: 3.2, car: 1.6, truck: 1.5, water: 5.2, drown: 1.8, snowball: 3.1, snowDive: 2.8, skiBury: 3.6, groomFlat: 3.4, absorb: 1.8, abduct: 2.2, orbit: 2.2, chimney: 3.8, swallow: 3.4, slam: 2.6, time: 1.1, reeds: 1.1, tractor: 2.8, moto: 6 };
+  const DIE_TIME = { soot: 2.6, rearTruck: 3.2, tractorFling: 3.2, car: 1.6, truck: 1.5, water: 5.2, drown: 1.8, snowball: 3.1, snowDive: 2.8, skiBury: 3.6, groomFlat: 3.4, absorb: 1.8, abduct: 2.2, explode: 3.4, orbit: 2.2, chimney: 3.8, swallow: 3.4, slam: 2.6, time: 1.1, reeds: 1.1, tractor: 2.8, moto: 6 };
   let dieCarry = null;
   // dizzy stars for the tractor landing
   const dizzy = new THREE.Group(); dizzy.visible = false; scene.add(dizzy);
@@ -2723,7 +2723,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     5: { car: ["ride", { off: 0, py: .8, sc: .55 }], truck: ["ride", { off: -.3, py: .75, sc: .5 }], tractor: ["skiBury", { cfg: { mound: 0xf1dba0, mound2: 0xe6c98a, kind: "feather", col: 0xf1dba0 } }], moto: ["ride", { off: 0, py: .45, sc: .5 }] },
     6: { car: ["ride", { off: -.3, py: .6, sc: .5 }], truck: ["snowball", { cfg: { col: 0xe8c040 } }], tractor: ["orbit", {}], moto: ["ride", { off: -.1, py: .55, sc: .5 }] },
     7: { car: ["ride", { off: -.05, py: .7, sc: .5 }], truck: ["slam", {}], tractor: ["slam", {}], moto: ["ride", { off: .48, py: .3, sc: .42 }] },
-    8: { car: ["abduct", {}], truck: ["orbit", {}], tractor: ["slam", {}], moto: ["ride", { off: 0, py: .5, sc: .5 }] },
+    8: { car: ["abduct", {}], truck: ["explode", {}], tractor: ["slam", {}], moto: ["ride", { off: 0, py: .5, sc: .5 }] },
   };
   const TRAIN_CRASH = { 4: ["orbit", {}], 5: ["ride", { off: 3.4, py: .9, sc: .5 }], 6: ["ride", { off: -.6, py: .95, sc: .5 }], 7: ["orbit", {}], 8: ["ride", { off: 1.8, py: 1.0, sc: .5 }] };
   function tableHit(lane, it, tab) {
@@ -2882,6 +2882,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     return rubber[nm];
   }
   function afterDeath() {
+    if (dieKind === "explode") { if (dieCarry && dieCarry.it.mesh) dieCarry.it.mesh.visible = true; boomReset(); if (player) for (const nm of ["legL", "legR", "armL", "armR", "fl", "fr"]) { const lb = player.getObjectByName(nm); if (lb) lb.visible = true; } }
     if (dieKind === "swallow" && dieCarry && dieCarry.it.mesh && dieCarry.it.mesh.userData.bulge) dieCarry.it.mesh.userData.bulge.visible = false;
     if (dieKind === "slam" && dieCarry && dieCarry.sp0 !== undefined) { dieCarry.it.speed = dieCarry.sp0; if (dieCarry.it.mesh) dieCarry.it.mesh.rotation.z = 0; }
     if (dieKind === "skiBury" && dieCarry && dieCarry.sp0 !== undefined) { dieCarry.it.speed = dieCarry.sp0; if (dieCarry.it.mesh) dieCarry.it.mesh.rotation.y = dieCarry.yaw0; }     // the skier glides on again
@@ -3235,6 +3236,32 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
             if (!dieCarry.iced) { dieCarry.iced = true; dieCarry.t0 = t; burst(px, pz, .1, "splash"); SFX.tweet && 0; }
             const g = Math.min(1, (t - dieCarry.t0) / .35);
             iceSlab.visible = true; iceSlab.position.set(px, .05, pz); iceSlab.material.opacity = .6 * g; iceSlab.scale.set(.2 + .8 * g, 1, 1);
+          }
+        } else if (dieKind === "explode" && dieCarry) {
+          // the rocket flies into the animal and blows up; the limbs shoot out of the skin in all directions
+          const { it: rk } = dieCarry, t = dieT;
+          if (!dieCarry.f) {
+            dieCarry.f = { x: dieFrom.x, z: dieFrom.z }; dieCarry.bits = [];
+            if (rk.mesh) rk.mesh.visible = false;
+            for (const nm of ["legL", "legR", "armL", "armR", "fl", "fr"]) { const lb = player.getObjectByName(nm); if (lb) lb.visible = false; }
+            limbBits.forEach((b, i) => { const a = i * Math.PI / 2 + rand(-.45, .45), sp = rand(2.6, 4.2); b.visible = true; b.children[0].material = M(furOf());
+              dieCarry.bits.push({ b, p: new THREE.Vector3(dieFrom.x, .3, dieFrom.z), v: new THREE.Vector3(Math.cos(a) * sp, rand(3.2, 5), Math.sin(a) * sp * .7), sp: new THREE.Vector3(rand(-14, 14), rand(-14, 14), rand(-14, 14)) }); });
+            shake = .7; SFX.crash(); noise(.6, .5, 260, 1, 0); tone("sawtooth", 170, 28, .7, .32);
+            burst(dieFrom.x, dieFrom.z, .3, "feather", 0xffa62b); burst(dieFrom.x, dieFrom.z, .4, "feather", 0x333333); burst(dieFrom.x, dieFrom.z, .4, "star");
+            if (navigator.vibrate) try { navigator.vibrate([120, 40, 160]); } catch (e) {}
+          }
+          const f = dieCarry.f, k = Math.min(1, t / .5), dtt = Math.min(.05, clock - (dieCarry.lc === undefined ? clock : dieCarry.lc)); dieCarry.lc = clock;
+          blastBall.visible = t < .55; blastBall.position.set(f.x, .45, f.z); blastBall.scale.setScalar(.15 + 1.3 * k); blastBall.material.opacity = 1 - k * k;
+          blastCore.visible = t < .35; blastCore.position.copy(blastBall.position); blastCore.scale.setScalar(.1 + .6 * Math.min(1, t / .3)); blastCore.material.opacity = 1 - Math.min(1, t / .35);
+          blastRing.visible = t < .7; blastRing.position.set(f.x, .1, f.z); blastRing.scale.setScalar(.2 + 3.0 * Math.min(1, t / .7)); blastRing.material.opacity = .8 * (1 - Math.min(1, t / .7));
+          if (t < .1) { ox = f.x; oz = f.z; py = .3; player.scale.setScalar(1.3); }
+          else { sootify(true); ox = f.x; oz = f.z; py = 0; player.visible = true; player.rotation.set(0, faceAngle, 0); player.scale.set(1.25, .1, 1.25); }
+          if (t < .9 && Math.random() < .5) burst(f.x + rand(-.3, .3), f.z + rand(-.3, .3), .3, "feather", 0x333333);
+          for (const o of dieCarry.bits) {
+            o.v.y -= 14 * dtt; o.p.addScaledVector(o.v, dtt);
+            if (o.p.y < .07) { o.p.y = .07; o.v.y *= -.45; o.v.x *= .65; o.v.z *= .65; o.sp.multiplyScalar(.6); if (Math.abs(o.v.y) < .5) { o.v.set(0, 0, 0); o.sp.set(0, 0, 0); } }
+            o.p.x = Math.max(-.5, Math.min(COLS + .5, o.p.x));
+            o.b.position.copy(o.p); o.b.rotation.x += o.sp.x * dtt; o.b.rotation.y += o.sp.y * dtt; o.b.rotation.z += o.sp.z * dtt;
           }
         } else if (dieKind === "absorb" && dieCarry) {
           // sucked in through the doors of the bus
@@ -3834,6 +3861,13 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   iceSlab.visible = false; scene.add(iceSlab);
   const abductBeam = new THREE.Mesh(new THREE.ConeGeometry(.42, .5, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0xb8ffb8, transparent: true, opacity: .38, depthWrite: false, side: THREE.DoubleSide }));
   abductBeam.visible = false; scene.add(abductBeam);
+  // explosion: fireball, core, shock ring and four flying limbs
+  const blastBall = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 1, depthWrite: false }));
+  const blastCore = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshBasicMaterial({ color: 0xfff1a0, transparent: true, opacity: 1, depthWrite: false }));
+  const blastRing = new THREE.Mesh(new THREE.TorusGeometry(1, .06, 6, 28), new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: .8, depthWrite: false }));
+  blastRing.rotation.x = Math.PI / 2; for (const m of [blastBall, blastCore, blastRing]) { m.visible = false; scene.add(m); }
+  const limbBits = [0, 1, 2, 3].map(i => { const g = new THREE.Group(); g.visible = false; const l = ell(.06, .15, .06, 0xe8692a, 0, 0, 0, g); l.name = "limb"; ell(.08, .05, .08, 0x2a1a12, 0, -.15, 0, g); scene.add(g); return g; });
+  function boomReset() { blastBall.visible = blastCore.visible = blastRing.visible = false; limbBits.forEach(b => { b.visible = false; }); }
   const reachPole = box(1, 1, 1, 0x2b2d33, 0, 0, 0, scene), reachArm = box(1, 1, 1, 0xd62839, 0, 0, 0, scene); reachPole.visible = reachArm.visible = false;
   reachPole.castShadow = reachArm.castShadow = false;
   { const spin = new THREE.Group(); snowBall.add(spin); snowBall.userData.spin = spin; const face = new THREE.Group(); spin.add(face); snowBall.userData.face = face;
