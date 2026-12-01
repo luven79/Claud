@@ -217,14 +217,14 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       { speed: 12, dir: 1,  len: 7, n: 1, kind: "train" } ] },
     { type: "grass" },
     { type: "road", lanes: [
-      { dir: -1, n: 3, kind: "mixed", no: ["moto"] },
-      { dir: 1,  n: 3, kind: "mixed", no: ["moto"] },
-      { dir: -1, n: 3, kind: "mixed", no: ["moto"] },
-      { dir: 1,  n: 3, kind: "mixed", no: ["moto"] } ] },
+      { dir: -1, n: 3, kind: "mixed" },
+      { dir: 1,  n: 3, kind: "mixed" },
+      { dir: -1, n: 3, kind: "mixed" },
+      { dir: 1,  n: 3, kind: "mixed" } ] },
     { type: "grass" },
-    { type: "road", rink: true, lanes: [
-      { dir: 1,  n: 3, kind: "mixed", only: "moto" },
-      { dir: -1, n: 3, kind: "mixed", only: "moto" } ] },
+    { type: "road", bob: true, lanes: [
+      { dir: 1,  n: 2, kind: "mixed", only: "truck", veh: "bob", spd: 2.4 },
+      { dir: -1, n: 2, kind: "mixed", only: "truck", veh: "bob", spd: 2.4 } ] },
     { type: "grass" },
     { type: "sidewalk", laneType: "road", lanes: [
       { dir: -1, n: 4, kind: "mixed", only: "ped" } ] },
@@ -455,7 +455,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   { let r = 1;
     for (const d of SEGMENTS_DEF) {
       const n = d.lanes ? d.lanes.length : 1;
-      SEGMENTS.push({ type: d.type, r0: r, n, rink: !!d.rink });
+      SEGMENTS.push({ type: d.type, r0: r, n, rink: !!d.rink, bob: !!d.bob });
       if (d.lanes) d.lanes.forEach((l, i) => LANES.push({ ...l, row: r + i, type: d.laneType || d.type }));
       r += n;
     } }
@@ -640,6 +640,13 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       sp.userData = { v: rand(-.3, .3), ph: rand(0, 6) }; sparks.push(sp); world.add(sp);
     }
   }
+  function bobBlock(r0, n) {                                              // bobsled run: glossy ice channel between banked walls
+    const ice = new THREE.Mesh(boxGeo, new THREE.MeshPhongMaterial({ color: 0xbfe0f2, shininess: 120, specular: 0xffffff }));
+    ice.scale.set(40, .3, n); ice.position.set(COLS / 2, -.17, r0 + n / 2); ice.receiveShadow = true; world.add(ice);
+    for (let k = 0; k <= n; k++) { const z = r0 + k; box(40, .5, .14, k % 2 ? 0x2d7dd2 : 0xf4efe6, COLS / 2, .0, z + (k === 0 ? .04 : k === n ? -.04 : 0), world); box(40, .05, .15, 0xd62839, COLS / 2, .27, z + (k === 0 ? .04 : k === n ? -.04 : 0), world); }
+    for (let k = 0; k < n; k++) for (const dz of [.3, .7]) box(40, .02, .035, 0x8fb8d4, COLS / 2, -.012, r0 + k + dz, world);
+    for (const gx of [-1, COLS + 1]) { box(.2, 1.0, n, 0x2d7dd2, gx, .5, r0 + n / 2, world); box(.24, .12, n + .1, 0xd62839, gx, 1.02, r0 + n / 2, world); }
+  }
   function rinkBlock(r0, n) {                                            // ice hockey rink: shiny ice, boards, centre line and face-off circle
     const ice = new THREE.Mesh(boxGeo, new THREE.MeshPhongMaterial({ color: 0xcdeaf8, shininess: 110, specular: 0xffffff }));
     ice.scale.set(40, .3, n); ice.position.set(COLS / 2, -.17, r0 + n / 2); ice.receiveShadow = true; world.add(ice);
@@ -796,6 +803,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   box(COLS + 12, 0.06, 0.05, 0xe8dcc0, COLS / 2, 0.32, ROWS + .2, world);
   SEGMENTS.forEach((sgm, si) => {
     if (sgm.type === "river") riverBlock(sgm.r0, sgm.n);
+    else if (sgm.type === "road" && sgm.bob) bobBlock(sgm.r0, sgm.n);
     else if (sgm.type === "road" && sgm.rink) rinkBlock(sgm.r0, sgm.n);
     else if (sgm.type === "road") roadBlock(sgm.r0, sgm.n, SEGMENTS[si + 1] && SEGMENTS[si + 1].type === "bikelane");
     else if (sgm.type === "rail") railBlock(sgm.r0);
@@ -1548,6 +1556,16 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     chargeFlash(g, .3, .3, [0]);
     return g;
   }
+  function makeBob() {                                                                  // four-man bobsled (2 cells), built facing +x
+    const g = new THREE.Group(), col = [0xd62839, 0x2d7dd2, 0xf2c230, 0x3aa84a][Math.floor(Math.random() * 4)];
+    g.userData.isBob = true;
+    box(1.5, .26, .5, col, -.05, .3, 0, g); const nose = box(.5, .24, .42, col, .85, .3, 0, g); nose.rotation.z = .35;
+    box(1.2, .1, .52, 0xf4efe6, -.1, .46, 0, g);
+    for (const z of [-.24, .24]) box(1.7, .035, .05, 0xcfd6dd, .0, .1, z, g);                   // steel runners
+    for (let k = 0; k < 4; k++) { const hx = -.5 + k * .34, hd = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), M(k % 2 ? 0xf4efe6 : col)); hd.position.set(hx, .72, 0); hd.castShadow = true; g.add(hd); box(.04, .06, .16, 0x2a3a4c, hx + .1, .72, 0, g); box(.22, .2, .34, k % 2 ? col : 0xf4efe6, hx, .56, 0, g); }
+    chargeFlash(g, 1.05, .35, [0]);
+    return g;
+  }
   function makeSnowTruck() {                                                            // snow groomer (2 cells), built facing +x
     const g = new THREE.Group(), ORANGE = 0xe8590c, DARK = 0x1c1d21;
     for (const z of [-.33, .33]) {                                                      // caterpillar tracks
@@ -1765,13 +1783,13 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
   function setVehicle(l, it, kind) {
     if (it.mesh) laneGroup.remove(it.mesh);
-    const m = outline(kind === "car" ? vehCar(CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)])
+    const m = outline(l && l.veh === "bob" ? makeBob() : kind === "car" ? vehCar(CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)])
       : kind === "truck" ? vehTruck() : kind === "tractor" ? vehTractor() : kind === "moto" ? vehMoto() : kind === "ped" ? makePed() : makeBike());
     if (kind === "bike" && l.only) m.scale.setScalar(.85);
     if (kind === "ped") m.scale.setScalar(1.2);
     if (l.dir < 0) m.rotation.y = Math.PI;
     it.mesh = m; it.kind = kind; it.len = VEH[kind].len;
-    it.speed = VEH[kind].speed * trafficMul();      // same speed for everyone in a lane: nobody catches up
+    it.speed = VEH[kind].speed * trafficMul() * ((l && l.spd) || 1);      // same speed for everyone in a lane: nobody catches up
     laneGroup.add(m);
   }
   // distance a follower would close on `ahead` before `ahead` leaves the screen
@@ -2734,6 +2752,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     SFX.bonk(); shake = .25; dieT = 0; dieFrom.set(duck.x + .5, .3, cz(duck.row));
     burst(duck.x + .5, cz(duck.row), .3, "splash"); if (it.kind !== "car") burst(duck.x + .5, cz(duck.row), .4, "feather", furOf());
     if (it.kind === "car") { dieKind = "snowball"; dieCarry = { lane, it, popped: false }; snowEars.forEach(e => e.material.color.setHex(furOf())); setTimeout(() => SFX.boing(), 350); }
+    else if (it.kind === "truck" && it.mesh && it.mesh.userData.isBob) { dieKind = "ride"; dieCarry = { lane, it, off: .55, py: .55, sc: .5 }; setTimeout(() => SFX.hop(), 300); }
     else if (it.kind === "truck") { dieKind = "groomFlat"; dieCarry = { lane, it, px: dieFrom.x, pz: dieFrom.z, flat: false, iced: false }; }
     else if (it.kind === "moto") { dieKind = "slapshot"; dieCarry = { lane, it }; setTimeout(() => SFX.boing(), 150); }
     else { dieKind = "skiBury"; dieCarry = { lane, it, sprayed: false }; setTimeout(() => SFX.boing(), 200); }
