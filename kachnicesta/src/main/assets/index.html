@@ -2251,7 +2251,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   // ---- world-specific idle activities: a prop that pops up beside the animal plus a pose ----
   // each def: pose "sit" | "stand" | "lie", optional ox/oz offset of the prop, build() -> Group, anim(g, r, k, x0, z0)
   const IDLE_DEFS = {};
-  const IDLE_BY_WORLD = [null, ["w:snowman", "w:igloo", "w:tea"], ["w:coconut", "w:castle", "w:mirage"], ["w:monkey", "w:parrot", "w:banana"],
+  const IDLE_BY_WORLD = [null, ["w:snowman", "w:fire", "w:tea"], ["w:coconut", "w:castle", "w:mirage"], ["w:monkey", "w:parrot", "w:banana"],
     ["paper", "w:hotdog", "w:busker"], ["w:icecream", "sun", "w:castle"], ["w:milk", "w:chicken", "w:scarecrow"], ["w:roast", "w:fossil", "w:drums"], ["w:float", "w:flag", "w:telescope"]];
   const grow = (r, a, b) => Math.max(0, Math.min(1, (r - a) / (b - a)));
   const pivot = (g, x, y, z) => { const q = new THREE.Group(); q.position.set(x, y, z); g.add(q); return q; };
@@ -2264,6 +2264,21 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     q = pivot(g, 0, .86, 0); cyl(.09, .09, .12, 0x222222, 10, q); box(.2, .02, .2, 0x222222, 0, -.06, 0, q); p.push(q);
     outline(g, .02, .05); return g; },
     anim(g, r) { const p = g.userData.parts; p[0].scale.setScalar(.01 + grow(r, .4, 1.2)); p[1].scale.setScalar(.01 + grow(r, 1.2, 2.0)); p[2].scale.setScalar(.01 + grow(r, 2.0, 2.6)); p[3].visible = r > 2.6; p[4].visible = r > 2.9; p[4].position.y = .86 + .3 * (1 - grow(r, 2.9, 3.2)); } };
+  IDLE_DEFS["w:fire"] = { pose: "sit", ox: 0, oz: -.5, build() {
+    const g = new THREE.Group(), fl = g.userData.flames = [];
+    for (let k = 0; k < 7; k++) { const a = k * Math.PI * 2 / 7; ell(.07, .05, .06, 0x8a8f98, Math.cos(a) * .24, .04, Math.sin(a) * .24, g); }
+    for (const [a, c] of [[.3, 0x6b4a1f], [1.9, 0x5a3f1a], [3.5, 0x7a5a2a]]) { const lg = box(.34, .06, .06, c, 0, .09, 0, g); lg.rotation.y = a; lg.rotation.z = .1; }
+    for (let i = 0; i < 4; i++) { const f = cone(.08, .26, i % 2 ? 0xffa62b : 0xff5a1a, (i - 1.5) * .06, .2, (i % 2 ? .03 : -.03), g); f.material = new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffa62b : 0xff5a1a }); fl.push(f); }
+    const core = cone(.05, .16, 0xfff1a0, 0, .17, 0, g); core.material = new THREE.MeshBasicMaterial({ color: 0xfff1a0 }); fl.push(core);
+    const glow = ell(.55, .006, .5, 0xff9a3a, 0, .012, 0, g); glow.castShadow = false; glow.material = new THREE.MeshBasicMaterial({ color: 0xff9a3a, transparent: true, opacity: .25, depthWrite: false }); g.userData.glow = glow; glow.userData.noOutline = true;
+    g.userData.sparks = [0, 1, 2, 3, 4].map(i => { const m = new THREE.Mesh(steamGeo, new THREE.MeshBasicMaterial({ color: 0xffc04a, transparent: true, opacity: 1, depthWrite: false })); m.userData.noOutline = true; g.add(m); return m; });
+    outline(g, .015, .04); return g; },
+    anim(g, r, k) {
+      g.scale.setScalar(Math.max(.05, k));
+      g.userData.flames.forEach((f, i) => { f.scale.set(i === 4 ? .05 : .08, (i === 4 ? .16 : .26) * (.7 + .5 * Math.abs(Math.sin(r * 9 + i * 2))), i === 4 ? .05 : .08); });
+      g.userData.glow.material.opacity = .22 + .08 * Math.sin(r * 11);
+      g.userData.sparks.forEach((m, i) => { const t = ((r * .45 + i * .2) % 1); m.position.set(Math.sin(t * 7 + i * 2) * .14, .3 + t * .8, Math.cos(t * 5 + i) * .1); m.scale.setScalar(.018 * (1 - t * .6)); m.material.opacity = 1 - t; });
+    } };
   IDLE_DEFS["w:igloo"] = { pose: "stand", ox: .7, oz: .1, build() {
     const g = new THREE.Group(), p = g.userData.parts = [];
     let q = pivot(g, 0, 0, 0); cyl(.5, .52, .08, 0xe6f0f8, 16, q).position.y = .04; p.push(q);
