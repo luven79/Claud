@@ -2255,7 +2255,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     ["paper", "w:hotdog", "w:busker"], ["w:icecream", "sun", "w:castle"], ["w:milk", "w:chicken", "w:scarecrow"], ["w:roast", "w:fossil", "w:drums"], ["w:float", "w:flag", "w:telescope"]];
   const grow = (r, a, b) => Math.max(0, Math.min(1, (r - a) / (b - a)));
   const pivot = (g, x, y, z) => { const q = new THREE.Group(); q.position.set(x, y, z); g.add(q); return q; };
-  IDLE_DEFS["w:snowman"] = { pose: "stand", ox: .62, oz: .1, build() {
+  IDLE_DEFS["w:snowman"] = { face: -Math.PI / 2, work: true, pose: "stand", ox: .62, oz: .1, build() {
     const g = new THREE.Group(), p = g.userData.parts = [];
     let q = pivot(g, 0, 0, 0); ell(.2, .18, .2, 0xffffff, 0, .18, 0, q); p.push(q);
     q = pivot(g, 0, 0, 0); ell(.15, .14, .15, 0xffffff, 0, .46, 0, q); for (const y of [.4, .5]) ell(.02, .02, .02, 0x222222, 0, y, -.14, q); box(.26, .05, .26, 0xd62839, 0, .6, 0, q); p.push(q);
@@ -2264,7 +2264,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     q = pivot(g, 0, .86, 0); cyl(.09, .09, .12, 0x222222, 10, q); box(.2, .02, .2, 0x222222, 0, -.06, 0, q); p.push(q);
     outline(g, .02, .05); return g; },
     anim(g, r) { const p = g.userData.parts; p[0].scale.setScalar(.01 + grow(r, .4, 1.2)); p[1].scale.setScalar(.01 + grow(r, 1.2, 2.0)); p[2].scale.setScalar(.01 + grow(r, 2.0, 2.6)); p[3].visible = r > 2.6; p[4].visible = r > 2.9; p[4].position.y = .86 + .3 * (1 - grow(r, 2.9, 3.2)); } };
-  IDLE_DEFS["w:fire"] = { pose: "sit", ox: 0, oz: -.5, build() {
+  IDLE_DEFS["w:fire"] = { face: -Math.PI / 2, work: true, pose: "sit", ox: .62, oz: .05, build() {
     const g = new THREE.Group(), fl = g.userData.flames = [];
     for (let k = 0; k < 7; k++) { const a = k * Math.PI * 2 / 7; ell(.07, .05, .06, 0x8a8f98, Math.cos(a) * .24, .04, Math.sin(a) * .24, g); }
     for (const [a, c] of [[.3, 0x6b4a1f], [1.9, 0x5a3f1a], [3.5, 0x7a5a2a]]) { const lg = box(.34, .06, .06, c, 0, .09, 0, g); lg.rotation.y = a; lg.rotation.z = .1; }
@@ -2303,7 +2303,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     const st = box(.015, .16, .015, 0xd62839, .03, .66, 0, g); st.rotation.z = -.4;
     outline(g, .015, .04); return g; },
     anim(g, r, k) { g.scale.setScalar(Math.max(.05, k)); g.rotation.z = Math.sin(r * 2) * .05; } };
-  IDLE_DEFS["w:castle"] = { pose: "stand", ox: .6, oz: .15, build() {
+  IDLE_DEFS["w:castle"] = { face: -Math.PI / 2, work: true, pose: "stand", ox: .6, oz: .15, build() {
     const g = new THREE.Group(), p = g.userData.parts = [], SAND = 0xe0b860;
     let q = pivot(g, 0, 0, 0); box(.5, .16, .4, SAND, 0, .08, 0, q); p.push(q);
     for (const [x, z] of [[-.2, -.15], [.2, -.15], [-.2, .15], [.2, .15]]) { q = pivot(g, x, 0, z); cyl(.07, .08, .24, SAND, 8, q).position.y = .26; p.push(q); }
@@ -2317,7 +2317,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     g.userData.mats = []; g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; g.userData.mats.push(o.material); } });
     return g; },
     anim(g, r) { const f = grow(r, .8, 1.6) * (1 - grow(r, 6, 7)) * (.55 + .25 * Math.sin(r * 6)); g.userData.mats.forEach(m => { m.opacity = f; }); g.position.x += Math.sin(r * 3) * .002; } };
-  IDLE_DEFS["w:monkey"] = { pose: "stand", ox: .6, oz: .05, build() {
+  IDLE_DEFS["w:monkey"] = { face: -Math.PI / 2, work: true, pose: "stand", ox: .6, oz: .05, build() {
     const g = new THREE.Group(), BR = 0x6b4a2a, p = g.userData.parts = [];
     ell(.1, .13, .09, BR, 0, .26, 0, g); ell(.09, .09, .09, BR, 0, .46, 0, g); ell(.05, .04, .03, 0xe8b88a, 0, .44, -.07, g);
     for (const x of [-.09, .09]) ell(.035, .035, .02, BR, x, .5, 0, g);
@@ -2344,12 +2344,12 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   const heldFood = (build) => ({ pose: "sit", ox: 0, oz: -.3, build() { const g = new THREE.Group(), b = new THREE.Group(); g.add(b); g.userData.b = b; build(b); b.position.set(0, .5, 0); outline(g, .015, .04); return g; }, anim: eatAnim });
   IDLE_DEFS["w:hotdog"] = heldFood(b => { box(.18, .05, .07, 0xe0b060, 0, 0, 0, b); box(.2, .045, .045, 0xc0392b, 0, .035, 0, b); box(.14, .015, .02, 0xffd23f, 0, .06, 0, b); });
   IDLE_DEFS["w:icecream"] = heldFood(b => { const cn = cone(.045, .14, 0xd9a35a, 0, -.07, 0, b); cn.rotation.x = Math.PI; ell(.05, .05, .05, 0xffb3c8, 0, .02, 0, b); ell(.045, .045, .045, 0xffffff, 0, .08, 0, b); ell(.02, .02, .02, 0xd62839, 0, .13, 0, b); });
-  IDLE_DEFS["w:busker"] = { pose: "stand", ox: .62, oz: .15, build() {
+  IDLE_DEFS["w:busker"] = { face: -Math.PI / 2, work: true, pose: "stand", ox: .62, oz: .15, build() {
     const g = new THREE.Group(); box(.34, .06, .22, 0x3a2a1a, 0, .03, 0, g); for (const [x, z] of [[-.08, 0], [.06, .05], [.1, -.04]]) ell(.025, .008, .025, 0xffd23f, x, .07, z, g);
     g.userData.notes = [0, 1, 2].map(() => { const n = new THREE.Group(); g.add(n); ell(.03, .025, .02, 0x111111, 0, 0, 0, n); box(.008, .12, .008, 0x111111, .028, .06, 0, n); return n; });
     outline(g, .015, .04); return g; },
     anim(g, r, k) { g.scale.setScalar(Math.max(.05, k)); g.userData.notes.forEach((n, i) => { const t = ((r * .5 + i / 3) % 1); n.position.set(Math.sin(t * 5 + i) * .12 + .05, .2 + t * .6, 0); n.scale.setScalar(1 - t * .5); n.visible = r > 1; }); } };
-  IDLE_DEFS["w:milk"] = { pose: "stand", ox: .7, oz: .1, build() {
+  IDLE_DEFS["w:milk"] = { face: -Math.PI / 2, work: true, pose: "stand", ox: .7, oz: .1, build() {
     const g = new THREE.Group(), c = new THREE.Group(); g.add(c); g.userData.head = c;
     ell(.34, .18, .16, 0xf4efe6, 0, .38, 0, g); for (const [x, z] of [[-.1, .1], [.1, -.06], [0, .12]]) ell(.07, .03, .06, 0x2a2a2a, x, .52, z, g);
     for (const x of [-.2, .2]) for (const z of [-.08, .08]) box(.05, .22, .05, 0xf4efe6, x, .11, z, g);
@@ -2362,35 +2362,35 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     for (const [x, z] of [[-.25, 0], [.05, .12], [.3, -.05]]) { const h = new THREE.Group(); h.position.set(x, 0, z); g.add(h); ell(.09, .08, .08, 0xf4efe6, 0, .12, 0, h); ell(.05, .05, .05, 0xf4efe6, .09, .2, 0, h); cone(.015, .04, 0xffa62b, .14, .2, 0, h).rotation.z = -Math.PI / 2; ell(.02, .03, .02, 0xd62839, .09, .26, 0, h); g.userData.hens.push(h); }
     outline(g, .012, .03); return g; },
     anim(g, r, k) { g.scale.setScalar(Math.max(.05, k)); g.userData.hens.forEach((h, i) => { h.rotation.z = -Math.max(0, Math.sin(r * 4 + i * 2)) * .7; h.position.x += Math.sin(r + i) * .0006; }); } };
-  IDLE_DEFS["w:scarecrow"] = { pose: "stand", ox: .7, oz: .0, build() {
+  IDLE_DEFS["w:scarecrow"] = { face: -Math.PI / 2, work: true, pose: "stand", ox: .7, oz: .0, build() {
     const g = new THREE.Group(); box(.04, .8, .04, 0x6b4a1f, 0, .4, 0, g); box(.6, .04, .04, 0x6b4a1f, 0, .62, 0, g); box(.2, .26, .1, 0x2f6fbf, 0, .58, 0, g);
     ell(.09, .09, .09, 0xe8c070, 0, .84, 0, g); const hat = cyl(.1, .13, .1, 0x6b4a1f, 8, g); hat.position.set(0, .96, 0); box(.22, .02, .22, 0x6b4a1f, 0, .91, 0, g);
     const crow = new THREE.Group(); crow.position.set(.28, .68, 0); g.add(crow); ell(.06, .05, .05, 0x1a1a1a, 0, 0, 0, crow); ell(.035, .035, .035, 0x1a1a1a, .06, .05, 0, crow); cone(.012, .04, 0xffa62b, .1, .05, 0, crow).rotation.z = -Math.PI / 2;
     g.userData.crow = crow; outline(g, .015, .04); return g; },
     anim(g, r, k) { g.scale.setScalar(Math.max(.05, k)); g.userData.crow.rotation.z = Math.sin(r * 14) * .12 * (Math.sin(r * 1.2) > .3 ? 1 : .2); g.userData.crow.position.y = .68 + Math.abs(Math.sin(r * 14)) * .01; } };
-  IDLE_DEFS["w:roast"] = { pose: "sit", ox: 0, oz: -.4, build() {
+  IDLE_DEFS["w:roast"] = { face: -Math.PI / 2, work: true, pose: "sit", ox: .62, oz: .05, build() {
     const g = new THREE.Group(), fl = g.userData.flames = [];
     for (let i = 0; i < 4; i++) { const f = cone(.07, .22, i % 2 ? 0xffa62b : 0xff5a1a, (i - 1.5) * .06, .12, 0, g); f.material = new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffa62b : 0xff5a1a }); fl.push(f); }
     box(.3, .03, .1, 0x2a1a18, 0, .02, 0, g); const st = box(.025, .6, .025, 0x6b4a1f, .1, .35, .12, g); st.rotation.z = -.6; ell(.03, .06, .03, 0xc0392b, .26, .5, .02, g).rotation.z = -.6;
     outline(g, .015, .04); return g; },
     anim(g, r, k) { g.scale.setScalar(Math.max(.05, k)); g.userData.flames.forEach((f, i) => { f.scale.set(.07, .22 * (.7 + .5 * Math.abs(Math.sin(r * 9 + i * 2))), .07); }); } };
-  IDLE_DEFS["w:fossil"] = { pose: "stand", ox: .55, oz: .2, build() {
+  IDLE_DEFS["w:fossil"] = { face: -Math.PI / 2, work: true, pose: "stand", ox: .55, oz: .2, build() {
     const g = new THREE.Group(), p = g.userData.parts = [];
     for (let i = 0; i < 5; i++) { const q = pivot(g, -.28 + i * .14, 0, 0); box(.025, .16 - Math.abs(i - 2) * .02, .02, 0xf4efe6, 0, .1, i % 2 ? .06 : -.06, q).rotation.z = (i - 2) * .12; p.push(q); }
     const sk = pivot(g, .5, 0, 0); ell(.09, .07, .07, 0xf4efe6, 0, .08, 0, sk); ell(.02, .02, .02, 0x222222, .04, .1, -.05, sk); p.push(sk);
     ell(.4, .02, .22, 0x3a2a28, 0, .01, 0, g); outline(g, .012, .03); return g; },
     anim(g, r) { const p = g.userData.parts; p.forEach((q, i) => { q.scale.setScalar(.01 + grow(r, .5 + i * .3, 1 + i * .3)); }); g.position.x += 0; } };
-  IDLE_DEFS["w:drums"] = { pose: "stand", ox: .55, oz: .15, build() {
+  IDLE_DEFS["w:drums"] = { face: -Math.PI / 2, work: true, pose: "stand", ox: .55, oz: .15, build() {
     const g = new THREE.Group(); const d1 = cyl(.1, .12, .2, 0x7a6a5a, 10, g); d1.position.set(-.1, .1, 0); const d2 = cyl(.08, .1, .15, 0x6a5a4a, 10, g); d2.position.set(.12, .08, .05);
     g.userData.sticks = [0, 1].map(i => { const s2 = box(.02, .2, .02, 0x6b4a1f, i ? .14 : -.1, .3, i ? .05 : 0, g); return s2; });
     outline(g, .015, .04); return g; },
     anim(g, r, k) { g.scale.setScalar(Math.max(.05, k)); g.userData.sticks.forEach((st, i) => { st.rotation.z = Math.sin(r * 12 + i * 3) * .5; st.position.y = .3 + Math.max(0, Math.sin(r * 12 + i * 3)) * .04; }); } };
-  IDLE_DEFS["w:flag"] = { pose: "stand", ox: .6, oz: .1, build() {
+  IDLE_DEFS["w:flag"] = { face: -Math.PI / 2, work: true, pose: "stand", ox: .6, oz: .1, build() {
     const g = new THREE.Group(), p = pivot(g, 0, 0, 0); g.userData.pole = p; ell(.2, .06, .2, 0x6a6a78, 0, .04, 0, g);
     box(.025, .7, .025, 0xf4efe6, 0, .38, 0, p); const fl = box(.28, .18, .01, 0xd62839, .15, .62, 0, p); g.userData.flag = fl; box(.1, .06, .011, 0xf4efe6, .06, .66, 0, p);
     outline(g, .012, .03); return g; },
     anim(g, r, k) { g.userData.pole.scale.y = .01 + grow(r, .3, 1.4); g.userData.flag.rotation.y = Math.sin(r * 3) * .25; g.userData.flag.scale.x = .28 * (1 + Math.sin(r * 3) * .06); } };
-  IDLE_DEFS["w:telescope"] = { pose: "stand", lookUp: .5, ox: .55, oz: .1, build() {
+  IDLE_DEFS["w:telescope"] = { face: -Math.PI / 2, work: true, pose: "stand", lookUp: .5, ox: .55, oz: .1, build() {
     const g = new THREE.Group(); for (const a of [0, 2.1, 4.2]) box(.025, .4, .025, 0x6a6a78, Math.cos(a) * .08, .2, Math.sin(a) * .08, g).rotation.set(Math.sin(a) * .25, 0, -Math.cos(a) * .25);
     const tube = cyl(.04, .05, .45, 0xc0c8ff, 10, g); tube.position.set(0, .5, 0); tube.rotation.z = -.9; g.userData.tube = tube;
     g.userData.stars = [0, 1, 2].map(i => { const st = ell(.02, .02, .02, 0xffffff, 0, 0, 0, g); st.material = new THREE.MeshBasicMaterial({ color: 0xffffcc }); return st; });
@@ -3733,10 +3733,11 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
           if (!def.abs) gp.position.set(x0 + (def.ox || 0), 0, z0 + (def.oz || 0));
           if (!def.abs) gp.rotation.set(0, 0, 0);
           gp.scale.set(1, 1, 1); def.anim(gp, r, pop, x0, z0); gp.scale.multiplyScalar(def.size || 1.8);
-          if (def.pose === "sit") { stool.visible = true; stool.position.set(x0, 0, z0 + .05); stool.scale.setScalar(.2 + .8 * pop); stool.rotation.y = .3 * (1 - pop); py = sit * .2; player.rotation.set(0, 0, 0); player.scale.set(1, 1, 1); restPose = { sit, open: 0 }; }
+          const yaw = (def.face || 0) * Math.min(1, r / .6), bob = def.work && r > .6 ? Math.abs(Math.sin(r * 6)) * .025 : 0;
+          if (def.pose === "sit") { stool.visible = true; stool.position.set(x0, 0, z0 + .05); stool.scale.setScalar(.2 + .8 * pop); stool.rotation.y = def.face ? yaw : .3 * (1 - pop); py = sit * .2 + bob; player.rotation.set(0, yaw, 0); player.scale.set(1, 1, 1); restPose = { sit, open: 0 }; }
           else if (def.pose === "lie") { stool.visible = false; const lie = sit; py = .06 + .13 * lie; oz = z0 - .95 * lie; ox = x0; player.rotation.set(Math.PI / 2 * lie, 0, 0); player.scale.set(1, 1, 1); restPose = { sun: lie, wiggle: Math.sin(clock * 2) }; }
           else if (def.pose === "float") { stool.visible = false; const fl = Math.min(1, r / .8); py = fl * (.55 + Math.sin(clock * 1.3) * .12); player.rotation.set(Math.sin(clock * .9) * .35 * fl, clock * .6 * fl, Math.cos(clock * .7) * .3 * fl); player.scale.set(1, 1, 1); restPose = { sit: 0, open: 0 }; }
-          else { stool.visible = false; py = 0; player.rotation.set(0, 0, 0); player.scale.set(1, 1, 1); restPose = { sit: 0, open: 0, lookUp: (def.lookUp || 0) * Math.min(1, r / 1.2) }; }
+          else { stool.visible = false; py = bob; player.rotation.set(0, yaw, 0); player.scale.set(1, 1, 1); restPose = { sit: 0, open: 0, lookUp: (def.lookUp || 0) * Math.min(1, r / 1.2) }; }
         } else if (duck.restMode === "sun") {
           rod.visible = bobber.visible = fishLine.visible = false;
           // spreads a checked blanket, lies down on its back and puts on sunglasses
