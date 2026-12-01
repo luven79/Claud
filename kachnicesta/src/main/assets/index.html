@@ -3074,6 +3074,9 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
             if (cxx + .3 > v.x + .1 && cxx - .3 < v.x + v.len - .1) { hitByVehicle(ll, v); return; }
           }
         }
+        if (!toss.target && toss.t > toss.delay + .6) {                   // no vehicle in reach to run it over: the kick sends it flying into the sky
+          dieKind = "orbit"; dieT = 0; dieCarry = { lane: toss.lane }; dieFrom.set(duck.x + .5, .3, cz(duck.row)); shake = .3; SFX.boing(); return;
+        }
         if (toss.t > toss.delay + 6) startHit("car");
         return;
       }
