@@ -204,11 +204,12 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       { dir: 1, n: 3, kind: "mixed", only: "bike", zOff: -(1 - .64) / 2 } ] },
     { type: "grass" },
   ],
-    [   // world 2 (provisional route – to be composed together)
+    [   // world 2: winter – every kind of path appears only once
     { type: "river", lanes: [
       { speed: 1.5, dir: -1, len: 2, n: 4, kind: "lily", sink: true },
       { speed: 1.1, dir: 1,  len: 4, n: 2, kind: "log" },
       { speed: 1.9, dir: 1,  len: 3, n: 3, kind: "raft" },
+      { speed: 1.0, dir: -1, len: 5, n: 2, kind: "log" },
       { speed: 1.3, dir: -1, len: 3, n: 3, kind: "lily", sink: true } ] },
     { type: "grass" },
     { type: "rail", lanes: [
@@ -216,26 +217,17 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       { speed: 12, dir: 1,  len: 7, n: 1, kind: "train" } ] },
     { type: "grass" },
     { type: "road", lanes: [
-      { dir: -1, n: 3, kind: "mixed" },
-      { dir: 1,  n: 3, kind: "mixed" },
-      { dir: -1, n: 3, kind: "mixed" },
-      { dir: 1,  n: 3, kind: "mixed" },
-      { dir: -1, n: 3, kind: "mixed" } ] },
+      { dir: -1, n: 3, kind: "mixed", no: ["moto"] },
+      { dir: 1,  n: 3, kind: "mixed", no: ["moto"] },
+      { dir: -1, n: 3, kind: "mixed", no: ["moto"] },
+      { dir: 1,  n: 3, kind: "mixed", no: ["moto"] } ] },
+    { type: "grass" },
+    { type: "road", rink: true, lanes: [
+      { dir: 1,  n: 3, kind: "mixed", only: "moto" },
+      { dir: -1, n: 3, kind: "mixed", only: "moto" } ] },
     { type: "grass" },
     { type: "sidewalk", laneType: "road", lanes: [
       { dir: -1, n: 4, kind: "mixed", only: "ped" } ] },
-    { type: "grass" },
-    { type: "river", lanes: [
-      { speed: 1.0, dir: 1,  len: 5, n: 2, kind: "log" },
-      { speed: 1.6, dir: -1, len: 2, n: 4, kind: "lily", sink: true },
-      { speed: 1.4, dir: 1,  len: 3, n: 3, kind: "raft" } ] },
-    { type: "grass" },
-    { type: "road", lanes: [
-      { dir: 1,  n: 3, kind: "mixed" },
-      { dir: -1, n: 3, kind: "mixed" },
-      { dir: 1,  n: 3, kind: "mixed" } ] },
-    { type: "bikelane", laneType: "road", lanes: [
-      { dir: -1, n: 3, kind: "mixed", only: "bike", zOff: -(1 - .64) / 2 } ] },
     { type: "grass" },
     ],
     [   // world 3: desert
@@ -463,7 +455,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   { let r = 1;
     for (const d of SEGMENTS_DEF) {
       const n = d.lanes ? d.lanes.length : 1;
-      SEGMENTS.push({ type: d.type, r0: r, n });
+      SEGMENTS.push({ type: d.type, r0: r, n, rink: !!d.rink });
       if (d.lanes) d.lanes.forEach((l, i) => LANES.push({ ...l, row: r + i, type: d.laneType || d.type }));
       r += n;
     } }
@@ -648,6 +640,14 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       sp.userData = { v: rand(-.3, .3), ph: rand(0, 6) }; sparks.push(sp); world.add(sp);
     }
   }
+  function rinkBlock(r0, n) {                                            // ice hockey rink: shiny ice, boards, centre line and face-off circle
+    const ice = new THREE.Mesh(boxGeo, new THREE.MeshPhongMaterial({ color: 0xcdeaf8, shininess: 110, specular: 0xffffff }));
+    ice.scale.set(40, .3, n); ice.position.set(COLS / 2, -.17, r0 + n / 2); ice.receiveShadow = true; world.add(ice);
+    for (const z of [r0 + .03, r0 + n - .03]) { box(40, .42, .12, 0xf4efe6, COLS / 2, -.02, z, world); box(40, .05, .125, 0xd62839, COLS / 2, .12, z, world); }
+    box(.06, .02, n, 0x2d7dd2, COLS / 2, -.012, r0 + n / 2, world);
+    const circ = new THREE.Mesh(new THREE.TorusGeometry(.9, .03, 6, 32), M(0xd62839)); circ.rotation.x = Math.PI / 2; circ.position.set(COLS / 2, -.006, r0 + n / 2); circ.scale.z = 1; world.add(circ);
+    for (const gx of [-.6, COLS + .6]) { box(.4, .4, n * .35, 0xd62839, gx, .05, r0 + n / 2, world); box(.36, .36, n * .31, 0xf4efe6, gx, .06, r0 + n / 2, world); }
+  }
   function roadBlock(r0, n, bikeLaneBelow) {
     if (WINTER) {                                                        // packed snow with ski and runner tracks
       tbox(40, 0.3, n, 0xcdd9e6, "grass", COLS / 2, -0.17, r0 + n / 2);
@@ -796,6 +796,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   box(COLS + 12, 0.06, 0.05, 0xe8dcc0, COLS / 2, 0.32, ROWS + .2, world);
   SEGMENTS.forEach((sgm, si) => {
     if (sgm.type === "river") riverBlock(sgm.r0, sgm.n);
+    else if (sgm.type === "road" && sgm.rink) rinkBlock(sgm.r0, sgm.n);
     else if (sgm.type === "road") roadBlock(sgm.r0, sgm.n, SEGMENTS[si + 1] && SEGMENTS[si + 1].type === "bikelane");
     else if (sgm.type === "rail") railBlock(sgm.r0);
     else if (sgm.type === "sidewalk") sidewalkBlock(sgm.r0);
@@ -1757,8 +1758,9 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   };
   function pickKind(l) {
     if (l && l.only) return l.only;
-    let r = Math.random();
-    for (const k in VEH) { r -= VEH[k].weight; if (r <= 0) return k; }
+    const ks = Object.keys(VEH).filter(k => !(l && l.no && l.no.includes(k)));
+    let r = Math.random() * ks.reduce((a, k) => a + VEH[k].weight, 0);
+    for (const k of ks) { r -= VEH[k].weight; if (r <= 0) return k; }
     return "car";
   }
   function setVehicle(l, it, kind) {
