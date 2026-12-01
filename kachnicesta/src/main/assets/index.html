@@ -1534,6 +1534,18 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     for (const z of [-.05, .05]) box(.02, .12, .02, 0x6ad06a, .02, .78, z, g).rotation.z = z * 3;
     chargeFlash(g, .3, .25, [0]); return g;
   }
+  function makeHockey() {                                                                // ice hockey player (built facing +x)
+    const g = new THREE.Group(), jersey = [0xd62839, 0x2d7dd2, 0x2a9d8f, 0xf77f00][Math.floor(Math.random() * 4)];
+    for (const z of [-.09, .09]) { box(.09, .3, .09, 0x222a3a, 0, .24, z, g); box(.3, .03, .04, 0xcfd6dd, .03, .05, z, g); box(.24, .06, .06, 0x111111, .02, .1, z, g); }
+    box(.2, .3, .3, jersey, 0, .5, 0, g); box(.21, .06, .31, 0xf4efe6, 0, .45, 0, g);
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), M(jersey)); hd.position.set(.02, .78, 0); hd.castShadow = true; g.add(hd);
+    box(.04, .08, .16, 0xe8b88a, .11, .76, 0, g); box(.02, .02, .18, 0x111111, .12, .8, 0, g);
+    box(.18, .06, .06, jersey, .02, .56, -.19, g).rotation.z = -.5;
+    const stick = new THREE.Group(); stick.position.set(.12, .5, .2); g.add(stick); g.userData.stick = stick;
+    const sh = box(.03, .62, .03, 0xc9985a, .1, -.28, 0, stick); sh.rotation.z = .35; box(.17, .035, .06, 0x1a1a1a, .24, -.57, 0, stick);
+    chargeFlash(g, .3, .3, [0]);
+    return g;
+  }
   function makeSnowTruck() {                                                            // snow groomer (2 cells), built facing +x
     const g = new THREE.Group(), ORANGE = 0xe8590c, DARK = 0x1c1d21;
     for (const z of [-.33, .33]) {                                                      // caterpillar tracks
@@ -1589,7 +1601,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   const scaled = (m, k) => { m.scale.setScalar(k); return m; };
   const vehTruck = () => WINTER ? makeSnowTruck() : DESERT ? makeCaravan() : JUNGLE ? makeElephant() : CITY ? makeBus() : BEACH ? makeBoatTrailer() : FARM ? makeCombine() : VOLCANO ? makeDino(2, 0x6a9a5a, true) : SPACE ? makeRocket() : makeTruck();
   const vehTractor = () => WINTER ? makeSkier() : DESERT ? makeCamelRider() : JUNGLE ? scaled(makeGorilla(), 1.35) : CITY ? makeGarbageTruck() : BEACH ? makeLifeguardATV() : FARM ? makeBull() : VOLCANO ? makeBoulder() : SPACE ? scaled(makeAsteroid(), 1.25) : makeTractor();
-  const vehMoto = () => WINTER ? makeSnowboarder() : DESERT ? makeBuggy() : JUNGLE ? scaled(makeJaguar(), 1.2) : CITY ? scaled(makeScooter(), 1.25) : BEACH ? scaled(makeSkater(), 1.3) : FARM ? scaled(makeQuad(), 1.15) : VOLCANO ? scaled(makeDino(1, 0x4a9a3a, false), 1.45) : SPACE ? scaled(makeHoverAlien(), 1.5) : makeMoto();
+  const vehMoto = () => WINTER ? makeHockey() : DESERT ? makeBuggy() : JUNGLE ? scaled(makeJaguar(), 1.2) : CITY ? scaled(makeScooter(), 1.25) : BEACH ? scaled(makeSkater(), 1.3) : FARM ? scaled(makeQuad(), 1.15) : VOLCANO ? scaled(makeDino(1, 0x4a9a3a, false), 1.45) : SPACE ? scaled(makeHoverAlien(), 1.5) : makeMoto();
   const MOTO_COLORS = [0xe63946, 0x1d3557, 0xf77f00, 0x2a9d8f];
   function makeMoto() {
     // built facing +x
@@ -2591,7 +2603,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
 
   // ---- deaths: each kind has its own animation; a bike crash throws the animal under the next vehicle ----
-  const DIE_TIME = { soot: 2.6, rearTruck: 3.2, tractorFling: 3.2, car: 1.6, truck: 1.5, water: 5.2, drown: 1.8, snowball: 3.1, snowDive: 2.8, skiBury: 3.6, groomFlat: 3.4, absorb: 1.8, abduct: 2.2, explode: 3.4, fling: 2.8, bounce: 2.9, pop: 3.2, drag: 5, burn: 3.2, orbit: 2.2, chimney: 3.8, swallow: 3.4, slam: 2.6, time: 1.1, reeds: 1.1, tractor: 2.8, moto: 6 };
+  const DIE_TIME = { soot: 2.6, rearTruck: 3.2, tractorFling: 3.2, car: 1.6, truck: 1.5, water: 5.2, drown: 1.8, snowball: 3.1, snowDive: 2.8, skiBury: 3.6, groomFlat: 3.4, slapshot: 3.3, absorb: 1.8, abduct: 2.2, explode: 3.4, fling: 2.8, bounce: 2.9, pop: 3.2, drag: 5, burn: 3.2, orbit: 2.2, chimney: 3.8, swallow: 3.4, slam: 2.6, time: 1.1, reeds: 1.1, tractor: 2.8, moto: 6 };
   let dieCarry = null;
   // dizzy stars for the tractor landing
   const dizzy = new THREE.Group(); dizzy.visible = false; scene.add(dizzy);
@@ -2696,7 +2708,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     burst(duck.x + .5, cz(duck.row), .3, "splash"); if (it.kind !== "car") burst(duck.x + .5, cz(duck.row), .4, "feather", furOf());
     if (it.kind === "car") { dieKind = "snowball"; dieCarry = { lane, it, popped: false }; snowEars.forEach(e => e.material.color.setHex(furOf())); setTimeout(() => SFX.boing(), 350); }
     else if (it.kind === "truck") { dieKind = "groomFlat"; dieCarry = { lane, it, px: dieFrom.x, pz: dieFrom.z, flat: false, iced: false }; }
-    else if (it.kind === "moto") { dieKind = "ride"; dieCarry = { lane, it, off: .28, py: .2, sc: .8 }; setTimeout(() => SFX.hop(), 300); }
+    else if (it.kind === "moto") { dieKind = "slapshot"; dieCarry = { lane, it }; setTimeout(() => SFX.boing(), 150); }
     else { dieKind = "skiBury"; dieCarry = { lane, it, sprayed: false }; setTimeout(() => SFX.boing(), 200); }
     if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {}
   }
@@ -2884,6 +2896,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
   function afterDeath() {
     if (dieKind === "explode") { if (dieCarry && dieCarry.it.mesh) dieCarry.it.mesh.visible = true; boomReset(); if (player) for (const nm of ["legL", "legR", "armL", "armR", "fl", "fr"]) { const lb = player.getObjectByName(nm); if (lb) lb.visible = true; } }
+    if (dieKind === "slapshot" && dieCarry) { if (dieCarry.sp0 !== undefined && !dieCarry.restored) dieCarry.it.speed = dieCarry.sp0; const st = dieCarry.it.mesh && dieCarry.it.mesh.userData.stick; if (st) st.rotation.z = 0; }
     if (dieKind === "swallow" && dieCarry && dieCarry.it.mesh && dieCarry.it.mesh.userData.bulge) dieCarry.it.mesh.userData.bulge.visible = false;
     if (dieKind === "slam" && dieCarry && dieCarry.sp0 !== undefined) { dieCarry.it.speed = dieCarry.sp0; if (dieCarry.it.mesh) dieCarry.it.mesh.rotation.z = 0; }
     if (dieKind === "skiBury" && dieCarry && dieCarry.sp0 !== undefined) { dieCarry.it.speed = dieCarry.sp0; if (dieCarry.it.mesh) dieCarry.it.mesh.rotation.y = dieCarry.yaw0; }     // the skier glides on again
@@ -3269,6 +3282,29 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
             if (o.p.y < .07) { o.p.y = .07; o.v.y *= -.45; o.v.x *= .65; o.v.z *= .65; o.sp.multiplyScalar(.6); if (Math.abs(o.v.y) < .5) { o.v.set(0, 0, 0); o.sp.set(0, 0, 0); } }
             o.p.x = Math.max(-.5, Math.min(COLS + .5, o.p.x));
             o.b.position.copy(o.p); o.b.rotation.x += o.sp.x * dtt; o.b.rotation.y += o.sp.y * dtt; o.b.rotation.z += o.sp.z * dtt;
+          }
+        } else if (dieKind === "slapshot" && dieCarry) {
+          // knocked away, then the hockey player skates up, winds up and slap-shots the animal like a puck off the screen
+          const { lane: tl, it: hk } = dieCarry, dir = tl.dir, t = dieT, cxx = hk.x + hk.len / 2, stick = hk.mesh && hk.mesh.userData.stick;
+          if (!dieCarry.f) dieCarry.f = { x0: Math.max(.8, Math.min(COLS - .8, dieFrom.x + dir * rand(1.6, 2.0))), z0: dieFrom.z };
+          const f = dieCarry.f, q = Math.min(1, t / .45);
+          if (!dieCarry.hit) {
+            ox = dieFrom.x + (f.x0 - dieFrom.x) * q; oz = dieFrom.z;
+            if (q < 1) { py = .3 + Math.sin(q * Math.PI) * .9; player.rotation.set(q * 3, faceAngle, q * 2); }
+            else { py = .1; player.rotation.set(0, faceAngle, Math.PI / 2); }
+            if (q >= 1 && dieCarry.ts === undefined && (Math.abs(f.x0 - cxx) <= 1.15 || t > 1.5)) { dieCarry.ts = t; dieCarry.sp0 = hk.speed; hk.speed = 0; }
+            if (dieCarry.ts !== undefined) {
+              const w = t - dieCarry.ts;
+              if (stick) stick.rotation.z = w < .3 ? -1.3 * (w / .3) : w < .45 ? -1.3 + 2.4 * ((w - .3) / .15) : 1.1;
+              if (w >= .45) { dieCarry.hit = true; dieCarry.th = t; shake = .35; SFX.bonk(); tone("square", 1400, 300, .12, .2); noise(.15, .35, 1800, 2, 0); burst(f.x0, f.z0, .15, "splash"); burst(f.x0, f.z0, .2, "splash"); }
+            }
+          } else {
+            const w = t - dieCarry.th, x = f.x0 + dir * (w * 12 + w * w * 22);
+            ox = x; oz = f.z0; py = .22 + Math.sin(w * 30) * .02; player.rotation.set(0, w * 26, Math.PI / 2); player.scale.set(1, 1, 1);
+            if (stick) stick.rotation.z = 1.1 - Math.min(1, w * 3) * .9;
+            if (Math.random() < .8) burst(ox - dir * .3, oz, .1, "splash");
+            if (!dieCarry.restored && w > .7) { dieCarry.restored = true; hk.speed = dieCarry.sp0; }
+            if (ox < -2 || ox > COLS + 2) player.visible = false;
           }
         } else if (dieKind === "fling" && dieCarry) {
           // tossed far through the air, lands dizzy
