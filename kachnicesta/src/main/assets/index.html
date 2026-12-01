@@ -1536,7 +1536,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   }
   function makeHockey() {                                                                // ice hockey player (built facing +x)
     const g = new THREE.Group(), jersey = [0xd62839, 0x2d7dd2, 0x2a9d8f, 0xf77f00][Math.floor(Math.random() * 4)];
-    for (const z of [-.09, .09]) { box(.09, .3, .09, 0x222a3a, 0, .24, z, g); box(.3, .03, .04, 0xcfd6dd, .03, .05, z, g); box(.24, .06, .06, 0x111111, .02, .1, z, g); }
+    g.userData.gallop = [];
+    for (const z of [-.09, .09]) { const lg = new THREE.Group(); lg.position.set(0, .4, z); g.add(lg); box(.09, .3, .09, 0x222a3a, 0, -.15, 0, lg); box(.3, .03, .04, 0xcfd6dd, .03, -.35, 0, lg); box(.24, .06, .06, 0x111111, .02, -.3, 0, lg); g.userData.gallop.push({ lg, ph: z < 0 ? 0 : Math.PI, f: 9, amp: .55 }); }
     box(.2, .3, .3, jersey, 0, .5, 0, g); box(.21, .06, .31, 0xf4efe6, 0, .45, 0, g);
     const hd = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), M(jersey)); hd.position.set(.02, .78, 0); hd.castShadow = true; g.add(hd);
     box(.04, .08, .16, 0xe8b88a, .11, .76, 0, g); box(.02, .02, .18, 0x111111, .12, .8, 0, g);
@@ -2250,7 +2251,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   // ---- world-specific idle activities: a prop that pops up beside the animal plus a pose ----
   // each def: pose "sit" | "stand" | "lie", optional ox/oz offset of the prop, build() -> Group, anim(g, r, k, x0, z0)
   const IDLE_DEFS = {};
-  const IDLE_BY_WORLD = [null, ["w:snowman", "w:angel", "w:tea"], ["w:coconut", "w:castle", "w:mirage"], ["w:monkey", "w:parrot", "w:banana"],
+  const IDLE_BY_WORLD = [null, ["w:snowman", "w:igloo", "w:tea"], ["w:coconut", "w:castle", "w:mirage"], ["w:monkey", "w:parrot", "w:banana"],
     ["paper", "w:hotdog", "w:busker"], ["w:icecream", "sun", "w:castle"], ["w:milk", "w:chicken", "w:scarecrow"], ["w:roast", "w:fossil", "w:drums"], ["w:float", "w:flag", "w:telescope"]];
   const grow = (r, a, b) => Math.max(0, Math.min(1, (r - a) / (b - a)));
   const pivot = (g, x, y, z) => { const q = new THREE.Group(); q.position.set(x, y, z); g.add(q); return q; };
@@ -2263,6 +2264,15 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     q = pivot(g, 0, .86, 0); cyl(.09, .09, .12, 0x222222, 10, q); box(.2, .02, .2, 0x222222, 0, -.06, 0, q); p.push(q);
     outline(g, .02, .05); return g; },
     anim(g, r) { const p = g.userData.parts; p[0].scale.setScalar(.01 + grow(r, .4, 1.2)); p[1].scale.setScalar(.01 + grow(r, 1.2, 2.0)); p[2].scale.setScalar(.01 + grow(r, 2.0, 2.6)); p[3].visible = r > 2.6; p[4].visible = r > 2.9; p[4].position.y = .86 + .3 * (1 - grow(r, 2.9, 3.2)); } };
+  IDLE_DEFS["w:igloo"] = { pose: "stand", ox: .7, oz: .1, build() {
+    const g = new THREE.Group(), p = g.userData.parts = [];
+    let q = pivot(g, 0, 0, 0); cyl(.5, .52, .08, 0xe6f0f8, 16, q).position.y = .04; p.push(q);
+    q = pivot(g, 0, 0, 0); const dome = new THREE.Mesh(new THREE.SphereGeometry(.44, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M(0xf6fbff)); dome.position.y = .06; dome.castShadow = true; q.add(dome);
+    for (let k = 0; k < 3; k++) { const ring = new THREE.Mesh(new THREE.TorusGeometry(.44 * Math.cos(k * .42 + .2), .012, 4, 22), M(0xc9dcec)); ring.rotation.x = Math.PI / 2; ring.position.y = .06 + .44 * Math.sin(k * .42 + .2); q.add(ring); }
+    p.push(q);
+    q = pivot(g, 0, 0, .4); box(.2, .2, .16, 0xf6fbff, 0, .1, 0, q); box(.12, .14, .1, 0x1a2a3a, 0, .09, .05, q); p.push(q);
+    outline(g, .02, .05); return g; },
+    anim(g, r) { const p = g.userData.parts; p[0].scale.setScalar(.01 + grow(r, .4, 1.0)); p[1].scale.setScalar(.01 + grow(r, 1.0, 2.4)); p[2].scale.setScalar(.01 + grow(r, 2.4, 3.0)); } };
   IDLE_DEFS["w:angel"] = { pose: "lie", ox: 0, oz: -.95, build() {
     const g = new THREE.Group(); const sh = ell(.5, .012, .46, 0xdcebf7, 0, .01, 0, g); sh.castShadow = false;
     for (const sx of [-1, 1]) { const w = ell(.3, .012, .1, 0xcfe3f2, sx * .4, .012, .08, g); w.rotation.y = sx * .6; w.castShadow = false; }
