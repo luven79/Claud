@@ -54,6 +54,12 @@ for r in rows('land_use', WIDE):
 for r in rows('land_cover', WIDE):
     if r['subtype'] in ('forest','shrub'):
         for p in polys(wkb.loads(r['geometry'])): out['g'].append([r['subtype'], p])
+# areál Krajské nemocnice T. Bati (pro styl pavilonů)
+out['hp'] = []
+for r in rows('land_use', WIDE):
+    nm = name(r['names']) or ''
+    if r['class'] == 'hospital' and 'Bati' in nm:
+        out['hp'].extend(polys(wkb.loads(r['geometry'])))
 LAND = {'forest':'forest','wood':'forest','scrub':'shrub','grassland':'meadow','wetland':'meadow'}
 for r in rows('land', WIDE):
     g = wkb.loads(r['geometry'])
