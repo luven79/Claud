@@ -193,7 +193,9 @@ function ribbon(o,pts,w,y,col){const e=w/2;
 /* ---------- terén ---------- */
 const DEM={x0:-3500,z0:-3000,nx:751,nz:621,step:10};
 let HG,GN,GM,GS;
-function initDem(buf){const a=new Int16Array(buf),k=touch?2:1;GS=DEM.step*k;GN=Math.floor((DEM.nx-1)/k)+1;GM=Math.floor((DEM.nz-1)/k)+1;
+function initDem(img){const cv2=document.createElement('canvas');cv2.width=DEM.nx;cv2.height=DEM.nz;const g2=cv2.getContext('2d');g2.drawImage(img,0,0);
+  const px=g2.getImageData(0,0,DEM.nx,DEM.nz).data,a=new Int16Array(DEM.nx*DEM.nz);for(let q=0;q<a.length;q++)a[q]=px[q*4]*256+px[q*4+1]-32768;
+  const k=touch?2:1;GS=DEM.step*k;GN=Math.floor((DEM.nx-1)/k)+1;GM=Math.floor((DEM.nz-1)/k)+1;
   HG=new Float32Array(GN*GM);for(let j=0;j<GM;j++)for(let i=0;i<GN;i++)HG[j*GN+i]=a[j*k*DEM.nx+i*k]/10}
 // přesně stejná interpolace jako trojúhelníky sítě terénu
 function H(x,z){let fx=(x-DEM.x0)/GS,fz=(z-DEM.z0)/GS;fx=fx<0?0:fx>GN-1.001?GN-1.001:fx;fz=fz<0?0:fz>GM-1.001?GM-1.001:fz;
@@ -417,7 +419,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
 $('go').addEventListener('click',()=>{$('start').classList.add('hide');['bar','info'].forEach(id=>$(id).classList.remove('hide'));started=true;
   if(!touch){try{const r=cv.requestPointerLock();r&&r.catch&&r.catch(()=>{})}catch(_){}}});
 
-Promise.all([load(),fetch('zlin_dem.bin').then(r=>{if(!r.ok)throw new Error('výškopis '+r.status);return r.arrayBuffer()})]).then(([d,dem])=>{D=d;initDem(dem);status.textContent='Stavím 3D model…';bar.style.width='94%';
+Promise.all([load(),fetch('zlin_dem.png').then(r=>{if(!r.ok)throw new Error('výškopis '+r.status);return r.blob()}).then(b=>createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}))]).then(([d,dem])=>{D=d;initDem(dem);status.textContent='Stavím 3D model…';bar.style.width='94%';
   setTimeout(()=>{try{build();drawMap();initPlaces();bar.style.width='100%';
     const [x,z]=freeSpot(P.x,P.z);P.x=x;P.z=z;P.y=H(x,z)+EYE;P.yaw=0.9;
     $('go').disabled=false;requestAnimationFrame(frame)}catch(e){status.textContent='Chyba při stavbě modelu: '+e.message;console.error(e)}},30)})

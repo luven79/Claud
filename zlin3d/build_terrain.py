@@ -1,4 +1,4 @@
-"""Výškopis z AWS Terrain Tiles (terrarium, z14) -> mřížka v lokálních metrech (zlin_dem.bin)."""
+"""Výškopis z AWS Terrain Tiles (terrarium, z14) -> mřížka v lokálních metrech (zlin_dem.png)."""
 import numpy as np, math, sys, json
 from PIL import Image
 TILES=sys.argv[1]; OUT=sys.argv[2]
@@ -28,7 +28,9 @@ def blur(a,s=2.0):
 H=blur(H)
 base=float(H[(0-GZ0)//S,(0-GX0)//S])
 q=np.round((H-base)*10).astype('<i2')  # decimetry relativně k náměstí Míru
-open(OUT,'wb').write(q.tobytes())
+# PNG: R = horní bajt, G = dolní bajt hodnoty (decimetry + 32768)
+u=(q.astype(np.int32)+32768).astype(np.uint32)
+rgb=np.stack([(u>>8)&255,u&255,np.zeros_like(u)],-1).astype(np.uint8)
+Image.fromarray(rgb,'RGB').save(OUT,optimize=True)
 meta=dict(x0=GX0,z0=GZ0,step=S,nx=len(xs),nz=len(zs),base=round(base,1))
-json.dump(meta,open(OUT.replace('.bin','.json'),'w'))
 print(meta,'min',H.min().round(1),'max',H.max().round(1))
