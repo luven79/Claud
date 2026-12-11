@@ -303,7 +303,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(/^OC Zlaté jablko$/.test(nm))st='zj';
   else if(k==='church'&&/^sv\. Filip a Jakub$/.test(nm))st='church';
   else if(est&&(()=>{const o=b[4][0];let cx=0,cz=0;for(let j=0;j<o.length;j+=2){cx+=o[j];cz+=o[j+1]}cx/=o.length/2;cz/=o.length/2;return cx>60&&cx<110&&cz>-6&&cz<8})())st='yfunc';
-  else if(est&&(()=>{const o=b[4][0];let cx=0,cz=0;for(let j=0;j<o.length;j+=2){cx+=o[j];cz+=o[j+1]}cx/=o.length/2;cz/=o.length/2;return cx>60&&cx<90&&cz>12&&cz<22})())st='yfunc2';
+  else if(est&&(()=>{const o=b[4][0];let cx=0,cz=0;for(let j=0;j<o.length;j+=2){cx+=o[j];cz+=o[j+1]}cx/=o.length/2;cz/=o.length/2;return cx>60&&cx<80&&cz>12&&cz<45})())st='yfunc2';
   else if(est&&A<130&&(()=>{const o=b[4][0];let cx=0,cz=0;for(let j=0;j<o.length;j+=2){cx+=o[j];cz+=o[j+1]}cx/=o.length/2;cz/=o.length/2;return cx>SQR.x0&&cx<SQR.x1&&cz>SQR.z0&&cz<SQR.z1+10})()){st='kiosk';h=2.9}
   else if(!/garage|shelter|roof|parking/.test(k)&&A>40&&nearSquare(b[4][0]))st='nam';
   // malé budovy bez typu a výšky (kůlny, dílny, přístavky na zahradách) – v datech mají jen výchozích 9 m
