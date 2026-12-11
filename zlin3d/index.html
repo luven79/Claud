@@ -2,7 +2,7 @@
 <html lang="cs"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zlín 3D</title>
-<meta name="claude:search" content="Procházitelný 3D model centra Zlína z otevřených mapových dat: přes deset tisíc budov, ulice, řeka, parky a stromy. Chodí se z pohledu chodce klávesami WASD a myší, nebo se dá přepnout na volný let nad městem. Obsahuje minimapu, velkou mapu s teleportem a rychlé skoky na místa jako Baťův mrakodrap nebo náměstí Míru. Podobá se zjednodušenému Street View nebo hře z pohledu první osoby.">
+<meta name="claude:search" content="Procházitelný 3D model centra Zlína z otevřených mapových dat: přes deset tisíc budov, ulice, řeka, parky a stromy na skutečném kopcovitém terénu údolí. Chodí se z pohledu chodce klávesami WASD a myší, nebo se dá přepnout na volný let nad městem. Obsahuje minimapu, velkou mapu s teleportem a rychlé skoky na místa jako Baťův mrakodrap nebo náměstí Míru. Podobá se zjednodušenému Street View nebo hře z pohledu první osoby.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -68,7 +68,7 @@ select option{background:#24201d}
 <div id="map"><div><canvas id="mapc"></canvas><div id="maphint">Klikni do mapy a přeneseš se tam · Esc zavře</div></div></div>
 <div id="start">
   <div id="card">
-    <div id="hero"><h1>Zlín 3D</h1><p>Centrum Zlína v 3D, od náměstí Míru po areál Svit. Projdi ho pěšky, nebo se nad ním proleť.</p></div>
+    <div id="hero"><h1>Zlín 3D</h1><p>Centrum Zlína v 3D i s kopci kolem údolí, od náměstí Míru po areál Svit. Projdi ho pěšky, nebo se nad ním proleť.</p></div>
     <div id="body">
       <div id="prog"><i></i></div>
       <p id="status">Načítám knihovnu…</p>
@@ -81,7 +81,7 @@ select option{background:#24201d}
         <dt>Mobil</dt><dd>levý joystick chůze, tažení prstem vpravo rozhlížení</dd>
       </dl>
       <button id="go" disabled>Vstoupit do města</button>
-      <p id="src">Budovy, ulice, voda a zeleň: <a href="https://overturemaps.org">Overture Maps</a> z dat <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). Výšky jsou z map, u budov bez údaje odhadnuté. Terén je zjednodušený na rovinu.</p>
+      <p id="src">Budovy, ulice, voda a zeleň: <a href="https://overturemaps.org">Overture Maps</a> z dat <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). Terén: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> (Mapzen/AWS; SRTM, EU-DEM © Copernicus a další), vyhlazený, rozlišení asi 10 m. Výšky budov jsou z map, u budov bez údaje odhadnuté.</p>
     </div>
   </div>
 </div>
@@ -124,7 +124,7 @@ const R=new T.WebGLRenderer({canvas:cv,antialias:true,logarithmicDepthBuffer:tru
 R.setPixelRatio(Math.min(devicePixelRatio,touch?1.25:1.5));
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();
-const SKY=C('#bcd5ea');scene.background=SKY;scene.fog=new T.Fog(SKY,300,2300);
+const SKY=C('#bcd5ea');scene.background=SKY;scene.fog=new T.Fog(SKY,350,3200);
 const cam=new T.PerspectiveCamera(70,1,0.2,9000);cam.rotation.order='YXZ';
 scene.add(new T.HemisphereLight('#e2edff','#6e6551',0.78));
 const sun=new T.DirectionalLight('#fff0d8',0.85);sun.castShadow=true;
@@ -179,11 +179,46 @@ function fillPoly(o,rings,y,col,up=1){
   const all=ctr.concat(...holes);
   for(const [a,b,c] of tri)flatTri(o,all[a].x,all[a].y,all[b].x,all[b].y,all[c].x,all[c].y,y,col,up);
   return tri.length}
+// trojúhelník položený na terén (výška z H + posun)
+function dTri(o,ax,az,bx,bz,cx,cz,y,col){
+  if((bz-az)*(cx-ax)-(bx-ax)*(cz-az)<0){[bx,cx]=[cx,bx];[bz,cz]=[cz,bz]}
+  o.p.push(ax,H(ax,az)+y,az,bx,H(bx,bz)+y,bz,cx,H(cx,cz)+y,cz);for(let k=0;k<3;k++){o.n.push(0,1,0);o.c.push(col.r,col.g,col.b)}}
 function ribbon(o,pts,w,y,col){const e=w/2;
   for(let j=0;j+3<pts.length;j+=2){let ax=pts[j],az=pts[j+1],bx=pts[j+2],bz=pts[j+3];
     const L=Math.hypot(bx-ax,bz-az);if(L<.01)continue;const ux=(bx-ax)/L,uz=(bz-az)/L;
-    ax-=ux*e*.7;az-=uz*e*.7;bx+=ux*e*.7;bz+=uz*e*.7;const px=-uz*e,pz=ux*e;
-    flatTri(o,ax+px,az+pz,ax-px,az-pz,bx-px,bz-pz,y,col);flatTri(o,ax+px,az+pz,bx-px,bz-pz,bx+px,bz+pz,y,col)}}
+    ax-=ux*e*.7;az-=uz*e*.7;bx+=ux*e*.7;bz+=uz*e*.7;const px=-uz*e,pz=ux*e,n=Math.ceil((L+e*1.4)/5);
+    for(let q=0;q<n;q++){const x0=ax+(bx-ax)*q/n,z0=az+(bz-az)*q/n,x1=ax+(bx-ax)*(q+1)/n,z1=az+(bz-az)*(q+1)/n;
+      dTri(o,x0+px,z0+pz,x0-px,z0-pz,x1-px,z1-pz,y,col);dTri(o,x0+px,z0+pz,x1-px,z1-pz,x1+px,z1+pz,y,col)}}}
+
+/* ---------- terén ---------- */
+const DEM={x0:-3500,z0:-3000,nx:751,nz:621,step:10};
+let HG,GN,GM,GS;
+function initDem(buf){const a=new Int16Array(buf),k=touch?2:1;GS=DEM.step*k;GN=Math.floor((DEM.nx-1)/k)+1;GM=Math.floor((DEM.nz-1)/k)+1;
+  HG=new Float32Array(GN*GM);for(let j=0;j<GM;j++)for(let i=0;i<GN;i++)HG[j*GN+i]=a[j*k*DEM.nx+i*k]/10}
+// přesně stejná interpolace jako trojúhelníky sítě terénu
+function H(x,z){let fx=(x-DEM.x0)/GS,fz=(z-DEM.z0)/GS;fx=fx<0?0:fx>GN-1.001?GN-1.001:fx;fz=fz<0?0:fz>GM-1.001?GM-1.001:fz;
+  const i=fx|0,j=fz|0,a=j*GN+i;fx-=i;fz-=j;
+  return fx+fz<=1?HG[a]+(HG[a+1]-HG[a])*fx+(HG[a+GN]-HG[a])*fz:HG[a+GN+1]+(HG[a+GN]-HG[a+GN+1])*(1-fx)+(HG[a+1]-HG[a+GN+1])*(1-fz)}
+const GC={forest:'#55803f',wood:'#55803f',shrub:'#7a9a55',park:'#7fa95a',garden:'#86ad5e',grass:'#8fb366',village_green:'#8fb366',
+  meadow:'#a2b96d',recreation_ground:'#8aae61',pitch:'#6f9e52',playground:'#b9a57e',orchard:'#86a85a',allotments:'#94ab64',
+  flowerbed:'#9db35f',farmland:'#b8b37a',golf_course:'#86b25e',cemetery:'#7c9a5f',downhill:'#9fb56e'};
+function terrain(){
+  const W=(GN-1)*GS,Hh=(GM-1)*GS,ts=Math.min(touch?.38:.5,R.capabilities.maxTextureSize/Math.max(W,Hh));
+  const c=document.createElement('canvas');c.width=Math.round(W*ts);c.height=Math.round(Hh*ts);const g=c.getContext('2d');
+  g.fillStyle='#aeaa8f';g.fillRect(0,0,c.width,c.height);g.setTransform(ts,0,0,ts,-DEM.x0*ts,-DEM.z0*ts);
+  const poly=rings=>{g.beginPath();for(const r of rings){g.moveTo(r[0],r[1]);for(let j=2;j<r.length;j+=2)g.lineTo(r[j],r[j+1]);g.closePath()}g.fill('evenodd')};
+  for(const [cl,r] of D.g){g.fillStyle=GC[cl]||'#8fb366';poly(r)}
+  g.fillStyle=g.strokeStyle='#5f93b5';for(const r of D.w)poly(r);g.lineCap=g.lineJoin='round';
+  for(const [,w,l] of D.wl){g.lineWidth=w;g.beginPath();g.moveTo(l[0],l[1]);for(let j=2;j<l.length;j+=2)g.lineTo(l[j],l[j+1]);g.stroke()}
+  const tex=new T.CanvasTexture(c);tex.anisotropy=R.capabilities.getMaxAnisotropy();
+  const pos=new Float32Array(GN*GM*3),uv=new Float32Array(GN*GM*2);
+  for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const a=j*GN+i;pos[a*3]=DEM.x0+i*GS;pos[a*3+1]=HG[a];pos[a*3+2]=DEM.z0+j*GS;uv[a*2]=i/(GN-1);uv[a*2+1]=1-j/(GM-1)}
+  const idx=new Uint32Array((GN-1)*(GM-1)*6);let q=0;
+  for(let j=0;j<GM-1;j++)for(let i=0;i<GN-1;i++){const a=j*GN+i;idx.set([a,a+GN,a+1,a+GN,a+GN+1,a+1],q);q+=6}
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('uv',new T.BufferAttribute(uv,2));
+  geo.setIndex(new T.BufferAttribute(idx,1));geo.computeVertexNormals();geo.computeBoundingSphere();
+  const m=new T.Mesh(geo,new T.MeshLambertMaterial({map:tex}));m.receiveShadow=true;scene.add(m);
+  const fl=new T.Mesh(new T.PlaneGeometry(40000,40000),new T.MeshLambertMaterial({color:'#8d9470'}));fl.rotation.x=-Math.PI/2;fl.position.y=-40;scene.add(fl)}
 
 let D,blds=[],tileMeshes=[],segGrid=new Map(),bGrid=new Map(),roadGrid=new Map();
 const CS=20,RAD=0.4,gk=(x,z)=>(Math.floor(x/CS)+5000)*10000+(Math.floor(z/CS)+5000);
@@ -198,6 +233,8 @@ function build(){
     const [h,mh,kind,name,rings]=b,o=rings[0];if(o.length<6||h<=mh)return;
     let cx=0,cz=0,n=o.length/2,rr=0;for(let j=0;j<o.length;j+=2){cx+=o[j];cz+=o[j+1]}cx/=n;cz/=n;
     for(let j=0;j<o.length;j+=2)rr=Math.max(rr,Math.hypot(o[j]-cx,o[j+1]-cz));
+    let gmin=1e9,gsum=0;for(let j=0;j<o.length;j+=2){const y=H(o[j],o[j+1]);gmin=Math.min(gmin,y);gsum+=y}
+    const ga=gsum/n,yb=mh>.5?ga+mh:gmin-1.5,yt=ga+h;
     blds[i]={cx,cz,rr};
     B.minX=Math.min(B.minX,cx);B.maxX=Math.max(B.maxX,cx);B.minZ=Math.min(B.minZ,cz);B.maxZ=Math.max(B.maxZ,cz);
     const tk=Math.floor(cx/400)+','+Math.floor(cz/400);let t=tiles.get(tk);if(!t)tiles.set(tk,t={p:[],n:[],c:[],u:[],f:[]});
@@ -213,52 +250,54 @@ function build(){
             put(segGrid,(gx+5000)*10000+gz+5000,[ax,az,bx,bz])}
         let u0=U/4,u1=(U+L)/4;U+=L;
         if(s>0){[ax,bx]=[bx,ax];[az,bz]=[bz,az];[u0,u1]=[u1,u0]}
-        const nx=-(bz-az)/L,nz=(bx-ax)/L,v0=mh/3.2,v1=h/3.2;
-        t.p.push(ax,mh,az,bx,mh,bz,bx,h,bz,ax,mh,az,bx,h,bz,ax,h,az);
+        const nx=-(bz-az)/L,nz=(bx-ax)/L,v0=(yb-ga)/3.2,v1=h/3.2;
+        t.p.push(ax,yb,az,bx,yb,bz,bx,yt,bz,ax,yb,az,bx,yt,bz,ax,yt,az);
         for(let k=0;k<6;k++){t.n.push(nx,0,nz);t.c.push(col.r,col.g,col.b)}
         if(win)t.u.push(u0,v0,u1,v0,u1,v1,u0,v0,u1,v1,u0,v1);else for(let k=0;k<6;k++)t.u.push(.03,.03);
         t.f.push(i,i)}});
-    let k=fillPoly(t,rings,h,roof);for(let q=0;q<k;q++)t.f.push(i);
-    if(mh>.5){k=fillPoly(t,rings,mh,roof,-1);for(let q=0;q<k;q++)t.f.push(i)}
+    let k=fillPoly(t,rings,yt,roof);for(let q=0;q<k;q++)t.f.push(i);
+    if(mh>.5){k=fillPoly(t,rings,yb,roof,-1);for(let q=0;q<k;q++)t.f.push(i)}
     if(solid){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let j=0;j<o.length;j+=2){x0=Math.min(x0,o[j]);x1=Math.max(x1,o[j]);z0=Math.min(z0,o[j+1]);z1=Math.max(z1,o[j+1])}
       for(let gx=Math.floor(x0/CS);gx<=Math.floor(x1/CS);gx++)for(let gz=Math.floor(z0/CS);gz<=Math.floor(z1/CS);gz++)put(bGrid,(gx+5000)*10000+gz+5000,i)}
   });
   for(const t of tiles.values()){const m=mesh(t.p,t.n,t.c,t.u,bmat);m.castShadow=m.receiveShadow=true;m.userData.f=t.f;scene.add(m);tileMeshes.push(m)}
 
   // zem, zeleň, voda, cesty
-  const g=new T.Mesh(new T.PlaneGeometry(20000,20000),new T.MeshLambertMaterial({color:'#a9a691'}));
-  g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g);
-  const flat=()=>({p:[],n:[],c:[]});
-  const GC={forest:'#5d8445',wood:'#5d8445',shrub:'#7a9a55',park:'#7fa95a',garden:'#86ad5e',grass:'#8fb366',village_green:'#8fb366',
-    meadow:'#a2b96d',recreation_ground:'#8aae61',pitch:'#6f9e52',playground:'#b9a57e',orchard:'#86a85a',allotments:'#94ab64',
-    flowerbed:'#9db35f',farmland:'#b8b37a',golf_course:'#86b25e',cemetery:'#7c9a5f',downhill:'#9fb56e'};
-  const gr=flat();for(const [cl,rings] of D.g)fillPoly(gr,rings,.05,C(GC[cl]||'#8fb366'));
-  const wa=flat(),wc=C('#5f93b5');for(const rings of D.w)fillPoly(wa,rings,.09,wc);for(const [,w,l] of D.wl)ribbon(wa,l,w,.09,wc);
+  terrain();const flat=()=>({p:[],n:[],c:[]});
   const RC={primary:['#45474b',.2],secondary:['#4a4c50',.2],tertiary:['#505256',.18],residential:['#585a5d',.16],unclassified:['#585a5d',.16],
     service:['#66676a',.15],pedestrian:['#b8ad9c',.17],living_street:['#8f8a82',.16],footway:['#b4aa99',.13],path:['#a69779',.12],
     cycleway:['#a0675a',.13],steps:['#c2b8a6',.13],track:['#9b8a6b',.12],rail:['#6d6258',.14],unknown:['#77777a',.12]};
   const ro=flat();
-  D.r.forEach(([cl,w,name,l],ri)=>{const [c,y]=RC[cl]||RC.unknown;ribbon(ro,l,w,y,C(c));
+  D.r.forEach(([cl,w,name,l],ri)=>{const [c,y]=RC[cl]||RC.unknown;ribbon(ro,l,w,y+.18,C(c));
     if(name)for(let j=0;j+3<l.length;j+=2){const mx=(l[j]+l[j+2])/2,mz=(l[j+1]+l[j+3])/2;put(roadGrid,Math.floor(mx/60)*100000+Math.floor(mz/60),[l[j],l[j+1],l[j+2],l[j+3],name])}});
-  for(const [o,pol] of [[gr,[-2,-2]],[wa,[-3,-3]],[ro,[-4,-4]]]){const m=mesh(o.p,o.n,o.c,null,new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:pol[0],polygonOffsetUnits:pol[1]}));m.receiveShadow=true;scene.add(m)}
+  for(const [o,pol] of [[ro,[-4,-4]]]){const m=mesh(o.p,o.n,o.c,null,new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:pol[0],polygonOffsetUnits:pol[1]}));m.receiveShadow=true;scene.add(m)}
 
   // stromy
-  const DENS={forest:70,wood:70,orchard:60,park:220,garden:260,cemetery:180,recreation_ground:450,grass:650,village_green:450,meadow:1400,
+  const DENS={forest:110,wood:110,orchard:60,park:220,garden:260,cemetery:180,recreation_ground:450,grass:650,village_green:450,meadow:1400,
     allotments:220,shrub:300,downhill:1500,playground:800,golf_course:800};
-  const tr=[];const X0=B.minX-200,X1=B.maxX+200,Z0=B.minZ-200,Z1=B.maxZ+200;
+  const CAP=touch?14000:36000,X0=DEM.x0+20,X1=DEM.x0+(GN-1)*GS-20,Z0=DEM.z0+20,Z1=DEM.z0+(GM-1)*GS-20;
+  // body ze zmapovaných stromů a stromořadí
+  const tr=D.tp.map(([x,z],k)=>[x,z,rnd(k+.5),0]);
+  for(const l of D.tl)for(let j=0;j+3<l.length;j+=2){const L=Math.hypot(l[j+2]-l[j],l[j+3]-l[j+1]);
+    for(let d=0;d<L;d+=8)tr.push([l[j]+(l[j+2]-l[j])*d/L,l[j+1]+(l[j+3]-l[j+1])*d/L,rnd(j+d),0])}
+  // ploché oblasti: nejdřív odhad počtu, pak rovnoměrné ředění pod limit
+  const zones=[];let exp=0;
   D.g.forEach(([cl,rings],gi)=>{const d=DENS[cl];if(!d)return;const o=rings[0];
     let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let j=0;j<o.length;j+=2){x0=Math.min(x0,o[j]);x1=Math.max(x1,o[j]);z0=Math.min(z0,o[j+1]);z1=Math.max(z1,o[j+1])}
     x0=Math.max(x0,X0);x1=Math.min(x1,X1);z0=Math.max(z0,Z0);z1=Math.min(z1,Z1);if(x1<=x0||z1<=z0)return;
-    const tries=Math.min(25000,(x1-x0)*(z1-z0)/d);
-    for(let q=0;q<tries&&tr.length<16000;q++){const s=gi*7919+q*13;const x=x0+rnd(s)*(x1-x0),z=z0+rnd(s+1)*(z1-z0);
-      if(inPoly(rings,x,z)&&!insideB(x,z,1.5))tr.push([x,z,rnd(s+2),cl==='forest'||cl==='wood'])}});
+    const tries=(x1-x0)*(z1-z0)/d;let hit=0;for(let q=0;q<200;q++)if(inPoly(rings,x0+rnd(gi+q*.37)*(x1-x0),z0+rnd(gi+q*.71+.13)*(z1-z0)))hit++;
+    exp+=tries*hit/200;zones.push([cl,rings,gi,x0,x1,z0,z1,tries])});
+  const thin=Math.min(1,(CAP-tr.length)/Math.max(1,exp));
+  for(const [cl,rings,gi,x0,x1,z0,z1,tries] of zones){const f=cl==='forest'||cl==='wood';
+    for(let q=0;q<tries*thin&&q<60000;q++){const s=gi*7919+q*13,x=x0+rnd(s)*(x1-x0),z=z0+rnd(s+1)*(z1-z0);
+      if(inPoly(rings,x,z)&&!insideB(x,z,1.5))tr.push([x,z,rnd(s+2),f?1/Math.sqrt(thin):0])}}
   const n=tr.length,crown=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial(),n),
     trunk=new T.InstancedMesh(new T.CylinderGeometry(.14,.2,1,5),new T.MeshLambertMaterial({color:'#5b4433'}),n);
   const M=new T.Matrix4(),q0=new T.Quaternion(),TC=['#4f7d36','#5d8a3c','#6b9446','#47702f','#7a9a48'];
-  tr.forEach(([x,z,r,f],k)=>{const s=(f?3.2:2.4)+r*2.2,th=(f?3:2)+r*1.5;
-    M.compose(new T.Vector3(x,th+s*.9,z),q0,new T.Vector3(s,s*1.25,s));crown.setMatrixAt(k,M);
+  tr.forEach(([x,z,r,f],k)=>{const big=f?Math.min(1.8,f):1,s=((f?3.2:2.4)+r*2.2)*big,th=((f?3:2)+r*1.5)*Math.sqrt(big),g=H(x,z);
+    M.compose(new T.Vector3(x,g+th+s*.9,z),q0,new T.Vector3(s,s*1.25,s));crown.setMatrixAt(k,M);
     crown.setColorAt(k,C(TC[Math.floor(r*997)%TC.length]));
-    M.compose(new T.Vector3(x,th/2+.3,z),q0,new T.Vector3(1,th+.6,1));trunk.setMatrixAt(k,M)});
+    M.compose(new T.Vector3(x,g+th/2,z),q0,new T.Vector3(big,th+.6,big));trunk.setMatrixAt(k,M)});
   crown.castShadow=true;crown.receiveShadow=true;scene.add(crown,trunk);
   status.textContent='Hotovo: '+D.b.length.toLocaleString('cs')+' budov, '+n.toLocaleString('cs')+' stromů';
 }
@@ -301,16 +340,16 @@ function openMap(){$('map').classList.add('open');document.exitPointerLock&&docu
   const x=(P.x-MX0)*MS,z=(P.z-MZ0)*MS;g.fillStyle='#b5532f';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(x,z,9,0,7);g.fill();g.stroke()}
 $('mapc').addEventListener('click',e=>{const c=e.currentTarget,r=c.getBoundingClientRect();
   const x=(e.clientX-r.left)/r.width*c.width/MS+MX0,z=(e.clientY-r.top)/r.height*c.height/MS+MZ0;
-  setFly(false);const [px,pz]=freeSpot(x,z);P.x=px;P.z=pz;P.y=EYE;$('map').classList.remove('open')});
+  setFly(false);const [px,pz]=freeSpot(x,z);P.x=px;P.z=pz;P.y=H(px,pz)+EYE;$('map').classList.remove('open')});
 $('map').addEventListener('click',e=>{if(e.target.id==='map')$('map').classList.remove('open')});
 $('mini').addEventListener('click',openMap);$('mapb').addEventListener('click',openMap);
 
 /* ---------- hráč ---------- */
-const EYE=1.7,P={x:30,z:-40,y:EYE,vy:0,yaw:0,pitch:0,fly:false};
+const EYE=1.7,P={x:30,z:-40,y:0,vy:0,yaw:0,pitch:0,fly:false};
 const keys={};
 function setFly(f){P.fly=f;$('flyb').classList.toggle('on',f);$('flyb').textContent=f?'Let: zapnutý':'Let';
-  scene.fog.far=f?4500:2300;scene.fog.near=f?600:300;
-  if(f){P.y=Math.max(P.y,60);P.pitch=Math.min(P.pitch,-.3)}else{if(insideB(P.x,P.z)){const [x,z]=freeSpot(P.x,P.z);P.x=x;P.z=z}P.y=EYE;P.vy=0}}
+  scene.fog.far=f?6000:3200;scene.fog.near=f?900:350;
+  if(f){P.y=Math.max(P.y,H(P.x,P.z)+60);P.pitch=Math.min(P.pitch,-.3)}else{if(insideB(P.x,P.z)){const [x,z]=freeSpot(P.x,P.z);P.x=x;P.z=z}P.y=H(P.x,P.z)+EYE;P.vy=0}}
 $('flyb').addEventListener('click',()=>setFly(!P.fly));
 const PL=[['Náměstí Míru',null,[30,-40]],['Baťův mrakodrap (budova 21)',/^Baťův mrakodrap/],['Zlínský zámek',/^zámek Zlín/],['Kongresové centrum',/^Kongresové centrum/],
   ['Obchodní dům',/^Obchodní dům Zlín/],['Interhotel Zlín',/^Interhotel/],['Univerzitní centrum',/^Univerzitní centrum/],['Památník Tomáše Bati',/^Památník Tomáše Bati/],
@@ -319,14 +358,14 @@ const sel=$('places');const places=[];
 function initPlaces(){for(const [nm,re,pt] of PL){let t=pt;if(re){const i=D.b.findIndex(b=>b[3]&&re.test(b[3]));if(i<0||!blds[i])continue;t=[blds[i].cx,blds[i].cz,blds[i].rr]}
   places.push([nm,t]);const o=document.createElement('option');o.value=places.length-1;o.textContent=nm;sel.appendChild(o)}}
 sel.addEventListener('change',()=>{const p=places[+sel.value];sel.value='';sel.blur();if(!p)return;const [x,z,rr]=p[1];
-  setFly(false);const [px,pz]=rr?freeSpot(x,z,rr+35):freeSpot(x,z);P.x=px;P.z=pz;P.y=EYE;
+  setFly(false);const [px,pz]=rr?freeSpot(x,z,rr+35):freeSpot(x,z);P.x=px;P.z=pz;P.y=H(px,pz)+EYE;
   if(rr){P.yaw=Math.atan2(-(x-px),-(z-pz));P.pitch=Math.min(.5,Math.atan2(30,Math.hypot(x-px,z-pz)))}});
 
 addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;keys[e.code]=true;
   if(e.code==='KeyF')setFly(!P.fly);
   if(e.code==='KeyM'){$('map').classList.contains('open')?$('map').classList.remove('open'):openMap()}
   if(e.code==='Escape')$('map').classList.remove('open');
-  if(e.code==='Space'){e.preventDefault();if(!P.fly&&P.y<=EYE+.01)P.vy=5.2}
+  if(e.code==='Space'){e.preventDefault();if(!P.fly&&P.y<=H(P.x,P.z)+EYE+.01)P.vy=5.2}
   if(e.code.startsWith('Arrow'))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
@@ -358,28 +397,29 @@ function step(dt){
   const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}
   const run=keys.ShiftLeft||keys.ShiftRight,sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   if(P.fly){const v=(run?160:45)*dt,cp=Math.cos(P.pitch),sp=Math.sin(P.pitch);
-    P.x+=(-sy*cp*f+cy*s)*v;P.z+=(-cy*cp*f-sy*s)*v;P.y+=sp*f*v+((keys.Space?1:0)-(keys.KeyC||keys.ControlLeft?1:0))*v;P.y=Math.max(2,Math.min(1500,P.y));return}
+    P.x+=(-sy*cp*f+cy*s)*v;P.z+=(-cy*cp*f-sy*s)*v;P.y+=sp*f*v+((keys.Space?1:0)-(keys.KeyC||keys.ControlLeft?1:0))*v;P.y=Math.max(H(P.x,P.z)+2,Math.min(1800,P.y));return}
   const v=(run?11:4.5)*dt,dx=(-sy*f+cy*s)*v,dz=(-cy*f-sy*s)*v,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.2));
   for(let i=0;i<n;i++){P.x+=dx/n;P.z+=dz/n;collide(P)}
-  P.vy-=14*dt;P.y+=P.vy*dt;if(P.y<EYE){P.y=EYE;P.vy=0}}
+  const gy=H(P.x,P.z)+EYE;P.vy-=14*dt;P.y+=P.vy*dt;if(P.y<gy||(P.vy<=0&&P.y-gy<.6)){P.y=gy;P.vy=0}}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
   if(started)step(dt);
   cam.position.set(P.x,P.y,P.z);cam.rotation.set(P.pitch,P.yaw,0);
-  sun.target.position.set(P.x,0,P.z);sun.position.copy(SUN).multiplyScalar(500).add(sun.target.position);
+  sun.target.position.set(P.x,H(P.x,P.z),P.z);sun.position.copy(SUN).multiplyScalar(500).add(sun.target.position);
   const sh=P.fly?Math.min(600,170+P.y*1.5):170;const sc=sun.shadow.camera;if(sc.right!==sh){sc.left=sc.bottom=-sh;sc.right=sc.top=sh;sc.updateProjectionMatrix()}
   R.render(scene,cam);
   acc+=dt;if(acc>.25&&started){acc=0;drawMini();
     $('street').textContent=streetAt(P.x,P.z);
     ray.setFromCamera(center,cam);const h=ray.intersectObjects(tileMeshes,false)[0];let t='';
-    if(h){const i=h.object.userData.f[h.faceIndex],b=D.b[i];if(b)t=(b[3]||KIND[b[2]]||'Budova')+' · '+Math.round(b[0])+' m · '+Math.round(h.distance)+' m od tebe'}
+    let hid=false;if(h)for(let q=1;q<12;q++){const p=ray.ray.at(h.distance*q/12,new T.Vector3());if(H(p.x,p.z)>p.y){hid=true;break}}
+    if(h&&!hid){const i=h.object.userData.f[h.faceIndex],b=D.b[i];if(b)t=(b[3]||KIND[b[2]]||'Budova')+' · '+Math.round(b[0])+' m · '+Math.round(h.distance)+' m od tebe'}
     $('bld').textContent=t;$('info').classList.toggle('hide',!$('street').textContent&&!t)}}
 
 $('go').addEventListener('click',()=>{$('start').classList.add('hide');['bar','info'].forEach(id=>$(id).classList.remove('hide'));started=true;
   if(!touch){try{const r=cv.requestPointerLock();r&&r.catch&&r.catch(()=>{})}catch(_){}}});
 
-load().then(d=>{D=d;status.textContent='Stavím 3D model…';bar.style.width='94%';
+Promise.all([load(),fetch('zlin_dem.bin').then(r=>{if(!r.ok)throw new Error('výškopis '+r.status);return r.arrayBuffer()})]).then(([d,dem])=>{D=d;initDem(dem);status.textContent='Stavím 3D model…';bar.style.width='94%';
   setTimeout(()=>{try{build();drawMap();initPlaces();bar.style.width='100%';
-    const [x,z]=freeSpot(P.x,P.z);P.x=x;P.z=z;P.yaw=0.9;
+    const [x,z]=freeSpot(P.x,P.z);P.x=x;P.z=z;P.y=H(x,z)+EYE;P.yaw=0.9;
     $('go').disabled=false;requestAnimationFrame(frame)}catch(e){status.textContent='Chyba při stavbě modelu: '+e.message;console.error(e)}},30)})
  .catch(e=>{status.textContent='Data se nepodařilo načíst: '+e.message});
 }
