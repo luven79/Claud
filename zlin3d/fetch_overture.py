@@ -1,5 +1,5 @@
 import pyarrow.fs as fs, pyarrow.parquet as pq, pyarrow as pa, sys, concurrent.futures as cf
-W,S,E,N = 17.640, 49.210, 17.700, 49.238
+W,S,E,N = 17.640, 49.210, 17.700, 49.252
 REL='overturemaps-us-west-2/release/2026-11-18.0/'
 s3=fs.S3FileSystem(anonymous=True,region='us-west-2')
 def stats(rg, md, name):
