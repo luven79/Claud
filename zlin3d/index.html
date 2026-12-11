@@ -146,9 +146,9 @@ const ANI=R.capabilities.getMaxAnisotropy();
 function cvTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);
   const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=ANI;return t}
 // režné cihly se spárami
-function bricks(g,x,y,w,h,bh,seed){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle='#cfc4b6';g.fillRect(x,y,w,h);
+function bricks(g,x,y,w,h,bh,seed,orange){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle=orange?'#d9c9b2':'#cfc4b6';g.fillRect(x,y,w,h);
   const bw=bh*2.7;for(let r=0;r*bh<h;r++){const off=(r%2)*bw/2;for(let bx=x-off;bx<x+w;bx+=bw){const k=rnd(seed+r*31.7+bx*.37);
-    g.fillStyle=`rgb(${148+k*42|0},${58+k*24|0},${40+k*16|0})`;g.fillRect(bx+.8,y+r*bh+.8,bw-1.6,bh-1.6)}}g.restore()}
+    g.fillStyle=orange?`rgb(${180+k*42|0},${92+k*34|0},${48+k*22|0})`:`rgb(${148+k*42|0},${58+k*24|0},${40+k*16|0})`;g.fillRect(bx+.8,y+r*bh+.8,bw-1.6,bh-1.6)}}g.restore()}
 // ocelové okno s mřížkou tabulek
 function steelWin(g,x,y,w,h,cols,rows,seed){g.fillStyle='#2d3134';g.fillRect(x,y,w,h);
   const pw=w/cols,ph=h/rows;for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const k=rnd(seed+i*7+j*13);
@@ -166,9 +166,10 @@ const TX={
     const gr=g.createLinearGradient(0,h*.12,0,h);gr.addColorStop(0,'#8fa6b5');gr.addColorStop(1,'#5c6f7b');g.fillStyle=gr;
     for(const x of [.08,.38,.68])g.fillRect(w*x,h*.14,w*.27,h*.78);g.fillStyle='#e8e1d0';g.fillRect(w*.06,h*.02,w*.88,h*.08)}),
   // baťovský domek: režná cihla, bílé okno s betonovým překladem
-  brick:cvTex(128,128,(g,w,h)=>{bricks(g,0,0,w,h,4.2,5);g.fillStyle='#d6d1c8';g.fillRect(w*.24,h*.17,w*.52,h*.06);
-    g.fillStyle='#f3f1ec';g.fillRect(w*.28,h*.23,w*.44,h*.52);g.fillStyle='#46525c';g.fillRect(w*.31,h*.26,w*.38,h*.46);
-    g.fillStyle='#f3f1ec';g.fillRect(w*.49,h*.26,w*.02,h*.46);g.fillRect(w*.31,h*.42,w*.38,h*.02);g.fillStyle='#cfc9bf';g.fillRect(w*.26,h*.75,w*.48,h*.04)}),
+  brick:cvTex(128,128,(g,w,h)=>{bricks(g,0,0,w,h,4.2,5,1);
+    g.fillStyle='#b9b5ad';g.fillRect(w*.29,h*.15,w*.42,h*.07);g.fillStyle='#f5f4f0';g.fillRect(w*.32,h*.22,w*.36,h*.47);
+    g.fillStyle='#4b5560';g.fillRect(w*.345,h*.245,w*.31,h*.42);g.fillStyle='#e7e4dd';g.fillRect(w*.345,h*.44,w*.31,h*.225);
+    g.fillStyle='#f5f4f0';g.fillRect(w*.49,h*.245,w*.02,h*.42);g.fillRect(w*.345,h*.42,w*.31,h*.02);g.fillStyle='#a9a59d';g.fillRect(w*.3,h*.69,w*.4,h*.04)}),
   // omítnutý dům / panelák (tónováno barvou vrcholů)
   win:cvTex(64,64,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,64,64);g.fillStyle='#e9e6e2';g.fillRect(0,0,64,10);
     g.fillStyle='#3e4a57';g.fillRect(12,16,40,34);g.fillStyle='#5b6b7b';g.fillRect(12,16,40,6);
@@ -517,6 +518,13 @@ function build(){
       else if(mat==='plain'||!nm)wall(buf(t,'plain'),i,ax,az,bx,bz,y0,y1,plainCol||col,0,0,0,0);
       else wall(buf(t,mat),i,ax,az,bx,bz,y0,y1,col,0,nm,v0,v1)}});
   const CON=C(CONC),DARK=C('#6b6864'),ants=[];
+  // nízká valbová střecha (sklon asi 13°) nad opsaným obdélníkem, s přesahem a tmavou hranou
+  const hip=(t,i,m,yt,rc,ov=.35)=>{const along=(m.a1-m.a0)>=(m.b1-m.b0),[s0,s1,w0,w1]=along?[m.a0-ov,m.a1+ov,m.b0-ov,m.b1+ov]:[m.b0-ov,m.b1+ov,m.a0-ov,m.a1+ov];
+    const P3=(s,w,y)=>{const [x,z]=along?rpt(m,s,w):rpt(m,w,s);return[x,y,z]},hw=(w1-w0)/2,wm=(w0+w1)/2,rh=hw*.24,top=yt+rh,r0=s0+hw,r1=Math.max(r0,s1-hw),ro=buf(t,'plain');
+    const dir=(s,w)=>{const [x,z]=along?rpt(m,s,w):rpt(m,w,s),[cx2,cz2]=along?rpt(m,(s0+s1)/2,wm):rpt(m,wm,(s0+s1)/2);return[x-cx2,0,z-cz2]};
+    for(const we of [w0,w1]){const d=dir((s0+s1)/2,we),hn=[d[0],Math.hypot(d[0],d[2])*2,d[2]];tri(ro,i,P3(s0,we,yt),P3(s1,we,yt),P3(r1,wm,top),rc,hn);tri(ro,i,P3(s0,we,yt),P3(r1,wm,top),P3(r0,wm,top),rc,hn)}
+    for(const se of [s0,s1]){const d=dir(se,wm),hn=[d[0],Math.hypot(d[0],d[2])*2,d[2]];tri(ro,i,P3(se,w0,yt),P3(se,w1,yt),P3(se===s0?r0:r1,wm,top),rc,hn)}
+    const er=rring(m,ov);ringWalls(t,i,[er],yt-.16,yt,C('#3e3f40'),'plain');roofPoly(ro,i,[er],yt-.16,C('#9a968f'),-1)};
   // sedlová střecha nad opsaným obdélníkem m (hřeben podél delší strany), štíty v barvě fasády
   const gable=(t,i,m,yt,col,rc)=>{const along=(m.a1-m.a0)>=(m.b1-m.b0),ov=.4,sw=along?(m.b1-m.b0):(m.a1-m.a0),rise=Math.min(5,sw*.36),drop=ov*.72;
     const P3=(s,w,y)=>{const [x,z]=along?rpt(m,s,w):rpt(m,w,s);return[x,y,z]};
@@ -564,24 +572,26 @@ function build(){
       if(h>16&&m&&m.fill>.75){const pc=(m.a0+m.a1)/2,qc=(m.b0+m.b1)/2,box=[[-3,-2],[3,-2],[3,2],[-3,2]].flatMap(([p,q])=>rpt(m,pc+p,qc+q));
         ringWalls(t,i,[box],yt+.6,yt+3.2,C('#cfcac2'),'plain');roofPoly(buf(t,'plain'),i,[box],yt+3.2,DARK)}
     }else if(st==='brick'){
-      // baťovský domek: betonový sokl, režné cihly, plochá střecha s přesahující betonovou římsou
+      // baťovský domek podle fotografií: betonový sokl, oranžové režné cihly, menší bílá okna s překlady, nízká valbová plechová střecha
       const tint=C('#ffffff').multiplyScalar(.9+rnd(i+3)*.14),yp=ga+.45;
       ringWalls(t,i,rings,yb,yp,C('#b9b4ab'),'plain');
-      ringWalls(t,i,rings,yp,yt,tint,'brick',3.6,0,(yt-yp)/S.fh);
+      ringWalls(t,i,rings,yp,yt,tint,'brick',4,0,(yt-yp)/S.fh);
       if(m&&m.fill>.8){const along=(m.a1-m.a0)>=(m.b1-m.b0),[S0,S1,W0,W1]=along?[m.a0,m.a1,m.b0,m.b1]:[m.b0,m.b1,m.a0,m.a1];
         const bx=(s0,s1,w0,w1,y0,y1,col)=>{const o=buf(t,'plain'),P=(s,w,y)=>{const [x,z]=along?rpt(m,s,w):rpt(m,w,s);return[x,y,z]},sc=(s0+s1)/2,wc=(w0+w1)/2,[ccx,ccz]=along?rpt(m,sc,wc):rpt(m,wc,sc);
           const sd=(s,w)=>{const [x,z]=along?rpt(m,s,w):rpt(m,w,s);return[x-ccx,0,z-ccz]},q=(a,b,c,d,hn)=>{tri(o,i,a,b,c,col,hn);tri(o,i,a,c,d,col,hn)};
           q(P(s0,w0,y1),P(s1,w0,y1),P(s1,w1,y1),P(s0,w1,y1),[0,1,0]);q(P(s0,w0,y0),P(s1,w0,y0),P(s1,w0,y1),P(s0,w0,y1),sd(sc,w0));
           q(P(s0,w1,y0),P(s1,w1,y0),P(s1,w1,y1),P(s0,w1,y1),sd(sc,w1));q(P(s0,w0,y0),P(s0,w1,y0),P(s0,w1,y1),P(s0,w0,y1),sd(s0,wc));q(P(s1,w0,y0),P(s1,w1,y0),P(s1,w1,y1),P(s1,w0,y1),sd(s1,wc))};
         // komín u jednoho štítu
-        const cs=S0+1.2+rnd(i+9)*.6,cw=(W0+W1)/2+(rnd(i+11)-.5)*2;bx(cs-.3,cs+.3,cw-.35,cw+.35,yt,yt+1.3,C('#9e5a40'));bx(cs-.36,cs+.36,cw-.41,cw+.41,yt+1.3,yt+1.42,CON);
+        const rh=(W1-W0+.7)/2*.24,chs=(S1-S0)>10?[.18,.82]:[rnd(i+9)<.5?.2:.8];
+        for(const f of chs){const cs=S0+(S1-S0)*f,cw=(W0+W1)/2+(rnd(i+11+f)-.5)*1.2,top=yt+rh+.9;
+          bx(cs-.32,cs+.32,cw-.38,cw+.38,yt,top,C('#b8673e'));bx(cs-.4,cs+.4,cw-.46,cw+.46,top,top+.12,CON);bx(cs-.12,cs+.12,cw-.12,cw+.12,top+.12,top+.45,C('#c9c6c0'))}
         // dvojdomek (delší než 10 m) má vchod na obou štítech, jednodomek na jednom
         const ends=(S1-S0)>10?[[S0,-1],[S1,1]]:[[rnd(i+5)<.5?S0:S1,0]];
         for(let [se,sg] of ends){if(!sg)sg=se===S0?-1:1;const nm2=Math.max(1,Math.round((W1-W0)/3.6)),wc=nm2>1?W0+(W1-W0)/nm2*Math.max(1,Math.floor(nm2/2)):W0+.75,yd=yp;
           bx(sg<0?se-.06:se,sg<0?se:se+.06,wc-.5,wc+.5,yd,yd+2.1,C('#5a4636'));
           bx(sg<0?se-.95:se,sg<0?se:se+.95,wc-.75,wc+.75,yd+2.2,yd+2.34,CON);
           bx(sg<0?se-.9:se,sg<0?se:se+.9,wc-.6,wc+.6,Math.min(yd-.45,H(...(along?rpt(m,se+sg*.6,wc):rpt(m,wc,se+sg*.6)))),yd-.02,C('#bdb8af'))}}
-      if(m&&m.fill>.86){const er=rring(m,.32);ringWalls(t,i,[er],yt-.05,yt+.32,CON,'plain');roofPoly(buf(t,'plain'),i,[er],yt+.32,DARK);roofPoly(buf(t,'plain'),i,[er],yt-.05,CON,-1)}
+      if(m&&m.fill>.8)hip(t,i,m,yt,C(['#8e9193','#6b6e71','#a4a7a9','#55585b','#8e9193','#9b4636'][Math.floor(rnd(i+13)*6)]));
       else roofPoly(buf(t,'plain'),i,rings,yt,DARK);
     }else if(st==='zs'){
       // 17. ZŠ podle fotografie
