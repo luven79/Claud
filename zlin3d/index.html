@@ -263,6 +263,8 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(HS.has(i)&&/Záchranná/.test(nm))st='panel';
   else if(HS.has(i)&&!/garage|shelter|roof|parking|cabin|carport/.test(k))st='bata';
   else if(QB.has(i))st='brick';
+  // malé budovy bez typu a výšky (kůlny, dílny, přístavky na zahradách) – v datech mají jen výchozích 9 m
+  else if(!k&&!real&&!fl&&Math.abs(area(b[4][0]))<35){st='shed';h=2.5+rnd(i+7)*.6}
   else if(/garage|shelter|roof|parking|cabin|carport/.test(k))st='plain';
   else if(/Svit|mrakodrap|Univerzit|Obchodní akademie/.test(nm)||/industr|warehouse|civic|school|universit|educat|college|kinder|train|fire/.test(k))st='bata';
   else if(bh.has(i))st='brick';
@@ -276,6 +278,8 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='zs'){floors=2;h=7.8;fh=3.75}
   else if(st==='segment'){floors=13;h=4+12*2.85;fh=2.85}
   else if(st==='cihl'){floors=3;h=1.2+3*2.9;fh=2.9}
+  else if(st==='shed'){floors=1;fh=h}
+  else if(st==='house'&&!real&&!fl&&!k){floors=2;h=6.6;fh=3.1}
   else if(st==='brick'){floors=2;if(!real)h=6.4;fh=(h-.5)/2}
   else{floors=floors||Math.max(1,Math.round((h-.8)/3.1));fh=3.1}
   return {st,h,floors,fh}}
@@ -632,7 +636,7 @@ function build(){
       const col=C(PAL.plaster[Math.floor(rnd(i)*PAL.plaster.length)]),rc=C(PAL.roof[Math.floor(rnd(i+1)*PAL.roof.length)]);
       ringWalls(t,i,rings,yb,yt,col,'win',4,(yb-ga)/3.1,h/3.1);gable(t,i,m,yt,col,rc);
     }else{
-      const plain=st==='plain',col=plain?C(PAL.grey[Math.floor(rnd(i)*3)]):st==='glass'?WHITE:C(PAL[st==='house'?'plaster':'panel'][Math.floor(rnd(i)*5)]);
+      const plain=st==='plain'||st==='shed',col=st==='shed'?C(PAL.plaster[Math.floor(rnd(i)*PAL.plaster.length)]).multiplyScalar(.92):plain?C(PAL.grey[Math.floor(rnd(i)*3)]):st==='glass'?WHITE:C(PAL[st==='house'?'plaster':'panel'][Math.floor(rnd(i)*5)]);
       const mat=plain?'plain':st==='glass'?'glass':'win',mw=st==='glass'?1.8:4,fh=st==='glass'?3.6:3.1;
       ringWalls(t,i,rings,yb,yt,col,mat,h>3.5?mw:0,(yb-ga)/fh,h/fh);
       roofPoly(buf(t,'plain'),i,rings,yt,col.clone().lerp(C('#5d5a56'),.6));
@@ -804,7 +808,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
     $('street').textContent=streetAt(P.x,P.z);
     ray.setFromCamera(center,cam);const h=ray.intersectObjects(tileMeshes,false)[0];let t='';
     let hid=false;if(h)for(let q=1;q<12;q++){const p=ray.ray.at(h.distance*q/12,new T.Vector3());if(H(p.x,p.z)>p.y){hid=true;break}}
-    if(h&&!hid){const i=h.object.userData.f[h.faceIndex],b=D.b[i];if(b)t=((HS.has(i)?null:b[3])||(blds[i]&&blds[i].st==='brick'?'Baťovský domek':blds[i]&&blds[i].st==='panelak'?'Panelový dům':blds[i]&&blds[i].st==='segment'?b[3]+' (Jižní Svahy)':HS.has(i)?'Krajská nemocnice T. Bati – '+(/^\d/.test(b[3]||'')?'budova '+b[3]:(b[3]||'pavilon')):blds[i]&&blds[i].st==='zs'?'17. základní škola (Křiby)':blds[i]&&blds[i].st==='cihl'?'Obytný dům (3 podlaží, 6 bytů)':KIND[b[2]])||'Budova')+' · '+Math.round(blds[i]?blds[i].h:b[0])+' m · '+Math.round(h.distance)+' m od tebe'}
+    if(h&&!hid){const i=h.object.userData.f[h.faceIndex],b=D.b[i];if(b)t=((HS.has(i)?null:b[3])||(blds[i]&&blds[i].st==='brick'?'Baťovský domek':blds[i]&&blds[i].st==='shed'?'Kůlna / přístavek':blds[i]&&blds[i].st==='panelak'?'Panelový dům':blds[i]&&blds[i].st==='segment'?b[3]+' (Jižní Svahy)':HS.has(i)?'Krajská nemocnice T. Bati – '+(/^\d/.test(b[3]||'')?'budova '+b[3]:(b[3]||'pavilon')):blds[i]&&blds[i].st==='zs'?'17. základní škola (Křiby)':blds[i]&&blds[i].st==='cihl'?'Obytný dům (3 podlaží, 6 bytů)':KIND[b[2]])||'Budova')+' · '+Math.round(blds[i]?blds[i].h:b[0])+' m · '+Math.round(h.distance)+' m od tebe'}
     $('bld').textContent=t;$('info').classList.toggle('hide',!$('street').textContent&&!t)}}
 
 $('go').addEventListener('click',()=>{$('start').classList.add('hide');['bar','info'].forEach(id=>$(id).classList.remove('hide'));started=true;
