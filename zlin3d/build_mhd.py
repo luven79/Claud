@@ -7,11 +7,16 @@ Vstup: GTFS z repozitáře tangero/jizdni-rady-czech-republic (data CIS JŘ),
 GTFS neobsahuje tvary tras (shapes.txt), proto se trasa mezi dvěma po sobě jdoucími
 zastávkami dopočítá jako nejkratší cesta po silnicích modelu (hlavní silnice mají přednost).
 
-Použití: python3 build_mhd.py dszo.json zlin.json zlin_mhd.json
+Volitelný 4. argument: osm_stops.json – nástupiště zastávek z OpenStreetMap (přes Overture, base/infrastructure,
+třídy bus_stop a platform) jako [název, lon, lat, přístřešek, lavička, trolejbus]. CIS JŘ má jednu souřadnici na název
+zastávky pro oba směry; podle OSM se zastávka umístí na skutečné nástupiště po pravé straně ve směru jízdy.
+
+Použití: python3 build_mhd.py dszo.json zlin.json zlin_mhd.json [osm_stops.json]
 """
 import sys, json, math, heapq, collections
 
 SRC, ZL, OUT = sys.argv[1:4]
+OSM = json.load(open(sys.argv[4], encoding='utf-8')) if len(sys.argv) > 4 else []
 LAT0, LON0 = 49.2263, 17.6670
 KX = 111320 * math.cos(math.radians(LAT0)); KY = 110540
 def P(lon, lat): return ((lon - LON0) * KX, -(lat - LAT0) * KY)
@@ -118,6 +123,46 @@ def sidx(sid):
     return SI[sid]
 def sec(h): a, b, c = map(int, h.split(':')); return a * 3600 + b * 60 + c
 
+# --- nástupiště z OSM: přiřazení k zastávkám CIS JŘ podle názvu a vzdálenosti ---
+import difflib, unicodedata, re as _re
+def norm(n):
+    n = unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode().lower()
+    n = _re.sub(r'^(zlin|otrokovice),\s*', '', n); return _re.sub(r'[^a-z0-9 ]', ' ', n).split()
+OP = [(P(lon, lat), nm, sh, bn) for nm, lon, lat, sh, bn, tb in OSM]
+best = {}
+for oi, ((ox, oz), onm, sh, bn) in enumerate(OP):
+    on = ' '.join(norm(onm))
+    for sid in stops:
+        gx, gz = P(float(G['S'][sid]['stop_lon']), float(G['S'][sid]['stop_lat'])); d = math.hypot(ox - gx, oz - gz)
+        if d > 260: continue
+        gn = ' '.join(norm(G['S'][sid]['stop_name'])); sim = difflib.SequenceMatcher(None, on, gn).ratio() if on else 0
+        if sim < .55 and d > 35: continue
+        sc = d - 150 * sim
+        if oi not in best or sc < best[oi][0]: best[oi] = (sc, sid)
+PLAT = collections.defaultdict(list)
+for oi, (sc, sid) in best.items(): PLAT[sid].append(oi)
+platOut = {}
+def platAdjust(seq, line, cum, stopAt):
+    # pro každou zastávku vybere nástupiště po pravé straně trasy a posune místo zastavení na jeho průmět
+    for k, s in enumerate(seq):
+        if stopAt[k] < 0 or not PLAT.get(s): continue
+        bestp = None
+        for oi in PLAT[s]:
+            (px, pz) = OP[oi][0]
+            for j in range(len(line) - 1):
+                if abs(cum[j] - stopAt[k]) > 160 and abs(cum[j + 1] - stopAt[k]) > 160: continue
+                (ax, az), (bx, bz) = line[j], line[j + 1]; dx, dz = bx - ax, bz - az; L2 = dx * dx + dz * dz
+                if L2 < .01: continue
+                t = max(0, min(1, ((px - ax) * dx + (pz - az) * dz) / L2)); qx, qz = ax + t * dx, az + t * dz
+                L = math.sqrt(L2); side = ((px - qx) * (-dz) + (pz - qz) * dx) / L; dist = math.hypot(px - qx, pz - qz)
+                if dist > 30 or side < -1.5: continue
+                dd = cum[j] + t * L
+                if not bestp or dist < bestp[0]: bestp = (dist, oi, dd, dx / L, dz / L)
+        if bestp:
+            lo = max([v for v in stopAt[:k] if v >= 0], default=-1e9) + 1; hi = min([v for v in stopAt[k + 1:] if v >= 0], default=1e9) - 1
+            if lo <= bestp[2] <= hi: stopAt[k] = round(bestp[2], 1)
+            oi = bestp[1]; platOut[oi] = (s, bestp[3], bestp[4])
+
 patterns = {}; patList = []; trips = []; wire = set()
 for tid, st in G['st'].items():
     st.sort(); trip = G['T'][tid]; ri = RI[trip['route_id']]; trolley = routes[ri]['route_type'] == '11'
@@ -143,6 +188,7 @@ for tid, st in G['st'].items():
                 stopAt.append(round(L, 1)); sidx(s)
             else:
                 stopAt.append(-1)
+        if OP: platAdjust(seq, line, cum, stopAt)
         patterns[key] = len(patList)
         patList.append({'s': [SI.get(s, -1) for s in seq], 'd': stopAt, 'l': [c for q in line for c in (round(q[0], 1), round(q[1], 1))], 'v': [1 if sg else 0 for sg in segs], 'e': G['S'][seq[-1]]['stop_name']})
         if trolley:
@@ -172,8 +218,10 @@ out = {
     'src': 'CIS JŘ (GTFS tangero/jizdni-rady-czech-republic), dopravce DSZO',
     'routes': [[r['route_short_name'], 1 if r['route_type'] == '11' else 0, r['route_long_name']] for r in routes],
     'stops': stopList,
+    'plat': [[round(OP[oi][0][0], 1), round(OP[oi][0][1], 1), SI[s], OP[oi][2], OP[oi][3], round(dx, 3), round(dz, 3)] for oi, (s, dx, dz) in platOut.items() if s in SI],
     'pat': patList, 'trips': trips, 'svc': services, 'wire': [c for w in wl for c in w],
 }
 json.dump(out, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 nl = sum(1 for v in legs.values() if v is None)
+print(f"nástupiště OSM přiřazená {len(best)}, použitá {len(platOut)}; zastávky s nástupištěm {sum(1 for s in SI if PLAT.get(s))}/{len(SI)}")
 print(f"linky {len(routes)}, zastávky v modelu {len(stopList)}, vzory {len(patList)}, spoje {len(trips)}, úseky {len(legs)} (bez cesty {nl}), trolej {len(wl)} úseků")

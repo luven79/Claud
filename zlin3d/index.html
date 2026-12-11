@@ -283,6 +283,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(HS.has(i)&&!/garage|shelter|roof|parking|cabin|carport/.test(k))st='hbrick';
   else if(QB.has(i))st='brick';
   else if(/^Magistrát města Zlín$/.test(nm))st='radnice';
+  else if(est&&A<130&&(()=>{const o=b[4][0];let cx=0,cz=0;for(let j=0;j<o.length;j+=2){cx+=o[j];cz+=o[j+1]}cx/=o.length/2;cz/=o.length/2;return cx>SQR.x0&&cx<SQR.x1&&cz>SQR.z0&&cz<SQR.z1+10})()){st='kiosk';h=2.9}
   else if(!/garage|shelter|roof|parking/.test(k)&&A>40&&nearSquare(b[4][0]))st='nam';
   // malé budovy bez typu a výšky (kůlny, dílny, přístavky na zahradách) – v datech mají jen výchozích 9 m
   // malé budovy bez údajů o výšce (kůlny, chatky, dílny) – v datech mají jen výchozí výšku podle typu (9–14 m)
@@ -302,6 +303,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='segment'){floors=13;h=4+12*2.85;fh=2.85}
   else if(st==='cihl'){floors=3;h=1.2+3*2.9;fh=2.9}
   else if(st==='shed'){floors=1;fh=h}
+  else if(st==='kiosk'){floors=1;fh=h}
   else if(st==='radnice'){floors=3;fh=3.6;h=4.4+2*3.6+.4}
   else if(st==='nam'){floors=fl||Math.max(2,Math.round(h/3.3));fh=3.2;if(!real)h=4+(floors-1)*fh+.4}
   else if(st==='hbrick'){if(!floors)floors=real?Math.max(1,Math.round(h/3.4)):(h>14?Math.round(h/3.4):h<5?1:Math.abs(area(b[4][0]))<150?2:3);fh=3.3;if(!real)h=floors*fh+.5}
@@ -514,9 +516,13 @@ function updateSignals(now){if(!SIG)return;const {heads,lamp}=SIG;let dirty=fals
 const CIHL=new Set(),QB=new Set(),HS=new Set();let CIHLR=null;
 /* náměstí Míru podle fotografií: dlažba z červených dlaždic s úhlopříčnou mříží z šedých kostek, kolem kostkovaná ulička,
    stromy v obrubách s lavičkami, socha, květináče, lampy; barevné fasády domů kolem a radnice se zelenou střechou */
-const PAVE=[36,-54.7,-21,-55.7,-26,-55.2,-28.5,-53.5,-30,-50.5,-32,-12,-33.5,-6,-30,3.5,34,4.5,36,-6];
+const PAVE=[36,-54.7,-21,-55.7,-26,-55.2,-28.5,-53.5,-30,-50.5,-29.8,-46.5,-6,4.5,34,4.5,36,-6];
+// okraje s tmavším červeným pásem a květináči: severní a šikmý západní (před radnicí zůstává velká kostkovaná plocha)
+const PEDGE=[[36,-54.7,-21,-55.7],[-21,-55.7,-28.5,-53.5],[-28.5,-53.5,-30,-50.5],[-30,-50.5,-29.8,-46.5],[-29.8,-46.5,-6,4.5]];
+const edgeD=(x,z)=>Math.min(...PEDGE.map(([ax,az,bx,bz])=>{const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-ax-t*dx,z-az-t*dz)}));
 const SQR={x0:-44,x1:48,z0:-66,z1:8};
-const SQ_TREES=[[4,-38],[14,-38],[4,-24],[14,-26],[-22,-44],[-22,-30],[-22,-16],[30,-14]];
+const SQ_TREES=[[0,-38],[7,-41],[10,-27],[17,-30]];
+const SQ_ROW=[];for(let x=-30;x<=42;x+=7)SQ_ROW.push([x,-62.5]);
 const nearSquare=o=>{let cx=0,cz=0;for(let j=0;j<o.length;j+=2){cx+=o[j];cz+=o[j+1]}cx/=o.length/2;cz/=o.length/2;
   const dx=Math.max(SQR.x0-cx,0,cx-SQR.x1),dz=Math.max(SQR.z0-cz,0,cz-SQR.z1);return Math.hypot(dx,dz)<26&&!(cx>SQR.x0&&cx<SQR.x1&&cz>SQR.z0&&cz<SQR.z1)};
 function findQuarters(){const segs=[];for(const [,,nm,l] of D.r)if(/^(Zálešná|Podvesná|Padělky)/.test(nm||''))for(let j=0;j+3<l.length;j+=2)segs.push(l.slice(j,j+4));
@@ -601,6 +607,10 @@ function build(){
       if(mh>.5)roofPoly(buf(t,'plain'),i,rings,yb,CON,-1);
       if(num&&m)nums.push({m,y:yt+att/2,n:num[1]});
       if(st!=='bata'&&m)signs.push({m,y:yt+att,txt:st==='od'?'OBCHODNÍ DŮM':'HOTEL ZLÍN'});
+    }else if(st==='kiosk'){
+      // prosklený informační pavilon s tmavým rámem
+      ringWalls(t,i,rings,yb,ga+.25,C('#2c3034'),'plain');ringWalls(t,i,rings,ga+.25,yt,C('#9fc3cf'),'glass',1.6,0,1);
+      ringWalls(t,i,rings,yt,yt+.3,C('#2c3034'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.3,C('#2c3034'));
     }else if(st==='radnice'){
       // radnice: podloubí v přízemí, oranžová fasáda s okny, zelená měděná valbová střecha
       ringWalls(t,i,rings,yb,ga+4.4,C('#c9b49a'),'shop',3.2,0,1);
@@ -748,7 +758,7 @@ function build(){
     allotments:220,shrub:300,downhill:1500,playground:800,golf_course:800};
   const CAP=touch?14000:36000,X0=DEM.x0+20,X1=DEM.x0+(GN-1)*GS-20,Z0=DEM.z0+20,Z1=DEM.z0+(GM-1)*GS-20;
   // body ze zmapovaných stromů a stromořadí
-  const tr=D.tp.filter(([x,z])=>!(x>SQR.x0&&x<SQR.x1&&z>SQR.z0&&z<SQR.z1)).concat(SQ_TREES).map(([x,z],k)=>[x,z,rnd(k+.5),0]);
+  const tr=D.tp.filter(([x,z])=>!(x>SQR.x0&&x<SQR.x1&&z>SQR.z0&&z<SQR.z1)).concat(SQ_TREES,SQ_ROW).map(([x,z],k)=>[x,z,rnd(k+.5),0]);
   for(const l of D.tl)for(let j=0;j+3<l.length;j+=2){const L=Math.hypot(l[j+2]-l[j],l[j+3]-l[j+1]);
     for(let d=0;d<L;d+=8)tr.push([l[j]+(l[j+2]-l[j])*d/L,l[j+1]+(l[j+3]-l[j+1])*d/L,rnd(j+d),0])}
   // ploché oblasti: nejdřív odhad počtu, pak rovnoměrné ředění pod limit
@@ -792,11 +802,11 @@ function square(){
       for(let k=0;k<1400;k++){const v=150+Math.random()*50|0;g.fillStyle=`rgb(${v},${v-4},${v-10})`;const x=Math.random()*w,y=Math.random()*14;g.fillRect(x,y,4,4);g.fillRect(y,x,4,4)}}),
     cb=cvTex(128,128,(g,w,h)=>{g.fillStyle='#8f8b85';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8)for(let x=(y/8%2)*4;x<w;x+=8){const v=130+Math.random()*50|0;g.fillStyle=`rgb(${v},${v-2},${v-6})`;g.fillRect(x+1,y+1,6,6)}});
   const pr=[];for(let j=0;j<PAVE.length;j+=2)pr.push(PAVE[j],PAVE[j+1]);
-  const P1={p:[],n:[],c:[],u:[]},P2={p:[],n:[],c:[],u:[]},W1=WHITE,cs=1;
-  const q=(o,x,z,s,uv)=>{const pts=[[x,z],[x+s,z],[x+s,z+s],[x,z+s]].map(([a,b])=>[a,H(a,b)+.36,b]);
-    for(const k of [0,2,1,0,3,2]){const [a,y,b]=pts[k];o.p.push(a,y,b);o.n.push(0,1,0);o.c.push(1,1,1);o.u.push(...uv(a,b))}};
+  const P1={p:[],n:[],c:[],u:[]},P2={p:[],n:[],c:[],u:[]},W1=WHITE,cs=.5;
+  const q=(o,x,z,s,uv,band)=>{const cr=band?.86:1,cg=band?.72:1,cbb=band?.68:1;const pts=[[x,z],[x+s,z],[x+s,z+s],[x,z+s]].map(([a,b])=>[a,H(a,b)+.36,b]);
+    for(const k of [0,2,1,0,3,2]){const [a,y,b]=pts[k];o.p.push(a,y,b);o.n.push(0,1,0);o.c.push(cr,cg,cbb);o.u.push(...band?[a/1.2,b/1.2]:uv(a,b))}};
   for(let x=SQR.x0;x<SQR.x1;x+=cs)for(let z=SQR.z0;z<SQR.z1;z+=cs){
-    if(inRing(pr,x+cs/2,z+cs/2))q(P1,x,z,cs,(a,b)=>[(a+b)/15,(a-b)/15]);else q(P2,x,z,cs,(a,b)=>[a/3,b/3])}
+    const mx=x+cs/2,mz=z+cs/2;if(inRing(pr,mx,mz)){const band=edgeD(mx,mz)<1.6;q(P1,x,z,cs,(a,b)=>[(a+b)/15,(a-b)/15],band)}else q(P2,x,z,cs,(a,b)=>[a/3,b/3])}
   for(const [o,tx] of [[P1,pv],[P2,cb]]){tx.wrapS=tx.wrapT=T.RepeatWrapping;
     const m=mesh(o.p,o.n,o.c,o.u,new T.MeshLambertMaterial({map:tx,vertexColors:true,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}));m.receiveShadow=true;scene.add(m)}
   // drobná architektura z kvádrů
@@ -804,14 +814,15 @@ function square(){
       [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0]],[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0]],[[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0]]];
     for(const [a,b,cc,d,nn] of f)for(const v of [a,b,cc,a,cc,d]){o.p.push(...v);o.n.push(...nn);o.c.push(c.r,c.g,c.b)}};
   const at=(x,z,hw,hd,y0,y1,col)=>{const g=H(x,z)+.36;box(x-hw,x+hw,z-hd,z+hd,g+y0,g+y1,col)};
-  for(const [x,z] of SQ_TREES){at(x,z,3,2,-.3,.5,'#a9a49b');at(x,z,2.7,1.7,.5,.52,'#5a4636');at(x,z+2.35,2.4,.25,.25,.45,'#7b5a3f');at(x,z-2.35,2.4,.25,.25,.45,'#7b5a3f')}
+  // dvě obruby se dvěma stromy, lavičky a lampy mezi nimi
+  for(const [x,z] of [[3.5,-39.5],[13.5,-28.5]]){at(x,z,5.6,3.4,-.3,.5,'#a9a49b');at(x,z,5.3,3.1,.5,.52,'#5a4636');at(x,z+3.75,5,.28,.25,.45,'#7b5a3f');at(x,z-3.75,5,.28,.25,.45,'#7b5a3f')}
   // socha na stupňovitém podstavci
-  const sx=30,sz=-30;at(sx,sz,2.1,2.1,-.3,.3,'#d5cfc4');at(sx,sz,1.6,1.6,.3,.6,'#cbc5b9');at(sx,sz,1.15,1.15,.6,.9,'#c3bdb1');at(sx,sz,.6,.6,.9,2.6,'#bdb6aa');
+  const sx=30,sz=-49;at(sx,sz,2.1,2.1,-.3,.3,'#d5cfc4');at(sx,sz,1.6,1.6,.3,.6,'#cbc5b9');at(sx,sz,1.15,1.15,.6,.9,'#c3bdb1');at(sx,sz,.6,.6,.9,2.6,'#bdb6aa');
   at(sx,sz,.42,.32,2.6,3.9,'#a9a397');at(sx,sz,.2,.2,3.9,4.3,'#a9a397');
   // květináče podél okrajů a lampy
   for(let x=-26;x<=36;x+=4)at(x,-57.3,.45,.45,-.2,.6,'#cfc9be'),at(x,-57.3,.38,.38,.6,.75,'#6f8f45');
-  for(let z=-50;z<=-8;z+=4)at(-33.8,z,.45,.45,-.2,.6,'#cfc9be'),at(-33.8,z,.38,.38,.6,.75,'#6f8f45');
-  for(const [x,z] of [[-10,-50],[20,-50],[-12,-4],[22,-4],[34,-30]]){at(x,z,.08,.08,0,4,'#5b6066');at(x,z,.25,.25,4,4.45,'#f6f4ee')}
+  {const [ax,az,bx,bz]=PEDGE[4],L=Math.hypot(bx-ax,bz-az),nx=(bz-az)/L,nz=-(bx-ax)/L;for(let d=2;d<L;d+=4.5){const x=ax+(bx-ax)*d/L-nx*.9,z=az+(bz-az)*d/L-nz*.9;at(x,z,.45,.45,-.2,.6,'#cfc9be');at(x,z,.38,.38,.6,.75,'#6f8f45')}}
+  for(const [x,z] of [[8.5,-34],[16,-36],[2,-8],[22,-4],[-24,-48],[30,-12]]){at(x,z,.08,.08,0,4,'#5b6066');at(x,z,.25,.25,4,4.45,'#f6f4ee')}
   const m=mesh(o.p,o.n,o.c,null,new T.MeshLambertMaterial({vertexColors:true}));m.castShadow=m.receiveShadow=true;scene.add(m)}
 function streetAt(x,z){let best=22,nm='';const cx=Math.floor(x/60),cz=Math.floor(z/60);
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const s of roadGrid.get((cx+i)*100000+cz+j)||[]){const d=segD(s,x,z);if(d<best){best=d;nm=s[4]}}return nm}
@@ -967,11 +978,17 @@ function initMHD(M){MHD=M;
     g.fillStyle='#1f5fb4';g.font="700 40px 'Barlow Semi Condensed',sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillText('Z',32,35)}
   const st=new T.CanvasTexture(sc);
   const sh=geo([[3.6,.12,1.6,0,2.55,0,'#4a4f55'],[3.6,2.3,.06,0,1.3,.75,'#bcd2de'],[.06,2.3,1.5,-1.77,1.3,0,'#bcd2de'],[.08,2.45,.08,1.75,1.22,.75,'#4a4f55'],[.08,2.45,.08,-1.75,1.22,.75,'#4a4f55'],[2.4,.12,.4,0,.48,.45,'#8b6a4e']]);
-  const N=M.stops.length*2,pole=new T.InstancedMesh(sp,new T.MeshLambertMaterial({color:'#8d9296'}),N),sign=new T.InstancedMesh(sg,new T.MeshBasicMaterial({map:st}),N),
+  const N=M.stops.length*2+(M.plat||[]).length,pole=new T.InstancedMesh(sp,new T.MeshLambertMaterial({color:'#8d9296'}),N),sign=new T.InstancedMesh(sg,new T.MeshBasicMaterial({map:st}),N),
     shel=new T.InstancedMesh(sh,new T.MeshLambertMaterial({vertexColors:true}),N),O=new T.Object3D();let k=0;M.stopPos=[];
-  M.stops.forEach(([nm,x,z,dx,dz,w],si)=>{for(const sd of [1,-1]){const off=Math.max(3.4,(w||6)/2+1.2),rx=-dz*sd,rz=dx*sd,px=x+rx*off,pz=z+rz*off,y=H(px,pz);
-      O.position.set(px,y,pz);O.rotation.set(0,Math.atan2(rx,rz),0);O.updateMatrix();pole.setMatrixAt(k,O.matrix);sign.setMatrixAt(k,O.matrix);
-      O.position.set(px+rx*1.3-dx*sd*3,y,pz+rz*1.3-dz*sd*3);O.updateMatrix();shel.setMatrixAt(k,O.matrix);k++;M.stopPos.push([px,pz,si])}});
+  // nástupiště podle OpenStreetMap (přesná poloha pro každý směr); zastávky bez nástupiště po obou stranách silnice
+  const spots=[],hasP=new Set((M.plat||[]).map(q=>q[2]));
+  for(const [x,z,si,shl,bn,dx,dz] of M.plat||[])spots.push([x,z,si,shl,-dz,dx]);
+  M.stops.forEach(([nm,x,z,dx,dz,w],si)=>{if(hasP.has(si))return;for(const sd of [1,-1]){const off=Math.max(3.4,(w||6)/2+1.2);spots.push([x-dz*sd*off,z+dx*sd*off,si,1,-dz*sd,dx*sd])}});
+  for(const [px,pz,si,shl,rx,rz] of spots){const y=H(px,pz),fy=Math.atan2(rx,rz);
+    O.position.set(px,y,pz);O.rotation.set(0,fy,0);O.updateMatrix();pole.setMatrixAt(k,O.matrix);sign.setMatrixAt(k,O.matrix);
+    if(shl){O.position.set(px+rx*1.6+rz*3,y,pz+rz*1.6-rx*3);O.updateMatrix();shel.setMatrixAt(k,O.matrix)}else{O.scale.set(0,0,0);O.updateMatrix();shel.setMatrixAt(k,O.matrix);O.scale.set(1,1,1)}
+    k++;M.stopPos.push([px,pz,si])}
+  pole.count=sign.count=shel.count=k;
   for(const m of [pole,sign,shel]){m.castShadow=true;scene.add(m)}
   // trolejové vedení: dva páry vodičů nad silnicí, stožáry s převěsy
   const wv=[],poles=[],sub=8;const W=M.wire;
@@ -1047,7 +1064,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
     $('street').textContent=streetAt(P.x,P.z);
     ray.setFromCamera(center,cam);const h=ray.intersectObjects(tileMeshes,false)[0];let t='';
     let hid=false;if(h)for(let q=1;q<12;q++){const p=ray.ray.at(h.distance*q/12,new T.Vector3());if(H(p.x,p.z)>p.y){hid=true;break}}
-    if(h&&!hid){const i=h.object.userData.f[h.faceIndex],b=D.b[i];if(b)t=((HS.has(i)?null:b[3])||(blds[i]&&blds[i].st==='brick'?'Baťovský domek':blds[i]&&blds[i].st==='shed'?'Kůlna / přístavek':blds[i]&&blds[i].st==='panelak'?'Panelový dům':blds[i]&&blds[i].st==='segment'?b[3]+' (Jižní Svahy)':HS.has(i)?'Krajská nemocnice T. Bati – '+(/^\d/.test(b[3]||'')?'budova '+b[3]:(b[3]||'pavilon')):blds[i]&&blds[i].st==='zs'?'17. základní škola (Křiby)':blds[i]&&blds[i].st==='cihl'?'Obytný dům (3 podlaží, 6 bytů)':KIND[b[2]])||'Budova')+' · '+Math.round(blds[i]?blds[i].h:b[0])+' m · '+Math.round(h.distance)+' m od tebe'}
+    if(h&&!hid){const i=h.object.userData.f[h.faceIndex],b=D.b[i];if(b)t=((HS.has(i)?null:b[3])||(blds[i]&&blds[i].st==='brick'?'Baťovský domek':blds[i]&&blds[i].st==='shed'?'Kůlna / přístavek':blds[i]&&blds[i].st==='kiosk'?'Informační pavilon':blds[i]&&blds[i].st==='panelak'?'Panelový dům':blds[i]&&blds[i].st==='segment'?b[3]+' (Jižní Svahy)':HS.has(i)?'Krajská nemocnice T. Bati – '+(/^\d/.test(b[3]||'')?'budova '+b[3]:(b[3]||'pavilon')):blds[i]&&blds[i].st==='zs'?'17. základní škola (Křiby)':blds[i]&&blds[i].st==='cihl'?'Obytný dům (3 podlaží, 6 bytů)':KIND[b[2]])||'Budova')+' · '+Math.round(blds[i]?blds[i].h:b[0])+' m · '+Math.round(h.distance)+' m od tebe'}
     const mi=mhdInfo();$('mhd').textContent=mi;clockLabel();
     $('bld').textContent=t;$('info').classList.toggle('hide',!$('street').textContent&&!t&&!mi)}}
 
