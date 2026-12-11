@@ -572,7 +572,7 @@ function build(){
       if(h>16&&m&&m.fill>.75){const pc=(m.a0+m.a1)/2,qc=(m.b0+m.b1)/2,box=[[-3,-2],[3,-2],[3,2],[-3,2]].flatMap(([p,q])=>rpt(m,pc+p,qc+q));
         ringWalls(t,i,[box],yt+.6,yt+3.2,C('#cfcac2'),'plain');roofPoly(buf(t,'plain'),i,[box],yt+3.2,DARK)}
     }else if(st==='brick'){
-      // baťovský domek podle fotografií: betonový sokl, oranžové režné cihly, menší bílá okna s překlady, nízká valbová plechová střecha
+      // baťovský domek podle fotografií: betonový sokl, oranžové režné cihly, menší bílá okna s překlady, rovná střecha s plechovou hranou
       const tint=C('#ffffff').multiplyScalar(.9+rnd(i+3)*.14),yp=ga+.45;
       ringWalls(t,i,rings,yb,yp,C('#b9b4ab'),'plain');
       ringWalls(t,i,rings,yp,yt,tint,'brick',4,0,(yt-yp)/S.fh);
@@ -582,7 +582,7 @@ function build(){
           q(P(s0,w0,y1),P(s1,w0,y1),P(s1,w1,y1),P(s0,w1,y1),[0,1,0]);q(P(s0,w0,y0),P(s1,w0,y0),P(s1,w0,y1),P(s0,w0,y1),sd(sc,w0));
           q(P(s0,w1,y0),P(s1,w1,y0),P(s1,w1,y1),P(s0,w1,y1),sd(sc,w1));q(P(s0,w0,y0),P(s0,w1,y0),P(s0,w1,y1),P(s0,w0,y1),sd(s0,wc));q(P(s1,w0,y0),P(s1,w1,y0),P(s1,w1,y1),P(s1,w0,y1),sd(s1,wc))};
         // komín u jednoho štítu
-        const rh=(W1-W0+.7)/2*.24,chs=(S1-S0)>10?[.18,.82]:[rnd(i+9)<.5?.2:.8];
+        const rh=.3,chs=(S1-S0)>10?[.18,.82]:[rnd(i+9)<.5?.2:.8];
         for(const f of chs){const cs=S0+(S1-S0)*f,cw=(W0+W1)/2+(rnd(i+11+f)-.5)*1.2,top=yt+rh+.9;
           bx(cs-.32,cs+.32,cw-.38,cw+.38,yt,top,C('#b8673e'));bx(cs-.4,cs+.4,cw-.46,cw+.46,top,top+.12,CON);bx(cs-.12,cs+.12,cw-.12,cw+.12,top+.12,top+.45,C('#c9c6c0'))}
         // dvojdomek (delší než 10 m) má vchod na obou štítech, jednodomek na jednom
@@ -591,7 +591,8 @@ function build(){
           bx(sg<0?se-.06:se,sg<0?se:se+.06,wc-.5,wc+.5,yd,yd+2.1,C('#5a4636'));
           bx(sg<0?se-.95:se,sg<0?se:se+.95,wc-.75,wc+.75,yd+2.2,yd+2.34,CON);
           bx(sg<0?se-.9:se,sg<0?se:se+.9,wc-.6,wc+.6,Math.min(yd-.45,H(...(along?rpt(m,se+sg*.6,wc):rpt(m,wc,se+sg*.6)))),yd-.02,C('#bdb8af'))}}
-      if(m&&m.fill>.8)hip(t,i,m,yt,C(['#8e9193','#6b6e71','#a4a7a9','#55585b','#8e9193','#9b4636'][Math.floor(rnd(i+13)*6)]));
+      // rovná střecha s mírným přesahem a tenkou tmavou plechovou hranou (oplechování atiky)
+      if(m&&m.fill>.8){const er=rring(m,.3);ringWalls(t,i,[er],yt-.05,yt+.28,C('#4a4b4c'),'plain');roofPoly(buf(t,'plain'),i,[er],yt+.28,C(['#6f7173','#5e6062','#7d7f80'][Math.floor(rnd(i+13)*3)]));roofPoly(buf(t,'plain'),i,[er],yt-.05,C('#9a968f'),-1)}
       else roofPoly(buf(t,'plain'),i,rings,yt,DARK);
     }else if(st==='zs'){
       // 17. ZŠ podle fotografie
