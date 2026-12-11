@@ -262,7 +262,7 @@ function findBataHouses(){const cand=[],grid=new Map(),res=new Set();
   return res}
 
 // styl budovy podle názvu, typu a tvaru
-function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let h=h0,st,floors=fl,fh;
+function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let h=h0,st,floors=fl,fh;const A=Math.abs(area(b[4][0])),est=!real&&!fl;
   if(/Kongresové centrum|Památník Tomáše Bati/.test(nm))st='glass';
   else if(/^Obchodní dům Zlín/.test(nm))st='od';
   else if(/^Kolektivní dům/.test(nm))st='kolektiv';
@@ -279,12 +279,14 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(HS.has(i)&&!/garage|shelter|roof|parking|cabin|carport/.test(k))st='hbrick';
   else if(QB.has(i))st='brick';
   // malé budovy bez typu a výšky (kůlny, dílny, přístavky na zahradách) – v datech mají jen výchozích 9 m
-  else if(!k&&!real&&!fl&&Math.abs(area(b[4][0]))<35){st='shed';h=2.5+rnd(i+7)*.6}
+  // malé budovy bez údajů o výšce (kůlny, chatky, dílny) – v datech mají jen výchozí výšku podle typu (9–14 m)
+  else if(est&&!nm&&A<35&&(!k||/residential|house|industrial|warehouse|commercial/.test(k))){st='shed';h=2.5+rnd(i+7)*.6}
+  else if(est&&!nm&&A<120&&/industrial|warehouse|commercial/.test(k)){st='plain';h=3.6+rnd(i+7)*.8}
   else if(/garage|shelter|roof|parking|cabin|carport/.test(k))st='plain';
   else if(/Svit|mrakodrap|Univerzit|Obchodní akademie/.test(nm)||/industr|warehouse|civic|school|universit|educat|college|kinder|train|fire/.test(k))st='bata';
   else if(bh.has(i))st='brick';
-  else if((k==='residential'||k==='apartments'||!k)&&(fl>=4||h>=12))st='panelak';
-  else if(k==='house'||(h<10&&(!k||k==='residential')))st='house';
+  else if((k==='residential'||k==='apartments'||!k)&&(fl>=4||h>=12)&&(!est||A>=200))st='panelak';
+  else if(k==='house'||(h<10&&(!k||k==='residential'))||(est&&(!k||k==='residential')))st='house';
   else st='panel';
   if(st==='bata'||st==='od'||st==='hotel'){
     if(!floors)floors=real?Math.max(1,Math.round(h/4.3)):(/Svit/.test(nm)?4:HS.has(i)?(h>14?Math.round(h/3.6):3):Math.max(1,Math.round(h/4.3)));
@@ -298,7 +300,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='kntb'){floors=4;fh=3.4;h=4*3.4+.4}
   else if(st==='kbrick'){floors=/^(25|První)/.test(nm)?3:2;fh=3.6;h=floors*fh+.5}
   else if(st==='kgrey'){floors=7;fh=3.25;h=7*3.25+.6}
-  else if(st==='house'&&!real&&!fl&&!k){floors=2;h=6.6;fh=3.1}
+  else if(st==='house'&&est){floors=A<90?1:2;h=A<90?4.2:6.6;fh=3.1}
   else if(st==='brick'){floors=2;if(!real)h=6.4;fh=(h-.5)/2}
   else{floors=floors||Math.max(1,Math.round((h-.8)/3.1));fh=3.1}
   return {st,h,floors,fh}}
