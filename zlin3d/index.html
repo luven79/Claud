@@ -219,6 +219,10 @@ const TX={
   kbrick:cvTex(128,128,(g,w,h)=>{bricks(g,0,0,w,h,3.2,8,1);
     for(const x of [.06,.56]){g.fillStyle='#e9e9e6';g.fillRect(w*x,h*.24,w*.38,h*.42);g.fillStyle='#8b9297';g.fillRect(w*x+3,h*.24+3,w*.38-6,h*.42-6);
       g.fillStyle='#bfc3c5';for(let y=0;y<9;y++)g.fillRect(w*x+3,h*.24+4+y*h*.042,w*.38-6,h*.02)}}),
+  // přízemní pavilon: červené cihly a široká bílá okna v pásu
+  hwide:cvTex(128,128,(g,w,h)=>{bricks(g,0,0,w,h,3.2,11,1);g.fillStyle='#b9b5ad';g.fillRect(w*.04,h*.2,w*.92,h*.05);
+    g.fillStyle='#f3f2ee';g.fillRect(w*.06,h*.25,w*.88,h*.42);g.fillStyle='#55606a';for(const x of [.09,.38,.67])g.fillRect(w*x,h*.29,w*.24,h*.34);
+    g.fillStyle='#8e9aa3';for(const x of [.09,.38,.67])g.fillRect(w*x,h*.29,w*.24,h*.08);g.fillStyle='#a9a59d';g.fillRect(w*.04,h*.67,w*.92,h*.04)}),
   kgrey:cvTex(128,128,(g,w,h)=>{g.fillStyle='#e4e5e3';g.fillRect(0,0,w,h);g.fillStyle='#b9bcbd';g.fillRect(0,h*.88,w,h*.12);g.fillStyle='#454c52';g.fillRect(0,h*.28,w,h*.42);
     g.fillStyle='#7d8790';g.fillRect(0,h*.28,w,h*.1);g.fillStyle='#d9dbdb';for(const x of [0,.5])g.fillRect(w*x,h*.28,5,h*.42)}),
   glass:cvTex(64,64,(g,w,h)=>{g.fillStyle='#c9cfd2';g.fillRect(0,0,w,h);const gr=g.createLinearGradient(0,0,0,h);
@@ -290,7 +294,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='segment'){floors=13;h=4+12*2.85;fh=2.85}
   else if(st==='cihl'){floors=3;h=1.2+3*2.9;fh=2.9}
   else if(st==='shed'){floors=1;fh=h}
-  else if(st==='hbrick'){if(!floors)floors=real?Math.max(1,Math.round(h/3.4)):(h>14?Math.round(h/3.4):Math.abs(area(b[4][0]))<150?2:3);fh=3.3;if(!real)h=floors*fh+.5}
+  else if(st==='hbrick'){if(!floors)floors=real?Math.max(1,Math.round(h/3.4)):(h>14?Math.round(h/3.4):h<5?1:Math.abs(area(b[4][0]))<150?2:3);fh=3.3;if(!real)h=floors*fh+.5}
   else if(st==='kntb'){floors=4;fh=3.4;h=4*3.4+.4}
   else if(st==='kbrick'){floors=/^(25|První)/.test(nm)?3:2;fh=3.6;h=floors*fh+.5}
   else if(st==='kgrey'){floors=7;fh=3.25;h=7*3.25+.6}
@@ -584,10 +588,12 @@ function build(){
       // starší pavilony nemocnice: režné cihly jako baťovské domky, betonový sokl a římsa, rovná střecha
       const yp=ga+.45,tint=C('#ffffff').multiplyScalar(.92+rnd(i+3)*.1);
       ringWalls(t,i,rings,yb,yp,C('#b9b4ab'),'plain');
-      ringWalls(t,i,rings,yp,yt,tint,'brick',4,0,(yt-yp)/S.fh);
-      ringWalls(t,i,rings,yt,yt+1.3,CON,'plain');roofPoly(buf(t,'plain'),i,rings,yt+1.3,DARK);
+      const one=S.floors<2;ringWalls(t,i,rings,yp,yt,tint,one?'hwide':'brick',one?6:4,0,(yt-yp)/S.fh);
+      // tenká přesahující betonová římsa jako na fotografii (Havlíčkovo nábřeží)
+      if(m&&m.fill>.8){const er=rring(m,.45);ringWalls(t,i,[er],yt,yt+.35,C('#d8d4cb'),'plain');roofPoly(buf(t,'plain'),i,[er],yt+.35,DARK);roofPoly(buf(t,'plain'),i,[er],yt,C('#bdb8ae'),-1)}
+      else{ringWalls(t,i,rings,yt,yt+.35,C('#d8d4cb'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.35,DARK)}
       if(mh>.5)roofPoly(buf(t,'plain'),i,rings,yb,CON,-1);
-      const num=(name||'').match(/(\d+[A-Z]?(?:\/\d+)?)$/);if(num&&m)nums.push({m,y:yt+.65,n:num[1],size:1.25});
+      const num=(name||'').match(/(\d+[A-Z]?(?:\/\d+)?)$/);if(num&&m)nums.push({m,y:yt-.5,n:num[1],size:.8});
     }else if(st==='kntb'||st==='kbrick'||st==='kgrey'){
       // Krajská nemocnice T. Bati – novější budovy podle fotografií
       const tex=st==='kgrey'?'kgrey':'kbrick',wc=WHITE,fh=S.fh;
