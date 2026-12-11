@@ -229,6 +229,16 @@ const TX={
     g.fillStyle='#8e9aa3';for(const x of [.09,.38,.67])g.fillRect(w*x,h*.29,w*.24,h*.08);g.fillStyle='#a9a59d';g.fillRect(w*.04,h*.67,w*.92,h*.04)}),
   kgrey:cvTex(128,128,(g,w,h)=>{g.fillStyle='#e4e5e3';g.fillRect(0,0,w,h);g.fillStyle='#b9bcbd';g.fillRect(0,h*.88,w,h*.12);g.fillStyle='#454c52';g.fillRect(0,h*.28,w,h*.42);
     g.fillStyle='#7d8790';g.fillRect(0,h*.28,w,h*.1);g.fillStyle='#d9dbdb';for(const x of [0,.5])g.fillRect(w*x,h*.28,5,h*.42)}),
+  // východní strana náměstí: žlutá funkcionalistická fasáda s oranžovými parapetními poli, bílé lamely, historický bílý dům
+  yfun:cvTex(128,128,(g,w,h)=>{g.fillStyle='#f3dc8e';g.fillRect(0,0,w,h);g.fillStyle='#e48a3e';g.fillRect(0,h*.26,w,h*.46);
+    for(const x of [.06,.56]){g.fillStyle='#f7f3e6';g.fillRect(w*x,h*.24,w*.26,h*.5);g.fillStyle='#4a5560';g.fillRect(w*x+4,h*.24+4,w*.26-8,h*.5-8);g.fillStyle='#f7f3e6';g.fillRect(w*x+w*.13-2,h*.24,4,h*.5)}
+    g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,h*.74,w,3)}),
+  lam:cvTex(128,128,(g,w,h)=>{g.fillStyle='#59646d';g.fillRect(0,0,w,h);g.fillStyle='#f4f4f1';for(let y=0;y<h;y+=10)g.fillRect(0,y,w,6);
+    g.fillStyle='#e9e9e6';g.fillRect(0,0,6,h);g.fillRect(w-6,0,6,h);g.fillStyle='#f8f8f6';g.fillRect(0,h*.86,w,h*.14)}),
+  hist:cvTex(128,128,(g,w,h)=>{g.fillStyle='#f4f2ee';g.fillRect(0,0,w,h);g.fillStyle='#e2ded6';g.fillRect(0,h*.9,w,h*.06);
+    for(const x of [.12,.6]){g.fillStyle='#d9d4cb';g.fillRect(w*x-6,h*.14,w*.28+12,h*.06);g.beginPath();g.moveTo(w*x-6,h*.14);g.lineTo(w*(x+.14),h*.04);g.lineTo(w*(x+.28)+6,h*.14);g.fill();
+      g.fillStyle='#e8e4dc';g.fillRect(w*x-4,h*.2,w*.28+8,h*.6);g.fillStyle='#46505a';g.fillRect(w*x,h*.24,w*.28,h*.52);g.fillStyle='#e8e4dc';g.fillRect(w*x+w*.14-2,h*.24,4,h*.52);g.fillRect(w*x,h*.42,w*.28,3)}
+    g.fillStyle='#e6e2da';g.fillRect(w*.47,0,6,h)}),
   glass:cvTex(64,64,(g,w,h)=>{g.fillStyle='#c9cfd2';g.fillRect(0,0,w,h);const gr=g.createLinearGradient(0,0,0,h);
     gr.addColorStop(0,'#a9c1d0');gr.addColorStop(1,'#6f8a9b');g.fillStyle=gr;g.fillRect(3,3,w-6,h-8)})};
 const MATS={};for(const k of ['plain',...Object.keys(TX)])MATS[k]=new T.MeshLambertMaterial({vertexColors:true,map:TX[k]||null});
@@ -284,6 +294,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(QB.has(i))st='brick';
   else if(/^Magistrát města Zlín$/.test(nm))st='radnice';
   else if(/^OC Zlaté jablko$/.test(nm))st='zj';
+  else if(k==='church'&&/^sv\. Filip a Jakub$/.test(nm))st='church';
   else if(est&&(()=>{const o=b[4][0];let cx=0,cz=0;for(let j=0;j<o.length;j+=2){cx+=o[j];cz+=o[j+1]}cx/=o.length/2;cz/=o.length/2;return cx>60&&cx<110&&cz>-6&&cz<8})())st='yfunc';
   else if(est&&A<130&&(()=>{const o=b[4][0];let cx=0,cz=0;for(let j=0;j<o.length;j+=2){cx+=o[j];cz+=o[j+1]}cx/=o.length/2;cz/=o.length/2;return cx>SQR.x0&&cx<SQR.x1&&cz>SQR.z0&&cz<SQR.z1+10})()){st='kiosk';h=2.9}
   else if(!/garage|shelter|roof|parking/.test(k)&&A>40&&nearSquare(b[4][0]))st='nam';
@@ -306,6 +317,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='cihl'){floors=3;h=1.2+3*2.9;fh=2.9}
   else if(st==='shed'){floors=1;fh=h}
   else if(st==='kiosk'){floors=1;fh=h}
+  else if(st==='church'){floors=1;fh=13;h=13}
   else if(st==='zj'){floors=3;fh=3.4;h=4.5+2*3.4+.3}
   else if(st==='yfunc'){floors=6;fh=3.2;h=4.2+5*3.2+.4}
   else if(st==='radnice'){floors=3;fh=3.6;h=4.4+2*3.6+.4}
@@ -576,7 +588,7 @@ function build(){
     for(const se of [s0,s1]){const d=dir(se,wm),hn=[d[0],Math.hypot(d[0],d[2])*2,d[2]];tri(ro,i,P3(se,w0,yt),P3(se,w1,yt),P3(se===s0?r0:r1,wm,top),rc,hn)}
     const er=rring(m,ov);ringWalls(t,i,[er],yt-.16,yt,C('#3e3f40'),'plain');roofPoly(ro,i,[er],yt-.16,C('#9a968f'),-1)};
   // sedlová střecha nad opsaným obdélníkem m (hřeben podél delší strany), štíty v barvě fasády
-  const gable=(t,i,m,yt,col,rc)=>{const along=(m.a1-m.a0)>=(m.b1-m.b0),ov=.4,sw=along?(m.b1-m.b0):(m.a1-m.a0),rise=Math.min(5,sw*.36),drop=ov*.72;
+  const gable=(t,i,m,yt,col,rc,rk=.36,rmax=5)=>{const along=(m.a1-m.a0)>=(m.b1-m.b0),ov=.4,sw=along?(m.b1-m.b0):(m.a1-m.a0),rise=Math.min(rmax,sw*rk),drop=ov*.72;
     const P3=(s,w,y)=>{const [x,z]=along?rpt(m,s,w):rpt(m,w,s);return[x,y,z]};
     const [s0,s1,w0,w1]=along?[m.a0,m.a1,m.b0,m.b1]:[m.b0,m.b1,m.a0,m.a1],wm=(w0+w1)/2,top=yt+rise,ro=buf(t,'plain');
     for(const [we,sg] of [[w0-ov,-1],[w1+ov,1]]){const a=P3(s0-ov,we,yt-drop),b2=P3(s1+ov,we,yt-drop),c=P3(s1+ov,wm,top),d=P3(s0-ov,wm,top);
@@ -611,23 +623,53 @@ function build(){
       if(mh>.5)roofPoly(buf(t,'plain'),i,rings,yb,CON,-1);
       if(num&&m)nums.push({m,y:yt+att/2,n:num[1]});
       if(st!=='bata'&&m)signs.push({m,y:yt+att,txt:st==='od'?'OBCHODNÍ DŮM':'HOTEL ZLÍN'});
+    }else if(st==='church'){
+      // kostel sv. Filipa a Jakuba podle fotografie: krémové zdi s okrovými lizénami a římsami, tmavá střecha lodi,
+      // věž se štíty na čtyřech stranách, hodinami ve štítech a vysokou zelenou měděnou špičkou
+      const W=C('#efe7d3'),OK=C('#d6a246'),DR=C('#4f5256');
+      ringWalls(t,i,rings,yb,ga+.6,C('#b9b5ad'),'plain');ringWalls(t,i,rings,ga+.6,yt-.9,W,'win',5,0,1);ringWalls(t,i,rings,yt-.9,yt,OK,'plain');
+      const nv=mrect([80,148,96,148,96,188,80,188]),tp=mrect([79,181.5,99.5,181.5,99.5,188.8,79,188.8]);
+      gable(t,i,tp,yt,W,DR,.8,8);gable(t,i,nv,yt,W,DR,.8,8);
+      const X0=84,X1=92,Z0=145.3,Z1=153,cx=(X0+X1)/2,cz=(Z0+Z1)/2,tw=[[X0,Z0,X1,Z0,X1,Z1,X0,Z1]],y2=ga+28,gh=5;
+      ringWalls(t,i,tw,yb,y2,W,'plain');
+      for(const y of [ga+13.5,ga+19])ringWalls(t,i,[[X0-.15,Z0-.15,X1+.15,Z0-.15,X1+.15,Z1+.15,X0-.15,Z1+.15]],y,y+.45,OK,'plain');
+      for(const [x,z] of [[X0,Z0],[X1,Z0],[X1,Z1],[X0,Z1]])ringWalls(t,i,[[x-.45,z-.45,x+.45,z-.45,x+.45,z+.45,x-.45,z+.45]],ga+.6,y2,OK,'plain');
+      const ro=buf(t,'plain'),gc=C('#5e9a80');
+      // štíty: trojúhelníky na každé straně věže s okrovým lemem
+      const faces=[[[X0,Z0],[X1,Z0],[0,-1]],[[X1,Z0],[X1,Z1],[1,0]],[[X1,Z1],[X0,Z1],[0,1]],[[X0,Z1],[X0,Z0],[-1,0]]];
+      for(const [[ax,az],[bx,bz],[nx,nz]] of faces){const mx=(ax+bx)/2,mz=(az+bz)/2;
+        tri(ro,i,[ax,y2,az],[bx,y2,bz],[mx,y2+gh,mz],W,[nx,0,nz]);tri(ro,i,[bx,y2,bz],[ax,y2,az],[mx,y2+gh,mz],W,[-nx,0,-nz]);
+        // střecha mezi štíty: od hřebene štítu ke středu věže
+        tri(ro,i,[ax,y2,az],[mx,y2+gh,mz],[cx,y2+gh,cz],gc,[nx-(nz?0:0),1.2,nz]);tri(ro,i,[mx,y2+gh,mz],[bx,y2,bz],[cx,y2+gh,cz],gc,[nx,1.2,nz]);
+        // hodiny ve štítu
+        const ox=nx*.12,oz=nz*.12,hw=nz?1:.06,hd=nx?1:.06;ringWalls(t,i,[[mx+ox-hw,mz+oz-hd,mx+ox+hw,mz+oz-hd,mx+ox+hw,mz+oz+hd,mx+ox-hw,mz+oz+hd]],y2+1.2,y2+3.2,C('#2d3236'),'plain')}
+      // jehlan špičky
+      const s0=y2+gh-.5,sp=[cx,y2+gh+17,cz],c4=[[X0+1.2,Z0+1.2],[X1-1.2,Z0+1.2],[X1-1.2,Z1-1.2],[X0+1.2,Z1-1.2]];
+      for(let q=0;q<4;q++){const [ax,az]=c4[q],[bx,bz]=c4[(q+1)%4];tri(ro,i,[ax,s0,az],[bx,s0,bz],sp,gc,[(ax+bx)/2-cx,1.5,(az+bz)/2-cz])}
+      blds[i].h=y2+gh+17-ga;
     }else if(st==='zj'||st==='yfunc'){
       // východní strana náměstí podle fotografie od radnice: OC Zlaté jablko a žlutá funkcionalistická budova
       const rr=(x0,x1,z0,z1)=>[[x0,z0,x1,z0,x1,z1,x0,z1]],G4=ga+4.4;
       const blk=(rg,top,col,tex,mw,fh2)=>{ringWalls(t,i,rg,yb,G4,WHITE,'shop',6.15,0,1);ringWalls(t,i,rg,G4,top,col,tex,mw,0,(top-G4)/fh2);
         ringWalls(t,i,rg,top,top+.35,col.clone().multiplyScalar(.9),'plain');roofPoly(buf(t,'plain'),i,rg,top+.35,DARK)};
-      if(st==='yfunc'){blk(rings,yt,C('#f2d78c'),'kgrey',6,3.2)}
+      if(st==='yfunc'){
+        // žlutý funkcionalistický dům s oranžovými parapetními pásy (6 pater) a před ním nižší krémový dům (5 pater)
+        blk(rings,yt,WHITE,'yfun',3.6,3.2);
+        const cr=rr(45.3,60,-7,.5),cy=ga+4.4+4*3.2;blk(cr,cy,C('#f1e3b4'),'win',3.4,3.2);}
       else{
         blk(rings,yt,C('#f1f1ee'),'win',4,3.4);
         // bílý moderní dům s obchody (KFC, Billa) a ustoupeným patrem
         blk(rr(45.6,64,-58,-36),ga+15,C('#f4f5f3'),'win',4.5,3.5);
-        // bílý historický dům se šedou mansardou a ozdobnými štíty
-        const hr=rr(45.6,62,-36,-17);blk(hr,ga+11.5,C('#f3f1ec'),'win',3.4,3.5);const hm=mrect(hr[0]);if(hm)hip(t,i,hm,ga+11.85,C('#5a5e63'),.25,.65);
-        for(const zc of [-32,-26.5,-21]){const g=rr(45.4,47.4,zc-1.4,zc+1.4);ringWalls(t,i,g,ga+11.85,ga+14.6,C('#f3f1ec'),'plain');roofPoly(buf(t,'plain'),i,g,ga+14.6,C('#f3f1ec'))}
-        // bílá věž s lamelami
-        blk(rr(45.6,60,-17,-7),ga+20,C('#f6f6f4'),'kgrey',3,3.1);
+        // bílý historický dům (přízemí + 2 patra) se šedou mansardou a jedním ozdobným štítem uprostřed
+        const hr=rr(45.6,62,-36,-17),hy=ga+11;blk(hr,hy,WHITE,'hist',3.6,3.3);const hm=mrect(hr[0]);if(hm)hip(t,i,hm,hy+.35,C('#6a6e72'),.3,.7);
+        {const g=rr(44.9,50,-28.6,-24.4);ringWalls(t,i,g,hy-1,hy+3.4,WHITE,'hist',3.6,0,1);const gm=mrect(g[0]);if(gm)gable(t,i,gm,hy+3.4,WHITE,C('#6a6e72'),.9,2.2);
+         const sp=rr(45.8,46.7,-26.95,-26.05);ringWalls(t,i,sp,hy+4.6,hy+6.2,WHITE,'plain');const sm=mrect(sp[0]);if(sm)hip(t,i,sm,hy+6.2,C('#6a6e72'),.05,1.6)}
+        // bílý dům s vodorovnými lamelami, červenými nápisy a ustoupeným patrem s oranžovou římsou
+        const lr=rr(45.6,60,-17,-7),ly=ga+4.4+4*3.2;blk(lr,ly,WHITE,'lam',3.2,3.2);
+        const pr=rr(48,60,-16.5,-7.5);ringWalls(t,i,pr,ly+.35,ly+3.4,C('#c9d4da'),'glass',2,0,1);ringWalls(t,i,pr,ly+3.4,ly+3.8,C('#e2793f'),'plain');roofPoly(buf(t,'plain'),i,pr,ly+3.8,C('#e2793f'));
+        for(const [y0,y1,z0,z1] of [[ga+3.2,ga+4.3,-15.5,-8.5],[ga+7.4,ga+8.6,-15,-9],[ga+13,ga+14,-12,-8]]){const g=rr(45.3,45.6,z0,z1);ringWalls(t,i,g,y0,y1,C('#d8282e'),'plain')}
         // krytý most přes Rašínovu
-        const br=rr(50,54,-67,-58);ringWalls(t,i,br,ga+5.6,ga+8.6,C('#b8cdd6'),'glass',1.6,0,1);roofPoly(buf(t,'plain'),i,br,ga+8.6,C('#6d7378'));roofPoly(buf(t,'plain'),i,br,ga+5.6,C('#6d7378'),-1);
+        const br=rr(50,54,-72,-58);ringWalls(t,i,br,ga+5.6,ga+8.6,C('#b8cdd6'),'glass',1.6,0,1);roofPoly(buf(t,'plain'),i,br,ga+8.6,C('#6d7378'));roofPoly(buf(t,'plain'),i,br,ga+5.6,C('#6d7378'),-1);
         if(m)signs.push({m,y:yt+.35,txt:'ZLATÉ JABLKO',col:'#c99a1c'})}
     }else if(st==='kiosk'){
       // prosklený informační pavilon s tmavým rámem
