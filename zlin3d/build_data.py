@@ -34,7 +34,8 @@ for r in rows('building'):
     mh = r['min_height'] or 0
     kind = r['class'] or r['subtype'] or ''
     for p in polys(wkb.loads(r['geometry'])):
-        out['b'].append([round(h,1), round(mh,1), kind, name(r['names']), p])
+        # [výška, min. výška, typ, název, prstence, počet pater (0 = neznámý), 1 = výška změřená v mapě]
+        out['b'].append([round(h,1), round(mh,1), kind, name(r['names']), p, r['num_floors'] or 0, 1 if r['height'] else 0])
 RW = {'primary':12,'secondary':10,'tertiary':8,'residential':6,'unclassified':6,'service':4,'pedestrian':6,
       'living_street':5,'footway':2.2,'path':1.8,'cycleway':2.2,'steps':2,'track':3,'unknown':4,'standard_gauge':3}
 for r in rows('segment'):
