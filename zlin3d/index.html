@@ -401,23 +401,45 @@ function HB(x,z,dx,dz){for(const b of BRG.get(Math.floor(x/30)*100000+Math.floor
     let t=((x-ax)*ex+(z-az)*ez)/(L*L);if(t<-.02||t>1.02)continue;t=Math.max(0,Math.min(1,t));if(Math.hypot(x-ax-ex*t,z-az-ez*t)>w/2+1.2)continue;
     if(dx!==undefined&&Math.abs((dx*ex+dz*ez)/L)<.75)continue;return ya+(yb-ya)*t}return H(x,z)}
 function prepBridges(){
-  const rails=D.r.filter(r=>r[0]==='rail').map(r=>r[3]),segD2=(l,x,z)=>{let b=1e9;for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],dx=l[j+2]-ax,dz=l[j+3]-az,L2=dx*dx+dz*dz;if(!L2)continue;
+  const segD2=(l,x,z)=>{let b=1e9;for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],dx=l[j+2]-ax,dz=l[j+3]-az,L2=dx*dx+dz*dz;if(!L2)continue;
     let t=((x-ax)*dx+(z-az)*dz)/L2;t=Math.max(0,Math.min(1,t));b=Math.min(b,Math.hypot(x-ax-dx*t,z-az-dz*t))}return b};
-  const others=D.r.filter(r=>r[0]!=='rail'&&ROADCL.test(r[0]));
-  for(const br of BRIDGES){const [name,cl,w,l]=br,S=[];let acc=0;
-    for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],bx=l[j+2],bz=l[j+3],L=Math.hypot(bx-ax,bz-az);if(L<.05)continue;const n=Math.max(1,Math.ceil(L/3));
-      for(let q=(S.length?1:0);q<=n;q++)S.push([ax+(bx-ax)*q/n,az+(bz-az)*q/n,acc+L*q/n]);acc+=L}
-    if(S.length<2)continue;const Lt=acc,y0=H0(S[0][0],S[0][1]),y1=H0(S[S.length-1][0],S[S.length-1][1]),sh=t=>Math.pow(Math.max(0,Math.sin(Math.PI*t)),.45);
-    const bb=[Math.min(...S.map(v=>v[0]))-20,Math.max(...S.map(v=>v[0]))+20,Math.min(...S.map(v=>v[1]))-20,Math.max(...S.map(v=>v[1]))+20];
+  const rails0=D.r.filter(r=>r[0]==='rail').map(r=>r[3]),others0=D.r.filter(r=>r[0]!=='rail'&&ROADCL.test(r[0]));
+  const G=.05;// největší sklon nájezdů
+  for(const br of BRIDGES){const [name,cl,w,l]=br;
+    // osa mostu po 2 m
+    const S=[];for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],bx=l[j+2],bz=l[j+3],L=Math.hypot(bx-ax,bz-az);if(L<.05)continue;const n=Math.max(1,Math.ceil(L/2));
+      for(let q=(S.length?1:0);q<=n;q++)S.push([ax+(bx-ax)*q/n,az+(bz-az)*q/n,1])}
+    if(S.length<2)continue;
+    // nájezdy: pokračování téže ulice za oběma konci mostu (až 160 m)
+    const same=others0.filter(r=>name?r[2]===name:r[0]===cl).filter(r=>{for(let j=0;j<r[3].length;j+=2)if(Math.hypot(r[3][j]-S[0][0],r[3][j+1]-S[0][1])<400)return true;return false});
+    const smp=[];for(const r of same){const q=r[3];for(let j=0;j+3<q.length;j+=2){const ax=q[j],az=q[j+1],bx=q[j+2],bz=q[j+3],L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(L/1.5));for(let k=0;k<=n;k++)smp.push([ax+(bx-ax)*k/n,az+(bz-az)*k/n])}}
+    const walk=(p,d)=>{const out=[];let [x,z]=p,[dx,dz]=d;for(let k=0;k<80;k++){let best=null,bd=-1;
+        for(const [sx,sz] of smp){const ex=sx-x,ez=sz-z,L=Math.hypot(ex,ez);if(L<1.4||L>3.2)continue;const dt=(ex*dx+ez*dz)/L;if(dt>.8&&dt>bd){bd=dt;best=[sx,sz]}}
+        if(!best)break;const L=Math.hypot(best[0]-x,best[1]-z);dx=(best[0]-x)/L;dz=(best[1]-z)/L;[x,z]=best;out.push([x,z,0])}return out};
+    const n0=S.length,d0=[S[0][0]-S[1][0],S[0][1]-S[1][1]],d1=[S[n0-1][0]-S[n0-2][0],S[n0-1][1]-S[n0-2][1]],nl=v=>{const L=Math.hypot(...v)||1;return [v[0]/L,v[1]/L]};
+    const P=[...walk(S[0],nl(d0)).reverse(),...S,...walk(S[n0-1],nl(d1))];
+    let acc=0;for(let k=0;k<P.length;k++){if(k)acc+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);P[k][3]=acc}
+    const bb=[Math.min(...P.map(v=>v[0]))-25,Math.max(...P.map(v=>v[0]))+25,Math.min(...P.map(v=>v[1]))-25,Math.max(...P.map(v=>v[1]))+25];
     const inb=l2=>{for(let j=0;j<l2.length;j+=2)if(l2[j]>bb[0]&&l2[j]<bb[1]&&l2[j+1]>bb[2]&&l2[j+1]<bb[3])return true;return false};
-    const rl2=rails.filter(inb),ot2=others.filter(r=>inb(r[3]));
-    let A=0;for(const [x,z,s2] of S){const t=s2/Lt;if(t<.04||t>.96)continue;const lin=y0+(y1-y0)*t;let req=H0(x,z)+2.2;
-      for(const rl of rl2)if(segD2(rl,x,z)<4)req=Math.max(req,H0(x,z)+7.2);
-      if(t>.2&&t<.8)for(const r of ot2)if(r[2]!==name&&segD2(r[3],x,z)<r[1]/2+1)req=Math.max(req,H(x,z)+6.4);
-      A=Math.max(A,(req-lin)/sh(t))}
-    br.S=S.map(([x,z,s2])=>[x,z,y0+(y1-y0)*s2/Lt+A*sh(s2/Lt)+.05]);
-    for(let k=0;k+1<br.S.length;k++){const [ax,az,ya]=br.S[k],[bx,bz,yb]=br.S[k+1],g=Math.floor(((ax+bx)/2)/30)*100000+Math.floor(((az+bz)/2)/30);
-      for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)put(BRG,g+a*100000+b,[ax,az,bx,bz,ya,yb,w])}}
+    const rails=rails0.filter(inb),others=others0.filter(r=>inb(r[3])),wp=D.w.filter(r=>inb(r[0])),wl=D.wl.filter(v=>inb(v[2]));
+    const water=(x,z)=>wp.some(r=>inPoly(r,x,z))||wl.some(([,w2,l2])=>segD2(l2,x,z)<w2/2+1);
+    // požadované výšky: nad tratí 7,2 m, nad řekou 2,8 m, nad silnicí pod mostem 6,4 m; obálka se sklonem G, nikdy pod terénem
+    const iA=P.findIndex(v=>v[2]),iB=P.length-1-[...P].reverse().findIndex(v=>v[2]),sA=P[iA][3],sB=P[iB][3];
+    const req=P.map(([x,z,ib,s2])=>{const g=H0(x,z);let r=g;if(!ib)return r;const tt=(s2-sA)/Math.max(1,sB-sA);
+      for(const rl of rails)if(segD2(rl,x,z)<4.5)r=Math.max(r,g+7.2);if(water(x,z))r=Math.max(r,g+2.8);
+      if(tt>.2&&tt<.8)for(const o2 of others)if(o2[2]!==name&&segD2(o2[3],x,z)<o2[1]/2+1.5)r=Math.max(r,H(x,z)+6.4);return r});
+    // nepropadnout pod terén: max(požadavek - G*vzdálenost)
+    let Y=P.map(([x,z,,s2])=>{let y=-1e9;for(let k=0;k<P.length;k++)if(req[k]>H0(P[k][0],P[k][1])+.01)y=Math.max(y,req[k]-G*Math.abs(P[k][3]-s2));return Math.max(y,H0(x,z))});
+    // mostovka přes celou délku mostu nejméně ve výšce okolních konců (žádné propady uprostřed)
+    {const ia=P.findIndex(v=>v[2]),ib=P.length-1-[...P].reverse().findIndex(v=>v[2]);for(let k=ia;k<=ib;k++){const t=(P[k][3]-P[ia][3])/Math.max(1,P[ib][3]-P[ia][3]);Y[k]=Math.max(Y[k],Y[ia]+(Y[ib]-Y[ia])*t)}}
+    // vyhlazení
+    for(let it=0;it<4;it++)Y=Y.map((y,k)=>k&&k<Y.length-1?(Y[k-1]+2*y+Y[k+1])/4:y);
+    br.P=P.map((v,k)=>[v[0],v[1],Y[k]+.06,v[2],Y[k]-H0(v[0],v[1])]);
+    for(let k=0;k+1<br.P.length;k++){const [ax,az,ya,ia,ea]=br.P[k],[bx,bz,yb,,eb]=br.P[k+1];if(!ia&&Math.max(ea,eb)<.25)continue;
+      const g=Math.floor(((ax+bx)/2)/30)*100000+Math.floor(((az+bz)/2)/30);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)put(BRG,g+a*100000+b,[ax,az,bx,bz,ya,yb,w])}
+    // pilíře: rovnoměrně po ~24 m, ne v trati, na silnici ani ve vodě
+    br.piers=[];{const ib=P.map(v=>v[2]);let last=-1e9;for(let k=1;k+1<P.length;k++){if(!ib[k])continue;const [x,z]=P[k];if(P[k][3]-last<22)continue;
+      if(br.P[k][4]<3)continue;if(rails.some(rl=>segD2(rl,x,z)<5)||water(x,z)||others.some(o2=>o2[2]!==name&&segD2(o2[3],x,z)<o2[1]/2+2))continue;br.piers.push(k);last=P[k][3]}}}
   RIB_SKIP=(x,z,ux,uz)=>{for(const b of BRG.get(Math.floor(x/30)*100000+Math.floor(z/30))||[]){const [ax,az,bx,bz,,,w]=b,ex=bx-ax,ez=bz-az,L=Math.hypot(ex,ez);
     let t=((x-ax)*ex+(z-az)*ez)/(L*L);if(t<-.05||t>1.05)continue;t=Math.max(0,Math.min(1,t));if(Math.hypot(x-ax-ex*t,z-az-ez*t)>w/2+1)continue;if(Math.abs((ux*ex+uz*ez)/L)>.8)return true}return false}}
 function bridges(){
@@ -425,23 +447,41 @@ function bridges(){
     const n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],l=Math.hypot(...n)||1;return n.map(v=>v/l)};
   const tri=(a,b,c,col,hint)=>{let n=nrm(a,b,c);if(n[0]*hint[0]+n[1]*hint[1]+n[2]*hint[2]<0){[b,c]=[c,b];n=n.map(v=>-v)}o.p.push(...a,...b,...c);for(let k=0;k<3;k++){o.n.push(...n);o.c.push(col.r,col.g,col.b)}};
   const quad=(a,b,c,d,col,hint)=>{tri(a,b,c,col,hint);tri(a,c,d,col,hint)};
-  const ASP=C('#4b4d51'),CON=C('#bdb8af'),SW=C('#a9a49b'),RL=C('#8d949a'),WH=C('#e8e8e4');
-  for(const br of BRIDGES){if(!br.S)continue;const [name,cl,w]=br,S=br.S,hw=w/2,sw=1.8,ew=hw+sw;
-    for(let k=0;k+1<S.length;k++){const [ax,az,ya]=S[k],[bx,bz,yb]=S[k+1],L=Math.hypot(bx-ax,bz-az)||1,ux=(bx-ax)/L,uz=(bz-az)/L,px=-uz,pz=ux;
-      const A=(o2,dy)=>[ax+px*o2,ya+dy,az+pz*o2],B=(o2,dy)=>[bx+px*o2,yb+dy,bz+pz*o2];
+  const ASP=C('#4b4d51'),CON=C('#c4bfb6'),COND=C('#a9a49b'),SW=C('#b1aca3'),RL=C('#5d6a72'),WH=C('#e8e8e4'),WALL=C('#bbb6ad');
+  for(const br of BRIDGES){if(!br.P)continue;const [name,cl,w]=br,P=br.P,hw=w/2,sw=2,ew=hw+sw;
+    for(let k=0;k+1<P.length;k++){const [ax,az,ya,ia,ea]=P[k],[bx,bz,yb,ib2,eb]=P[k+1];const onB=ia&&ib2;if(!onB&&Math.max(ea,eb)<.25)continue;
+      const L=Math.hypot(bx-ax,bz-az)||1,ux=(bx-ax)/L,uz=(bz-az)/L,px=-uz,pz=ux,A=(o2,dy)=>[ax+px*o2,ya+dy,az+pz*o2],B=(o2,dy)=>[bx+px*o2,yb+dy,bz+pz*o2];
+      const Ag=o2=>[ax+px*o2,H(ax+px*o2,az+pz*o2)-.4,az+pz*o2],Bg=o2=>[bx+px*o2,H(bx+px*o2,bz+pz*o2)-.4,bz+pz*o2];
+      // vozovka, středová čára, chodníky s obrubníky
       quad(A(-hw,0),B(-hw,0),B(hw,0),A(hw,0),ASP,[0,1,0]);
-      if(cl!=='service'&&k%3===0)quad(A(-.08,.01),B(-.08,.01),B(.08,.01),A(.08,.01),WH,[0,1,0]);
-      for(const sg of [-1,1]){quad(A(sg*hw,.2),B(sg*hw,.2),B(sg*ew,.2),A(sg*ew,.2),SW,[0,1,0]);quad(A(sg*hw,0),B(sg*hw,0),B(sg*hw,.2),A(sg*hw,.2),SW,[-px*sg,0,-pz*sg]);
-        quad(A(sg*ew,-1.3),B(sg*ew,-1.3),B(sg*ew,.45),A(sg*ew,.45),CON,[px*sg,0,pz*sg]);quad(A(sg*ew,.45),B(sg*ew,.45),B(sg*(ew-.3),.45),A(sg*(ew-.3),.45),CON,[0,1,0]);
-        quad(A(sg*(ew-.3),.2),B(sg*(ew-.3),.2),B(sg*(ew-.3),.45),A(sg*(ew-.3),.45),CON,[-px*sg,0,-pz*sg]);
-        quad(A(sg*(ew-.15),1.15),B(sg*(ew-.15),1.15),B(sg*(ew-.15),1.25),A(sg*(ew-.15),1.25),RL,[px*sg,0,pz*sg]);quad(A(sg*(ew-.15),1.15),B(sg*(ew-.15),1.15),B(sg*(ew-.15),1.25),A(sg*(ew-.15),1.25),RL,[-px*sg,0,-pz*sg]);
-        quad(A(sg*(ew-.15),.45),A(sg*(ew-.15),1.15),[ax+px*sg*(ew-.15)+ux*.08,ya+1.15,az+pz*sg*(ew-.15)+uz*.08],[ax+px*sg*(ew-.15)+ux*.08,ya+.45,az+pz*sg*(ew-.15)+uz*.08],RL,[px*sg,0,pz*sg])}
-      quad(A(-ew,-1.3),B(-ew,-1.3),B(ew,-1.3),A(ew,-1.3),CON,[0,-1,0]);
-      if(k%8===4){const g=Math.min(H(ax-px*hw,az-pz*hw),H(ax+px*hw,az+pz*hw));if(ya-1.3-g>1.2)for(const sg of [-1,1]){const cx=ax+px*sg*hw*.55,cz=az+pz*sg*hw*.55;
-        for(const [qx,qz] of [[ux,uz],[px,pz]]){quad([cx-qx*.5,g-.5,cz-qz*.5],[cx+qx*.5,g-.5,cz+qz*.5],[cx+qx*.5,ya-1.3,cz+qz*.5],[cx-qx*.5,ya-1.3,cz-qz*.5],CON,[qz,0,-qx]);
-          quad([cx-qx*.5,g-.5,cz-qz*.5],[cx+qx*.5,g-.5,cz+qz*.5],[cx+qx*.5,ya-1.3,cz+qz*.5],[cx-qx*.5,ya-1.3,cz-qz*.5],CON,[-qz,0,qx])}}}}
-    for(const k of [0,S.length-1]){const k2=k?k-1:1,[x,z,y]=S[k],ux=(S[k2][0]-x),uz=(S[k2][1]-z),L=Math.hypot(ux,uz)||1,px=-uz/L,pz=ux/L;
-      for(const sg of [-1,1]){const g=H(x+px*sg*ew,z+pz*sg*ew);if(y-g>.6)quad([x,g-.5,z],[x+px*sg*ew,g-.5,z+pz*sg*ew],[x+px*sg*ew,y,z+pz*sg*ew],[x,y,z],CON,[-ux/L,0,-uz/L])}}}
+      if(cl!=='service'&&k%3===0)quad(A(-.07,.01),B(-.07,.01),B(.07,.01),A(.07,.01),WH,[0,1,0]);
+      for(const sg of [-1,1]){quad(A(sg*hw,.18),B(sg*hw,.18),B(sg*ew,.18),A(sg*ew,.18),SW,[0,1,0]);quad(A(sg*hw,0),B(sg*hw,0),B(sg*hw,.18),A(sg*hw,.18),SW,[-px*sg,0,-pz*sg]);
+        // římsa
+        quad(A(sg*ew,onB?-1.5:.18),B(sg*ew,onB?-1.5:.18),B(sg*ew,.5),A(sg*ew,.5),CON,[px*sg,0,pz*sg]);quad(A(sg*ew,.5),B(sg*ew,.5),B(sg*(ew-.35),.5),A(sg*(ew-.35),.5),CON,[0,1,0]);
+        quad(A(sg*(ew-.35),.18),B(sg*(ew-.35),.18),B(sg*(ew-.35),.5),A(sg*(ew-.35),.5),CON,[-px*sg,0,-pz*sg]);
+        // ocelové zábradlí se svislými příčlemi
+        const rw=sg*(ew-.17);quad(A(rw,1.12),B(rw,1.12),B(rw,1.2),A(rw,1.2),RL,[px*sg,0,pz*sg]);quad(A(rw,1.12),B(rw,1.12),B(rw,1.2),A(rw,1.2),RL,[-px*sg,0,-pz*sg]);
+        quad(A(rw,.62),B(rw,.62),B(rw,.66),A(rw,.66),RL,[px*sg,0,pz*sg]);
+        for(let q=0;q<L;q+=.9){const x=ax+ux*q+px*rw,z=az+uz*q+pz*rw,y=ya+(yb-ya)*q/L;quad([x,y+.5,z],[x+ux*.04,y+.5,z+uz*.04],[x+ux*.04,y+1.12,z+uz*.04],[x,y+1.12,z],RL,[px*sg,0,pz*sg])}
+        // nájezdy na náspu: opěrné (mostové) zdi až k terénu
+        if(!onB)quad(Ag(sg*ew),Bg(sg*ew),B(sg*ew,.18),A(sg*ew,.18),WALL,[px*sg,0,pz*sg])}
+      // spodní líc nosné konstrukce (železobetonová komorová mostovka 1,5 m)
+      if(onB){quad(A(-ew,-1.5),B(-ew,-1.5),B(ew,-1.5),A(ew,-1.5),COND,[0,-1,0]);
+        for(const sg of [-1,1])quad(A(sg*(ew-.9),-1.5),B(sg*(ew-.9),-1.5),B(sg*(ew-.9),-1.5),A(sg*(ew-.9),-1.5),COND,[0,-1,0])}}
+    // stěnové pilíře s hlavicí
+    for(const k of br.piers){const [x,z,y]=P[k],k2=Math.min(P.length-1,k+1),k1=Math.max(0,k-1),ux0=P[k2][0]-P[k1][0],uz0=P[k2][1]-P[k1][1],L=Math.hypot(ux0,uz0)||1,ux=ux0/L,uz=uz0/L,px=-uz,pz=ux;
+      const g=Math.min(H(x+px*hw,z+pz*hw),H(x-px*hw,z-pz*hw),H(x,z))-.5,top=y-1.5,hwp=hw*.8,th=.45;
+      const c=(s1,s2,yy)=>[x+ux*s1+px*s2,yy,z+uz*s1+pz*s2];
+      quad(c(-th,-hwp,g),c(-th,hwp,g),c(-th,hwp,top),c(-th,-hwp,top),CON,[-ux,0,-uz]);quad(c(th,-hwp,g),c(th,hwp,g),c(th,hwp,top),c(th,-hwp,top),CON,[ux,0,uz]);
+      quad(c(-th,-hwp,g),c(th,-hwp,g),c(th,-hwp,top),c(-th,-hwp,top),CON,[-px,0,-pz]);quad(c(-th,hwp,g),c(th,hwp,g),c(th,hwp,top),c(-th,hwp,top),CON,[px,0,pz]);
+      quad(c(-.7,-hw-.5,top-.6),c(.7,-hw-.5,top-.6),c(.7,hw+.5,top-.6),c(-.7,hw+.5,top-.6),CON,[0,-1,0]);
+      for(const sg of [-1,1])quad(c(-.7,sg*(hw+.5),top-.6),c(.7,sg*(hw+.5),top-.6),c(.7,sg*(hw+.5),top),c(-.7,sg*(hw+.5),top),CON,[px*sg,0,pz*sg]);
+      for(const sg of [-1,1])quad(c(sg*.7,-hw-.5,top-.6),c(sg*.7,hw+.5,top-.6),c(sg*.7,hw+.5,top),c(sg*.7,-hw-.5,top),CON,[ux*sg,0,uz*sg])}
+    // opěry na koncích mostu
+    for(const edge of [0,1]){const k=edge?P.length-1-[...P].reverse().findIndex(v=>v[3]):P.findIndex(v=>v[3]);if(k<0)continue;const k2=edge?k-1:k+1;if(!P[k2])continue;
+      const [x,z,y]=P[k],ux0=P[k2][0]-x,uz0=P[k2][1]-z,L=Math.hypot(ux0,uz0)||1,ux=ux0/L,uz=uz0/L,px=-uz,pz=ux;if(y-H(x,z)<1)continue;
+      const c=(s1,s2,yy)=>[x+ux*s1+px*s2,yy,z+uz*s1+pz*s2],g=H(x,z)-.5;
+      quad(c(0,-ew,g),c(0,ew,g),c(0,ew,y-1.5),c(0,-ew,y-1.5),WALL,[ux,0,uz])}}
   const me=mesh(o.p,o.n,o.c,null,new T.MeshLambertMaterial({vertexColors:true}));me.castShadow=me.receiveShadow=true;scene.add(me)}
 function ribbon(o,pts,w,y,col){const e=w/2;
   for(let j=0;j+3<pts.length;j+=2){let ax=pts[j],az=pts[j+1],bx=pts[j+2],bz=pts[j+3];
