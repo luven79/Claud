@@ -293,6 +293,7 @@ const TBR={2616:{col:'#dcdcd8',tex:'band',sign:'A R C H A',sc:'#2f3236',sy:7.3},
   2602:{col:'#f4b597',tex:'win',sign:'ZVON',sc:'#d9262c'}};
 function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let h=h0,st,floors=fl,fh;const A=Math.abs(area(b[4][0])),est=!real&&!fl;
   if(TBR[i])st='tbr';
+  else if(i===1380)st='nadrazi';
   else if(/Kongresové centrum|Památník Tomáše Bati/.test(nm))st='glass';
   else if(/^Obchodní dům Zlín/.test(nm))st='od';
   else if(/^Kolektivní dům/.test(nm))st='kolektiv';
@@ -339,6 +340,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='church'){floors=1;fh=13;h=13}
   else if(st==='zj'){floors=3;fh=3.4;h=4.5+2*3.4+.3}
   else if(st==='tbr'){floors=3;fh=3.2;h=4.4+3*3.2}
+  else if(st==='nadrazi'){floors=2;fh=4;h=8.8}
   else if(st==='yfunc'){floors=4;fh=3.2;h=4.4+3*3.2}
   else if(st==='yfunc2'){floors=5;fh=3.2;h=4.4+4*3.2}
   else if(st==='radnice'){floors=3;fh=3.6;h=4.4+2*3.6+.4}
@@ -735,6 +737,13 @@ function build(){
       blds[i].h=top-ga;
       if(S2.sign){let zf=1e9;for(let j=0;j<o.length;j+=2)zf=Math.min(zf,o[j+1]);let x0=1e9,x1=-1e9;for(let j=0;j<o.length;j+=2)if(o[j+1]<zf+1.5){x0=Math.min(x0,o[j]);x1=Math.max(x1,o[j])}
         const sm=mrect([x0+.3,zf,x1-.3,zf,x1-.3,zf+.2,x0+.3,zf+.2]);if(sm)signs.push({m:sm,y:ga+(S2.sy||3.1),txt:S2.sign,col:S2.sc,wall:1})}
+    }else if(st==='nadrazi'){
+      // nádražní budova Zlín střed: prosklené přízemí s halou, světlé patro, plochá střecha s přesahem
+      ringWalls(t,i,rings,yb,ga+.4,C('#9d9890'),'plain');ringWalls(t,i,rings,ga+.4,ga+4.4,C('#cfe0e6'),'glass',2.4,0,1);
+      ringWalls(t,i,rings,ga+4.4,yt,C('#f1efe9'),'win',3.4,0,1.1);
+      if(m){const er=rring(m,1.2);ringWalls(t,i,[er],yt,yt+.5,C('#c9372c'),'plain');roofPoly(buf(t,'plain'),i,[er],yt+.5,DARK);roofPoly(buf(t,'plain'),i,[er],yt,C('#dad6cf'),-1);
+        signs.push({m,y:yt-1.9,txt:'ZLÍN STŘED',col:'#1d4ea6',wall:1})}
+      else{ringWalls(t,i,rings,yt,yt+.5,C('#c9372c'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.5,DARK)}
     }else if(st==='krcek'){
       // prosklený krček v úrovni 1. patra přes Rašínovu mezi OC Zlaté jablko a domem na severní straně; pod ním se dá projít
       const y0=ga+5.4,y1=ga+8.6;ringWalls(t,i,rings,y0,y0+.5,C('#e9e9e6'),'plain');ringWalls(t,i,rings,y0+.5,y1-.4,C('#b8cdd6'),'glass',1.6,0,1);
@@ -881,9 +890,9 @@ function build(){
     cycleway:['#a0675a',.13],steps:['#c2b8a6',.13],track:['#9b8a6b',.12],rail:['#6d6258',.14],unknown:['#77777a',.12]};
   const ro=flat();
   const inSq=l=>{for(let j=0;j<l.length;j+=2)if(l[j]<SQR.x0||l[j]>SQR.x1||l[j+1]<SQR.z0||l[j+1]>SQR.z1+4)return false;return true};
-  D.r.forEach(([cl,w,name,l],ri)=>{let [c,y]=RC[cl]||RC.unknown;if(/^(Rašínova|náměstí Míru)$/.test(name||''))c='#8d8984';if(!(/pedestrian|footway|steps|cycleway|path/.test(cl)&&inSq(l)))ribbon(ro,l,w,y+.18,C(c));
+  D.r.forEach(([cl,w,name,l],ri)=>{if(cl==='rail')return;let [c,y]=RC[cl]||RC.unknown;if(/^(Rašínova|náměstí Míru)$/.test(name||''))c='#8d8984';if(!(/pedestrian|footway|steps|cycleway|path/.test(cl)&&inSq(l)))ribbon(ro,l,w,y+.18,C(c));
     if(name)for(let j=0;j+3<l.length;j+=2){const mx=(l[j]+l[j+2])/2,mz=(l[j+1]+l[j+3])/2;put(roadGrid,Math.floor(mx/60)*100000+Math.floor(mz/60),[l[j],l[j+1],l[j+2],l[j+3],name])}});
-  roadDetails(RC);square();
+  roadDetails(RC);square();railways();
   for(const [o,pol] of [[ro,[-4,-4]]]){const m=mesh(o.p,o.n,o.c,null,new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:pol[0],polygonOffsetUnits:pol[1]}));m.receiveShadow=true;scene.add(m)}
 
   // stromy
@@ -928,6 +937,95 @@ function collide(p){for(let it=0;it<3;it++){let hit=false;
   if(!hit)break}}
 function freeSpot(x,z,minR=0){for(let r=minR;r<400;r+=3)for(let a=0;a<16;a++){const t=a/16*Math.PI*2+r*.1,px=x+Math.cos(t)*r,pz=z+Math.sin(t)*r;
   if(!insideB(px,pz,1.2))return[px,pz]}return[x,z]}
+
+/* ---------- železnice: koleje, viadukt nad Dlouhou, nádraží Zlín střed, autobusové nádraží ---------- */
+// ostrůvky a stanoviště autobusového nádraží (OSM přes Overture)
+const BUS_ISL=[[-444.2, 5.0, -442.9, 3.5, -442.2, 1.9, -442.3, 0.1, -480.2, 15.3, -545.6, 41.3, -544.5, 42.7, -542.5, 43.5, -540.7, 43.4, -478.8, 18.7], [-456.1, -22.4, -454.6, -23.8, -453.6, -25.6, -453.6, -27.4, -553.1, 12.0, -554.8, 13.8, -555.5, 15.6, -555.1, 17.1, -489.8, -9.5], [-448.7, -5.9, -447.1, -7.6, -446.5, -9.4, -446.7, -11.1, -484.6, 3.9, -487.6, 5.1, -549.8, 30.2, -548.4, 31.8, -546.5, 32.6, -545.3, 32.6, -544.1, 32.4, -483.0, 8.0], [-462.0, -36.5, -460.1, -37.8, -458.7, -39.3, -457.9, -41.1, -457.6, -42.8, -521.1, -17.6, -521.8, -16.9, -522.6, -15.8, -523.0, -14.9, -523.4, -13.6, -523.6, -12.6, -495.3, -23.5], [-440.0, 16.1, -438.6, 15.0, -437.8, 13.4, -437.7, 11.3, -475.8, 26.4, -541.1, 52.2, -539.8, 53.7, -537.9, 54.6, -535.9, 54.6, -474.5, 29.8], [-435.1, 27.5, -433.2, 24.8, -433.3, 22.5, -471.5, 37.6, -536.5, 63.5, -535.4, 64.8, -534.1, 65.5, -532.0, 65.9, -470.1, 41.3], [-430.5, 38.2, -429.0, 35.7, -429.1, 33.3, -432.4, 34.5, -467.1, 48.8, -531.9, 74.2, -529.9, 76.4, -527.7, 76.9, -525.2, 76.3], [-424.4, 47.3, -424.0, 44.1, -462.9, 59.5, -525.9, 84.7, -527.4, 85.2, -525.9, 87.5, -523.6, 88.2, -461.4, 63.4, -427.0, 49.7]];
+const BUS_ST=[[-423.7, 55.3, "1"], [-539.8, 40.6, "58"], [-535.7, 51.8, "48"], [-518.8, 58.3, "37"], [-505.6, 53.2, "36"], [-496.0, 36.5, "45"], [-509.7, 42.4, "46"], [-523.1, 47.2, "47"], [-514.2, 31.0, "56"], [-500.2, 25.1, "55"], [-504.3, 14.5, "65"], [-518.1, 20.1, "66"], [-531.4, 25.1, "67"], [-527.4, 35.9, "57"], [-543.8, 30.3, "68"], [-550.4, 13.0, "71"], [-537.8, 8.4, "72"], [-495.3, -9.4, "75"], [-511.1, -2.9, "74"], [-525.0, 2.5, "73"], [-489.0, 8.0, "64"], [-468.3, 12.1, "53"], [-472.5, 1.4, "63"], [-461.4, -2.9, "62"], [-479.5, -15.4, "76"], [-467.7, -20.0, "77"], [-455.3, -24.8, "78"], [-449.1, -8.4, "61"], [-444.8, 2.9, "51"], [-457.3, 7.8, "52"], [-440.7, 14.2, "41"], [-436.1, 26.0, "31"], [-448.5, 30.4, "32"], [-452.8, 19.2, "42"], [-463.7, 23.4, "43"], [-485.0, 18.9, "54"], [-480.6, 30.1, "44"], [-459.8, 34.9, "33"], [-476.0, 41.2, "34"], [-491.8, 47.7, "35"], [-487.5, 59.0, "25"], [-471.8, 52.7, "24"], [-451.1, 56.9, "13"], [-455.2, 46.1, "23"], [-444.2, 41.8, "22"], [-432.4, 36.7, "21"], [-428.1, 47.4, "11"], [-440.2, 52.9, "12"], [-435.8, 60.7, "2"], [-448.5, 65.4, "3"], [-481.1, 79.7, "5"], [-466.4, 73.4, "4"], [-467.6, 63.8, "14"], [-483.5, 69.8, "15"], [-501.5, 64.2, "26"], [-497.1, 75.9, "16"], [-510.6, 80.7, "17"], [-514.8, 69.6, "27"], [-531.2, 63.7, "38"], [-527.0, 74.8, "28"], [-523.2, 85.1, "18"], [-507.2, 90.1, "7"], [-494.6, 85.0, "6"]];
+const RAIL_SKIP=new Set([2626,2616]); // zrušené koleje (na místě jedné je dnes nástupiště)
+function railways(){
+  const o={p:[],n:[],c:[]},SL=[],nrm=(a,b,c)=>{const e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+    const n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],l=Math.hypot(...n)||1;return n.map(v=>v/l)};
+  const tri=(a,b,c,col,hint)=>{let n=nrm(a,b,c);if(n[0]*hint[0]+n[1]*hint[1]+n[2]*hint[2]<0){[b,c]=[c,b];n=n.map(v=>-v)}
+    o.p.push(...a,...b,...c);for(let k=0;k<3;k++){o.n.push(...n);o.c.push(col.r,col.g,col.b)}};
+  const quad=(a,b,c,d,col,hint)=>{tri(a,b,c,col,hint);tri(a,c,d,col,hint)};
+  // kvádr podél směru (ux,uz): střed (x,z), délka L, šířka W, výšky y0..y1
+  const box=(x,z,ux,uz,L,W,y0,y1,col)=>{const px=-uz,pz=ux,P=(s,w,y)=>[x+ux*s+px*w,y,z+uz*s+pz*w],l=L/2,w=W/2;
+    quad(P(-l,-w,y1),P(l,-w,y1),P(l,w,y1),P(-l,w,y1),col,[0,1,0]);quad(P(-l,-w,y0),P(l,-w,y0),P(l,w,y0),P(-l,w,y0),col,[0,-1,0]);
+    quad(P(-l,-w,y0),P(l,-w,y0),P(l,-w,y1),P(-l,-w,y1),col,[-px,0,-pz]);quad(P(-l,w,y0),P(l,w,y0),P(l,w,y1),P(-l,w,y1),col,[px,0,pz]);
+    quad(P(-l,-w,y0),P(-l,w,y0),P(-l,w,y1),P(-l,-w,y1),col,[-ux,0,-uz]);quad(P(l,-w,y0),P(l,w,y0),P(l,w,y1),P(l,-w,y1),col,[ux,0,uz])};
+  const BAL=C('#8f877d'),BALS=C('#7d746a'),STEEL=C('#8e9196'),RUST=C('#6f5a4a'),CON=C('#b9b5ad'),GIR=C('#4f5a66');
+  // viadukt: hlavní trať nad Dlouhou (Dlouhá vede pod tratí, Vodní ústí těsně vedle)
+  const VIA={ri:4334,x:229.5,z:-356,half:17,ramp:140,clear:8.2};
+  let viaY=0;{viaY=H(VIA.x,VIA.z)+VIA.clear}
+  D.r.forEach(([cl,w,,l],ri)=>{if(cl!=='rail'||RAIL_SKIP.has(ri))return;
+    // převzorkování po 2 m
+    const S=[];let acc=0;for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],bx=l[j+2],bz=l[j+3],L=Math.hypot(bx-ax,bz-az);if(L<.01)continue;
+      const n=Math.max(1,Math.ceil(L/2));for(let q=(S.length?1:0);q<=n;q++){S.push([ax+(bx-ax)*q/n,az+(bz-az)*q/n,acc+L*q/n])}acc+=L}
+    if(S.length<2)return;
+    let sB=-1e9;if(ri===VIA.ri){let bd=1e9;for(const [x,z,s2] of S){const d=Math.hypot(x-VIA.x,z-VIA.z);if(d<bd){bd=d;sB=s2}}}
+    const Y=S.map(([x,z,s2])=>{const g=H(x,z),d=Math.abs(s2-sB);if(d<=VIA.half)return viaY;if(d<VIA.half+VIA.ramp){const t=(d-VIA.half)/VIA.ramp;return Math.max(g,viaY*(1-t*t*(3-2*t))+g*t*t*(3-2*t))}return g});
+    const rusty=ri===2607;
+    for(let k=0;k+1<S.length;k++){const [ax,az,sa]=S[k],[bx,bz,sb]=S[k+1],L=Math.hypot(bx-ax,bz-az)||1,ux=(bx-ax)/L,uz=(bz-az)/L,px=-uz,pz=ux;
+      const ya=Y[k],yb=Y[k+1],onB=Math.abs((sa+sb)/2-sB)<=VIA.half;
+      const A=(w2,dy)=>[ax+px*w2,ya+dy,az+pz*w2],Bp=(w2,dy)=>[bx+px*w2,yb+dy,bz+pz*w2];
+      if(!onB){// štěrkové lože a svahy náspu
+        quad(A(-1.7,.32),Bp(-1.7,.32),Bp(1.7,.32),A(1.7,.32),BAL,[0,1,0]);
+        for(const sg of [-1,1]){const ha=ya+.32-H(ax+px*sg*2.4,az+pz*sg*2.4),hb=yb+.32-H(bx+px*sg*2.4,bz+pz*sg*2.4),wa=1.7+.5+Math.max(0,ha)*1.4,wb=1.7+.5+Math.max(0,hb)*1.4;
+          const ga=H(ax+px*sg*wa,az+pz*sg*wa)-.25,gb=H(bx+px*sg*wb,bz+pz*sg*wb)-.25;
+          quad(A(sg*1.7,.32),Bp(sg*1.7,.32),[bx+px*sg*wb,gb,bz+pz*sg*wb],[ax+px*sg*wa,ga,az+pz*sg*wa],ha>1.2?C('#7f8a5a'):BALS,[px*sg,1,pz*sg])}}
+      // kolejnice: hlava a stojina
+      for(const g of [-.72,.72]){quad(A(g-.04,.62),Bp(g-.04,.62),Bp(g+.04,.62),A(g+.04,.62),rusty?RUST:STEEL,[0,1,0]);
+        quad(A(g-.04,.47),Bp(g-.04,.47),Bp(g-.04,.62),A(g-.04,.62),RUST,[-px,0,-pz]);quad(A(g+.04,.47),Bp(g+.04,.47),Bp(g+.04,.62),A(g+.04,.62),RUST,[px,0,pz])}
+      // pražce každých 0,65 m
+      const n=Math.floor((sb-sa)/.65);for(let q=0;q<n;q++){const t=(q+.5)/n;SL.push([ax+(bx-ax)*t,ya+(yb-ya)*t+.4,az+(bz-az)*t,Math.atan2(ux,uz)])}}
+    if(ri===VIA.ri){// mostovka, ocelové nosníky, zábradlí, opěry
+      let k0=S.findIndex(v=>v[2]>=sB-VIA.half),k1=S.findIndex(v=>v[2]>sB+VIA.half);if(k1<0)k1=S.length-1;
+      const [x0,z0]=S[k0],[x1,z1]=S[k1],L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,mx=(x0+x1)/2,mz=(z0+z1)/2;
+      box(mx,mz,ux,uz,L+1,4.4,viaY-1.1,viaY+.32,CON);
+      for(const sg of [-1,1]){box(mx-uz*sg*2.6,mz+ux*sg*2.6,ux,uz,L+1,.5,viaY-1.9,viaY+1.2,GIR);box(mx-uz*sg*2.9,mz+ux*sg*2.9,ux,uz,L+1,.08,viaY+1.2,viaY+2.2,GIR)}
+      for(let q=-6;q<=6;q++){const t=q/6*(L/2);for(const sg of [-1,1])box(mx+ux*t-uz*sg*2.6,mz+uz*t+ux*sg*2.6,ux,uz,.22,.55,viaY-1.9,viaY+1.2,C('#5b6773'))}
+      // opěry z betonu po obou stranách vozovky
+      for(const sg of [-1,1]){const cx=mx+ux*sg*(L/2-3.2),cz=mz+uz*sg*(L/2-3.2),gy=Math.min(H(cx,cz),H(cx-uz*3,cz+ux*3),H(cx+uz*3,cz-ux*3))-.5;
+        box(cx,cz,ux,uz,6.5,6.4,gy,viaY-1.1,CON);box(cx+ux*sg*2.6,cz+uz*sg*2.6,ux,uz,1.4,7.2,gy,viaY+.6,C('#a9a59d'))}}
+  });
+  // nástupiště Zlín střed: podél hlavní trati na straně nádražní budovy, výška 55 cm nad temenem kolejnice
+  {const l=D.r[0][3],pts=[];for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],bx=l[j+2],bz=l[j+3];if(Math.max(ax,bx)>-720&&Math.min(ax,bx)<-590)pts.push([ax,az,bx,bz])}
+   const W1=2.05,W2=7.6,PL=C('#c8c3b9'),ED=C('#f2f0ea'),YL=C('#e8c23a');
+   for(const [ax0,az0,bx0,bz0] of pts){const L0=Math.hypot(bx0-ax0,bz0-az0),ux=(bx0-ax0)/L0,uz=(bz0-az0)/L0;
+     // strana k budově (střed budovy ~ -625,10)
+     let px=-uz,pz=ux;if((-625-ax0)*px+(10-az0)*pz<0){px=-px;pz=-pz}
+     const n=Math.ceil(L0/4);for(let q=0;q<n;q++){const t0=q/n,t1=(q+1)/n,xa=ax0+(bx0-ax0)*t0,za=az0+(bz0-az0)*t0,xb=ax0+(bx0-ax0)*t1,zb=az0+(bz0-az0)*t1;
+       if(Math.max(xa,xb)>-598||Math.min(xa,xb)<-711)continue;
+       const ya=H(xa,za)+1.15,yb=H(xb,zb)+1.15,A=(w2,y)=>[xa+px*w2,y,za+pz*w2],Bq=(w2,y)=>[xb+px*w2,y,zb+pz*w2];
+       quad(A(W1,ya),Bq(W1,yb),Bq(W2,yb),A(W2,ya),PL,[0,1,0]);quad(A(W1,ya+.005),Bq(W1,yb+.005),Bq(W1+.3,yb+.005),A(W1+.3,ya+.005),ED,[0,1,0]);
+       quad(A(W1+.8,ya+.006),Bq(W1+.8,yb+.006),Bq(W1+.9,yb+.006),A(W1+.9,ya+.006),YL,[0,1,0]);
+       quad(A(W1,ya-1.3),Bq(W1,yb-1.3),Bq(W1,yb),A(W1,ya),CON,[-px,0,-pz]);quad(A(W2,ya-1.3),Bq(W2,yb-1.3),Bq(W2,yb),A(W2,ya),CON,[px,0,pz])}
+     // přístřešek nástupiště u budovy
+     const sa=Math.max(0,((-612)-ax0)/(bx0-ax0)),sb2=Math.min(1,((-668)-ax0)/(bx0-ax0));
+     if(sb2>sa){const xa=ax0+(bx0-ax0)*sa,za=az0+(bz0-az0)*sa,xb=ax0+(bx0-ax0)*sb2,zb=az0+(bz0-az0)*sb2,Lc=Math.hypot(xb-xa,zb-za),mx=(xa+xb)/2+px*5,mz=(za+zb)/2+pz*5,yr=H(mx,mz)+1.15;
+       box(mx,mz,ux,uz,Lc,5.6,yr+3.6,yr+3.85,C('#e9e9e6'));box(mx,mz,ux,uz,Lc+.2,5.8,yr+3.85,yr+3.95,C('#6c7278'));
+       for(let q=0;q<=Lc;q+=7)box(xa+ux*q+px*5.6,za+uz*q+pz*5.6,ux,uz,.25,.25,yr,yr+3.6,C('#4f5458'))}}
+  }
+  // autobusové nádraží: zvýšené ostrůvky s přístřešky a čísly stanovišť
+  const ISL=C('#c9c4ba'),CURB=C('#e6e2da'),ROOF=C('#dfe3e6'),COLU=C('#565c62');
+  for(const r of BUS_ISL){let gy=0;for(let j=0;j<r.length;j+=2)gy+=H(r[j],r[j+1]);gy=gy/(r.length/2)+.18;
+    fillPoly(o,[r],gy,ISL,1);
+    for(let j=0;j<r.length;j+=2){const ax=r[j],az=r[j+1],bx=r[(j+2)%r.length],bz=r[(j+3)%r.length],L=Math.hypot(bx-ax,bz-az);if(L<.05)continue;
+      const nx=(bz-az)/L,nz=-(bx-ax)/L;quad([ax,gy-.5,az],[bx,gy-.5,bz],[bx,gy,bz],[ax,gy,az],CURB,[nx,0,nz]);quad([ax,gy-.5,az],[bx,gy-.5,bz],[bx,gy,bz],[ax,gy,az],CURB,[-nx,0,-nz])}
+    const m=mrect(r);if(!m)continue;const al=(m.a1-m.a0)>=(m.b1-m.b0),Lm=al?m.a1-m.a0:m.b1-m.b0,pc=al?(m.a0+m.a1)/2:(m.b0+m.b1)/2,qc=al?(m.b0+m.b1)/2:(m.a0+m.a1)/2;
+    const c=al?rpt(m,pc,qc):rpt(m,qc,pc),ux=al?m.ux:-m.uz,uz=al?m.uz:m.ux,Lr=Lm-8;
+    box(c[0],c[1],ux,uz,Lr,4.6,gy+3.1,gy+3.35,ROOF);box(c[0],c[1],ux,uz,Lr+.1,4.7,gy+3.35,gy+3.45,C('#7a838b'));
+    for(let q=-Lr/2+2;q<=Lr/2-1;q+=8)box(c[0]+ux*q,c[1]+uz*q,ux,uz,.3,.3,gy,gy+3.1,COLU);
+    for(let q=-Lr/2+5;q<=Lr/2-4;q+=16)box(c[0]+ux*q,c[1]+uz*q,ux,uz,2,.5,gy,gy+.45,C('#8a6a4c'))}
+  const nums=[];for(const [x,z,num] of BUS_ST){const gy=H(x,z)+.18;nums.push({m:mrect([x-.5,z-.05,x+.5,z-.05,x+.5,z+.05,x-.5,z+.05]),y:gy+1.9,txt:num,col:'#1d4ea6',wall:1});
+    o.p.push();box(x,z,1,0,.1,.1,gy,gy+2.6,COLU)}
+  addSigns(nums);
+  const me=mesh(o.p,o.n,o.c,null,new T.MeshLambertMaterial({vertexColors:true}));me.castShadow=me.receiveShadow=true;scene.add(me);
+  // pražce (beton)
+  const im=new T.InstancedMesh(new T.BoxGeometry(2.5,.16,.26),new T.MeshLambertMaterial({color:'#9b968d'}),SL.length),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler();
+  SL.forEach(([x,y,z,a],k)=>{Q.setFromEuler(E.set(0,a,0));M.compose(new T.Vector3(x,y,z),Q,new T.Vector3(1,1,1));im.setMatrixAt(k,M)});im.receiveShadow=true;scene.add(im);
+}
 function square(){
   // dlažba a kostky: síť 1 m položená na terén, UV podle světových souřadnic
   const pv=cvTex(256,256,(g,w,h)=>{g.fillStyle='#b67b69';g.fillRect(0,0,w,h);g.strokeStyle='rgba(110,55,45,.14)';g.lineWidth=1;
