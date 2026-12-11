@@ -328,8 +328,8 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='krcek'){floors=1;fh=3;h=8.8}
   else if(st==='church'){floors=1;fh=13;h=13}
   else if(st==='zj'){floors=3;fh=3.4;h=4.5+2*3.4+.3}
-  else if(st==='yfunc'){floors=5;fh=3.2;h=4.4+4*3.2}
-  else if(st==='yfunc2'){floors=7;fh=3.2;h=4.4+6*3.2}
+  else if(st==='yfunc'){floors=4;fh=3.2;h=4.4+3*3.2}
+  else if(st==='yfunc2'){floors=5;fh=3.2;h=4.4+4*3.2}
   else if(st==='radnice'){floors=3;fh=3.6;h=4.4+2*3.6+.4}
   else if(st==='nam'){floors=fl||Math.max(2,Math.round(h/3.3));fh=3.2;if(!real)h=4+(floors-1)*fh+.4}
   else if(st==='hbrick'){if(!floors)floors=real?Math.max(1,Math.round(h/3.4)):(h>14?Math.round(h/3.4):h<5?1:Math.abs(area(b[4][0]))<150?2:3);fh=3.3;if(!real)h=floors*fh+.5}
@@ -692,8 +692,8 @@ function build(){
       const rr=(x0,x1,z0,z1)=>[[x0,z0,x1,z0,x1,z1,x0,z1]],G4=ga+4.4;
       const blk=(rg,top,col,tex,mw,fh2)=>{ringWalls(t,i,rg,yb,G4,WHITE,'shop',6.15,0,1);ringWalls(t,i,rg,G4,top,col,tex,mw,0,(top-G4)/fh2);
         ringWalls(t,i,rg,top,top+.35,col.clone().multiplyScalar(.9),'plain');roofPoly(buf(t,'plain'),i,rg,top+.35,DARK)};
-      // nižší žlutý dům (přízemí + 4 patra) a za ním vyšší žlutý funkcionalistický dům s oranžovými parapetními pásy (přízemí + 6 pater)
-      if(st==='yfunc')blk(rings,yt,C('#f1e0a6'),'win',3.4,3.2);
+      // nižší světlý dům (obchody + 3 patra) a za ním vyšší žlutý funkcionalistický dům s oranžovými parapetními pásy (obchody + 4 patra)
+      if(st==='yfunc')blk(rings,yt,C('#f4ecd4'),'win',3.4,3.2);
       else if(st==='yfunc2')blk(rings,yt,WHITE,'yfun',3.6,3.2);
       else{
         blk(rings,yt,C('#f1f1ee'),'win',4,3.4);
@@ -704,7 +704,7 @@ function build(){
         {const g=rr(44.9,50,-28.6,-24.4);ringWalls(t,i,g,hy-1,hy+3.4,WHITE,'hist',3.6,0,1);const gm=mrect(g[0]);if(gm)gable(t,i,gm,hy+3.4,WHITE,C('#6a6e72'),.9,2.2);
          const sp=rr(45.8,46.7,-26.95,-26.05);ringWalls(t,i,sp,hy+4.6,hy+6.2,WHITE,'plain');const sm=mrect(sp[0]);if(sm)hip(t,i,sm,hy+6.2,C('#6a6e72'),.05,1.6)}
         // bílý dům s vodorovnými lamelami, červenými nápisy a ustoupeným patrem s oranžovou římsou
-        const lr=rr(45.6,60,-17,-7),ly=ga+4.4+4*3.2;blk(lr,ly,WHITE,'lam',3.2,3.2);
+        const lr=rr(45.6,60,-17,-7),ly=ga+4.4+3*3.2;blk(lr,ly,WHITE,'lam',3.2,3.2);
         const pr=rr(48,60,-16.5,-7.5);ringWalls(t,i,pr,ly+.35,ly+3.4,C('#c9d4da'),'glass',2,0,1);ringWalls(t,i,pr,ly+3.4,ly+3.8,C('#e2793f'),'plain');roofPoly(buf(t,'plain'),i,pr,ly+3.8,C('#e2793f'));
         for(const [y0,y1,z0,z1] of [[ga+3.2,ga+4.3,-15.5,-8.5],[ga+7.4,ga+8.6,-15,-9],[ga+13,ga+14,-12,-8]]){const g=rr(45.3,45.6,z0,z1);ringWalls(t,i,g,y0,y1,C('#d8282e'),'plain')}
         if(m)signs.push({m,y:yt+.35,txt:'ZLATÉ JABLKO',col:'#c99a1c'})}
