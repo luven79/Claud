@@ -303,6 +303,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(/^OC Zlaté jablko$/.test(nm))st='zj';
   else if(k==='church'&&/^sv\. Filip a Jakub$/.test(nm))st='church';
   else if(est&&(()=>{const o=b[4][0];let cx=0,cz=0;for(let j=0;j<o.length;j+=2){cx+=o[j];cz+=o[j+1]}cx/=o.length/2;cz/=o.length/2;return cx>60&&cx<110&&cz>-6&&cz<8})())st='yfunc';
+  else if(est&&(()=>{const o=b[4][0];let cx=0,cz=0;for(let j=0;j<o.length;j+=2){cx+=o[j];cz+=o[j+1]}cx/=o.length/2;cz/=o.length/2;return cx>60&&cx<90&&cz>12&&cz<22})())st='yfunc2';
   else if(est&&A<130&&(()=>{const o=b[4][0];let cx=0,cz=0;for(let j=0;j<o.length;j+=2){cx+=o[j];cz+=o[j+1]}cx/=o.length/2;cz/=o.length/2;return cx>SQR.x0&&cx<SQR.x1&&cz>SQR.z0&&cz<SQR.z1+10})()){st='kiosk';h=2.9}
   else if(!/garage|shelter|roof|parking/.test(k)&&A>40&&nearSquare(b[4][0]))st='nam';
   // malé budovy bez typu a výšky (kůlny, dílny, přístavky na zahradách) – v datech mají jen výchozích 9 m
@@ -327,7 +328,8 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='krcek'){floors=1;fh=3;h=8.8}
   else if(st==='church'){floors=1;fh=13;h=13}
   else if(st==='zj'){floors=3;fh=3.4;h=4.5+2*3.4+.3}
-  else if(st==='yfunc'){floors=6;fh=3.2;h=4.2+5*3.2+.4}
+  else if(st==='yfunc'){floors=5;fh=3.2;h=4.4+4*3.2}
+  else if(st==='yfunc2'){floors=7;fh=3.2;h=4.4+6*3.2}
   else if(st==='radnice'){floors=3;fh=3.6;h=4.4+2*3.6+.4}
   else if(st==='nam'){floors=fl||Math.max(2,Math.round(h/3.3));fh=3.2;if(!real)h=4+(floors-1)*fh+.4}
   else if(st==='hbrick'){if(!floors)floors=real?Math.max(1,Math.round(h/3.4)):(h>14?Math.round(h/3.4):h<5?1:Math.abs(area(b[4][0]))<150?2:3);fh=3.3;if(!real)h=floors*fh+.5}
@@ -685,15 +687,14 @@ function build(){
       for(let q=0;q<4;q++){const [ax,az]=c4[q],[bx2,bz]=c4[(q+1)%4];tri(ro,i,[ax,s0,az],[bx2,s0,bz],sp,gc,[(ax+bx2)/2-cx,1.5,(az+bz)/2-cz])}
       bx(cx-.3,cx+.3,cz-.3,cz+.3,top-.6,top+.2,GO);bx(cx-.07,cx+.07,cz-.07,cz+.07,top+.2,top+2.6,GO);bx(cx-.6,cx+.6,cz-.07,cz+.07,top+1.7,top+1.86,GO);
       blds[i].h=top+2.6-ga;
-    }else if(st==='zj'||st==='yfunc'){
+    }else if(st==='zj'||st==='yfunc'||st==='yfunc2'){
       // východní strana náměstí podle fotografie od radnice: OC Zlaté jablko a žlutá funkcionalistická budova
       const rr=(x0,x1,z0,z1)=>[[x0,z0,x1,z0,x1,z1,x0,z1]],G4=ga+4.4;
       const blk=(rg,top,col,tex,mw,fh2)=>{ringWalls(t,i,rg,yb,G4,WHITE,'shop',6.15,0,1);ringWalls(t,i,rg,G4,top,col,tex,mw,0,(top-G4)/fh2);
         ringWalls(t,i,rg,top,top+.35,col.clone().multiplyScalar(.9),'plain');roofPoly(buf(t,'plain'),i,rg,top+.35,DARK)};
-      if(st==='yfunc'){
-        // žlutý funkcionalistický dům s oranžovými parapetními pásy (6 pater) a před ním nižší krémový dům (5 pater)
-        blk(rings,yt,WHITE,'yfun',3.6,3.2);
-        const cr=rr(45.3,60,-7,.5),cy=ga+4.4+4*3.2;blk(cr,cy,C('#f1e3b4'),'win',3.4,3.2);}
+      // nižší žlutý dům (přízemí + 4 patra) a za ním vyšší žlutý funkcionalistický dům s oranžovými parapetními pásy (přízemí + 6 pater)
+      if(st==='yfunc')blk(rings,yt,C('#f1e0a6'),'win',3.4,3.2);
+      else if(st==='yfunc2')blk(rings,yt,WHITE,'yfun',3.6,3.2);
       else{
         blk(rings,yt,C('#f1f1ee'),'win',4,3.4);
         // bílý moderní dům s obchody (KFC, Billa) a ustoupeným patrem
