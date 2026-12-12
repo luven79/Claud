@@ -209,7 +209,7 @@ const TX={
   panelak:cvTex(256,100,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#d6d3ce';
     for(const x of [0,127,255])g.fillRect(x,0,1.5,h);g.fillRect(0,h-2,w,2);
     g.fillStyle='#f6f6f4';g.fillRect(31,15,66,4);g.fillStyle='#3f4a54';g.fillRect(36,19,56,46);g.fillStyle='#e9e9e6';g.fillRect(36,19,56,3);g.fillRect(63,19,2,46);g.fillRect(33,65,62,4);
-    g.fillStyle='#5a5650';g.fillRect(134,4,114,60);g.fillStyle='#46525c';g.fillRect(146,12,32,50);g.fillRect(186,12,52,34);
+    g.fillStyle='#8d877e';g.fillRect(134,4,114,60);g.fillStyle='#46525c';g.fillRect(146,12,32,50);g.fillRect(186,12,52,34);
     g.fillStyle='#cfcac2';g.fillRect(134,4,114,3);g.fillStyle='#ecebe8';g.fillRect(132,62,118,34);g.fillStyle='#d9d6d0';g.fillRect(132,62,118,3)}),
   // Kolektivní dům: jedno pole × patro – tenké betonové sloupy, cihlový parapetní pás, pás oken v bílých rámech
   kolektiv:cvTex(256,128,(g,w,h)=>{g.fillStyle='#ebe8e1';g.fillRect(0,0,w,h);bricks(g,6,h*.62,w-12,h*.32,5,7);
@@ -236,7 +236,7 @@ const TX={
   panelak2:cvTex(256,100,(g,w,h)=>{g.fillStyle='#f6f5f1';g.fillRect(0,0,w,h);g.fillStyle='#dcd9d3';
     for(const x of [0,127,255])g.fillRect(x,0,1.5,h);g.fillRect(0,h-2,w,2);
     g.fillStyle='#3f4a54';g.fillRect(36,19,56,46);g.fillStyle='#ecebe7';g.fillRect(36,19,56,3);g.fillRect(63,19,2,46);g.fillRect(33,65,62,4);
-    g.fillStyle='#e3894e';g.fillRect(128,0,12,h);g.fillRect(244,0,12,h);g.fillStyle='#5a5650';g.fillRect(140,4,104,60);
+    g.fillStyle='#e3894e';g.fillRect(128,0,12,h);g.fillRect(244,0,12,h);g.fillStyle='#aaa49a';g.fillRect(140,4,104,60);
     g.fillStyle='#46525c';g.fillRect(150,12,30,50);g.fillRect(188,12,48,34);g.fillStyle='#e8935a';g.fillRect(136,62,116,34);g.fillStyle='#cf7a45';g.fillRect(136,62,116,3)}),
   // 17. ZŠ: tmavá římsa, okrové patro s pásem bílých oken, bílá linka, oranžové přízemí (modul 3,6 m × celá výška)
   zs:cvTex(128,128,(g,w,h)=>{g.fillStyle='#3f3f3f';g.fillRect(0,0,w,h*.08);g.fillStyle='#e0a33a';g.fillRect(0,h*.08,w,h*.42);
@@ -288,8 +288,8 @@ const KIND={house:'Rodinný dům',residential:'Obytný dům',apartments:'Bytový
   warehouse:'Sklad',civic:'Veřejná budova',commercial:'Obchodní budova',school:'Škola',university:'Univerzita',church:'Kostel',
   shelter:'Přístřešek',barn:'Stodola',retail:'Obchod',hotel:'Hotel',office:'Kancelářská budova',kindergarten:'Mateřská škola',
   train_station:'Nádraží',transportation:'Dopravní budova',parking:'Parkovací dům',fire_station:'Hasičská zbrojnice',cabin:'Chatka',roof:'Zastřešení'};
-const PAL={panelak:['#f2c2a8','#eeb79c','#f4d0bd','#e9e3d8','#f0c8b0','#ddd8cf','#f3d6c4'],
-  accent:['#e0907a','#d9826a','#e8a088','#c97a62','#e39a80'],plaster:['#e9dfcc','#dccbae','#f1e9db','#cfbda0','#e3d3bb','#d8cdb9','#e6d8c3'],panel:['#cfcbc2','#c2bcb0','#d8d3c8','#b9b4aa','#d5cbbb'],
+const PAL={panelak:['#f3f1ec','#eeece7','#f2e4d8','#e9e5dd','#f0d2bf','#e2dfd8','#f4ece3'],
+  accent:['#b8583f','#c4654a','#a9503b','#cf7452','#d98a66'],plaster:['#e9dfcc','#dccbae','#f1e9db','#cfbda0','#e3d3bb','#d8cdb9','#e6d8c3'],panel:['#cfcbc2','#c2bcb0','#d8d3c8','#b9b4aa','#d5cbbb'],
   grey:['#8e8d88','#9b9a94','#7f7e7a'],roof:['#9a4b35','#8a4430','#6d5d52','#5f5a55','#a0553a']};
 const WHITE=C('#ffffff');
 
@@ -370,6 +370,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(/Svit|mrakodrap|Univerzit|Obchodní akademie/.test(nm)||/industr|warehouse|civic|school|universit|educat|college|kinder|train|fire/.test(k))st='bata';
   else if(bh.has(i))st='brick';
   else if((k==='residential'||k==='apartments'||!k)&&(fl>=4||h>=12)&&(!est||A>=200))st='panelak';
+  else if(k==='residential'&&fl===1&&A>470&&A<620&&(()=>{const o=b[4][0];let cx=0,cz=0;for(let j=0;j<o.length;j+=2){cx+=o[j];cz+=o[j+1]}cx/=o.length/2;cz/=o.length/2;return cx>-620&&cx<-300&&cz>-620&&cz<-470})()){st='terasa';floors=1;fh=3.3;h=3.9}
   else if(k==='house'||(h<10&&(!k||k==='residential'))||(est&&(!k||k==='residential')))st='house';
   else st='panel';
   if(st==='bata'||st==='od'||st==='hotel'){
@@ -1161,6 +1162,11 @@ function build(){
           const sw=(-(bz-az))*nx+(bx-ax)*nz>0;wall(o,i,...(sw?[ax+nx*dw,az+nz*dw,bx+nx*dw,bz+nz*dw]:[bx+nx*dw,bz+nz*dw,ax+nx*dw,az+nz*dw]),y0,y1,col,0,0,0,0)};
         q(.75,ga+.3,ga+2.7,dc);for(let f=0;f<3;f++)q(.55,ys+1.2+f*2.9+1.45,ys+2.4+f*2.9+1.45,C('#46525c'),.01);q(1.1,ga+2.75,ga+2.9,sc,.03)}
       else roofPoly(buf(t,'plain'),i,rings,yt,DARK);
+    }else if(st==='terasa'){
+      // terasové / atriové domy na svazích (Jižní Svahy, Podlesí): bílé, rovná střecha, pás oken, atika
+      ringWalls(t,i,rings,yb,ga+.4,C('#b9b4ab'),'plain');
+      ringWalls(t,i,rings,ga+.4,yt,WHITE,'win',3.4,0,1);
+      ringWalls(t,i,rings,yt,yt+.55,C('#f4f3ef'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.35,C('#a8a49c'));
     }else if(st==='house'&&m&&m.fill>.84&&n<=10&&m.A<450){
       // rodinný dům se sedlovou střechou nad opsaným obdélníkem
       const col=C(PAL.plaster[Math.floor(rnd(i)*PAL.plaster.length)]),rc=C(PAL.roof[Math.floor(rnd(i+1)*PAL.roof.length)]);
