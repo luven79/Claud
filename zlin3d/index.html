@@ -837,13 +837,13 @@ function initTraffic(){if(!SIG||!SIG.sig)return;const arms=[],MAXN={3:26,2:18,1:
       acc+=L;px=qx;pz=qz}
     if(pts.length>=3)arms.push({pts,h:a.head,rw:(.45+rnd(si*3.1+arms.length*.71)*.55)*(mx===3?1:mx===2?.8:.55),col:Math.floor(rnd(si+arms.length*1.7)*97)})}});
   const cap=arms.reduce((s2,a)=>s2+Math.ceil(a.pts.length/2)+1,0);
-  const body=new T.InstancedMesh(new T.BoxGeometry(1.78,.72,4.3),new T.MeshLambertMaterial(),cap),cab=new T.InstancedMesh(new T.BoxGeometry(1.58,.6,2.3),new T.MeshLambertMaterial({color:'#3b4550'}),cap);
-  const CC=['#c8ccd0','#f2f2f0','#2a2c30','#8d939a','#b3262b','#2f4f86','#e6e4dc','#5d6670','#3c6e47','#7a4a2c'].map(v=>C(v));
-  for(let k=0;k<cap;k++)body.setColorAt(k,CC[k*7%CC.length]);
-  for(const m of [body,cab]){m.count=0;m.castShadow=true;m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(m)}
+  // jeden mesh na barvu karoserie (bez barev instancí – na některých grafikách by auta byla bílá)
+  const CC=['#c8ccd0','#f2f2f0','#2a2c30','#8d939a','#b3262b','#2f4f86','#e6e4dc','#5d6670','#3c6e47','#7a4a2c'],bg=new T.BoxGeometry(1.78,.72,4.3),
+    body=CC.map(c=>new T.InstancedMesh(bg,new T.MeshLambertMaterial({color:c}),cap)),cab=new T.InstancedMesh(new T.BoxGeometry(1.58,.6,2.3),new T.MeshLambertMaterial({color:'#3b4550'}),cap);
+  for(const m of [...body,cab]){m.count=0;m.castShadow=true;m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(m)}
   TQ={arms,body,cab,cap,t:0,g:0}}
 const TO=new T.Object3D();
-function updateTraffic(now){if(!TQ||!MHD||now-TQ.t<120)return;TQ.t=now;const ck=clock(),I=intensity(ck.ymd,ck.dow,ck.sod),cg=congestion(ck.ymd,ck.dow,ck.sod);TQ.g=cg;TQ.i=I;let n=0;
+function updateTraffic(now){if(!TQ||!MHD||now-TQ.t<120)return;TQ.t=now;const ck=clock(),I=intensity(ck.ymd,ck.dow,ck.sod),cg=congestion(ck.ymd,ck.dow,ck.sod);TQ.g=cg;TQ.i=I;let n=0;const bi=TQ.body.map(()=>0);
   for(const a of TQ.arms){const h=a.h,c=((now/1000+h.ph+(h.g?12:0))%24+24)%24,green=c<9,red=!green;
     // kolona: ve špičce podle vytížení ramene, mimo špičku jen pár aut čekajících na červenou
     // i v noci občas jedno auto čeká na červenou
@@ -851,9 +851,9 @@ function updateTraffic(now){if(!TQ||!MHD||now-TQ.t<120)return;TQ.t=now;const ck=
     const off=green?Math.min(c,9)*3.2%7:0;
     for(let k=0;k<q&&n<TQ.cap;k++){const dd=k*7-off;if(dd<0)continue;const f=dd/3.5,i=Math.floor(f),u=f-i;if(i+1>=a.pts.length)break;
       const p0=a.pts[i],p1=a.pts[i+1],x=p0[0]+(p1[0]-p0[0])*u,z=p0[1]+(p1[1]-p0[1])*u,r=p0[2],y=H(x,z)+.24;
-      TO.rotation.set(0,r,0);TO.position.set(x,y+.6,z);TO.updateMatrix();TQ.body.setMatrixAt(n,TO.matrix);
+      TO.rotation.set(0,r,0);TO.position.set(x,y+.6,z);TO.updateMatrix();{const c=n*7%TQ.body.length;TQ.body[c].setMatrixAt(bi[c]++,TO.matrix)}
       TO.position.set(x+Math.sin(r)*.2,y+1.26,z+Math.cos(r)*.2);TO.updateMatrix();TQ.cab.setMatrixAt(n,TO.matrix);n++}}
-  TQ.body.count=TQ.cab.count=n;TQ.body.instanceMatrix.needsUpdate=TQ.cab.instanceMatrix.needsUpdate=true}
+  TQ.cab.count=n;TQ.cab.instanceMatrix.needsUpdate=true;TQ.body.forEach((m,c)=>{m.count=bi[c];m.instanceMatrix.needsUpdate=true})}
 const trafficLabel=()=>!TQ?'':TQ.g>.6?' · kolony':TQ.g>.25?' · hustý provoz':TQ.g>0?' · provoz houstne':''
 // zpoždění spoje: na každém úseku podle počtu řízených křižovatek a podílu městské trasy; na zastávkách s rezervou dohání
 function tripDelay(ti,tr,ymd,dow){if(tr.dk===ymd)return tr.dl;const p=MHD.pat[tr[0]],a=tr[4],w=tr[5],dl=new Float32Array(a.length),rf=.55+rnd(ti*.37+ymd*.011)*.8;let L=0;
@@ -1077,6 +1077,11 @@ ringWalls(t,i,[[],...rings.slice(0,1)],DK,MT,C('#c9ccce'),'plain');
       // nápisy na síti na straně k Dlouhé: PARKING (sever) a ZLATÉ JABLKO
       {const xw=z=>167.3+(z+94.3)*(.7/35.6),st2=(z0,z1)=>mrect([xw(z0)-.14,z0,xw(z1)-.14,z1,xw(z1)-.04,z1,xw(z0)-.04,z0]);
        let mm=st2(-93,-80);if(mm)signs.push({m:mm,y:Y1+.8,txt:'PARKING',col:'#e8512a',wall:1});mm=st2(-78,-61);if(mm)signs.push({m:mm,y:Y1+.9,txt:'ZLATÉ JABLKO',col:'#45474b',wall:1})}
+      // auta na střešní parkovací plošině: řady kolmých stání (2,5 × 5 m) podél příjezdových uliček, část míst volná
+      {let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<o.length;j+=2){x0=Math.min(x0,o[j]);x1=Math.max(x1,o[j]);z0=Math.min(z0,o[j+1]);z1=Math.max(z1,o[j+1])}
+       const free=(x,z)=>[[-1.3,-2.6],[1.3,-2.6],[1.3,2.6],[-1.3,2.6]].every(([dx,dz])=>inPoly(rings,x+dx,z+dz))&&!(x>218&&x<228&&z>-99&&z<-90)&&!(x>194&&x<205&&z>-66&&z<-58.5);
+       for(let zr=z0+3.4;zr<z1-2.5;zr+=16.5)for(const zz of [zr,zr+10.6])for(let x=x0+2.2;x<x1-1.5;x+=2.6){
+         if(!free(x,zz)||rnd(x*.37+zz*.71+3)>.62)continue;DECK_CARS.push([x,zz,rnd(x+zz)<.5?0:Math.PI,Math.floor(rnd(x*1.9+zz*.3)*8),DK])}}
       blds[i].h=MT-ga;
     }else if(st==='morys'){
       // Morýsovy domy podle fotografií: režné cihelné zdivo s bílými okny, štíhlé bílé betonové lizény přes celou výšku,
@@ -1665,7 +1670,7 @@ const CEP_F={x:-408.5,z:-369.5,ux:.205,uz:.979};// průčelí: osa podél fasád
 // auta kolmo po obou stranách (vlevo jedna řada, vpravo tři), u třídy T. Bati budka PARKOVIŠTĚ a nízký živý plot
 // plochy bez stromů (dlažba před divadlem a podél třídy T. Bati, parkoviště u kostela)
 const NOTREE=[[118,78,141,140],[118,78,226,96],[76,88,115,139],[168,532,208,570],[-562,-48,-438,64]],noTree=(x,z)=>NOTREE.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d)||RB.some(([cx,cz,R,w])=>Math.hypot(x-cx,z-cz)<R+w/2+3);
-const CH_TREES=[],CH_ROWS=[[78.6,83.6],[91.6,96.6],[102.6,107.6],[107.6,112.6]],CH_CARS=[];
+const CH_TREES=[],CH_ROWS=[[78.6,83.6],[91.6,96.6],[102.6,107.6],[107.6,112.6]],CH_CARS=[],DECK_CARS=[];
 for(const [x0,x1] of CH_ROWS)for(let z=100.5;z+2.6<=137.5;z+=2.6)if(rnd(x0*1.3+z*.71)<.72)CH_CARS.push([(x0+x1)/2,z+1.3,Math.PI/2,Math.floor(rnd(x0+z*3.3)*8)]);
 function churchGarden(){const o={p:[],n:[],c:[]},PV=C('#c9c1b3'),CO=C('#8d8c88'),WS=C('#e9e9e4'),HG=C('#4e7a35'),HT=C('#5e8a40');
   const rect=(x0,z0,x1,z1,y,col)=>{for(let x=x0;x<x1-1e-6;x+=2)for(let z=z0;z<z1-1e-6;z+=2){const xa=Math.min(x+2,x1),za=Math.min(z+2,z1);dTri(o,x,z,xa,z,xa,za,y,col);dTri(o,x,z,xa,za,x,za,y,col)}};
@@ -1759,13 +1764,17 @@ function parking(){
       line(s2,da,s2,db,.06);line(s2+2.6,da,s2+2.6,db,.06);
       if(rnd(s2*3.1+da*1.7+seed)<.6){const [cx,cz]=W(s2+1.3,(da+db)/2);cars.push([cx,cz,ang,Math.floor(rnd(s2+da*7.7+seed*.3)*8)])}}}
   const me=mesh(o.p,o.n,o.c,null,new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));me.receiveShadow=true;scene.add(me);
-  cars.push(...CH_CARS);
+  cars.push(...CH_CARS,...DECK_CARS);
   // auta: karoserie a kabina (instance), pestré barvy
   const CC=['#c8ccd0','#f2f2f0','#2a2c30','#8d939a','#b3262b','#2f4f86','#e6e4dc','#5d6670'].map(v=>C(v)),n=cars.length,dm=new T.Object3D();
-  const body=new T.InstancedMesh(new T.BoxGeometry(1.78,.72,4.3),new T.MeshLambertMaterial(),n),cab=new T.InstancedMesh(new T.BoxGeometry(1.58,.6,2.3),new T.MeshLambertMaterial({color:'#3b4550'}),n);
-  cars.forEach(([x,z,a,ci],q)=>{const y=H(x,z)+.24;dm.rotation.set(0,a,0);dm.position.set(x,y+.6,z);dm.updateMatrix();body.setMatrixAt(q,dm.matrix);body.setColorAt(q,CC[ci]);
+  // karoserie: jeden mesh na barvu (barvy instancí na některých grafikách nefungují → bílá auta)
+  const bg=new T.BoxGeometry(1.78,.72,4.3),cnt=CC.map((_,c)=>cars.filter(v=>v[3]%CC.length===c).length),
+    bodies=CC.map((c,k)=>new T.InstancedMesh(bg,new T.MeshLambertMaterial({color:c}),Math.max(1,cnt[k]))),ix=CC.map(()=>0),
+    cab=new T.InstancedMesh(new T.BoxGeometry(1.58,.6,2.3),new T.MeshLambertMaterial({color:'#3b4550'}),n);
+  cars.forEach(([x,z,a,ci,yy],q)=>{const y=yy!==undefined?yy+.02:H(x,z)+.24,c=ci%CC.length;dm.rotation.set(0,a,0);dm.position.set(x,y+.6,z);dm.updateMatrix();bodies[c].setMatrixAt(ix[c]++,dm.matrix);
     dm.position.set(x+Math.sin(a)*.2,y+1.26,z+Math.cos(a)*.2);dm.updateMatrix();cab.setMatrixAt(q,dm.matrix)});
-  for(const im of [body,cab]){im.castShadow=true;im.receiveShadow=true;scene.add(im)}
+  bodies.forEach((m,k)=>m.count=cnt[k]);
+  for(const im of [...bodies,cab]){im.castShadow=true;im.receiveShadow=true;scene.add(im)}
   const lp=new T.InstancedMesh(new T.CylinderGeometry(.09,.13,9,6),new T.MeshLambertMaterial({color:'#9aa0a6'}),lamps.length),
     hd=new T.InstancedMesh(new T.BoxGeometry(2.6,.18,.32),new T.MeshLambertMaterial({color:'#d9dde0'}),lamps.length);
   lamps.forEach(([x,z],q)=>{const y=H(x,z);dm.rotation.set(0,0,0);dm.position.set(x,y+4.5,z);dm.updateMatrix();lp.setMatrixAt(q,dm.matrix);dm.position.set(x,y+9,z);dm.updateMatrix();hd.setMatrixAt(q,dm.matrix)});
