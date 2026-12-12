@@ -50,6 +50,9 @@ select option{background:#24201d}
 #joy{position:fixed;left:24px;bottom:110px;width:130px;height:130px;border-radius:50%;background:rgba(24,21,19,.45);border:2px solid rgba(255,255,255,.25);display:none;touch-action:none}
 #joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.55)}
 .touch #joy{display:block}
+#act{position:fixed;right:20px;bottom:120px;width:92px;height:92px;border-radius:50%;padding:0;font-size:15px;font-weight:700;background:var(--brick);border:3px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(0,0,0,.35);display:none;touch-action:manipulation}
+#act.show{display:block}
+@media(max-width:600px){#joy{bottom:190px}#act{bottom:190px}}
 .touch #cross{display:none}
 .hide{display:none!important}
 @media(max-width:600px){#mini{width:120px;height:120px}#tag span{display:none}#hero h1{font-size:40px}#info{bottom:auto;top:64px}}
@@ -69,6 +72,7 @@ select option{background:#24201d}
   <button id="clkp" class="hide" title="Posunout čas o hodinu">+1 h</button>
 </div>
 <div id="joy"><i></i></div>
+<button id="act" title="Nastoupit / vystoupit (E)">Nastoupit</button>
 <div id="map"><div><canvas id="mapc"></canvas><div id="maphint">Klikni do mapy a přeneseš se tam · Esc zavře</div></div></div>
 <div id="start">
   <div id="card">
@@ -2113,6 +2117,11 @@ function rideCam(){if(!RIDE)return;const w=MHD.where.get(RIDE.ti);
   const vy=VY(w),art=w.k===2,[x,y,z]=VP(w,.55,2.6,art?-3.2:-3.6);P.yaw+=vy-RIDE.vy;RIDE.vy=vy;RIDE.last=w;P.x=x;P.y=y;P.z=z}
 let flashT=0;function flash(t){$('mhd').textContent=t;$('info').classList.remove('hide');flashT=performance.now()+3500}
 $('ride').addEventListener('click',()=>{RIDE?alight():board();$('ride').blur()});
+$('act').addEventListener('click',()=>{RIDE?alight():board();$('act').blur()});
+// velké kulaté tlačítko: ukáže se, když je trolejbus nebo autobus blízko, nebo během jízdy
+function actBtn(){const a=$('act');if(!MHD||!MHD.where||!started){a.classList.remove('show');return}
+  let near=false;if(!RIDE)for(const [,w] of MHD.where)if(Math.hypot(w.e[12]-P.x,w.e[14]-P.z)<14){near=true;break}
+  a.textContent=RIDE?'Vystoupit':'Nastoupit';a.classList.toggle('show',!!RIDE||near)}
 $('clk').addEventListener('click',()=>{CLK.speed=CLK.speed===1?10:CLK.speed===10?60:1;clockLabel()});
 $('clkp').addEventListener('click',()=>{CLK.ms+=3600000;clockLabel()});
 $('clk').addEventListener('dblclick',()=>{CLK.ms=Date.now();CLK.speed=1;clockLabel()});
@@ -2128,7 +2137,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
     ray.setFromCamera(center,cam);const h=ray.intersectObjects(tileMeshes,false)[0];let t='';
     let hid=false;if(h)for(let q=1;q<12;q++){const p=ray.ray.at(h.distance*q/12,new T.Vector3());if(H(p.x,p.z)>p.y){hid=true;break}}
     if(h&&!hid){const i=h.object.userData.f[h.faceIndex],b=D.b[i];if(b)t=((HS.has(i)?null:b[3])||(blds[i]&&blds[i].st==='brick'?'Baťovský domek':blds[i]&&blds[i].st==='shed'?'Kůlna / přístavek':blds[i]&&blds[i].st==='kiosk'?'Informační pavilon':blds[i]&&blds[i].st==='panelak'?'Panelový dům':blds[i]&&blds[i].st==='segment'?b[3]+' (Jižní Svahy)':HS.has(i)?'Krajská nemocnice T. Bati – '+(/^\d/.test(b[3]||'')?'budova '+b[3]:(b[3]||'pavilon')):blds[i]&&blds[i].st==='zs'?'17. základní škola (Křiby)':blds[i]&&blds[i].st==='cihl'?'Obytný dům (3 podlaží, 6 bytů)':KIND[b[2]])||'Budova')+' · '+Math.round(blds[i]?blds[i].h:b[0])+' m · '+Math.round(h.distance)+' m od tebe'}
-    const mi=performance.now()<flashT?$('mhd').textContent:mhdInfo();$('mhd').textContent=mi;clockLabel();
+    actBtn();const mi=performance.now()<flashT?$('mhd').textContent:mhdInfo();$('mhd').textContent=mi;clockLabel();
     $('bld').textContent=t;$('info').classList.toggle('hide',!$('street').textContent&&!t&&!mi)}}
 
 $('go').addEventListener('click',()=>{$('start').classList.add('hide');['bar','info'].forEach(id=>$(id).classList.remove('hide'));started=true;
