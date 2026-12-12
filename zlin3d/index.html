@@ -64,6 +64,7 @@ select option{background:#24201d}
   <select id="places" aria-label="Přenést se na místo"><option value="">Přenést se…</option></select>
   <button id="mapb">Mapa</button>
   <button id="flyb">Let</button>
+  <button id="ride" class="hide" title="Nastoupit do trolejbusu nebo autobusu poblíž (E)">Nastoupit (E)</button>
   <button id="clk" class="hide" title="Čas jízdních řádů MHD: klik zrychlí 1×/10×/60×, dvojklik vrátí na teď">--:--</button>
   <button id="clkp" class="hide" title="Posunout čas o hodinu">+1 h</button>
 </div>
@@ -83,6 +84,7 @@ select option{background:#24201d}
         <dt>M</dt><dd>velká mapa s přenosem na místo</dd>
         <dt>Mobil</dt><dd>levý joystick chůze, tažení prstem vpravo rozhlížení</dd>
         <dt>MHD</dt><dd>trolejbusy a autobusy DSZO i regionální autobusy z autobusového nádraží jezdí podle jízdních řádů; tlačítko s časem zrychlí, +1 h posune čas</dd>
+        <dt>Jízda MHD</dt><dd>u zastávky počkej na trolejbus nebo autobus a stiskni E (tlačítko Nastoupit) – poveze tě po své lince podle jízdního řádu; rozhlížet se můžeš myší, E = vystoupit; s tlačítkem času jede rychleji</dd>
         <dt>Doprava</dt><dd>ve špičkách (po–pá 7–8 a 15–17 h) se u semaforů tvoří kolony a MHD nabírá zpoždění – model podle typického průběhu dne, ne živá data</dd>
       </dl>
       <button id="go" disabled>Vstoupit do města</button>
@@ -1846,7 +1848,7 @@ const keys={};
 function setFly(f){P.fly=f;$('flyb').classList.toggle('on',f);$('flyb').textContent=f?'Let: zapnutý':'Let';
   scene.fog.far=f?6000:3200;scene.fog.near=f?900:350;
   if(f){P.y=Math.max(P.y,H(P.x,P.z)+60);P.pitch=Math.min(P.pitch,-.3)}else{if(insideB(P.x,P.z)){const [x,z]=freeSpot(P.x,P.z);P.x=x;P.z=z}P.y=H(P.x,P.z)+EYE;P.vy=0}}
-$('flyb').addEventListener('click',()=>setFly(!P.fly));
+$('flyb').addEventListener('click',()=>{if(RIDE)alight();setFly(!P.fly)});
 const PL=[['Náměstí Míru',null,[30,-40]],['Baťův mrakodrap (budova 21)',/^Baťův mrakodrap/],['Zlínský zámek',/^zámek Zlín/],['Kongresové centrum',/^Kongresové centrum/],
   ['Obchodní dům',/^Obchodní dům Zlín/],['Hotel Zlín',/^Interhotel/],['Univerzitní centrum',/^Univerzitní centrum/],['Památník Tomáše Bati',/^Památník Tomáše Bati/],
   ['Vila Tomáše Bati',/^Vila Tomáše Bati/],['Kolektivní dům',/^Kolektivní dům/],['I. Segment',/^I\. Segment/],['II. Segment',/^II\. Segment/],['17. ZŠ Křiby',/^ZŠ$/],['Baťova nemocnice',/^KHS 26$/],['Areál Svit',/Svit budova 58/],['Silo 1',/^Silo 1/],['Autobusové nádraží',null,[-470,75]],['Racková (obecní úřad)',null,[-3100,-5500]]];
@@ -1859,12 +1861,13 @@ function initPlaces(){
     let bl=0,pt=null;for(const [,,nm,l] of D.r)if(nm===street)for(let j=0;j+3<l.length;j+=2){const L=Math.hypot(l[j+2]-l[j],l[j+3]-l[j+1]);if(L>bl){bl=L;pt=[(l[j]+l[j+2])/2,(l[j+1]+l[j+3])/2]}}
     if(pt)PL.splice(2,0,[label,null,pt])}for(const [nm,re,pt] of PL){let t=pt;if(re){const i=D.b.findIndex(b=>b[3]&&re.test(b[3]));if(i<0||!blds[i])continue;t=[blds[i].cx,blds[i].cz,blds[i].rr,blds[i].h]}
   places.push([nm,t]);const o=document.createElement('option');o.value=places.length-1;o.textContent=nm;sel.appendChild(o)}}
-sel.addEventListener('change',()=>{const p=places[+sel.value];sel.value='';sel.blur();if(!p)return;const [x,z,rr]=p[1];
+sel.addEventListener('change',()=>{const p=places[+sel.value];sel.value='';sel.blur();if(!p)return;if(RIDE)alight();const [x,z,rr]=p[1];
   setFly(false);const [px,pz]=rr?freeSpot(x,z,rr+35):freeSpot(x,z);P.x=px;P.z=pz;P.y=H(px,pz)+EYE;
   P.pitch=0;if(rr){P.yaw=Math.atan2(-(x-px),-(z-pz));P.pitch=Math.min(.5,Math.atan2(Math.min(30,(p[1][3]||10)*.6),Math.hypot(x-px,z-pz)))}});
 
 addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;keys[e.code]=true;
-  if(e.code==='KeyF')setFly(!P.fly);
+  if(e.code==='KeyF'&&!RIDE)setFly(!P.fly);
+  if(e.code==='KeyE'&&MHD)RIDE?alight():board();
   if(e.code==='KeyM'){$('map').classList.contains('open')?$('map').classList.remove('open'):openMap()}
   if(e.code==='Escape')$('map').classList.remove('open');
   if(e.code==='Space'){e.preventDefault();if(!P.fly&&P.y<=walkH(P.x,P.z,P.y-EYE)+EYE+.01)P.vy=5.2}
@@ -1894,7 +1897,7 @@ const ray=new T.Raycaster();ray.far=250;const center=new T.Vector2(0,0);
 let last=performance.now(),acc=0,started=false;
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
-function step(dt){
+function step(dt){if(RIDE)return;
   let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-J.y,s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+J.x;
   const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}
   const run=keys.ShiftLeft||keys.ShiftRight,sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
@@ -2016,7 +2019,7 @@ function initMHD(M){MHD=M;
   for(const [x0,z0,x1,z1] of poles)for(const [x,z] of [[x0,z0],[x1,z1]]){O.position.set(x,H(x,z),z);O.rotation.set(0,0,0);O.updateMatrix();pm.setMatrixAt(pk++,O.matrix)}
   pm.castShadow=true;scene.add(pm);
   initTraffic();
-  $('clk').classList.remove('hide');$('clkp').classList.remove('hide')}
+  $('ride').classList.remove('hide');$('clk').classList.remove('hide');$('clkp').classList.remove('hide')}
 // poloha na polyline vzoru podle vzdálenosti
 function patAt(p,d){const c=p.c;let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=d)lo=m;else hi=m}
   const L=c[hi]-c[lo]||1,f=Math.max(0,Math.min(1,(d-c[lo])/L));return [p.l[2*lo]+(p.l[2*hi]-p.l[2*lo])*f,p.l[2*lo+1]+(p.l[2*hi+1]-p.l[2*lo+1])*f]}
@@ -2032,7 +2035,10 @@ function place(p,d,half){const [x0,z0]=patAt(p,d-half),[x1,z1]=patAt(p,d+half);l
   const rx=-dz,rz=dx,o=1.75,yb=HB(x0+rx*o,z0+rz*o,dx,dz),yf=HB(x1+rx*o,z1+rz*o,dx,dz);
   VO.position.set((x0+x1)/2+rx*o,(yb+yf)/2+.2,(z0+z1)/2+rz*o);VO.rotation.set(Math.atan2(yf-yb,L),Math.atan2(-dx,-dz),0,'YXZ');VO.updateMatrix();return VO.matrix}
 function updateMHD(dt){if(!MHD)return;CLK.ms+=dt*1000*CLK.speed;const ck=clock(),M=MHD,cnt=M.mesh.map(()=>0);M.live=M.mesh.map(()=>[]);let nb=0,nv=0;
-  const add=(k,mx,info)=>{if(cnt[k]>=200)return false;M.mesh[k].setMatrixAt(cnt[k],mx);M.live[k][cnt[k]]=info;cnt[k]++;return true};
+  M.where=new Map();
+  // vozidlo, ve kterém jedeš, se nekreslí (pohled ven jako z místa u řidiče)
+  const add=(k,mx,info)=>{if(info&&!M.where.has(info[0]))M.where.set(info[0],{e:Float32Array.from(mx.elements),s:info[1],k});if(RIDE&&info&&info[0]===RIDE.ti)return false;
+    if(cnt[k]>=200)return false;M.mesh[k].setMatrixAt(cnt[k],mx);M.live[k][cnt[k]]=info;cnt[k]++;return true};
   const occ=new Map();
   // regionální autobus na stanovišti nádraží (případně plynulý výjezd / příjezd mezi stanovištěm a trasou)
   const atStand=(ti,tr,p,s,w,d)=>{const r=M.routes[tr[1]],S=M.stands[r.stand];if(!S)return false;const n=occ.get(r.stand)||0;occ.set(r.stand,n+1);
@@ -2076,12 +2082,15 @@ function clockLabel(){if(!MHD)return;const ck=clock();$('clk').textContent=hm(ck
 // popis vozidla nebo nejbližší zastávky pro panel
 function mhdInfo(){if(!MHD)return '';const M=MHD;ray.setFromCamera(center,cam);
   const h=ray.intersectObjects(M.mesh,false)[0];
-  if(h&&h.distance<150){const L=M.live[M.mesh.indexOf(h.object)][h.instanceId];if(L){const [ti,s]=L,tr=M.trips[ti],p=M.pat[tr[0]],r=M.routes[tr[1]],tb=r[1];
+  if(RIDE){const w=M.where.get(RIDE.ti);return w?'Jedeš: '+vehText(RIDE.ti,w.s)+' · E = vystoupit':''}
+  if(h&&h.distance<150){const L=M.live[M.mesh.indexOf(h.object)][h.instanceId];if(L)return vehText(L[0],L[1])}
+  return stopText()}
+function vehText(ti,s){const M=MHD;{{const tr=M.trips[ti],p=M.pat[tr[0]],r=M.routes[tr[1]],tb=r[1];
       let nx='';for(let k=s.stop?s.k:s.k+1;k<p.s.length;k++)if(p.s[k]>=0){nx=short(M.stops[p.s[k]][0])+' '+hm(tr[3]+tr[4][k]*30);break}
       const stn=s.stop&&p.s[s.k]===M.st0&&r[3]&&r[3]!=='DSZO'&&M.stands[r.stand]?' st. '+M.stands[r.stand].num:'';
       const dz=tr.dl?Math.round(tr.dl[Math.min(p.s.length-1,s.stop?s.k:s.k+1)]/60):0;
-      return (tb?'Trolejbus ':'Autobus ')+r[0]+(r[3]&&r[3]!=='DSZO'?' ('+r[3]+')':'')+' → '+short(p.e)+(nx?' · '+(s.stop?'stojí: ':'příští: ')+nx+stn:'')+(dz>=1?' · zpoždění '+dz+' min':'')}}
-  let best=30,si=-1;for(const [x,z,i] of M.stopPos){const d=Math.hypot(x-P.x,z-P.z);if(d<best){best=d;si=i}}
+      return (tb?'Trolejbus ':'Autobus ')+r[0]+(r[3]&&r[3]!=='DSZO'?' ('+r[3]+')':'')+' → '+short(p.e)+(nx?' · '+(s.stop?'stojí: ':'příští: ')+nx+stn:'')+(dz>=1?' · zpoždění '+dz+' min':'')}}}
+function stopText(){const M=MHD;let best=30,si=-1;for(const [x,z,i] of M.stopPos){const d=Math.hypot(x-P.x,z-P.z);if(d<best){best=d;si=i}}
   if(si<0)return '';const ck=clock(),dep=[];
   for(const code of M.byStop[si]){const ti=code>>7,k=code&127,tr=M.trips[ti],p=M.pat[tr[0]];if(k===p.s.length-1)continue;
     const tt=tr[3]+tr[4][k]*30+(tr[5]?tr[5][k]*30:0);
@@ -2089,6 +2098,21 @@ function mhdInfo(){if(!MHD)return '';const M=MHD;ray.setFromCamera(center,cam);
       const zd=tripDelay(ti,tr,day,dw)[k],dd=tt+zd+base-ck.sod,zm=Math.round(zd/60);if(dd>=-20&&dd<3600)dep.push([dd,M.routes[tr[1]][0]+' '+short(p.e)+' '+hm(tt)+(zm>=1?' (+'+zm+')':'')])}}
   dep.sort((a,b)=>a[0]-b[0]);
   return 'Zastávka '+short(M.stops[si][0])+(dep.length?' · '+dep.slice(0,3).map(d=>d[1]).join(' · '):' · v příští hodině nic nejede')}
+/* ---------- jízda MHD: nastoupit do vozidla poblíž, vozidlo veze po své lince, vystoupit dveřmi vpravo ---------- */
+let RIDE=null;
+const VY=w=>{const e=w.e;return Math.atan2(e[8],e[10])};   // směr jízdy vozidla (čelo je v -z modelu)
+const VP=(w,lx,ly,lz)=>{const e=w.e;return [e[0]*lx+e[4]*ly+e[8]*lz+e[12],e[1]*lx+e[5]*ly+e[9]*lz+e[13],e[2]*lx+e[6]*ly+e[10]*lz+e[14]]};
+function board(){if(!MHD||!MHD.where)return;let best=14,bt=-1;
+  for(const [ti,w] of MHD.where){const d=Math.hypot(w.e[12]-P.x,w.e[14]-P.z);if(d<best){best=d;bt=ti}}
+  if(bt<0){flash('Žádný trolejbus ani autobus poblíž – počkej na zastávce, až přijede');return}
+  const w=MHD.where.get(bt);setFly(false);RIDE={ti:bt,vy:VY(w),last:w};P.yaw=VY(w);P.pitch=-.05;rideCam();$('ride').textContent='Vystoupit (E)';$('ride').classList.add('on')}
+function alight(msg){if(!RIDE)return;const w=RIDE.last,[x,,z]=VP(w,3.2,0,-2);const [fx,fz]=freeSpot(x,z);P.x=fx;P.z=fz;P.y=H(fx,fz)+EYE;P.vy=0;RIDE=null;
+  $('ride').textContent='Nastoupit (E)';$('ride').classList.remove('on');if(msg)flash(msg)}
+function rideCam(){if(!RIDE)return;const w=MHD.where.get(RIDE.ti);
+  if(!w){const tr=MHD.trips[RIDE.ti];alight('Konečná: '+short(MHD.pat[tr[0]].e)+' – vystupuješ');return}
+  const vy=VY(w),art=w.k===2,[x,y,z]=VP(w,.55,2.6,art?-3.2:-3.6);P.yaw+=vy-RIDE.vy;RIDE.vy=vy;RIDE.last=w;P.x=x;P.y=y;P.z=z}
+let flashT=0;function flash(t){$('mhd').textContent=t;$('info').classList.remove('hide');flashT=performance.now()+3500}
+$('ride').addEventListener('click',()=>{RIDE?alight():board();$('ride').blur()});
 $('clk').addEventListener('click',()=>{CLK.speed=CLK.speed===1?10:CLK.speed===10?60:1;clockLabel()});
 $('clkp').addEventListener('click',()=>{CLK.ms+=3600000;clockLabel()});
 $('clk').addEventListener('dblclick',()=>{CLK.ms=Date.now();CLK.speed=1;clockLabel()});
@@ -2098,13 +2122,13 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   cam.position.set(P.x,P.y,P.z);cam.rotation.set(P.pitch,P.yaw,0);
   sun.target.position.set(P.x,H(P.x,P.z),P.z);sun.position.copy(SUN).multiplyScalar(500).add(sun.target.position);
   const sh=P.fly?Math.min(600,170+P.y*1.5):170;const sc=sun.shadow.camera;if(sc.right!==sh){sc.left=sc.bottom=-sh;sc.right=sc.top=sh;sc.updateProjectionMatrix()}
-  updateSignals(now);updateMHD(dt);updateTraffic(now);R.render(scene,cam);
+  updateSignals(now);updateMHD(dt);if(RIDE){rideCam();cam.position.set(P.x,P.y,P.z);cam.rotation.set(P.pitch,P.yaw,0)}updateTraffic(now);R.render(scene,cam);
   acc+=dt;if(acc>.25&&started){acc=0;drawMini();
     $('street').textContent=streetAt(P.x,P.z);
     ray.setFromCamera(center,cam);const h=ray.intersectObjects(tileMeshes,false)[0];let t='';
     let hid=false;if(h)for(let q=1;q<12;q++){const p=ray.ray.at(h.distance*q/12,new T.Vector3());if(H(p.x,p.z)>p.y){hid=true;break}}
     if(h&&!hid){const i=h.object.userData.f[h.faceIndex],b=D.b[i];if(b)t=((HS.has(i)?null:b[3])||(blds[i]&&blds[i].st==='brick'?'Baťovský domek':blds[i]&&blds[i].st==='shed'?'Kůlna / přístavek':blds[i]&&blds[i].st==='kiosk'?'Informační pavilon':blds[i]&&blds[i].st==='panelak'?'Panelový dům':blds[i]&&blds[i].st==='segment'?b[3]+' (Jižní Svahy)':HS.has(i)?'Krajská nemocnice T. Bati – '+(/^\d/.test(b[3]||'')?'budova '+b[3]:(b[3]||'pavilon')):blds[i]&&blds[i].st==='zs'?'17. základní škola (Křiby)':blds[i]&&blds[i].st==='cihl'?'Obytný dům (3 podlaží, 6 bytů)':KIND[b[2]])||'Budova')+' · '+Math.round(blds[i]?blds[i].h:b[0])+' m · '+Math.round(h.distance)+' m od tebe'}
-    const mi=mhdInfo();$('mhd').textContent=mi;clockLabel();
+    const mi=performance.now()<flashT?$('mhd').textContent:mhdInfo();$('mhd').textContent=mi;clockLabel();
     $('bld').textContent=t;$('info').classList.toggle('hide',!$('street').textContent&&!t&&!mi)}}
 
 $('go').addEventListener('click',()=>{$('start').classList.add('hide');['bar','info'].forEach(id=>$(id).classList.remove('hide'));started=true;
