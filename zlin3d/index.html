@@ -253,6 +253,11 @@ const TX={
     for(const x of [.12,.6]){g.fillStyle='#d9d4cb';g.fillRect(w*x-6,h*.14,w*.28+12,h*.06);g.beginPath();g.moveTo(w*x-6,h*.14);g.lineTo(w*(x+.14),h*.04);g.lineTo(w*(x+.28)+6,h*.14);g.fill();
       g.fillStyle='#e8e4dc';g.fillRect(w*x-4,h*.2,w*.28+8,h*.6);g.fillStyle='#46505a';g.fillRect(w*x,h*.24,w*.28,h*.52);g.fillStyle='#e8e4dc';g.fillRect(w*x+w*.14-2,h*.24,4,h*.52);g.fillRect(w*x,h*.42,w*.28,3)}
     g.fillStyle='#e6e2da';g.fillRect(w*.47,0,6,h)}),
+  // zámek: smetanová omítka, okrová lizéna mezi okenními osami, okno s okrovou šambránou a trojúhelníkovým frontonem
+  zam:cvTex(128,128,(g,w,h)=>{g.fillStyle='#f6edd0';g.fillRect(0,0,w,h);g.fillStyle='#dcc583';g.fillRect(0,0,w*.12,h);g.fillRect(w*.88,0,w*.12,h);g.fillRect(0,h*.92,w,h*.08);
+    g.fillStyle='#d6bd78';g.beginPath();g.moveTo(w*.3,h*.17);g.lineTo(w*.5,h*.07);g.lineTo(w*.7,h*.17);g.fill();g.fillRect(w*.3,h*.17,w*.4,h*.04);
+    g.fillStyle='#e6d39a';g.fillRect(w*.33,h*.23,w*.34,h*.56);g.fillStyle='#3f4850';g.fillRect(w*.37,h*.26,w*.26,h*.5);g.fillStyle='#f4efe2';g.fillRect(w*.5-2,h*.26,4,h*.5);g.fillRect(w*.37,h*.43,w*.26,3);
+    g.fillStyle='#dcc583';g.fillRect(w*.3,h*.79,w*.4,h*.04)}),
   // kostel: krémová omítka, okrová lizéna, vysoké okno se segmentovým záklenkem a olověným členěním
   chwin:cvTex(128,128,(g,w,h)=>{g.fillStyle='#efe7d3';g.fillRect(0,0,w,h);g.fillStyle='#d6a246';g.fillRect(0,0,9,h);
     const x0=w*.3,x1=w*.7,y0=h*.2,y1=h*.86,r=(x1-x0)/2;g.fillStyle='#ddd1b3';g.beginPath();g.rect(x0-5,y0+r,x1-x0+10,y1-y0-r+4);g.arc(w/2,y0+r,r+5,Math.PI,0);g.fill();
@@ -908,36 +913,37 @@ function build(){
       const mr=[[x0+4,z0+6,x0+8,z0+6,x0+8,z0+10,x0+4,z0+10]];ringWalls(t,i,mr,yt+.45,yt+3,C('#d2c9ba'),'plain');roofPoly(buf(t,'plain'),i,mr,yt+3,DARK);
       blds[i].h=yt+3-ga;
     }else if(st==='zamek'){
-      // Zlínský zámek: čtyřkřídlá stavba kolem nádvoří, světle žlutá omítka s bílými šambránami, kamenný sokl, bílá římsa,
-      // valbové střechy z červenohnědých tašek nad křídly a věžička nad nejdelším průčelím
-      const YL=C('#efd894'),RF=C('#9b4a33');
+      // Zlínský zámek: čtyřkřídlá stavba kolem nádvoří, tři podlaží
+      // podle fotografií (Wikimedia Commons): smetanová omítka s okrovými lizénami a římsami, vysoká zelenošedá valbová střecha s komíny, bez věže;
+      // na západním průčelí do Gahurovy sloupový portik s balkonem a třemi obloukovými dveřmi
+      const YL=C('#f6eccb'),RF=C('#5f7468');
       const simp=(r,tol)=>{const P=[];for(let j=0;j<r.length;j+=2)P.push([r[j],r[j+1]]);let ch=true;
         while(ch&&P.length>4){ch=false;for(let k=0;k<P.length;k++){const a=P[(k+P.length-1)%P.length],b2=P[k],c=P[(k+1)%P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1;
           const d=Math.abs((c[0]-a[0])*(a[1]-b2[1])-(a[0]-b2[0])*(c[1]-a[1]))/L;if(d<tol){P.splice(k,1);ch=true;break}}}return P.flat()};
       const off=(r,d)=>{const n=r.length/2,sg=Math.sign(area(r)),o2=[];for(let k=0;k<n;k++){const a=[r[((k+n-1)%n)*2],r[((k+n-1)%n)*2+1]],b2=[r[k*2],r[k*2+1]],c=[r[((k+1)%n)*2],r[((k+1)%n)*2+1]];
           const n1=[(b2[1]-a[1]),-(b2[0]-a[0])].map(v=>v/(Math.hypot(b2[0]-a[0],b2[1]-a[1])||1)),n2=[(c[1]-b2[1]),-(c[0]-b2[0])].map(v=>v/(Math.hypot(c[0]-b2[0],c[1]-b2[1])||1));
           let bx2=n1[0]+n2[0],bz2=n1[1]+n2[1];const bl=Math.hypot(bx2,bz2)||1;bx2/=bl;bz2/=bl;const cs=Math.max(.5,bx2*n1[0]+bz2*n1[1]);o2.push(b2[0]-bx2*d*sg/cs,b2[1]-bz2*d*sg/cs)}return o2};
-      ringWalls(t,i,rings,yb,ga+1,C('#b9b2a4'),'plain');ringWalls(t,i,rings,ga+1,yt-.5,YL,'hist',3.4,0,(yt-.5-ga-1)/3.7);ringWalls(t,i,rings,yt-.5,yt,C('#faf7ee'),'plain');
-      const out=simp(rings[0],1.6),inn=rings[1]?simp(rings[1],1.2):null,ro=buf(t,'plain'),rh=4.2;
+      ringWalls(t,i,rings,yb,ga+1,C('#b9b2a4'),'plain');ringWalls(t,i,rings,ga+1,yt-.6,WHITE,'zam',3.6,0,(yt-.6-ga-1)/3.7);ringWalls(t,i,rings,yt-.6,yt,C('#e0c46c'),'plain');ringWalls(t,i,rings,ga+4.3,ga+4.6,C('#e0c46c'),'plain');
+      const out=simp(rings[0],1.6),inn=rings[1]?simp(rings[1],1.2):null,ro=buf(t,'plain'),rh=5.2;
       // šířka křídla = polovina vzdálenosti mezi vnějším obvodem a nádvořím (asi 5,5 m sklonu)
       const w2=inn?5.2:6,oi=off(out,w2),band=(a,b2,y0,y1)=>{const n=a.length/2;for(let k=0;k<n;k++){const k2=(k+1)%n,A=[a[k*2],y0,a[k*2+1]],B=[a[k2*2],y0,a[k2*2+1]],Cc=[b2[k2*2],y1,b2[k2*2+1]],Dd=[b2[k*2],y1,b2[k*2+1]];
           const mx=(A[0]+B[0])/2-(Cc[0]+Dd[0])/2,mz=(A[2]+B[2])/2-(Cc[2]+Dd[2])/2;tri(ro,i,A,B,Cc,RF,[mx,1.2,mz]);tri(ro,i,A,Cc,Dd,RF,[mx,1.2,mz])}};
       band(out,oi,yt,yt+rh);
-      if(inn){const io=off(inn,-w2*.8);band(inn,io,yt,yt+rh);roofPoly(ro,i,[oi,io],yt+rh,C('#8a4430'))}else roofPoly(ro,i,[oi],yt+rh,C('#8a4430'));
-      // věžička s hodinami a cibulovou bání nad nejdelší stranou
-      let best=null;for(let k=0;k<out.length;k+=2){const ax=out[k],az=out[k+1],bx=out[(k+2)%out.length],bz=out[(k+3)%out.length],L=Math.hypot(bx-ax,bz-az);if(!best||L>best.L)best={ax,az,bx,bz,L}}
-      if(best){const {ax,az,bx,bz,L}=best,ux=(bx-ax)/L,uz=(bz-az)/L,sg=Math.sign(area(out)),nx=uz*sg,nz=-ux*sg,cx=(ax+bx)/2-nx*2.4,cz=(az+bz)/2-nz*2.4,hw=2.1;
-        const sq=[[cx-ux*hw-nx*hw,cz-uz*hw-nz*hw,cx+ux*hw-nx*hw,cz+uz*hw-nz*hw,cx+ux*hw+nx*hw,cz+uz*hw+nz*hw,cx-ux*hw+nx*hw,cz-uz*hw+nz*hw]],y2=yt+rh+3.6;
-        ringWalls(t,i,sq,yt,y2,YL,'plain');ringWalls(t,i,sq,y2,y2+.4,C('#faf7ee'),'plain');
-        for(const [dx,dz] of [[nx,nz],[-nx,-nz],[ux,uz],[-ux,-uz]]){const px=cx+dx*(hw+.03),pz=cz+dz*(hw+.03),tx=-dz,tz=dx,r=.8,yc=y2-1.4;
-          for(let q=0;q<8;q++){const a0=q/8*Math.PI*2,a1=(q+1)/8*Math.PI*2;tri(ro,i,[px,yc,pz],[px+tx*Math.cos(a0)*r,yc+Math.sin(a0)*r,pz+tz*Math.cos(a0)*r],[px+tx*Math.cos(a1)*r,yc+Math.sin(a1)*r,pz+tz*Math.cos(a1)*r],C('#f7f4ea'),[dx,0,dz])}
-          tri(ro,i,[px+dx*.02,yc-.05,pz+dz*.02],[px+dx*.02+tx*.05,yc-.05,pz+dz*.02+tz*.05],[px+dx*.02,yc+.6,pz+dz*.02],C('#2a2a2a'),[dx,0,dz])}
-        // cibule: zúžení, bříško, lucerna, špice
-        const prof=[[hw+.2,0],[1.1,.4],[1.7,1.3],[1.2,2.2],[.35,2.8],[.35,3.6],[.6,3.9],[.15,4.9],[0,5.6]],seg=8,yy=y2+.4;
-        for(let q=0;q+1<prof.length;q++)for(let k=0;k<seg;k++){const a0=k/seg*Math.PI*2,a1=(k+1)/seg*Math.PI*2,[r0,h0]=prof[q],[r1,h1]=prof[q+1],pp=(r,a,h)=>[cx+Math.cos(a)*r,yy+h,cz+Math.sin(a)*r];
-          const am=(a0+a1)/2,col=q>=4&&q<6?C('#c9a24a'):C('#3f4a44');tri(ro,i,pp(r0,a0,h0),pp(r0,a1,h0),pp(r1,a1,h1),col,[Math.cos(am),.3,Math.sin(am)]);if(r1>0)tri(ro,i,pp(r0,a0,h0),pp(r1,a1,h1),pp(r1,a0,h1),col,[Math.cos(am),.3,Math.sin(am)])}
-        blds[i].h=yy+5.6-ga}
-    }else if(st==='cepkov'){
+      if(inn){const io=off(inn,-w2*.8);band(inn,io,yt,yt+rh);roofPoly(ro,i,[oi,io],yt+rh,C('#8ea597'))}else roofPoly(ro,i,[oi],yt+rh,C('#8ea597'));
+      // komíny
+      for(let k=0;k<oi.length;k+=4){const x=(oi[k]+out[k])/2,z=(oi[k+1]+out[k+1])/2;roofPoly(ro,i,[[x-.4,z-.4,x+.4,z-.4,x+.4,z+.4,x-.4,z+.4]],yt+rh*.7+1.4,C('#e9e2cf'));
+        ringWalls(t,i,[[x-.4,z-.4,x+.4,z-.4,x+.4,z+.4,x-.4,z+.4]],yt+rh*.5,yt+rh*.7+1.4,C('#ece5d1'),'plain')}
+      // vstup z Gahurovy (západ): sloupový portik s balkonem, tři obloukové prosklené dveře a schodiště
+      let best=null;for(let k=0;k<out.length;k+=2){const ax=out[k],az=out[k+1],bx=out[(k+2)%out.length],bz=out[(k+3)%out.length],L=Math.hypot(bx-ax,bz-az);if(L<12)continue;
+        const sg=Math.sign(area(out)),nx=(bz-az)/L*sg,nz=-(bx-ax)/L*sg;if(!best||nx<best.nx)best={ax,az,bx,bz,L,nx,nz}}
+      if(best){const {ax,az,bx,bz,L}=best;let {nx,nz}=best;const mx=(ax+bx)/2,mz=(az+bz)/2;if(inRing(rings[0],mx+nx*1.5,mz+nz*1.5)){nx=-nx;nz=-nz}
+        const ux=(bx-ax)/L,uz=(bz-az)/L,P2=(s2,d)=>[mx+ux*s2+nx*d,mz+uz*s2+nz*d],rc=(s0,s1,d0,d1)=>{const q=[P2(s0,d0),P2(s1,d0),P2(s1,d1),P2(s0,d1)];return q.flat()};
+        ringWalls(t,i,[rc(-5.5,5.5,-.1,.12)],ga+.6,ga+4.2,C('#cfe0e6'),'glass',1.8,0,1);
+        for(const s2 of [-5.2,-1.9,1.9,5.2])ringWalls(t,i,[rc(s2-.35,s2+.35,2.4,3.1)],ga+.6,ga+4.5,C('#f8f3e4'),'plain');
+        const bl=rc(-6,6,0,3.4);roofPoly(ro,i,[bl],ga+4.75,C('#e9e2cf'));roofPoly(ro,i,[bl],ga+4.5,C('#ddd5bf'),-1);ringWalls(t,i,[bl],ga+4.5,ga+4.75,C('#f8f3e4'),'plain');
+        ringWalls(t,i,[rc(-6,6,3.25,3.4)],ga+4.75,ga+5.75,C('#f3eedf'),'plain');
+        for(let k=0;k<4;k++){const st2=rc(-4.5,4.5,3.4+k*.45,3.85+k*.45);roofPoly(ro,i,[st2],ga+.6-k*.15,C('#b7b0a2'));ringWalls(t,i,[st2],ga-.6,ga+.6-k*.15,C('#aaa395'),'plain')}}
+    }else if(st==='cepkov'){    }else if(st==='cepkov'){
       // OC Čepkov podle fotografií: dlouhá nízká hala, do parkoviště prosklené výlohy pod markýzou, nad nimi bílý pás s nápisy obchodů a červená atika,
       // uprostřed průčelí vyšší vstupní pavilon (Kaufland) s modrým nápisem ČEPKOV na střeše
       const G=ga+4.6,RED=C('#c8322b');ringWalls(t,i,rings,yb,yt,C('#e2e2de'),'plain');ringWalls(t,i,rings,yt,yt+.8,RED,'plain');roofPoly(buf(t,'plain'),i,rings,yt+.8,C('#9a9893'));
