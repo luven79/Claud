@@ -514,7 +514,23 @@ function initDem(img){const cv2=document.createElement('canvas');cv2.width=DEM.n
   const px=g2.getImageData(0,0,DEM.nx,DEM.nz).data,a=new Int16Array(DEM.nx*DEM.nz);for(let q=0;q<a.length;q++)a[q]=px[q*4]*256+px[q*4+1]-32768;
   const k=touch?2:1;GS=DEM.step*k;GN=Math.floor((DEM.nx-1)/k)+1;GM=Math.floor((DEM.nz-1)/k)+1;
   HG=new Float32Array(GN*GM);for(let j=0;j<GM;j++)for(let i=0;i<GN;i++)HG[j*GN+i]=a[j*k*DEM.nx+i*k]/10;
-  HG0=Float32Array.from(HG);carveUnderpass()}
+  flatten();HG0=Float32Array.from(HG);carveUnderpass()}
+// rovinaté plochy, které hrubý výškopis (30 m) neumí: OC Čepkov s parkovištěm leží v rovině ve výšce kolejí a autobusového nádraží,
+// svah s lesem začíná až za budovou
+const CEP_B=[-332,-438,-352,-434,-390,-421,-384,-392,-435,-381,-439,-400,-443,-399,-477,-376,-473,-356,-408,-369,-377,-221,-327,-232,-310,-239,-321,-293,-318,-318,-317,-326,-313,-327,-310,-334];
+function hull(pts){const p=[];for(let j=0;j<pts.length;j+=2)p.push([pts[j],pts[j+1]]);p.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+  for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
+  for(const q of p.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}
+  return [...lo.slice(0,-1),...up.slice(0,-1)].flat()}
+const FLATS=[{r:null,pts:()=>[...CEP_B,...CEP_PARK],y:-11.2,pad:4,fade:30}];
+function flatten(){const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+  for(const f of FLATS){const r=f.r||(f.r=hull(f.pts()));let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<r.length;j+=2){x0=Math.min(x0,r[j]);x1=Math.max(x1,r[j]);z0=Math.min(z0,r[j+1]);z1=Math.max(z1,r[j+1])}
+    const R=f.pad+f.fade;
+    for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const x=DEM.x0+i*GS,z=DEM.z0+j*GS;if(x<x0-R||x>x1+R||z<z0-R||z>z1+R)continue;
+      let d=0;if(!inRing(r,x,z)){d=1e9;for(let k=0;k<r.length;k+=2){const ax=r[k],az=r[k+1],bx=r[(k+2)%r.length],bz=r[(k+3)%r.length],ex=bx-ax,ez=bz-az,L2=ex*ex+ez*ez||1;
+        let t=((x-ax)*ex+(z-az)*ez)/L2;t=Math.max(0,Math.min(1,t));d=Math.min(d,Math.hypot(x-ax-ex*t,z-az-ez*t))}}
+      const w=sm((d-f.pad)/f.fade);HG[j*GN+i]=f.y+(HG[j*GN+i]-f.y)*w}}}
 // podjezd: ulice od Vodní klesá pod železniční trať a za ní zase stoupá k mostu přes Dřevnici (úsek -1 z OSM/Overture)
 const UP={pts:[200.8, -294.6, 212.8, -321.2, 225.8, -347.3, 252.4, -401.5, 260.3, -417.9],rail:[229.5,-356],depth:5.3,full:11,fade:17,wall:7.4};
 function upInfo(x,z){// vzdálenost podél osy s, boční vzdálenost lat
