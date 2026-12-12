@@ -11,17 +11,23 @@ Volitelný 4. argument: osm_stops.json – nástupiště zastávek z OpenStreetM
 třídy bus_stop a platform) jako [název, lon, lat, přístřešek, lavička, trolejbus]. CIS JŘ má jednu souřadnici na název
 zastávky pro oba směry; podle OSM se zastávka umístí na skutečné nástupiště po pravé straně ve směru jízdy.
 
-Použití: python3 build_mhd.py dszo.json zlin.json zlin_mhd.json [osm_stops.json]
+Použití: python3 build_mhd.py dszo.json[,regional.json] zlin.json zlin_mhd.json [osm_stops.json]
+regional.json = spoje jiných dopravců (route_type 3), které zastavují na „Zlín, autobusové nádraží“ (ST_35872), ve stejném formátu
 """
 import sys, json, math, heapq, collections
 
-SRC, ZL, OUT = sys.argv[1:4]
+SRC, ZL, OUT = sys.argv[1:4]  # SRC může být víc souborů oddělených čárkou (DSZO + regionální linky z autobusového nádraží)
 OSM = json.load(open(sys.argv[4], encoding='utf-8')) if len(sys.argv) > 4 else []
 LAT0, LON0 = 49.2263, 17.6670
 KX = 111320 * math.cos(math.radians(LAT0)); KY = 110540
 def P(lon, lat): return ((lon - LON0) * KX, -(lat - LAT0) * KY)
 
-G = json.load(open(SRC, encoding='utf-8'))
+G = {'R': {}, 'T': {}, 'st': {}, 'S': {}, 'C': [], 'CD': []}
+for f in SRC.split(','):
+    g = json.load(open(f, encoding='utf-8'))
+    for k in ('R', 'T', 'st', 'S'): G[k].update(g[k])
+    seen = {c['service_id'] for c in G['C']}; G['C'] += [c for c in g['C'] if c['service_id'] not in seen]
+    seenD = {(c['service_id'], c['date']) for c in G['CD']}; G['CD'] += [c for c in g['CD'] if (c['service_id'], c['date']) not in seenD]
 Z = json.load(open(ZL, encoding='utf-8'))
 
 # --- silniční graf -------------------------------------------------------
@@ -111,6 +117,8 @@ def leg(a, b):
     legs[(a, b)] = [XY[i] for i in p] if p else None
     return legs[(a, b)]
 
+# dopravci (kód pro barvy vozidel v prohlížeči)
+AG = {'AG_52': 'DSZO', 'AG_7': 'ARRIVA', 'AG_76': 'ČSAD BUS UH', 'AG_5': 'Z-Group', 'AG_85': 'Transdev', 'AG_57': 'FTL', 'AG_133': 'TQM'}
 # --- vzory tras a spoje ----------------------------------------------------
 R = G['R']; routes = sorted(R.values(), key=lambda r: (len(r['route_short_name']), r['route_short_name']))
 RI = {r['route_id']: i for i, r in enumerate(routes)}
@@ -215,8 +223,8 @@ for s in SV:
 # trolejové vedení: sloučí hrany do souvislých čar
 wl = [[round(u[0], 1), round(u[1], 1), round(v[0], 1), round(v[1], 1)] for u, v in wire]
 out = {
-    'src': 'CIS JŘ (GTFS tangero/jizdni-rady-czech-republic), dopravce DSZO',
-    'routes': [[r['route_short_name'], 1 if r['route_type'] == '11' else 0, r['route_long_name']] for r in routes],
+    'src': 'CIS JŘ (GTFS tangero/jizdni-rady-czech-republic): MHD DSZO a regionální linky z autobusového nádraží',
+    'routes': [[r['route_short_name'], 1 if r['route_type'] == '11' else 0, r['route_long_name'], AG.get(r['agency_id'], '')] for r in routes],
     'stops': stopList,
     'plat': [[round(OP[oi][0][0], 1), round(OP[oi][0][1], 1), SI[s], OP[oi][2], OP[oi][3], round(dx, 3), round(dz, 3)] for oi, (s, dx, dz) in platOut.items() if s in SI],
     'pat': patList, 'trips': trips, 'svc': services, 'wire': [c for w in wl for c in w],

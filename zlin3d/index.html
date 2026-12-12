@@ -82,7 +82,7 @@ select option{background:#24201d}
         <dt>F</dt><dd>přepnout chůzi a let</dd>
         <dt>M</dt><dd>velká mapa s přenosem na místo</dd>
         <dt>Mobil</dt><dd>levý joystick chůze, tažení prstem vpravo rozhlížení</dd>
-        <dt>MHD</dt><dd>trolejbusy a autobusy DSZO jezdí podle jízdních řádů; tlačítko s časem zrychlí, +1 h posune čas</dd>
+        <dt>MHD</dt><dd>trolejbusy a autobusy DSZO i regionální autobusy z autobusového nádraží jezdí podle jízdních řádů; tlačítko s časem zrychlí, +1 h posune čas</dd>
       </dl>
       <button id="go" disabled>Vstoupit do města</button>
       <p id="src">Budovy, ulice, voda a zeleň: <a href="https://overturemaps.org">Overture Maps</a> z dat <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). Terén: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> (Mapzen/AWS; SRTM, EU-DEM © Copernicus a další), vyhlazený, rozlišení asi 10 m. Výšky budov jsou z map, u budov bez údaje odhadnuté. MHD: jízdní řády DSZO z <a href="https://portal.cisjr.cz">CIS JŘ</a> (GTFS <a href="https://github.com/tangero/jizdni-rady-czech-republic">jizdni-rady-czech-republic</a>), trasy mezi zastávkami dopočítané po silnicích.</p>
@@ -1596,6 +1596,15 @@ function railways(){
   }
   // autobusové nádraží: zvýšené ostrůvky s přístřešky a čísly stanovišť
   const ISL=C('#c9c4ba'),CURB=C('#e6e2da'),ROOF=C('#dfe3e6'),COLU=C('#565c62');
+  // celá plocha nádraží je asfaltová (konvexní obal ostrůvků rozšířený o 9 m)
+  {const pts=[];for(const r of BUS_ISL)for(let j=0;j<r.length;j+=2)pts.push([r[j],r[j+1]]);pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+   const cr=(o2,a,b)=>(a[0]-o2[0])*(b[1]-o2[1])-(a[1]-o2[1])*(b[0]-o2[0]),lo=[],up=[];
+   for(const q of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
+   for(const q of pts.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}
+   const hull=lo.slice(0,-1).concat(up.slice(0,-1));let cx=0,cz=0;for(const q of hull){cx+=q[0];cz+=q[1]}cx/=hull.length;cz/=hull.length;
+   const ring=hull.flatMap(([x,z])=>{const d=Math.hypot(x-cx,z-cz)||1;return [x+(x-cx)/d*9,z+(z-cz)/d*9]});
+   let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<ring.length;j+=2){x0=Math.min(x0,ring[j]);x1=Math.max(x1,ring[j]);z0=Math.min(z0,ring[j+1]);z1=Math.max(z1,ring[j+1])}
+   const AS=C('#5d5f62');for(let x=x0;x<x1;x+=2)for(let z=z0;z<z1;z+=2)if(inPoly([ring],x+1,z+1)){dTri(o,x,z,x+2,z,x+2,z+2,.1,AS);dTri(o,x,z,x+2,z+2,x,z+2,.1,AS)}}
   for(const r of BUS_ISL){let gy=0;for(let j=0;j<r.length;j+=2)gy+=H0(r[j],r[j+1]);gy=gy/(r.length/2)+.18;
     fillPoly(o,[r],gy,ISL,1);
     for(let j=0;j<r.length;j+=2){const ax=r[j],az=r[j+1],bx=r[(j+2)%r.length],bz=r[(j+3)%r.length],L=Math.hypot(bx-ax,bz-az);if(L<.05)continue;
@@ -1735,7 +1744,7 @@ function step(dt){
   const v=(run?11:4.5)*dt,dx=(-sy*f+cy*s)*v,dz=(-cy*f-sy*s)*v,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.2));
   for(let i=0;i<n;i++){P.x+=dx/n;P.z+=dz/n;collide(P)}
   const gy=walkH(P.x,P.z,P.y-EYE)+EYE;P.vy-=14*dt;P.y+=P.vy*dt;if(P.y<gy||(P.vy<=0&&P.y-gy<.6)){P.y=gy;P.vy=0}}
-/* ---------- MHD Zlín (DSZO): trolejbusy a autobusy podle jízdních řádů CIS JŘ ---------- */
+/* ---------- MHD Zlín (DSZO) a regionální linky z autobusového nádraží: podle jízdních řádů CIS JŘ ---------- */
 let MHD=null;
 const CLK={ms:Date.now(),speed:1,key:-1,info:null};
 const PRG=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Prague',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,weekday:'short'});
@@ -1766,8 +1775,16 @@ function initMHD(M){MHD=M;
   const roofEq=z=>[[1.6,.38,3.0,0,3.3,z,Y],[.08,.08,6.0,-.33,3.5,z-.4,'#2c2c2c',-.43],[.08,.08,6.0,.33,3.5,z-.4,'#2c2c2c',-.43]];
   const rearU=L=>[...unit(L,false,true),[2.35,2.6,1.0,0,1.75,-L/2-.5,'#8d9093']];
   const mat=new T.MeshLambertMaterial({vertexColors:true});
-  // 0 autobus sólo, 1 trolejbus sólo, 2 přední článek kloubového vozu, 3 zadní článek autobusu, 4 zadní článek trolejbusu
-  M.mesh=[geo(unit(12,1,1)),geo([...unit(12,1,1),...roofEq(.6)]),geo(unit(11,1,0)),geo(rearU(7)),geo([...rearU(7),...roofEq(-.6)])].map(g=>{const m=new T.InstancedMesh(g,mat,200);m.count=0;m.castShadow=true;m.frustumCulled=false;
+  // regionální (meziměstský) autobus z autobusového nádraží: bílá karoserie, tmavý pás oken, šedý spodek, vyšší podlaha
+  // podle fotografií (Iveco Crossway / Arway na zlínském nádraží): celá karoserie bílá, souvislý tmavý pás oken, černé čelo pod oknem,
+  // dveře v tmavém skle, u Arrivy malé tyrkysové logo na boku a vpředu
+  const WHT='#f3f4f2',TQ='#3aa6a6',reg=(L,logo)=>{const h=L/2,p=[[2.55,1.6,L,0,1.05,0,WHT],[2.57,1.15,L-.4,0,2.35,.15,GL],[2.55,.45,L,0,3.15,0,WHT],[2.2,.25,3,0,3.5,1,WHT],
+      [2.65,.95,.95,0,.5,-h+2.4,DK],[2.65,.95,.95,0,.5,h-2.8,DK],[.06,1.9,1.1,1.29,1.85,-h+1.2,GL],[.06,1.9,1.1,1.29,1.85,.2,GL],
+      [2.48,1.95,.1,0,2.25,-h-.02,GL],[2.55,.85,.12,0,.78,-h-.03,WHT],[2.4,.18,.13,0,1.3,-h-.03,DK],[2.55,.35,.14,0,3.12,-h-.03,DK],[.1,.75,.55,1.35,2.75,-h+.2,WHT],[.1,.75,.55,-1.35,2.75,-h+.2,WHT],
+      [2.35,.9,.08,0,2.25,h+.01,GL],[2.55,1.5,.08,0,1.0,h+.01,WHT],[.3,.2,.1,.95,1.2,h+.03,'#c8232b'],[.3,.2,.1,-.95,1.2,h+.03,'#c8232b']];
+    if(logo)p.push([2.58,.32,1.5,0,1.45,.6,TQ],[1.0,.18,.06,.5,1.55,-h-.1,TQ]);return p};
+  // 0 autobus sólo, 1 trolejbus sólo, 2 přední článek kloubového vozu, 3 zadní článek autobusu, 4 zadní článek trolejbusu, 5 regionální autobus, 6 regionální autobus Arriva
+  M.mesh=[geo(unit(12,1,1)),geo([...unit(12,1,1),...roofEq(.6)]),geo(unit(11,1,0)),geo(rearU(7)),geo([...rearU(7),...roofEq(-.6)]),geo(reg(12,0)),geo(reg(12,1))].map(g=>{const m=new T.InstancedMesh(g,mat,200);m.count=0;m.castShadow=true;m.frustumCulled=false;
     m.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(m);return m});
   // LED panely s číslem linky a cílem (atlas textur, posun UV pro každou instanci)
   const combos=new Map();M.trips.forEach(t=>{const k=t[1]+'|'+M.pat[t[0]].e;if(!combos.has(k))combos.set(k,combos.size);t.lab=combos.get(k)});
@@ -1788,6 +1805,15 @@ function initMHD(M){MHD=M;
   const bl=h=>[L4(0,2.95,-h-.12,Math.PI,2.1,.3),L4(1.27,2.45,-h+1.8,Math.PI/2,1.5,.22),L4(-1.27,2.45,-h+1.8,-Math.PI/2,1.5,.22),L4(0,2.95,h+.07,0,1.6,.25)];
   M.bloc=bl(6);M.blocA=bl(5.5);
   M.live=M.mesh.map(()=>[]);
+  // regionální linky na autobusovém nádraží: CIS JŘ má jedinou zastávku bez čísel stanovišť, proto se linky rozdělí na stanoviště
+  // modelu podle čísla linky (stejná linka vždy na stejném stanovišti); autobus je přistavený 8 min před odjezdem a 3 min po příjezdu stojí
+  M.st0=M.stops.findIndex(q=>q[0]==='Zlín, autobusové nádraží');
+  const nearIsl=(x,z)=>{let bi=null,bd=1e9;for(const r of BUS_ISL)for(let j=0;j<r.length;j+=2){const ax=r[j],az=r[j+1],bx=r[(j+2)%r.length],bz=r[(j+3)%r.length],dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/L2)),d=Math.hypot(x-ax-dx*t,z-az-dz*t);if(d<bd){bd=d;bi=r}}return [bi,bd]};
+  M.stands=BUS_ST.filter(([x,z])=>nearIsl(x,z)[1]<3).map(([x,z,num])=>{const [bi]=nearIsl(x,z);
+    const m=mrect(bi);let ux=m.ux,uz=m.uz;if((m.a1-m.a0)<(m.b1-m.b0)){ux=-m.uz;uz=m.ux}if(ux<0){ux=-ux;uz=-uz}
+    let cx=0,cz=0;for(let j=0;j<bi.length;j+=2){cx+=bi[j];cz+=bi[j+1]}cx/=bi.length/2;cz/=bi.length/2;let nx=-uz,nz=ux;if((x-cx)*nx+(z-cz)*nz<0){nx=-nx;nz=-nz}
+    if(-uz*nx+ux*nz>0){ux=-ux;uz=-uz}return {x:x+nx*4.4-ux*5,z:z+nz*4.4-uz*5,ux,uz,num}});
+  M.routes.forEach(r=>{let h=0;for(const ch of r[0])h=(h*31+ch.charCodeAt(0))>>>0;r.stand=h%Math.max(1,M.stands.length)});
   // zastávky: sloupek s označníkem a přístřešek po obou stranách silnice
   const sp=new T.CylinderGeometry(.05,.05,2.7,6);sp.translate(0,1.35,0);
   const sg=new T.PlaneGeometry(.55,.55);sg.translate(0,2.45,.06);{const b2=new T.PlaneGeometry(.55,.55);b2.rotateY(Math.PI);b2.translate(0,2.45,.04);
@@ -1837,16 +1863,36 @@ function place(p,d,half){const [x0,z0]=patAt(p,d-half),[x1,z1]=patAt(p,d+half);l
   VO.position.set((x0+x1)/2+rx*o,(yb+yf)/2+.2,(z0+z1)/2+rz*o);VO.rotation.set(Math.atan2(yf-yb,L),Math.atan2(-dx,-dz),0,'YXZ');VO.updateMatrix();return VO.matrix}
 function updateMHD(dt){if(!MHD)return;CLK.ms+=dt*1000*CLK.speed;const ck=clock(),M=MHD,cnt=M.mesh.map(()=>0);M.live=M.mesh.map(()=>[]);let nb=0,nv=0;
   const add=(k,mx,info)=>{if(cnt[k]>=200)return false;M.mesh[k].setMatrixAt(cnt[k],mx);M.live[k][cnt[k]]=info;cnt[k]++;return true};
-  for(let ti=0;ti<M.trips.length;ti++){const tr=M.trips[ti];let t=-1;
-    if(ck.sod>=tr[3]&&ck.sod<tr.end&&svcOn(tr[2],ck.ymd,ck.dow))t=ck.sod-tr[3];
-    else if(ck.sod+86400<tr.end&&ck.sod+86400>=tr[3]&&svcOn(tr[2],ck.pymd,ck.pdow))t=ck.sod+86400-tr[3];
-    if(t<0)continue;const s=tripState(tr,t);if(!s)continue;const p=M.pat[tr[0]];let d;
+  const occ=new Map();
+  // regionální autobus na stanovišti nádraží (případně plynulý výjezd / příjezd mezi stanovištěm a trasou)
+  const atStand=(ti,tr,p,s,w,d)=>{const r=M.routes[tr[1]],S=M.stands[r.stand];if(!S)return false;const n=occ.get(r.stand)||0;occ.set(r.stand,n+1);
+    let x=S.x-S.ux*13*n,z=S.z-S.uz*13*n,hx=S.ux,hz=S.uz;
+    if(w>0){const [bx,bz]=patAt(p,d);x+=(bx-x)*w;z+=(bz-z)*w;const [cx2,cz2]=patAt(p,d+(s.out?6:-6));let fx=s.out?cx2-x:x-cx2,fz=s.out?cz2-z:z-cz2;const L=Math.hypot(fx,fz)||1;
+      hx=hx*(1-w)+fx/L*w;hz=hz*(1-w)+fz/L*w}
+    const y=H(x,z)+.2;VO.position.set(x,y,z);VO.rotation.set(0,Math.atan2(-hx,-hz),0,'YXZ');VO.updateMatrix();VM.copy(VO.matrix);
+    if(!add(r[3]==='ARRIVA'?6:5,VM,[ti,s]))return true;nv++;
+    if(nb+4<=M.board.instanceMatrix.count){const u=(tr.lab%M.bcols)/M.bcols,v=1-(Math.floor(tr.lab/M.bcols)+1)/M.brows;
+      M.bloc.forEach(lm=>{BMt.multiplyMatrices(VM,lm);M.board.setMatrixAt(nb,BMt);M.boff.setXY(nb,u,v);nb++})}
+    return true};
+  for(let ti=0;ti<M.trips.length;ti++){const tr=M.trips[ti],rg=(M.routes[tr[1]][3]||'DSZO')!=='DSZO',p=M.pat[tr[0]];let t=-1e9;
+    const k0=rg?p.s.indexOf(M.st0):-1,pre=k0===0?480:0,post=k0===p.s.length-1?180:0;
+    if(ck.sod>=tr[3]-pre&&ck.sod<tr.end+post&&svcOn(tr[2],ck.ymd,ck.dow))t=ck.sod-tr[3];
+    else if(ck.sod+86400<tr.end+post&&ck.sod+86400>=tr[3]-pre&&svcOn(tr[2],ck.pymd,ck.pdow))t=ck.sod+86400-tr[3];
+    if(t===-1e9)continue;
+    if(k0>=0){const a=tr[4],ar=a[k0]*30,dp=ar+(tr[5]?tr[5][k0]*30:0),last=a[a.length-1]*30;
+      if(t<0||(k0===a.length-1&&t>=last)){if(t<0&&k0===0||t>=0)atStand(ti,tr,p,{k:k0,f:0,stop:true},0,0);continue}
+      const s0=tripState(tr,t);
+      if(s0&&s0.stop&&s0.k===k0){atStand(ti,tr,p,s0,0,0);continue}
+      if(s0&&!s0.stop&&p.d[k0]>=0){const nearOut=s0.k===k0&&p.v[s0.k],nearIn=s0.k+1===k0&&p.v[s0.k];
+        if(nearOut||nearIn){const f=s0.f,e=f*f*(3-2*f),dd=p.d[s0.k]+(p.d[s0.k+1]-p.d[s0.k])*(f*.55+e*.45),dist=Math.abs(dd-p.d[k0]);
+          if(dist<45){s0.out=nearOut;atStand(ti,tr,p,s0,dist/45,dd);continue}}}}
+    if(t<0)continue;const s=tripState(tr,t);if(!s)continue;let d;
     if(s.stop){if(p.d[s.k]<0)continue;d=p.d[s.k]}
     else{if(!p.v[s.k]||p.d[s.k]<0||p.d[s.k+1]<0)continue;const f=s.f,e=f*f*(3-2*f);d=p.d[s.k]+(p.d[s.k+1]-p.d[s.k])*(f*.55+e*.45)}
-    const tb=M.routes[tr[1]][1],art=rnd(ti*3+1)<(tb?.5:.35),info=[ti,s];
+    const tb=M.routes[tr[1]][1],art=!rg&&rnd(ti*3+1)<(tb?.5:.35),info=[ti,s];
     // přední článek (u kloubového je o 5,5 m napřed), zadní článek sleduje trasu za ním
     const df=art?d+4:d,m1=place(p,df,art?5.5:6);if(!m1)continue;VM.copy(m1);
-    if(!add(art?2:tb,VM,info))continue;nv++;
+    if(!add(rg?(M.routes[tr[1]][3]==='ARRIVA'?6:5):art?2:tb,VM,info))continue;nv++;
     if(art){const m2=place(p,df-10,3.5);if(m2)add(tb?4:3,m2,info)}
     // panely: čelní, boční, zadní (u kloubového jen na předním článku vpředu a z boku)
     if(nb+4<=M.board.instanceMatrix.count){const u=(tr.lab%M.bcols)/M.bcols,v=1-(Math.floor(tr.lab/M.bcols)+1)/M.brows;
@@ -1861,7 +1907,8 @@ function mhdInfo(){if(!MHD)return '';const M=MHD;ray.setFromCamera(center,cam);
   const h=ray.intersectObjects(M.mesh,false)[0];
   if(h&&h.distance<150){const L=M.live[M.mesh.indexOf(h.object)][h.instanceId];if(L){const [ti,s]=L,tr=M.trips[ti],p=M.pat[tr[0]],r=M.routes[tr[1]],tb=r[1];
       let nx='';for(let k=s.stop?s.k:s.k+1;k<p.s.length;k++)if(p.s[k]>=0){nx=short(M.stops[p.s[k]][0])+' '+hm(tr[3]+tr[4][k]*30);break}
-      return (tb?'Trolejbus ':'Autobus ')+r[0]+' → '+short(p.e)+(nx?' · '+(s.stop?'stojí: ':'příští: ')+nx:'')}}
+      const stn=s.stop&&p.s[s.k]===M.st0&&r[3]&&r[3]!=='DSZO'&&M.stands[r.stand]?' st. '+M.stands[r.stand].num:'';
+      return (tb?'Trolejbus ':'Autobus ')+r[0]+(r[3]&&r[3]!=='DSZO'?' ('+r[3]+')':'')+' → '+short(p.e)+(nx?' · '+(s.stop?'stojí: ':'příští: ')+nx+stn:'')}}
   let best=30,si=-1;for(const [x,z,i] of M.stopPos){const d=Math.hypot(x-P.x,z-P.z);if(d<best){best=d;si=i}}
   if(si<0)return '';const ck=clock(),dep=[];
   for(const code of M.byStop[si]){const ti=code>>7,k=code&127,tr=M.trips[ti],p=M.pat[tr[0]];if(k===p.s.length-1)continue;
