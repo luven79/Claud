@@ -27,7 +27,8 @@ button:focus-visible,select:focus-visible{outline:3px solid #ffd2a8;outline-offs
 button.on{background:var(--brick);border-color:var(--brick)}
 select option{background:#24201d}
 #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.5);pointer-events:none}
-#start{position:fixed;inset:0;display:grid;place-items:center;background:rgba(20,17,15,.55);padding:16px}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:rgba(20,17,15,.55);padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#go{margin:0 0 16px}
 #card{width:min(560px,100%);overflow:hidden;border-radius:14px;background:#211d1a;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #hero{background:var(--brick);padding:22px 24px 18px}
 #hero h1{font-size:52px;line-height:1.05;margin:0;font-weight:700}
@@ -55,7 +56,7 @@ select option{background:#24201d}
 @media(max-width:600px){#joy{bottom:190px}#act{bottom:190px}}
 .touch #cross{display:none}
 .hide{display:none!important}
-@media(max-width:600px){#mini{width:120px;height:120px}#tag span{display:none}#hero h1{font-size:40px}#info{bottom:auto;top:64px}}
+@media(max-width:600px){#mini{width:120px;height:120px}#tag span{display:none}#hero h1{font-size:40px}#start{place-items:start center}#info{bottom:auto;top:64px}}
 @media(prefers-reduced-motion:reduce){#prog i{transition:none}}
 </style></head><body>
 <canvas id="c"></canvas>
@@ -80,6 +81,7 @@ select option{background:#24201d}
     <div id="body">
       <div id="prog"><i></i></div>
       <p id="status">Načítám knihovnu…</p>
+      <button id="go" disabled>Vstoupit do města</button>
       <dl id="keys">
         <dt>W A S D</dt><dd>chůze (nebo šipky), Shift = běh</dd>
         <dt>Myš</dt><dd>rozhlížení (klikni do scény), Esc uvolní myš</dd>
@@ -91,7 +93,6 @@ select option{background:#24201d}
         <dt>Jízda MHD</dt><dd>u zastávky počkej na trolejbus nebo autobus a stiskni E (tlačítko Nastoupit) – poveze tě po své lince podle jízdního řádu; rozhlížet se můžeš myší, E = vystoupit; s tlačítkem času jede rychleji</dd>
         <dt>Doprava</dt><dd>ve špičkách (po–pá 7–8 a 15–17 h) se u semaforů tvoří kolony a MHD nabírá zpoždění – model podle typického průběhu dne, ne živá data</dd>
       </dl>
-      <button id="go" disabled>Vstoupit do města</button>
       <p id="src">Budovy, ulice, voda a zeleň: <a href="https://overturemaps.org">Overture Maps</a> z dat <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). Terén: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> (Mapzen/AWS; SRTM, EU-DEM © Copernicus a další), vyhlazený, rozlišení asi 10 m. Výšky budov jsou z map, u budov bez údaje odhadnuté. MHD: jízdní řády DSZO z <a href="https://portal.cisjr.cz">CIS JŘ</a> (GTFS <a href="https://github.com/tangero/jizdni-rady-czech-republic">jizdni-rady-czech-republic</a>), trasy mezi zastávkami dopočítané po silnicích.</p>
     </div>
   </div>
