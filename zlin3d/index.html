@@ -163,6 +163,18 @@ const TX={
   bata:cvTex(256,192,(g,w,h)=>{g.fillStyle=CONC;g.fillRect(0,0,w,h);bricks(g,w*.06,h*.7,w*.88,h*.22,5.4,1);
     steelWin(g,w*.07,h*.03,w*.86,h*.66,5,3,2)}),
   // hotel: v poli dvě menší okna, mezi nimi cihla
+  // Obchodní dům (Prior): závěsná fasáda, šedé sklo v hliníkových sloupcích, světle šedé parapetní pásy
+  cw:cvTex(128,128,(g,w,h)=>{g.fillStyle='#c9ccce';g.fillRect(0,0,w,h);g.fillStyle='#5d6872';g.fillRect(0,h*.06,w,h*.62);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,h*.06,w*.5,h*.2);
+    g.fillStyle='#b5babd';g.fillRect(0,h*.68,w,h*.26);g.fillStyle='#e4e6e7';for(const x of [0,.5])g.fillRect(w*x,0,w*.04,h);g.fillRect(0,h*.66,w,3)}),
+  // Velké kino: bílý obklad z velkých desek
+  kino:cvTex(128,128,(g,w,h)=>{g.fillStyle='#eceeed';g.fillRect(0,0,w,h);g.strokeStyle='rgba(120,125,128,.35)';g.lineWidth=2;for(let k=0;k<=4;k++){g.beginPath();g.moveTo(0,h*k/4);g.lineTo(w,h*k/4);g.stroke()}
+    for(let k=0;k<=2;k++){g.beginPath();g.moveTo(w*k/2,0);g.lineTo(w*k/2,h);g.stroke()}}),
+  // Kongresové centrum: stříbrné děrované plechové panely ve svislém rastru
+  perf:cvTex(128,128,(g,w,h)=>{g.fillStyle='#c3c8cc';g.fillRect(0,0,w,h);for(let k=0;k<900;k++){const v=170+Math.random()*50|0;g.fillStyle=`rgb(${v},${v+3},${v+6})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}
+    g.fillStyle='#8e959b';for(const x of [0,.5])g.fillRect(w*x,0,3,h);g.fillRect(0,0,w,3);g.fillRect(0,h*.5,w,2)}),
+  // Univerzitní centrum: pásová okna v hliníkových sloupcích, šedohnědé parapety
+  ucw:cvTex(128,128,(g,w,h)=>{g.fillStyle='#8a8079';g.fillRect(0,0,w,h);g.fillStyle='#46525c';g.fillRect(0,h*.08,w,h*.6);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(0,h*.08,w,h*.22);
+    g.fillStyle='#c9cbcc';for(const x of [0,.25,.5,.75])g.fillRect(w*x,h*.08,3,h*.6);g.fillRect(0,h*.68,w,3)}),
   hotel:cvTex(256,160,(g,w,h)=>{g.fillStyle=CONC;g.fillRect(0,0,w,h);bricks(g,w*.06,0,w*.88,h*.9,5.4,3);
     for(const x of [.13,.55]){g.fillStyle='#ece9e2';g.fillRect(w*x-3,h*.1-3,w*.32+6,h*.6+6);steelWin(g,w*x,h*.1,w*.32,h*.6,2,2,4+x)}}),
   // výloha / prosklené přízemí
@@ -184,10 +196,11 @@ const TX={
     for(const x of [.08,.58]){g.fillStyle='#c48f7f';g.fillRect(w*(x+.24),h*.14,w*.1,h*.66);g.fillStyle='#f4f3ef';g.fillRect(w*x,h*.22,w*.22,h*.52);g.fillStyle='#4a525a';g.fillRect(w*x+3,h*.22+3,w*.22-6,h*.52-6);
       g.fillStyle='#f4f3ef';g.fillRect(w*(x+.11)-1,h*.22,3,h*.52)}}),
   // baťovský domek: režná cihla, bílé okno s betonovým překladem
-  brick:cvTex(128,128,(g,w,h)=>{bricks(g,0,0,w,h,4.2,5,1);
-    g.fillStyle='#b9b5ad';g.fillRect(w*.29,h*.15,w*.42,h*.07);g.fillStyle='#f5f4f0';g.fillRect(w*.32,h*.22,w*.36,h*.47);
-    g.fillStyle='#4b5560';g.fillRect(w*.345,h*.245,w*.31,h*.42);g.fillStyle='#e7e4dd';g.fillRect(w*.345,h*.44,w*.31,h*.225);
-    g.fillStyle='#f5f4f0';g.fillRect(w*.49,h*.245,w*.02,h*.42);g.fillRect(w*.345,h*.42,w*.31,h*.02);g.fillStyle='#a9a59d';g.fillRect(w*.3,h*.69,w*.4,h*.04)}),
+  brick:cvTex(128,128,(g,w,h)=>{bricks(g,0,0,w,h,4.2,5,0);
+    // podle fotografií (Zálešná, Letná): tmavší červenohnědá režná cihla, bílé rámy oken, tmavé sklo, úzký betonový překlad a parapet
+    g.fillStyle='#a8a39a';g.fillRect(w*.3,h*.17,w*.4,h*.04);g.fillStyle='#f6f5f1';g.fillRect(w*.32,h*.21,w*.36,h*.48);
+    g.fillStyle='#3e4852';g.fillRect(w*.345,h*.235,w*.31,h*.43);g.fillStyle='rgba(255,255,255,.1)';g.fillRect(w*.345,h*.235,w*.15,h*.18);
+    g.fillStyle='#f6f5f1';g.fillRect(w*.49,h*.235,w*.02,h*.43);g.fillRect(w*.345,h*.4,w*.31,h*.02);g.fillStyle='#a8a39a';g.fillRect(w*.3,h*.69,w*.4,h*.035)}),
   // omítnutý dům / panelák (tónováno barvou vrcholů)
   win:cvTex(64,64,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,64,64);g.fillStyle='#e9e6e2';g.fillRect(0,0,64,10);
     g.fillStyle='#3e4a57';g.fillRect(12,16,40,34);g.fillStyle='#5b6b7b';g.fillRect(12,16,40,6);
@@ -319,8 +332,12 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(i===1380)st='nadrazi';
   else if(i===1359)st='cepkov';
   else if(/^zámek Zlín/.test(nm))st='zamek';
-  else if(/Kongresové centrum|Památník Tomáše Bati/.test(nm))st='glass';
-  else if(/^Obchodní dům Zlín/.test(nm))st='od';
+  else if(/^Kongresové centrum/.test(nm))st='kongres';
+  else if(/^Univerzitní centrum$/.test(nm))st='ucen';
+  else if(/Památník Tomáše Bati/.test(nm))st='glass';
+  else if(/^Obchodní dům Zlín/.test(nm))st='odz';
+  else if(/^Tržnice$/.test(nm))st='trznice';
+  else if(/^Velké kino$/.test(nm))st='kino';
   else if(/^Kolektivní dům/.test(nm))st='kolektiv';
   else if(/Segment$/.test(nm))st='segment';
   else if(nm==='ZŠ'&&k==='school')st='zs';
@@ -368,6 +385,11 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='pdl'){floors=PDL[i]+1;fh=2.85;h=4.2+PDL[i]*2.85}
   else if(st==='nadrazi'){floors=2;fh=4;h=8.8}
   else if(st==='cepkov'){floors=2;fh=4.3;h=8.4}
+  else if(st==='odz'){floors=9;fh=3.4;h=30.2}
+  else if(st==='kongres'){floors=1;fh=16;h=16.3}
+  else if(st==='ucen'){floors=6;fh=3.6;h=22.5}
+  else if(st==='trznice'){floors=2;fh=4;h=8.6}
+  else if(st==='kino'){floors=1;fh=12;h=12.5}
   else if(st==='zamek'){floors=3;fh=3.7;h=3*3.7+.5}
   else if(st==='yfunc'){floors=4;fh=3.2;h=4.4+3*3.2}
   else if(st==='yfunc2'){floors=5;fh=3.2;h=4.4+4*3.2}
@@ -943,7 +965,47 @@ function build(){
         const bl=rc(-6,6,0,3.4);roofPoly(ro,i,[bl],ga+4.75,C('#e9e2cf'));roofPoly(ro,i,[bl],ga+4.5,C('#ddd5bf'),-1);ringWalls(t,i,[bl],ga+4.5,ga+4.75,C('#f8f3e4'),'plain');
         ringWalls(t,i,[rc(-6,6,3.25,3.4)],ga+4.75,ga+5.75,C('#f3eedf'),'plain');
         for(let k=0;k<4;k++){const st2=rc(-4.5,4.5,3.4+k*.45,3.85+k*.45);roofPoly(ro,i,[st2],ga+.6-k*.15,C('#b7b0a2'));ringWalls(t,i,[st2],ga-.6,ga+.6-k*.15,C('#aaa395'),'plain')}}
-    }else if(st==='cepkov'){    }else if(st==='cepkov'){
+    }else if(st==='kongres'){
+      // Kongresové centrum (2011, Eva Jiřičná) podle fotografií: ovál obložený stříbrnými děrovanými panely, prosklený pás foyer v přízemí,
+      // nízká stříbrná kupole ze žeber a skla s přesahem
+      ringWalls(t,i,rings,yb,ga+3.2,C('#2f3840'),'glass',2,0,1);ringWalls(t,i,rings,ga+3.2,yt,WHITE,'perf',4,0,(yt-ga-3.2)/4);
+      const o2=rings[0];let cx=0,cz=0;const n=o2.length/2;for(let j=0;j<o2.length;j+=2){cx+=o2[j];cz+=o2[j+1]}cx/=n;cz/=n;const ro=buf(t,'plain');
+      const ex=(j,f)=>[cx+(o2[j]-cx)*f,cz+(o2[j+1]-cz)*f];
+      for(let j=0;j<o2.length;j+=2){const j2=(j+2)%o2.length,[ax,az]=ex(j,1.04),[bx,bz]=ex(j2,1.04),[mx,mz]=ex(j,.55),[nx2,nz2]=ex(j2,.55),col=(j/2)%3?C('#d4d8db'):C('#aeb5ba');
+        tri(ro,i,[ax,yt,az],[bx,yt,bz],[nx2,yt+3.2,nz2],col,[ax-cx,3,az-cz]);tri(ro,i,[ax,yt,az],[nx2,yt+3.2,nz2],[mx,yt+3.2,mz],col,[ax-cx,3,az-cz]);
+        tri(ro,i,[mx,yt+3.2,mz],[nx2,yt+3.2,nz2],[cx,yt+4.6,cz],C('#c9ced2'),[0,1,0]);tri(ro,i,[ax,yt-.05,az],[bx,yt-.05,bz],[cx,yt-.05,cz],C('#9aa1a6'),[0,-1,0])}
+      blds[i].h=yt+4.6-ga;
+    }else if(st==='ucen'){
+      // Univerzitní centrum UTB (2009, Eva Jiřičná) podle fotografií: zaoblená budova s pásovými okny a šedohnědými parapety, ustoupené prosklené
+      // nejvyšší patro pod plochou zaoblenou střechou ze světlého plechu
+      const yt2=yt-3.8;ringWalls(t,i,rings,yb,ga+4.2,C('#cfdde3'),'glass',2,0,1);ringWalls(t,i,rings,ga+4.2,yt2,WHITE,'ucw',3,0,(yt2-ga-4.2)/3.6);
+      ringWalls(t,i,rings,yt2,yt2+.4,C('#d6d4d0'),'plain');roofPoly(buf(t,'plain'),i,rings,yt2+.4,C('#8d9093'));
+      const o2=rings[0];let cx=0,cz=0;const n=o2.length/2;for(let j=0;j<o2.length;j+=2){cx+=o2[j];cz+=o2[j+1]}cx/=n;cz/=n;
+      const ins=[o2.map((v,j)=>j%2?cz+(v-cz)*.9:cx+(v-cx)*.9)];ringWalls(t,i,ins,yt2+.4,yt,C('#b8ccd4'),'glass',1.6,0,1);
+      const ov=[o2.map((v,j)=>j%2?cz+(v-cz)*.94:cx+(v-cx)*.94)];ringWalls(t,i,ov,yt,yt+.5,C('#e4e5e5'),'plain');roofPoly(buf(t,'plain'),i,ov,yt+.5,C('#c7cacc'));
+      if(m)signs.push({m,y:ga+11,txt:'■',col:'#d4312a',wall:1});
+    }else if(st==='odz'){
+      // Obchodní dům (1931, Gahura; dnes Prior) podle fotografií: devět podlaží, šedá závěsná fasáda v hliníkovém rastru, tmavé písmo OBCHODNÍ DŮM na střeše;
+      // před jižní stranou třípodlažní přístavek s výlohami a reklamami
+      const tall=[[-347,418,-389,416,-390,434,-384,434,-366,436,-335,438,-316,439,-310,439,-309,420]],ann=[[-366,436.5,-366,451,-351,451,-335,452,-335,438.5]];
+      ringWalls(t,i,tall,yb,ga+4.6,WHITE,'shop2',6.15,0,1);ringWalls(t,i,tall,ga+4.6,yt,WHITE,'cw',3,0,(yt-ga-4.6)/3.4);ringWalls(t,i,tall,yt,yt+.6,C('#d9dbdc'),'plain');roofPoly(buf(t,'plain'),i,tall,yt+.6,C('#7b7f82'));
+      ringWalls(t,i,ann,yb,ga+4.4,WHITE,'shop3',6.15,0,1);ringWalls(t,i,ann,ga+4.4,ga+10.4,C('#e9eae8'),'win',3.2,0,2);ringWalls(t,i,ann,ga+10.4,ga+11,C('#cfd1d1'),'plain');roofPoly(buf(t,'plain'),i,ann,ga+11,DARK);
+      const am=mrect([-366,451,-335,452,-335,452.3,-366,451.3]);if(am)signs.push({m:am,y:ga+3.3,txt:'PRIOR',col:'#1f4e9c',wall:1});
+      // nápis na ocelové konstrukci nad střechou
+      const sm=mrect([-385,427,-314,429,-314,429.4,-385,427.4]);if(sm){signs.push({m:sm,y:yt+.9,txt:'OBCHODNÍ DŮM',col:'#26292c'});ringWalls(t,i,[[-372,427.2,-327,428.5,-327,428.7,-372,427.4]],yt+.6,yt+1.2,C('#5a5f63'),'plain')}
+      blds[i].h=yt+4-ga;
+    }else if(st==='trznice'){
+      // Tržnice (náměstí Práce) podle fotografie: přízemí s výlohami a oranžovým pásem s nápisy, patro s cihlovými poli v bílém betonovém skeletu, bílá římsa
+      const G=ga+4.2;ringWalls(t,i,rings,yb,ga+3.2,WHITE,'shop2',6.15,0,1);ringWalls(t,i,rings,ga+3.2,G,C('#e2572e'),'plain');
+      ringWalls(t,i,rings,G,yt,WHITE,'bata',6.15,0,1,C('#eceae4'));ringWalls(t,i,rings,yt,yt+.55,C('#f3f2ee'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.55,DARK);
+      if(m)signs.push({m,y:ga+3.25,txt:'TRŽNICE',col:'#ffffff',wall:1});
+    }else if(st==='kino'){
+      // Velké kino (1932) podle fotografií: velký bílý hranol sálu s plochou střechou, nízké prosklené foyer s markýzou do náměstí Práce (východ)
+      ringWalls(t,i,rings,yb,yt,WHITE,'kino',4,0,(yt-yb)/4);ringWalls(t,i,rings,yt,yt+.5,C('#dfe1e0'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.5,C('#9c9f9f'));
+      const fy=[[-461,546,-455,545.5,-460.5,499.5,-466.5,500]],mk=[[-461,549,-452.5,548.4,-458.3,497,-466,497.6]];
+      ringWalls(t,i,fy,yb,ga+3.6,C('#d4e3e8'),'glass',2,0,1);roofPoly(buf(t,'plain'),i,mk,ga+3.9,C('#e6e7e6'));roofPoly(buf(t,'plain'),i,mk,ga+3.6,C('#cfd1d0'),-1);ringWalls(t,i,mk,ga+3.6,ga+3.9,C('#f0f0ee'),'plain');
+      const sm=mrect([-458.6,547,-464.3,499,-464,499,-458.3,547]);if(sm)signs.push({m:sm,y:ga+8,txt:'VELKÉ KINO',col:'#2a2d31',wall:1});
+    }else if(st==='cepkov'){
       // OC Čepkov podle fotografií: dlouhá nízká hala, do parkoviště prosklené výlohy pod markýzou, nad nimi bílý pás s nápisy obchodů a červená atika,
       // uprostřed průčelí vyšší vstupní pavilon (Kaufland) s modrým nápisem ČEPKOV na střeše
       const G=ga+4.6,RED=C('#c8322b');ringWalls(t,i,rings,yb,yt,C('#e2e2de'),'plain');ringWalls(t,i,rings,yt,yt+.8,RED,'plain');roofPoly(buf(t,'plain'),i,rings,yt+.8,C('#9a9893'));
