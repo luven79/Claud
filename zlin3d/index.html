@@ -323,6 +323,8 @@ const TBR={2616:{shop:'shop2',col:'#dcdcd8',tex:'band',sign:'A R C H A',sc:'#2f3
   2604:{shop:'shop2',col:'#f2d9a0',tex:'win',sign:'Cukrárna',sc:'#2a2d33'},2603:{shop:'shop3',col:'#fbe6e3',tex:'win',sign:'Květiny',sc:'#3a3a3a',pent:'#ece7de'},
   2607:{shop:'shop3',col:'#f3d45a',tex:'band',sign:'TRINITY BANK',sc:'#3d4c5c',pent:'#8f8d87',pyr:1},2608:{shop:'shopSt',col:'#9a644d',tex:'win',stone:1,sign:'LÉKÁRNA',sc:'#f6f6f4',pent:'#9c604c'},
   2602:{shop:'shop3',col:'#f4b597',tex:'win',sign:'ZVON',sc:'#d9262c'}};
+// písmo na střeše podle fotografií
+const ROOFSIGN=[[/^Dům kultury/,'DŮM KULTURY','#1d4ea6'],[/^Památník Tomáše Bati/,'DŮM UMĚNÍ','#f6f6f4'],[/^Městské divadlo Zlín/,'MĚSTSKÉ DIVADLO','#2a2d31']];
 const SHOPV=i=>['shop','shop2','shop3','shop4'][Math.floor(rnd(Math.round(i)*1.37+.3)*4)];
 // panelová řada na Dlouhé (západní strana mezi Vodní a centrem): odstupňované sekce, pasáž s obchody v přízemí
 const PDL={2930:6,2929:6,2928:6,2927:6,2926:5,2925:5,2805:5,2804:5};
@@ -335,6 +337,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(/^Kongresové centrum/.test(nm))st='kongres';
   else if(/^Univerzitní centrum$/.test(nm))st='ucen';
   else if(/Památník Tomáše Bati/.test(nm))st='glass';
+  else if(/^Městské divadlo Zlín/.test(nm))st='divadlo';
   else if(/^Obchodní dům Zlín/.test(nm))st='odz';
   else if(/^Tržnice$/.test(nm))st='trznice';
   else if(/^Velké kino$/.test(nm))st='kino';
@@ -387,6 +390,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='cepkov'){floors=2;fh=4.3;h=8.4}
   else if(st==='odz'){floors=9;fh=3.4;h=30.2}
   else if(st==='kongres'){floors=1;fh=16;h=16.3}
+  else if(st==='divadlo'){floors=2;fh=5;h=12}
   else if(st==='ucen'){floors=6;fh=3.6;h=22.5}
   else if(st==='trznice'){floors=2;fh=4;h=8.6}
   else if(st==='kino'){floors=1;fh=12;h=12.5}
@@ -984,6 +988,11 @@ function build(){
       const ins=[o2.map((v,j)=>j%2?cz+(v-cz)*.9:cx+(v-cx)*.9)];ringWalls(t,i,ins,yt2+.4,yt,C('#b8ccd4'),'glass',1.6,0,1);
       const ov=[o2.map((v,j)=>j%2?cz+(v-cz)*.94:cx+(v-cx)*.94)];ringWalls(t,i,ov,yt,yt+.5,C('#e4e5e5'),'plain');roofPoly(buf(t,'plain'),i,ov,yt+.5,C('#c7cacc'));
       if(m)signs.push({m,y:ga+11,txt:'■',col:'#d4312a',wall:1});
+    }else if(st==='divadlo'){
+      // Městské divadlo (1967) podle fotografií: ustoupené tmavé přízemí za řadou sloupů, nad ním dlouhý prosklený pás foyer a bílá atika
+      ringWalls(t,i,rings,yb,ga+3.8,C('#4c5357'),'glass',2.4,0,1);ringWalls(t,i,rings,ga+3.8,ga+4.6,C('#efefec'),'plain');
+      ringWalls(t,i,rings,ga+4.6,yt-1.6,C('#b6c6cc'),'glass',2.2,0,1);ringWalls(t,i,rings,yt-1.6,yt,C('#f2f1ed'),'plain');roofPoly(buf(t,'plain'),i,rings,yt,DARK);
+      if(m){const ac=(m.a0+m.a1)/2,bc=(m.b0+m.b1)/2,da=(m.a1-m.a0)*.18,db=(m.b1-m.b0)*.3,rr2=[[[ac-da,bc-db],[ac+da,bc-db],[ac+da,bc+db],[ac-da,bc+db]].flatMap(([a,b])=>rpt(m,a,b))];ringWalls(t,i,rr2,yt,yt+5,C('#9c4a33'),'plain');roofPoly(buf(t,'plain'),i,rr2,yt+5,DARK)}
     }else if(st==='odz'){
       // Obchodní dům (1931, Gahura; dnes Prior) podle fotografií: devět podlaží, šedá závěsná fasáda v hliníkovém rastru, tmavé písmo OBCHODNÍ DŮM na střeše;
       // před jižní stranou třípodlažní přístavek s výlohami a reklamami
@@ -1163,6 +1172,7 @@ function build(){
       roofPoly(buf(t,'plain'),i,rings,yt,col.clone().lerp(C('#5d5a56'),.6));
       if(mh>.5)roofPoly(buf(t,'plain'),i,rings,yb,col,-1);
     }
+    {const rs=ROOFSIGN.find(r=>r[0].test(name||''));if(rs&&m)signs.push({m,y:ga+blds[i].h+.2,txt:rs[1],col:rs[2]})}
     if(solid){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let j=0;j<o.length;j+=2){x0=Math.min(x0,o[j]);x1=Math.max(x1,o[j]);z0=Math.min(z0,o[j+1]);z1=Math.max(z1,o[j+1])}
       for(let gx=Math.floor(x0/CS);gx<=Math.floor(x1/CS);gx++)for(let gz=Math.floor(z0/CS);gz<=Math.floor(z1/CS);gz++)put(bGrid,(gx+5000)*10000+gz+5000,i)}
   });
@@ -1237,31 +1247,34 @@ const RAIL_SKIP=new Set([2626,2616]); // zrušené koleje (na místě jedné je 
 const CEP_PARK=[-411.4,-365.2,-475.2,-351.7,-471.9,-338.1,-467.4,-331,-465.4,-321.8,-472,-320.5,-481.4,-318.4,-523.3,-309.4,-532.1,-313.4,-533.3,-311.1,-537.2,-313.6,-542.3,-305.5,-538.4,-302.6,-542.7,-298.2,-516.3,-270.8,-503.7,-258.6,-494,-248.5,-490.1,-249.7,-472.9,-208.6,-469.4,-204,-461.8,-205.2,-462.7,-210.1,-456.8,-211.4,-458.3,-221.4,-441.8,-224.5,-439.8,-215.4,-433.6,-216.6,-388.4,-226,-384.6,-231.3,-384.5,-235.3,-389.7,-261.4,-397.3,-274.1,-401.7,-288.9,-403.1,-303.2,-402.3,-318.3];
 const CEP_F={x:-408.5,z:-369.5,ux:.205,uz:.979};// průčelí: osa podél fasády, normála (-uz,ux) míří do parkoviště
 function parking(){
-  const P=CEP_PARK,o={p:[],n:[],c:[]},AS=C('#5a5c60'),WS=C('#e9e9e4'),cs=2;
-  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<P.length;j+=2){x0=Math.min(x0,P[j]);x1=Math.max(x1,P[j]);z0=Math.min(z0,P[j+1]);z1=Math.max(z1,P[j+1])}
-  for(let x=Math.floor(x0/cs)*cs;x<x1;x+=cs)for(let z=Math.floor(z0/cs)*cs;z<z1;z+=cs)if(inRing(P,x+cs/2,z+cs/2)){dTri(o,x,z,x+cs,z,x+cs,z+cs,.24,AS);dTri(o,x,z,x+cs,z+cs,x,z+cs,.24,AS)}
-  const F=CEP_F,nx=-F.uz,nz=F.ux,W=(s2,d)=>[F.x+F.ux*s2+nx*d,F.z+F.uz*s2+nz*d],ok=(s2,d)=>{const [x,z]=W(s2,d);return inRing(P,x,z)};
-  const line=(sa,da,sb,db,w2)=>{const [ax,az]=W(sa,da),[bx,bz]=W(sb,db),L=Math.hypot(bx-ax,bz-az)||1,px=-(bz-az)/L*w2,pz=(bx-ax)/L*w2;
-    dTri(o,ax+px,az+pz,bx+px,bz+pz,bx-px,bz-pz,.27,WS);dTri(o,ax+px,az+pz,bx-px,bz-pz,ax-px,az-pz,.27,WS)};
-  const cars=[],lamps=[];
-  for(let k=0;k<9;k++){const d0=17+k*16;
-    for(const sd of [-1,1]){const da=d0+sd*.2,db=d0+sd*5;let run=0;
-      for(let s2=-60;s2<230;s2+=2.6){const g=ok(s2,da)&&ok(s2+2.6,da)&&ok(s2,db)&&ok(s2+2.6,db);if(!g){run=0;continue}
-        line(s2,da,s2,db,.06);line(s2+2.6,da,s2+2.6,db,.06);run++;
-        if(rnd(s2*3.1+k*17.3+sd)<.72){const [cx,cz]=W(s2+1.3,(da+db)/2);cars.push([cx,cz,Math.atan2(nx,nz),Math.floor(rnd(s2+k*7.7+sd*3)*8)])}}}
-    for(let s2=-50;s2<230;s2+=30){const d=d0-8;if(ok(s2,d)&&ok(s2,d+3)&&ok(s2,d-3))lamps.push(W(s2,d))}}
+  // všechna parkoviště z mapových dat (Overture/OSM amenity=parking) + OC Čepkov: asfalt, vodorovné značení stání, auta, u velkých ploch vysoké lampy
+  const o={p:[],n:[],c:[]},AS=C('#5a5c60'),WS=C('#e9e9e4'),cars=[],lamps=[];
+  const lots=(D.pk||[]).filter(P=>{let cx=0,cz=0;for(let j=0;j<P.length;j+=2){cx+=P[j];cz+=P[j+1]}cx/=P.length/2;cz/=P.length/2;return !inRing(CEP_PARK,cx,cz)});lots.push(CEP_PARK);
+  for(const P of lots){const m=mrect(P);if(!m)continue;
+    let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<P.length;j+=2){x0=Math.min(x0,P[j]);x1=Math.max(x1,P[j]);z0=Math.min(z0,P[j+1]);z1=Math.max(z1,P[j+1])}
+    const cs=(x1-x0)*(z1-z0)>3000?3:2;
+    for(let x=Math.floor(x0/cs)*cs;x<x1;x+=cs)for(let z=Math.floor(z0/cs)*cs;z<z1;z+=cs)if(inRing(P,x+cs/2,z+cs/2)){dTri(o,x,z,x+cs,z,x+cs,z+cs,.24,AS);dTri(o,x,z,x+cs,z+cs,x,z+cs,.24,AS)}
+    // řady stání podél delší strany opsaného obdélníku
+    const along=(m.a1-m.a0)>=(m.b1-m.b0),A0=along?m.a0:m.b0,A1=along?m.a1:m.b1,B0=along?m.b0:m.a0,B1=along?m.b1:m.a1;
+    const W=(s2,d)=>along?rpt(m,s2,d):rpt(m,d,s2),ok=(s2,d)=>{const [x,z]=W(s2,d);return inRing(P,x,z)};
+    const [dx0,dz0]=W(0,0),[dx1,dz1]=W(0,1),nx=dx1-dx0,nz=dz1-dz0,ang=Math.atan2(nx,nz);
+    const line=(sa,da,sb,db,w2)=>{const [ax,az]=W(sa,da),[bx,bz]=W(sb,db),L=Math.hypot(bx-ax,bz-az)||1,px=-(bz-az)/L*w2,pz=(bx-ax)/L*w2;
+      dTri(o,ax+px,az+pz,bx+px,bz+pz,bx-px,bz-pz,.27,WS);dTri(o,ax+px,az+pz,bx-px,bz-pz,ax-px,az-pz,.27,WS)};
+    const rows=[];let r=B0+.3;if(B1-B0<11){rows.push([r,r+5])}else{rows.push([r,r+5]);r+=11;while(r+10<=B1-.3){rows.push([r,r+5],[r+5,r+10]);if(m.A>2500)for(let s2=A0+10;s2<A1;s2+=32)if(ok(s2,r-3))lamps.push(W(s2,r-3));r+=16}if(r+5<=B1-.3)rows.push([r,r+5])}
+    const seed=Math.round(P[0]*7+P[1]*3);
+    for(const [da,db] of rows)for(let s2=A0+.4;s2+2.6<=A1;s2+=2.6){if(!(ok(s2,da)&&ok(s2+2.6,da)&&ok(s2,db)&&ok(s2+2.6,db)))continue;
+      line(s2,da,s2,db,.06);line(s2+2.6,da,s2+2.6,db,.06);
+      if(rnd(s2*3.1+da*1.7+seed)<.6){const [cx,cz]=W(s2+1.3,(da+db)/2);cars.push([cx,cz,ang,Math.floor(rnd(s2+da*7.7+seed*.3)*8)])}}}
   const me=mesh(o.p,o.n,o.c,null,new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));me.receiveShadow=true;scene.add(me);
-  // auta: karoserie a kabina (instance), pestré barvy jako na fotografii
+  // auta: karoserie a kabina (instance), pestré barvy
   const CC=['#c8ccd0','#f2f2f0','#2a2c30','#8d939a','#b3262b','#2f4f86','#e6e4dc','#5d6670'].map(v=>C(v)),n=cars.length,dm=new T.Object3D();
-  const body=new T.InstancedMesh(new T.BoxGeometry(1.78,.78,4.3),new T.MeshLambertMaterial(),n),cab=new T.InstancedMesh(new T.BoxGeometry(1.6,.62,2.3),new T.MeshLambertMaterial({color:'#3b4550'}),n);
-  cars.forEach(([x,z,a,ci],q)=>{const y=H(x,z)+.24;dm.rotation.set(0,a,0);dm.position.set(x,y+.62,z);dm.updateMatrix();body.setMatrixAt(q,dm.matrix);body.setColorAt(q,CC[ci]);
-    dm.position.set(x+Math.sin(a)*.2,y+1.32,z+Math.cos(a)*.2);dm.updateMatrix();cab.setMatrixAt(q,dm.matrix)});
-  for(const im of [body,cab]){im.castShadow=im.receiveShadow=true;scene.add(im)}
-  // vysoké lampy se dvěma rameny
+  const body=new T.InstancedMesh(new T.BoxGeometry(1.78,.72,4.3),new T.MeshLambertMaterial(),n),cab=new T.InstancedMesh(new T.BoxGeometry(1.58,.6,2.3),new T.MeshLambertMaterial({color:'#3b4550'}),n);
+  cars.forEach(([x,z,a,ci],q)=>{const y=H(x,z)+.24;dm.rotation.set(0,a,0);dm.position.set(x,y+.6,z);dm.updateMatrix();body.setMatrixAt(q,dm.matrix);body.setColorAt(q,CC[ci]);
+    dm.position.set(x+Math.sin(a)*.2,y+1.26,z+Math.cos(a)*.2);dm.updateMatrix();cab.setMatrixAt(q,dm.matrix)});
+  for(const im of [body,cab]){im.castShadow=true;im.receiveShadow=true;scene.add(im)}
   const lp=new T.InstancedMesh(new T.CylinderGeometry(.09,.13,9,6),new T.MeshLambertMaterial({color:'#9aa0a6'}),lamps.length),
     hd=new T.InstancedMesh(new T.BoxGeometry(2.6,.18,.32),new T.MeshLambertMaterial({color:'#d9dde0'}),lamps.length);
-  lamps.forEach(([x,z],q)=>{const y=H(x,z);dm.rotation.set(0,Math.atan2(F.ux,F.uz)+Math.PI/2,0);dm.position.set(x,y+4.5,z);dm.updateMatrix();lp.setMatrixAt(q,dm.matrix);
-    dm.position.set(x,y+9,z);dm.updateMatrix();hd.setMatrixAt(q,dm.matrix)});
+  lamps.forEach(([x,z],q)=>{const y=H(x,z);dm.rotation.set(0,0,0);dm.position.set(x,y+4.5,z);dm.updateMatrix();lp.setMatrixAt(q,dm.matrix);dm.position.set(x,y+9,z);dm.updateMatrix();hd.setMatrixAt(q,dm.matrix)});
   for(const im of [lp,hd]){im.castShadow=true;scene.add(im)}}
 function railways(){
   const o={p:[],n:[],c:[]},SL=[],nrm=(a,b,c)=>{const e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
