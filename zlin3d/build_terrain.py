@@ -2,7 +2,7 @@
 import numpy as np, math, sys, json
 from PIL import Image
 TILES=sys.argv[1]; OUT=sys.argv[2]
-Z=14; X0,X1,Y0,Y1=8993,8998,5609,5612
+Z=14; X0,X1,Y0,Y1=8993,8998,5606,5612  # od 5606 včetně Rackové na severu
 LAT0,LON0=49.2263,17.6670
 KX=111320*math.cos(math.radians(LAT0)); KY=110540
 mos=np.zeros(((Y1-Y0+1)*256,(X1-X0+1)*256))
@@ -11,7 +11,7 @@ for x in range(X0,X1+1):
         a=np.asarray(Image.open(f'{TILES}/t_{x}_{y}.png').convert('RGB')).astype(float)
         mos[(y-Y0)*256:(y-Y0+1)*256,(x-X0)*256:(x-X0+1)*256]=a[...,0]*256+a[...,1]+a[...,2]/256-32768
 # mřížka v metrech
-S=10; GX0,GX1,GZ0,GZ1=-3500,4000,-3000,3200
+S=10; GX0,GX1,GZ0,GZ1=-3500,4000,-6800,3200
 xs=np.arange(GX0,GX1+1,S); zs=np.arange(GZ0,GZ1+1,S)
 XX,ZZ=np.meshgrid(xs,zs)
 lon=LON0+XX/KX; lat=LAT0-ZZ/KY; n=2**Z

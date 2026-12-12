@@ -1,5 +1,8 @@
 import pyarrow.fs as fs, pyarrow.parquet as pq, pyarrow as pa, sys, concurrent.futures as cf
 W,S,E,N = 17.640, 49.210, 17.712, 49.252
+OUTD = '/tmp/claude-0/s/296628641854/scratchpad/zlin'
+# volitelně: typ W S E N výstupní_složka (např. rozšíření o Rackovou)
+if len(sys.argv) > 6: W,S,E,N = map(float, sys.argv[2:6]); OUTD = sys.argv[6]
 REL='overturemaps-us-west-2/release/2026-11-18.0/'
 s3=fs.S3FileSystem(anonymous=True,region='us-west-2')
 def stats(rg, md, name):
@@ -32,6 +35,6 @@ with cf.ThreadPoolExecutor(32) as ex:
         if t is not None: res.append(t)
 if res:
     t=pa.concat_tables(res, promote_options='default')
-    pq.write_table(t, f'/tmp/claude-0/s/296628641854/scratchpad/zlin/{typ.split("=")[-1]}.parquet')
+    import os; os.makedirs(OUTD, exist_ok=True); pq.write_table(t, f'{OUTD}/{typ.split("=")[-1]}.parquet')
     print(typ, t.num_rows)
 else: print(typ, 0)

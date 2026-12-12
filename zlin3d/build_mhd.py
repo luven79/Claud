@@ -73,7 +73,7 @@ def snap(x, z, maxd=70):
 stops = {}; SN = {}
 for sid, s in G['S'].items():
     x, z = P(float(s['stop_lon']), float(s['stop_lat']))
-    if not (-3200 < x < 3200 and -2900 < z < 2900): continue
+    if not (-3450 < x < 3950 and -6750 < z < 3150): continue  # oblast výškopisu (včetně Rackové)
     b = snap(x, z)
     if not b: continue
     _, ei, t, px, pz, d = b
