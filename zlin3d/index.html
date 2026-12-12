@@ -334,6 +334,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   if(TBR[i])st='tbr';
   else if(PDL[i])st='pdl';
   else if(i===2829)st='pruchod';
+  else if(/^Komerční banka$/.test(nm)&&i===3215)st='kb';
   else if(i===1380)st='nadrazi';
   else if(i===1359)st='cepkov';
   else if(/^zámek Zlín/.test(nm))st='zamek';
@@ -392,6 +393,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='tbr'){floors=3;fh=3.2;h=4.4+3*3.2}
   else if(st==='pdl'){floors=PDL[i]+1;fh=2.85;h=4.2+PDL[i]*2.85}
   else if(st==='pruchod'){floors=1;fh=3.9;h=3.9}
+  else if(st==='kb'){floors=5;fh=3.3;h=17.4}
   else if(st==='nadrazi'){floors=2;fh=4;h=8.8}
   else if(st==='cepkov'){floors=2;fh=4.3;h=8.4}
   else if(st==='odz'){floors=9;fh=3.4;h=30.2}
@@ -1210,6 +1212,24 @@ function build(){
           const sw=(-(bz-az))*nx+(bx-ax)*nz>0;wall(o,i,...(sw?[ax+nx*dw,az+nz*dw,bx+nx*dw,bz+nz*dw]:[bx+nx*dw,bz+nz*dw,ax+nx*dw,az+nz*dw]),y0,y1,col,0,0,0,0)};
         q(.75,ga+.3,ga+2.7,dc);for(let f=0;f<3;f++)q(.55,ys+1.2+f*2.9+1.45,ys+2.4+f*2.9+1.45,C('#46525c'),.01);q(1.1,ga+2.75,ga+2.9,sc,.03)}
       else roofPoly(buf(t,'plain'),i,rings,yt,DARK);
+    }else if(st==='kb'){
+      // Komerční banka (třída T. Bati čp. 152, naproti divadlu) podle fotografií: nárožní část z tmavě červenohnědého obkladu s pásy oken,
+      // zbytek bílý s řadami oken, tmavé prosklené přízemí, ustoupené prosklené poslední patro s přesahující střechou, červené logo KB
+      const G=ga+4.2,TOP=yt-3.2;
+      for(const r of rings){const sg=Math.sign(area(r)),mm=r.length/2;
+        for(let j=0;j<mm;j++){let ax=r[2*j],az=r[2*j+1],bx=r[(2*j+2)%r.length],bz=r[(2*j+3)%r.length];const L=Math.hypot(bx-ax,bz-az);if(L<.01)continue;
+          if(sg>0){[ax,bx]=[bx,ax];[az,bz]=[bz,az]}const corner=(ax+bx)/2<163,nm2=Math.max(1,Math.round(L/2.6));
+          wall(buf(t,'plain'),i,ax,az,bx,bz,yb,ga,C('#77736d'),0,0,0,0);
+          wall(buf(t,'glass'),i,ax,az,bx,bz,ga,G,C('#4a5156'),0,Math.max(1,Math.round(L/3)),0,1);
+          wall(buf(t,'plain'),i,ax,az,bx,bz,G-.35,G,corner?C('#5a3128'):C('#e9e8e4'),0,0,0,0);
+          if(corner)wall(buf(t,'ucw'),i,ax,az,bx,bz,G,TOP,C('#9b5a48'),0,nm2,0,(TOP-G)/3.3);
+          else wall(buf(t,'win'),i,ax,az,bx,bz,G,TOP,C('#f4f4f1'),0,Math.max(1,Math.round(L/2.4)),0,(TOP-G)/3.3);
+          // ustoupené poslední patro (1,5 m dovnitř)
+          const nx=-(bz-az)/L*1.5,nz=(bx-ax)/L*1.5;wall(buf(t,'plain'),i,ax,az,bx,bz,TOP,TOP+.4,corner?C('#5a3128'):C('#e9e8e4'),0,0,0,0);
+          wall(buf(t,'glass'),i,ax-nx,az-nz,bx-nx,bz-nz,TOP+.4,yt-.3,C('#b9cad2'),0,nm2,0,1)}}
+      roofPoly(buf(t,'plain'),i,rings,TOP+.4,C('#8e8b86'));roofPoly(buf(t,'plain'),i,rings,yt-.3,C('#d9dad8'),-1);
+      ringWalls(t,i,rings,yt-.3,yt,C('#f2f2f0'),'plain');roofPoly(buf(t,'plain'),i,rings,yt,C('#8e8b86'));
+      if(m)signs.push({m:mrect([170,59.5,188,59.5,188,60.5,170,60.5]),y:yt+.1,txt:'KB',col:'#d0102a'});
     }else if(st==='pruchod'){
       // krytý průchod z náměstí Míru na Zarámí: otevřené čelo na obou koncích, boční stěny, strop s osvětlením, střecha
       const wc=C('#e9e4da'),yc=yt-.6;
