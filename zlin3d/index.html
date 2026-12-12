@@ -331,6 +331,7 @@ const PDL={2930:6,2929:6,2928:6,2927:6,2926:5,2925:5,2805:5,2804:5};
 function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let h=h0,st,floors=fl,fh;const A=Math.abs(area(b[4][0])),est=!real&&!fl;
   if(TBR[i])st='tbr';
   else if(PDL[i])st='pdl';
+  else if(i===2829)st='pruchod';
   else if(i===1380)st='nadrazi';
   else if(i===1359)st='cepkov';
   else if(/^zámek Zlín/.test(nm))st='zamek';
@@ -387,6 +388,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='zj'){floors=3;fh=3.4;h=4.5+2*3.4+.3}
   else if(st==='tbr'){floors=3;fh=3.2;h=4.4+3*3.2}
   else if(st==='pdl'){floors=PDL[i]+1;fh=2.85;h=4.2+PDL[i]*2.85}
+  else if(st==='pruchod'){floors=1;fh=3.9;h=3.9}
   else if(st==='nadrazi'){floors=2;fh=4;h=8.8}
   else if(st==='cepkov'){floors=2;fh=4.3;h=8.4}
   else if(st==='odz'){floors=9;fh=3.4;h=30.2}
@@ -817,7 +819,7 @@ function build(){
     blds[i]={cx,cz,rr,h,st:S.st};
     B.minX=Math.min(B.minX,cx);B.maxX=Math.max(B.maxX,cx);B.minZ=Math.min(B.minZ,cz);B.maxZ=Math.max(B.maxZ,cz);
     const tk=Math.floor(cx/400)+','+Math.floor(cz/400);let t=tiles.get(tk);if(!t)tiles.set(tk,t={});
-    const solid=mh<2.2&&h>1&&S.st!=='krcek',m=mrect(o),st=S.st;
+    const solid=mh<2.2&&h>1&&S.st!=='krcek'&&S.st!=='pruchod',m=mrect(o),st=S.st;
     if(solid)rings.forEach(r=>{for(let j=0;j<r.length;j+=2){const ax=r[j],az=r[j+1],bx=r[(j+2)%r.length],bz=r[(j+3)%r.length];
       for(let gx=Math.floor((Math.min(ax,bx)-1)/CS);gx<=Math.floor((Math.max(ax,bx)+1)/CS);gx++)for(let gz=Math.floor((Math.min(az,bz)-1)/CS);gz<=Math.floor((Math.max(az,bz)+1)/CS);gz++)
         put(segGrid,(gx+5000)*10000+gz+5000,[ax,az,bx,bz])}});
@@ -1162,6 +1164,15 @@ function build(){
           const sw=(-(bz-az))*nx+(bx-ax)*nz>0;wall(o,i,...(sw?[ax+nx*dw,az+nz*dw,bx+nx*dw,bz+nz*dw]:[bx+nx*dw,bz+nz*dw,ax+nx*dw,az+nz*dw]),y0,y1,col,0,0,0,0)};
         q(.75,ga+.3,ga+2.7,dc);for(let f=0;f<3;f++)q(.55,ys+1.2+f*2.9+1.45,ys+2.4+f*2.9+1.45,C('#46525c'),.01);q(1.1,ga+2.75,ga+2.9,sc,.03)}
       else roofPoly(buf(t,'plain'),i,rings,yt,DARK);
+    }else if(st==='pruchod'){
+      // krytý průchod z náměstí Míru na Zarámí: otevřené čelo na obou koncích, boční stěny, strop s osvětlením, střecha
+      const wc=C('#e9e4da'),yc=yt-.6;
+      rings.forEach((r,ri)=>{const sg=(ri?-1:1)*Math.sign(area(r)),mm=r.length/2;
+        for(let j=0;j<mm;j++){let ax=r[2*j],az=r[2*j+1],bx=r[(2*j+2)%r.length],bz=r[(2*j+3)%r.length];const L=Math.hypot(bx-ax,bz-az);if(L<.01)continue;
+          if(sg>0){[ax,bx]=[bx,ax];[az,bz]=[bz,az]}
+          wall(buf(t,'plain'),i,ax,az,bx,bz,yc,yt,wc,0,0,0,0);wall(buf(t,'plain'),i,bx,bz,ax,az,yc,yt,wc,0,0,0,0);
+          if(L>=9){wall(buf(t,'plain'),i,ax,az,bx,bz,yb,yc,wc,0,0,0,0);wall(buf(t,'plain'),i,bx,bz,ax,az,ga,yc,C('#d8d2c6'),0,0,0,0)}}});
+      roofPoly(buf(t,'plain'),i,rings,yt,DARK);roofPoly(buf(t,'plain'),i,rings,yc,C('#f3f1ec'),-1);
     }else if(st==='terasa'){
       // terasové / atriové domy na svazích (Jižní Svahy, Podlesí): bílé, rovná střecha, pás oken, atika
       ringWalls(t,i,rings,yb,ga+.4,C('#b9b4ab'),'plain');
