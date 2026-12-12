@@ -167,6 +167,8 @@ const TX={
   cw:cvTex(128,128,(g,w,h)=>{g.fillStyle='#c9ccce';g.fillRect(0,0,w,h);g.fillStyle='#5d6872';g.fillRect(0,h*.06,w,h*.62);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,h*.06,w*.5,h*.2);
     g.fillStyle='#b5babd';g.fillRect(0,h*.68,w,h*.26);g.fillStyle='#e4e6e7';for(const x of [0,.5])g.fillRect(w*x,0,w*.04,h);g.fillRect(0,h*.66,w,3)}),
   // Velké kino: bílý obklad z velkých desek
+  fins:cvTex(64,128,(g,w,h)=>{g.fillStyle='#ebe6da';g.fillRect(0,0,w,h);g.fillStyle='#6f8590';g.fillRect(16,6,32,116);g.fillStyle='#8fa3ad';g.fillRect(16,6,32,10);
+    g.fillStyle='#d9d4c8';g.fillRect(16,62,32,3);g.fillRect(31,6,2,116);g.fillStyle='#d2cdc1';g.fillRect(14,4,2,120);g.fillRect(48,4,2,120)}),
   kino:cvTex(128,128,(g,w,h)=>{g.fillStyle='#eceeed';g.fillRect(0,0,w,h);g.strokeStyle='rgba(120,125,128,.35)';g.lineWidth=2;for(let k=0;k<=4;k++){g.beginPath();g.moveTo(0,h*k/4);g.lineTo(w,h*k/4);g.stroke()}
     for(let k=0;k<=2;k++){g.beginPath();g.moveTo(w*k/2,0);g.lineTo(w*k/2,h);g.stroke()}}),
   // Kongresové centrum: stříbrné děrované plechové panely ve svislém rastru
@@ -324,7 +326,7 @@ const TBR={2616:{shop:'shop2',col:'#dcdcd8',tex:'band',sign:'A R C H A',sc:'#2f3
   2607:{shop:'shop3',col:'#f3d45a',tex:'band',sign:'TRINITY BANK',sc:'#3d4c5c',pent:'#8f8d87',pyr:1},2608:{shop:'shopSt',col:'#9a644d',tex:'win',stone:1,sign:'LÉKÁRNA',sc:'#f6f6f4',pent:'#9c604c'},
   2602:{shop:'shop3',col:'#f4b597',tex:'win',sign:'ZVON',sc:'#d9262c'}};
 // písmo na střeše podle fotografií
-const ROOFSIGN=[[/^Dům kultury/,'DŮM KULTURY','#1d4ea6'],[/^Památník Tomáše Bati/,'DŮM UMĚNÍ','#f6f6f4'],[/^Městské divadlo Zlín/,'MĚSTSKÉ DIVADLO','#2a2d31']];
+const ROOFSIGN=[[/^Dům kultury/,'DŮM KULTURY','#1d4ea6'],[/^Památník Tomáše Bati/,'DŮM UMĚNÍ','#f6f6f4']];
 const SHOPV=i=>['shop','shop2','shop3','shop4'][Math.floor(rnd(Math.round(i)*1.37+.3)*4)];
 // panelová řada na Dlouhé (západní strana mezi Vodní a centrem): odstupňované sekce, pasáž s obchody v přízemí
 const PDL={2930:6,2929:6,2928:6,2927:6,2926:5,2925:5,2805:5,2804:5};
@@ -992,10 +994,44 @@ function build(){
       const ov=[o2.map((v,j)=>j%2?cz+(v-cz)*.94:cx+(v-cx)*.94)];ringWalls(t,i,ov,yt,yt+.5,C('#e4e5e5'),'plain');roofPoly(buf(t,'plain'),i,ov,yt+.5,C('#c7cacc'));
       if(m)signs.push({m,y:ga+11,txt:'■',col:'#d4312a',wall:1});
     }else if(st==='divadlo'){
-      // Městské divadlo (1967) podle fotografií: ustoupené tmavé přízemí za řadou sloupů, nad ním dlouhý prosklený pás foyer a bílá atika
-      ringWalls(t,i,rings,yb,ga+3.8,C('#4c5357'),'glass',2.4,0,1);ringWalls(t,i,rings,ga+3.8,ga+4.6,C('#efefec'),'plain');
-      ringWalls(t,i,rings,ga+4.6,yt-1.6,C('#b6c6cc'),'glass',2.2,0,1);ringWalls(t,i,rings,yt-1.6,yt,C('#f2f1ed'),'plain');roofPoly(buf(t,'plain'),i,rings,yt,DARK);
-      if(m){const ac=(m.a0+m.a1)/2,bc=(m.b0+m.b1)/2,da=(m.a1-m.a0)*.18,db=(m.b1-m.b0)*.3,rr2=[[[ac-da,bc-db],[ac+da,bc-db],[ac+da,bc+db],[ac-da,bc+db]].flatMap(([a,b])=>rpt(m,a,b))];ringWalls(t,i,rr2,yt,yt+5,C('#9c4a33'),'plain');roofPoly(buf(t,'plain'),i,rr2,yt+5,DARK)}
+      // Městské divadlo (1967) podle fotografií:
+      //  západ (Osvoboditelů) – dvoupodlažní prosklený box foyer v jemném rastru s bílým rámem nad ustoupeným tmavým přízemím se sloupy;
+      //  sever (třída T. Bati) – krémová fasáda s vysokými svislými okenními pásy mezi pilastry, tmavé přízemí, nápis u nároží;
+      //  ostatní strany hladké světlé obložení; za sálem tmavě červená jevištní věž
+      const G=ga+4.2,TOP=yt-1.1,CR=C('#ebe7dd'),DK=C('#3f4448'),SOF=C('#d9d6cf');
+      for(const r of rings){const sg=Math.sign(area(r)),mm=r.length/2;
+        for(let j=0;j<mm;j++){let ax=r[2*j],az=r[2*j+1],bx=r[(2*j+2)%r.length],bz=r[(2*j+3)%r.length];const L=Math.hypot(bx-ax,bz-az);if(L<.01)continue;
+          if(sg>0){[ax,bx]=[bx,ax];[az,bz]=[bz,az]}
+          const nx=-(bz-az)/L,nz=(bx-ax)/L,west=Math.abs(ax-140)<2.5&&Math.abs(bx-140)<2.5&&L>20,north=az<98&&bz<98&&L>8&&Math.min(ax,bx)>164;
+          if(west){
+            // ustoupené přízemí (3 m) se sloupy pod konzolou
+            const rx=-nx*3,rz=-nz*3,n1=Math.round(L/2.4);
+            wall(buf(t,'plain'),i,ax,az,bx,bz,yb,ga,C('#8d8a84'),0,0,0,0);
+            wall(buf(t,'glass'),i,ax+rx,az+rz,bx+rx,bz+rz,ga,G,DK,0,n1,0,1);
+            for(let k=0;k<=Math.round(L/7);k++){const f=k/Math.round(L/7),px=ax+(bx-ax)*f-nx*.5,pz=az+(bz-az)*f-nz*.5,ux=(bx-ax)/L*.3,uz=(bz-az)/L*.3;
+              const pr=[px-ux-nx*.3,pz-uz-nz*.3,px+ux-nx*.3,pz+uz-nz*.3,px+ux+nx*.3,pz+uz+nz*.3,px-ux+nx*.3,pz-uz+nz*.3];ringWalls(t,i,[pr],ga,G,CR,'plain')}
+            const sof=[ax,az,bx,bz,bx+rx,bz+rz,ax+rx,az+rz];roofPoly(buf(t,'plain'),i,[sof],G,SOF,-1);
+            wall(buf(t,'plain'),i,ax,az,bx,bz,G,G+.5,C('#f2f1ed'),0,0,0,0);
+            wall(buf(t,'glass'),i,ax,az,bx,bz,G+.5,TOP,C('#b9cdd5'),0,Math.round(L/1.5),0,2);
+            wall(buf(t,'plain'),i,ax,az,bx,bz,TOP,yt,C('#f4f3ef'),0,0,0,0);
+            // bílé boční líce rámu vystupující před sklo
+            for(const [ex,ez] of [[ax,az],[bx,bz]]){const q=[ex,ez,ex+nx*.6,ez+nz*.6,ex+nx*.6+(bx-ax)/L*.0001,ez+nz*.6+(bz-az)/L*.0001];
+              wall(buf(t,'plain'),i,ex,ez,ex+nx*.7,ez+nz*.7,G,yt,C('#f4f3ef'),0,0,0,0);wall(buf(t,'plain'),i,ex+nx*.7,ez+nz*.7,ex,ez,G,yt,C('#f4f3ef'),0,0,0,0)}
+            roofPoly(buf(t,'plain'),i,[[ax,az,bx,bz,bx+nx*.7,bz+nz*.7,ax+nx*.7,az+nz*.7]],yt,C('#f4f3ef'));
+          }else if(north){
+            wall(buf(t,'plain'),i,ax,az,bx,bz,yb,ga,C('#8d8a84'),0,0,0,0);
+            wall(buf(t,'glass'),i,ax,az,bx,bz,ga,G,DK,0,Math.max(1,Math.round(L/3)),0,1);
+            const nf=Math.round(L/3.2);nf?wall(buf(t,'fins'),i,ax,az,bx,bz,G,TOP,WHITE,0,nf,0,1):wall(buf(t,'plain'),i,ax,az,bx,bz,G,TOP,CR,0,0,0,0);
+            wall(buf(t,'plain'),i,ax,az,bx,bz,TOP,yt,C('#f2f1ed'),0,0,0,0);
+          }else{
+            wall(buf(t,'plain'),i,ax,az,bx,bz,yb,ga+1,C('#8d8a84'),0,0,0,0);
+            wall(buf(t,'kino'),i,ax,az,bx,bz,ga+1,yt,C('#f0ede6'),0,Math.max(1,Math.round(L/4)),0,(yt-ga-1)/4);
+          }}}
+      roofPoly(buf(t,'plain'),i,rings,yt,C('#8e8b86'));
+      // jevištní věž
+      const fly=[[192,104,214,104,214,134,192,134]];ringWalls(t,i,fly,yt,yt+6,C('#a5432f'),'plain');roofPoly(buf(t,'plain'),i,fly,yt+6,C('#7d3426'));blds[i].h=yt+6-ga;
+      // nápis na severní stěně u nároží a svislý pruh s plakáty
+      const sm=mrect([146,95.9,164,95.9,164,96.1,146,96.1]);if(sm)signs.push({m:sm,y:ga+7.6,txt:'MĚSTSKÉ DIVADLO',col:'#3a3d40',wall:1});
     }else if(st==='odz'){
       // Obchodní dům (1931, Gahura; dnes Prior) podle fotografií: devět podlaží, šedá závěsná fasáda v hliníkovém rastru, tmavé písmo OBCHODNÍ DŮM na střeše;
       // před jižní stranou třípodlažní přístavek s výlohami a reklamami
