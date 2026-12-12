@@ -614,6 +614,9 @@ function terrain(){
   g.fillStyle='#aeaa8f';g.fillRect(0,0,c.width,c.height);g.setTransform(ts,0,0,ts,-DEM.x0*ts,-DEM.z0*ts);
   const poly=rings=>{g.beginPath();for(const r of rings){g.moveTo(r[0],r[1]);for(let j=2;j<r.length;j+=2)g.lineTo(r[j],r[j+1]);g.closePath()}g.fill('evenodd')};
   for(const [cl,r] of D.g){g.fillStyle=GC[cl]||'#8fb366';poly(r)}
+  // velké lesy severně od města (Mladcová–Racková): tmavá lesní půda pod stromy
+  for(const [cl,r] of D.g){if(cl!=='forest'&&cl!=='wood')continue;const o=r[0];let A=0,zc=0;for(let j=0;j<o.length;j+=2){const k=(j+2)%o.length;A+=o[j]*o[k+1]-o[k]*o[j+1];zc+=o[j+1]}zc/=o.length/2;
+    if(Math.abs(A)/2>=150000&&zc<-2600){g.fillStyle='#3e6330';poly(r)}}
   g.fillStyle=g.strokeStyle='#5f93b5';for(const r of D.w)poly(r);g.lineCap=g.lineJoin='round';
   for(const [,w,l] of D.wl){g.lineWidth=w;g.beginPath();g.moveTo(l[0],l[1]);for(let j=2;j<l.length;j+=2)g.lineTo(l[j],l[j+1]);g.stroke()}
   const tex=new T.CanvasTexture(c);tex.anisotropy=R.capabilities.getMaxAnisotropy();
@@ -1478,7 +1481,7 @@ function build(){
   for(const [o,pol] of [[ro,[-4,-4]]]){const m=mesh(o.p,o.n,o.c,null,new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:pol[0],polygonOffsetUnits:pol[1]}));m.receiveShadow=true;scene.add(m)}
 
   // stromy
-  forestMask();forestCanopy();
+  forestMask();   // maska velkého lesa Mladcová–Racková: jen jednotlivé stromy, bez souvislé vrstvy korun
   const DENS={forest:110,wood:110,orchard:60,park:220,garden:260,cemetery:180,recreation_ground:450,grass:650,village_green:450,meadow:1400,
     allotments:220,shrub:300,downhill:1500,playground:800,golf_course:800};
   const CAP=touch?16000:44000,X0=DEM.x0+20,X1=DEM.x0+(GN-1)*GS-20,Z0=DEM.z0+20,Z1=DEM.z0+(GM-1)*GS-20;
@@ -1497,11 +1500,13 @@ function build(){
   for(const [cl,rings,gi,x0,x1,z0,z1,tries] of zones){const f=cl==='forest'||cl==='wood';
     for(let q=0;q<tries*thin&&q<60000;q++){const s=gi*7919+q*13,x=x0+rnd(s)*(x1-x0),z=z0+rnd(s+1)*(z1-z0);
       if(fm(x,z)<.6&&inPoly(rings,x,z)&&!insideB(x,z,1.5)&&!inStad(x,z,14)&&!noTree(x,z))tr.push([x,z,rnd(s+2),f?1/Math.sqrt(thin):0])}}
-  // okraje souvislého lesa (i podél průseků silnic): hustá řada stromů s kmeny před vrstvou korun
-  {const st=7,LIM=touch?6000:22000,cand=[];for(let z=DEM.z0+20;z<DEM.z0+(GM-1)*GS-20;z+=st)for(let x=DEM.x0+20;x<DEM.x0+(GN-1)*GS-20;x+=st){const m=fm(x,z);if(m<.3||m>.7)continue;cand.push([x,z])}
-   const keep=Math.min(1,LIM/Math.max(1,cand.length));let ne=0;
-   for(const [x,z] of cand){const s2=x*.131+z*.071;if(rnd(s2+.9)>keep)continue;const jx=x+(rnd(s2)-.5)*st,jz=z+(rnd(s2+.3)-.5)*st;if(fm(jx,jz)<.2||insideB(jx,jz,1.5)||noTree(jx,jz))continue;tr.push([jx,jz,rnd(s2+.6),1]);ne++}
-   console.log('okrajové stromy lesa',ne)}
+  // hustý les Mladcová–Racková: rovnoměrně rozházené jednotlivé stromy s kmeny (bez stromů na silnicích a u domů)
+  {const LIM=touch?5000:25000;let n0=0;for(let z=DEM.z0+20;z<DEM.z0+(GM-1)*GS-20;z+=7)for(let x=DEM.x0+20;x<DEM.x0+(GN-1)*GS-20;x+=7)if(fm(x,z)>=.3)n0++;
+   // pravidelná síť s náhodným posunem: hustota podle limitu, aby les byl rovnoměrně hustý
+   const st=Math.max(6,7*Math.sqrt(n0/LIM));let ne=0;
+   for(let z=DEM.z0+20;z<DEM.z0+(GM-1)*GS-20;z+=st)for(let x=DEM.x0+20;x<DEM.x0+(GN-1)*GS-20;x+=st){const s2=x*.131+z*.071,jx=x+(rnd(s2)-.5)*st*.9,jz=z+(rnd(s2+.3)-.5)*st*.9;
+     if(fm(jx,jz)<.3||insideB(jx,jz,1.5)||noTree(jx,jz))continue;tr.push([jx,jz,rnd(s2+.6),1.3]);ne++}
+   console.log('okrajové stromy lesa',ne,'rozestup',st.toFixed(1))}
   const n=tr.length,crown=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial(),n),
     trunk=new T.InstancedMesh(new T.CylinderGeometry(.14,.2,1,5),new T.MeshLambertMaterial({color:'#5b4433'}),n);
   const M=new T.Matrix4(),q0=new T.Quaternion(),TC=['#4f7d36','#5d8a3c','#6b9446','#47702f','#7a9a48'];
@@ -1510,9 +1515,27 @@ function build(){
     crown.setColorAt(k,C(TC[Math.floor(r*997)%TC.length]));
     M.compose(new T.Vector3(x,g+th/2,z),q0,new T.Vector3(big,th+.6,big));trunk.setMatrixAt(k,M)});
   crown.castShadow=true;crown.receiveShadow=true;scene.add(crown,trunk);
+  initNearForest();
   status.textContent='Hotovo: '+D.b.length.toLocaleString('cs')+' budov (z toho '+BH.toLocaleString('cs')+' baťovských domků), '+n.toLocaleString('cs')+' stromů';
 }
 
+/* ---------- hustý les v okolí chodce: stromy po 8 m v okruhu kolem tebe (dál jen řidší vrstva a tmavá lesní půda) ---------- */
+let NF=null;
+const NFC=['#4f7d36','#5d8a3c','#47702f','#3f6a2c','#557f37'].map(v=>new T.Color(v));
+function initNearForest(){if(!FM)return;const cap=touch?5000:18000;
+  const crown=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial(),cap),trunk=new T.InstancedMesh(new T.CylinderGeometry(.14,.2,1,5),new T.MeshLambertMaterial({color:'#5b4433'}),cap);
+  for(let k=0;k<cap;k++)crown.setColorAt(k,NFC[k%NFC.length]);   // barvy instancí musí existovat před prvním vykreslením
+  for(const m of [crown,trunk]){m.count=0;m.frustumCulled=false;scene.add(m)}crown.castShadow=true;crown.receiveShadow=true;
+  NF={crown,trunk,cap,cx:1e9,cz:1e9,R:touch?320:520,st:8}}
+function updateNearForest(){if(!NF||Math.hypot(P.x-NF.cx,P.z-NF.cz)<NF.R*.25)return;NF.cx=P.x;NF.cz=P.z;
+  const {st,R,cap,crown,trunk}=NF,M=new T.Matrix4(),q0=new T.Quaternion(),V=new T.Vector3(),S=new T.Vector3();let n=0;
+  const i0=Math.floor((P.x-R)/st),i1=Math.ceil((P.x+R)/st),j0=Math.floor((P.z-R)/st),j1=Math.ceil((P.z+R)/st);
+  for(let j=j0;j<=j1&&n<cap;j++)for(let i=i0;i<=i1&&n<cap;i++){const s2=i*12.9898+j*78.233,x=(i+.15+rnd(s2)*.7)*st,z=(j+.15+rnd(s2+.3)*.7)*st;
+    if((x-P.x)**2+(z-P.z)**2>R*R||fm(x,z)<.3||insideB(x,z,1.5)||noTree(x,z))continue;
+    const r=rnd(s2+.6),s=(2.6+r*1.8),th=2.6+r*1.6,g=H(x,z);
+    M.compose(V.set(x,g+th+s*.9,z),q0,S.set(s,s*1.3,s));crown.setMatrixAt(n,M);crown.setColorAt(n,NFC[Math.floor(r*997)%NFC.length]);
+    M.compose(V.set(x,g+th/2,z),q0,S.set(1,th+.6,1));trunk.setMatrixAt(n,M);n++}
+  crown.count=trunk.count=n;crown.instanceMatrix.needsUpdate=trunk.instanceMatrix.needsUpdate=true;if(crown.instanceColor)crown.instanceColor.needsUpdate=true}
 /* ---------- kolize a vyhledávání ---------- */
 /* ---------- souvislé lesy: maska lesa (rastr 5 m) a zvlněná vrstva korun ----------
    jednotlivé stromy jen na okrajích lesa; uvnitř (Mladcová–Racková, Tlustá hora, Lesní čtvrť…) hustá souvislá koruna */
@@ -2133,7 +2156,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   sun.target.position.set(P.x,H(P.x,P.z),P.z);sun.position.copy(SUN).multiplyScalar(500).add(sun.target.position);
   const sh=P.fly?Math.min(600,170+P.y*1.5):170;const sc=sun.shadow.camera;if(sc.right!==sh){sc.left=sc.bottom=-sh;sc.right=sc.top=sh;sc.updateProjectionMatrix()}
   updateSignals(now);updateMHD(dt);if(RIDE){rideCam();cam.position.set(P.x,P.y,P.z);cam.rotation.set(P.pitch,P.yaw,0)}updateTraffic(now);R.render(scene,cam);
-  acc+=dt;if(acc>.25&&started){acc=0;drawMini();
+  acc+=dt;if(acc>.25&&started){acc=0;drawMini();updateNearForest();
     $('street').textContent=streetAt(P.x,P.z);
     ray.setFromCamera(center,cam);const h=ray.intersectObjects(tileMeshes,false)[0];let t='';
     let hid=false;if(h)for(let q=1;q<12;q++){const p=ray.ray.at(h.distance*q/12,new T.Vector3());if(H(p.x,p.z)>p.y){hid=true;break}}
