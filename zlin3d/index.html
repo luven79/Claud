@@ -1507,35 +1507,37 @@ function build(){
    for(let z=DEM.z0+20;z<DEM.z0+(GM-1)*GS-20;z+=st)for(let x=DEM.x0+20;x<DEM.x0+(GN-1)*GS-20;x+=st){const s2=x*.131+z*.071,jx=x+(rnd(s2)-.5)*st*.9,jz=z+(rnd(s2+.3)-.5)*st*.9;
      if(fm(jx,jz)<.3||insideB(jx,jz,1.5)||noTree(jx,jz))continue;tr.push([jx,jz,rnd(s2+.6),1.3]);ne++}
    console.log('okrajové stromy lesa',ne,'rozestup',st.toFixed(1))}
-  const n=tr.length,crown=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial(),n),
+  const n=tr.length,TC=['#4f7d36','#5d8a3c','#6b9446','#47702f','#7a9a48'],tci=tr.map(t=>Math.floor(t[2]*997)%TC.length);
+  // každý odstín má vlastní mesh a materiál (barvy instancí na některých grafikách nefungují → bílé stromy)
+  const cnt=TC.map((_,c)=>tci.filter(v=>v===c).length),ico=new T.IcosahedronGeometry(1,0),
+    crowns=TC.map((c,ci)=>new T.InstancedMesh(ico,new T.MeshLambertMaterial({color:c}),Math.max(1,cnt[ci]))),
     trunk=new T.InstancedMesh(new T.CylinderGeometry(.14,.2,1,5),new T.MeshLambertMaterial({color:'#5b4433'}),n);
-  const M=new T.Matrix4(),q0=new T.Quaternion(),TC=['#4f7d36','#5d8a3c','#6b9446','#47702f','#7a9a48'];
+  const M=new T.Matrix4(),q0=new T.Quaternion(),ix=TC.map(()=>0);
   tr.forEach(([x,z,r,f],k)=>{const big=f?Math.min(1.8,f):1,s=((f?3.2:2.4)+r*2.2)*big,th=((f?3:2)+r*1.5)*Math.sqrt(big),g=H(x,z);
-    M.compose(new T.Vector3(x,g+th+s*.9,z),q0,new T.Vector3(s,s*1.25,s));crown.setMatrixAt(k,M);
-    crown.setColorAt(k,C(TC[Math.floor(r*997)%TC.length]));
+    M.compose(new T.Vector3(x,g+th+s*.9,z),q0,new T.Vector3(s,s*1.25,s));const c=tci[k];crowns[c].setMatrixAt(ix[c]++,M);
     M.compose(new T.Vector3(x,g+th/2,z),q0,new T.Vector3(big,th+.6,big));trunk.setMatrixAt(k,M)});
-  crown.castShadow=true;crown.receiveShadow=true;scene.add(crown,trunk);
+  crowns.forEach((m,c)=>{m.count=cnt[c];m.castShadow=true;m.receiveShadow=true;scene.add(m)});scene.add(trunk);
   initNearForest();
   status.textContent='Hotovo: '+D.b.length.toLocaleString('cs')+' budov (z toho '+BH.toLocaleString('cs')+' baťovských domků), '+n.toLocaleString('cs')+' stromů';
 }
 
 /* ---------- hustý les v okolí chodce: stromy po 8 m v okruhu kolem tebe (dál jen řidší vrstva a tmavá lesní půda) ---------- */
 let NF=null;
-const NFC=['#4f7d36','#5d8a3c','#47702f','#3f6a2c','#557f37'].map(v=>new T.Color(v));
-function initNearForest(){if(!FM)return;const cap=touch?5000:18000;
-  const crown=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial(),cap),trunk=new T.InstancedMesh(new T.CylinderGeometry(.14,.2,1,5),new T.MeshLambertMaterial({color:'#5b4433'}),cap);
-  for(let k=0;k<cap;k++)crown.setColorAt(k,NFC[k%NFC.length]);   // barvy instancí musí existovat před prvním vykreslením
-  for(const m of [crown,trunk]){m.count=0;m.frustumCulled=false;scene.add(m)}crown.castShadow=true;crown.receiveShadow=true;
-  NF={crown,trunk,cap,cx:1e9,cz:1e9,R:touch?320:520,st:8}}
+const NFC=['#4f7d36','#5d8a3c','#47702f','#3f6a2c','#557f37'];
+function initNearForest(){if(!FM)return;const cap=touch?5000:18000,ico=new T.IcosahedronGeometry(1,0);
+  // jeden mesh na odstín (bez barev instancí – na některých grafikách by byly bílé)
+  const crowns=NFC.map(c=>new T.InstancedMesh(ico,new T.MeshLambertMaterial({color:c}),cap)),trunk=new T.InstancedMesh(new T.CylinderGeometry(.14,.2,1,5),new T.MeshLambertMaterial({color:'#5b4433'}),cap);
+  for(const m of [...crowns,trunk]){m.count=0;m.frustumCulled=false;scene.add(m)}crowns.forEach(m=>{m.castShadow=true;m.receiveShadow=true});
+  NF={crowns,trunk,cap,cx:1e9,cz:1e9,R:touch?320:520,st:8}}
 function updateNearForest(){if(!NF||Math.hypot(P.x-NF.cx,P.z-NF.cz)<NF.R*.25)return;NF.cx=P.x;NF.cz=P.z;
-  const {st,R,cap,crown,trunk}=NF,M=new T.Matrix4(),q0=new T.Quaternion(),V=new T.Vector3(),S=new T.Vector3();let n=0;
+  const {st,R,cap,crowns,trunk}=NF,M=new T.Matrix4(),q0=new T.Quaternion(),V=new T.Vector3(),S=new T.Vector3();let n=0;const ix=crowns.map(()=>0);
   const i0=Math.floor((P.x-R)/st),i1=Math.ceil((P.x+R)/st),j0=Math.floor((P.z-R)/st),j1=Math.ceil((P.z+R)/st);
   for(let j=j0;j<=j1&&n<cap;j++)for(let i=i0;i<=i1&&n<cap;i++){const s2=i*12.9898+j*78.233,x=(i+.15+rnd(s2)*.7)*st,z=(j+.15+rnd(s2+.3)*.7)*st;
     if((x-P.x)**2+(z-P.z)**2>R*R||fm(x,z)<.3||insideB(x,z,1.5)||noTree(x,z))continue;
-    const r=rnd(s2+.6),s=(2.6+r*1.8),th=2.6+r*1.6,g=H(x,z);
-    M.compose(V.set(x,g+th+s*.9,z),q0,S.set(s,s*1.3,s));crown.setMatrixAt(n,M);crown.setColorAt(n,NFC[Math.floor(r*997)%NFC.length]);
+    const r=rnd(s2+.6),s=(2.6+r*1.8),th=2.6+r*1.6,g=H(x,z),c=Math.floor(r*997)%NFC.length;
+    M.compose(V.set(x,g+th+s*.9,z),q0,S.set(s,s*1.3,s));crowns[c].setMatrixAt(ix[c]++,M);
     M.compose(V.set(x,g+th/2,z),q0,S.set(1,th+.6,1));trunk.setMatrixAt(n,M);n++}
-  crown.count=trunk.count=n;crown.instanceMatrix.needsUpdate=trunk.instanceMatrix.needsUpdate=true;if(crown.instanceColor)crown.instanceColor.needsUpdate=true}
+  trunk.count=n;trunk.instanceMatrix.needsUpdate=true;crowns.forEach((m,c)=>{m.count=ix[c];m.instanceMatrix.needsUpdate=true})}
 /* ---------- kolize a vyhledávání ---------- */
 /* ---------- souvislé lesy: maska lesa (rastr 5 m) a zvlněná vrstva korun ----------
    jednotlivé stromy jen na okrajích lesa; uvnitř (Mladcová–Racková, Tlustá hora, Lesní čtvrť…) hustá souvislá koruna */
