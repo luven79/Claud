@@ -485,14 +485,18 @@ function prepBridges(){
     let acc=0;for(let k=0;k<P.length;k++){if(k)acc+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);P[k][3]=acc}
     const bb=[Math.min(...P.map(v=>v[0]))-25,Math.max(...P.map(v=>v[0]))+25,Math.min(...P.map(v=>v[1]))-25,Math.max(...P.map(v=>v[1]))+25];
     const inb=l2=>{for(let j=0;j<l2.length;j+=2)if(l2[j]>bb[0]&&l2[j]<bb[1]&&l2[j+1]>bb[2]&&l2[j+1]<bb[3])return true;return false};
-    const rails=rails0.filter(inb),others=others0.filter(r=>inb(r[3])),wp=D.w.filter(r=>inb(r[0])),wl=D.wl.filter(v=>inb(v[2]));
+    // silnice pod mostem jen ta, která osu mostu skutečně kříží (ne souběžná ulička vedle mostu přes potok)
+    const xs=(a,b)=>{for(let j=0;j+3<a.length;j+=2)for(let k=0;k+3<b.length;k+=2){const [p1x,p1z,p2x,p2z]=[a[j],a[j+1],a[j+2],a[j+3]],[q1x,q1z,q2x,q2z]=[b[k],b[k+1],b[k+2],b[k+3]];
+      const d=(p2x-p1x)*(q2z-q1z)-(p2z-p1z)*(q2x-q1x);if(!d)continue;const t=((q1x-p1x)*(q2z-q1z)-(q1z-p1z)*(q2x-q1x))/d,u=((q1x-p1x)*(p2z-p1z)-(q1z-p1z)*(p2x-p1x))/d;
+      if(t>=-.05&&t<=1.05&&u>=0&&u<=1)return true}return false};
+    const rails=rails0.filter(inb),others=others0.filter(r=>inb(r[3])),under=others.filter(o2=>o2[2]!==name&&xs(l,o2[3])),wp=D.w.filter(r=>inb(r[0])),wl=D.wl.filter(v=>inb(v[2]));
     const water=(x,z)=>wp.some(r=>inPoly(r,x,z))||wl.some(([,w2,l2])=>segD2(l2,x,z)<w2/2+1);
     // požadované výšky: nad tratí 7,2 m, nad řekou 1,1 m (Dřevnice teče v korytě pod úrovní ulic), nad silnicí pod mostem 6,4 m; obálka se sklonem G, nikdy pod terénem
     const iA=P.findIndex(v=>v[2]),iB=P.length-1-[...P].reverse().findIndex(v=>v[2]),sA=P[iA][3],sB=P[iB][3];
     const cap=P.map(([x,z,ib])=>!ib&&others.some(o2=>o2[2]!==name&&segD2(o2[3],x,z)<o2[1]/2+3)?H0(x,z):null);
     const req=P.map(([x,z,ib,s2])=>{const g=H0(x,z);let r=g;if(!ib)return r;const tt=(s2-sA)/Math.max(1,sB-sA);
       for(const rl of rails)if(segD2(rl,x,z)<4.5)r=Math.max(r,g+7.2);if(water(x,z))r=Math.max(r,g+1.1);
-      if(tt>.2&&tt<.8)for(const o2 of others)if(o2[2]!==name&&segD2(o2[3],x,z)<o2[1]/2+1.5)r=Math.max(r,H(x,z)+6.4);return r});
+      if(tt>.2&&tt<.8)for(const o2 of under)if(segD2(o2[3],x,z)<o2[1]/2+1.5)r=Math.max(r,H(x,z)+6.4);return r});
     // nepropadnout pod terén: max(požadavek - G*vzdálenost)
     // rezerva na zaoblení vrcholu (vyhlazení vrchol mírně sníží)
     let Y=P.map(([x,z,,s2])=>{let y=-1e9;for(let k=0;k<P.length;k++)if(req[k]>H0(P[k][0],P[k][1])+.01)y=Math.max(y,req[k]+(req[k]-H0(P[k][0],P[k][1])>3?.7:.2)-G*Math.abs(P[k][3]-s2));return Math.max(y,H0(x,z))});
