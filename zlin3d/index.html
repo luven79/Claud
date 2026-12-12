@@ -342,6 +342,8 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   if(TBR[i])st='tbr';
   else if(PDL[i])st='pdl';
   else if(i===2829)st='pruchod';
+  else if(i===2879)st='pzj';
+  else if(/Morýsův dům$/.test(nm))st='morys';
   else if(/^Vila Tomáše Bati$/.test(nm))st='batavila';
   else if(/^Komerční banka$/.test(nm)&&i===3215)st='kb';
   else if(i===1380)st='nadrazi';
@@ -401,7 +403,9 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='kiosk'){floors=1;fh=h}
   else if(st==='krcek'){floors=1;fh=3;h=8.8}
   else if(st==='church'){floors=1;fh=13;h=13}
-  else if(st==='zj'){floors=3;fh=3.4;h=4.5+2*3.4+.3}
+  else if(st==='zj'){floors=4;fh=3.4;h=17.5}
+  else if(st==='pzj'){floors=2;fh=3.2;h=7.4}
+  else if(st==='morys'){floors=9;fh=2.9;h=28.6}
   else if(st==='tbr'){floors=3;fh=3.2;h=4.4+3*3.2}
   else if(st==='pdl'){floors=PDL[i]+1;fh=2.85;h=4.2+PDL[i]*2.85}
   else if(st==='pruchod'){floors=1;fh=3.9;h=3.9}
@@ -1020,7 +1024,32 @@ function build(){
       if(st==='yfunc')blk(rings,yt,C('#f4ecd4'),'win',3.4,3.2);
       else if(st==='yfunc2')blk(rings,yt,WHITE,'yfun',3.6,3.2);
       else{
-        blk(rings,yt,C('#f1f1ee'),'win',4,3.4);
+        // hlavní objekt OC (podle fotografií z Dlouhé): antracitový obklad, výlohy v přízemí, pás oken v 1. patře,
+        // na jihu kino s velkým světlým odstupňovaným panelem, na severu dva stříbrné kvádry v horních patrech
+        const MR=[[62,-6.6,62,-48.9,84.1,-49.2,83.7,-39.3,97.3,-37.4,98.1,-59,126.7,-59.7,126,-55.4,127.2,-55.2,120.7,-8.7,119.6,-0.5,67.1,-6.5]],
+          AN=C('#606266'),AN2=C('#6a6c70'),PNL=C('#e4e6e6'),SIL=C('#f2f3f3'),top=ga+17.5;
+        ringWalls(t,i,MR,yb,G4,WHITE,'shop2',5,0,1);ringWalls(t,i,MR,G4,top,AN,'plain');ringWalls(t,i,MR,top,top+.3,AN2,'plain');roofPoly(buf(t,'plain'),i,MR,top+.3,C('#5a5c60'));
+        // body průčelí do Dlouhé: osa (127.2,-55.2)→(120.7,-8.7), normála ven (0.990,0.138)
+        const E=(z,o)=>{const t2=(z+55.2)/46.5;return [127.2-6.5*t2+.9904*o,z+.1384*o]},
+          fr=(z0,z1,o0,o1)=>[[...E(z0,o0),...E(z1,o0),...E(z1,o1),...E(z0,o1)]],
+          slab=(z0,z1,o0,o1,y0,y1,col,tex,mw)=>{const r=fr(z0,z1,o0,o1);ringWalls(t,i,r,y0,y1,col,tex||'plain',mw||0,0,1);roofPoly(buf(t,'plain'),i,r,y1,col);roofPoly(buf(t,'plain'),i,r,y0,col,-1)};
+        // pás oken v 1. patře po celé délce
+        slab(-1.5,-58.5,0,.08,ga+5.3,ga+7.3,C('#9fb3bd'),'glass',2.2);
+        // kino (jih): světlý obdélníkový panel a pod ním menší ustupující stupeň, malé okno s balkonem
+        slab(-2.5,-24.5,0,.12,ga+9.6,ga+16.4,PNL);slab(-9,-24.5,.12,.3,ga+9.6,ga+13.2,C('#d3d7d7'));
+        slab(-14,-19,.3,.42,ga+9.7,ga+11.2,C('#7e939c'),'glass',1.2);
+        // žlutá ostění hlubokého rámu panelu kina (podle vizualizace)
+        slab(-2.5,-3.1,.12,.34,ga+9.6,ga+16.4,C('#e7c43c'));slab(-9,-9.5,.3,.42,ga+9.6,ga+13.2,C('#e7c43c'));
+        // dva stříbrné kvádry (sever), mírně vystupující, nad nimi nápis
+        slab(-27.5,-42.5,0,1.1,ga+8.8,ga+17.2,SIL,'kino',4);slab(-42.5,-59.3,0,1.1,ga+9.4,ga+18.2,SIL,'kino',4);
+        // nároží u krčku: malý bílý arkýř
+        slab(-56,-59.3,1.1,3.2,ga+5.4,ga+8.4,C('#f2f2f0'),'glass',1.5);
+        const sg=(z0,z1,o,y,txt,col)=>{const mm=mrect(fr(z0,z1,o,o+.08)[0]);if(mm)signs.push({m:mm,y,txt,col,wall:1})};
+        sg(-3,-21,.45,ga+15.9,'Golden Apple Cinema','#e2763a');sg(-14,-24,.15,ga+7.3,'ZLATÉ JABLKO','#d2a93c');
+        sg(-28,-32,.2,ga+3.5,'GANT','#f4f4f2');sg(-32.3,-38,.2,ga+3.5,'INTERSPORT','#f4f4f2');sg(-38.5,-41,.2,ga+3.5,'dm','#f4f4f2');sg(-41.5,-46,.2,ga+3.5,'tescoma','#e23b2e');
+        sg(-46.5,-50,.2,ga+3.5,'KFC','#e4002b');sg(-50.3,-55.5,.2,ga+3.5,'BILLA','#ffd400');sg(-4,-9,.2,ga+3.5,'DOUGLAS','#f4f4f2');
+        {const mm=mrect(fr(-44,-58,.2,.9)[0]);if(mm)signs.push({m:mm,y:ga+18.2,txt:'ZLATÉ JABLKO',col:'#3a3c40'})}
+        blds[i].h=18.2+2;
         // bílý moderní dům s obchody (KFC, Billa) a ustoupeným patrem
         blk(rr(45.6,64,-58,-36),ga+15,C('#f4f5f3'),'win',4.5,3.5);
         // bílý historický dům (přízemí + 2 patra) se šedou mansardou a jedním ozdobným štítem uprostřed
@@ -1031,7 +1060,45 @@ function build(){
         const lr=rr(45.6,60,-17,-7),ly=ga+4.4+3*3.2;blk(lr,ly,WHITE,'lam',3.2,3.2);
         const pr=rr(48,60,-16.5,-7.5);ringWalls(t,i,pr,ly+.35,ly+3.4,C('#c9d4da'),'glass',2,0,1);ringWalls(t,i,pr,ly+3.4,ly+3.8,C('#e2793f'),'plain');roofPoly(buf(t,'plain'),i,pr,ly+3.8,C('#e2793f'));
         for(const [y0,y1,z0,z1] of [[ga+3.2,ga+4.3,-15.5,-8.5],[ga+7.4,ga+8.6,-15,-9],[ga+13,ga+14,-12,-8]]){const g=rr(45.3,45.6,z0,z1);ringWalls(t,i,g,y0,y1,C('#d8282e'),'plain')}
-        if(m)signs.push({m,y:yt+.35,txt:'ZLATÉ JABLKO',col:'#c99a1c'})}
+      }
+    }else if(st==='pzj'){
+      // parkovací dům Zlaté jablko (naproti OC přes Dlouhou): otevřené přízemí s oranžovými sloupy,
+      // patro obalené stříbrnou tahokovovou sítí s nápisy PARKING a ZLATÉ JABLKO, parkování i na střeše
+      const Y1=ga+3.1,DK=ga+6.3,MT=ga+7.4,OR=C('#e0662e'),ME=C('#e9ebec');
+      ringWalls(t,i,rings,yb,ga+.5,C('#8d8a84'),'plain');ringWalls(t,i,rings,ga+.5,Y1-.4,C('#2c2e31'),'plain');
+      ringWalls(t,i,rings,Y1-.4,Y1,C('#b7b4ad'),'plain');ringWalls(t,i,rings,Y1,MT,ME,'perf',3,0,1);
+ringWalls(t,i,[[],...rings.slice(0,1)],DK,MT,C('#c9ccce'),'plain');
+      roofPoly(buf(t,'plain'),i,rings,DK,C('#a9a8a3'));roofPoly(buf(t,'plain'),i,rings,Y1,C('#5d5f62'),-1);
+      // oranžové sloupy podél obvodu v přízemí
+      {const r=o,nP=r.length/2;for(let j=0;j<nP;j++){const ax=r[2*j],az=r[2*j+1],bx2=r[(2*j+2)%r.length],bz=r[(2*j+3)%r.length],L=Math.hypot(bx2-ax,bz-az);if(L<4)continue;
+        const n2=Math.round(L/7.5);for(let q=0;q<=n2;q++){const x=ax+(bx2-ax)*q/n2,z=az+(bz-az)*q/n2;ringWalls(t,i,[[x-.3,z-.3,x+.3,z-.3,x+.3,z+.3,x-.3,z+.3]],ga+.5,Y1-.4,OR,'plain')}}}
+      // oranžové výstupy schodišť na střeše
+      for(const [x0,x1,z0,z1] of [[220,226,-97,-92],[196,203,-64,-60.5]]){const g=[[x0,z0,x1,z0,x1,z1,x0,z1]];ringWalls(t,i,g,DK,DK+2.8,OR,'plain');roofPoly(buf(t,'plain'),i,g,DK+2.8,C('#c45a2a'))}
+      // nápisy na síti na straně k Dlouhé: PARKING (sever) a ZLATÉ JABLKO
+      {const xw=z=>167.3+(z+94.3)*(.7/35.6),st2=(z0,z1)=>mrect([xw(z0)-.14,z0,xw(z1)-.14,z1,xw(z1)-.04,z1,xw(z0)-.04,z0]);
+       let mm=st2(-93,-80);if(mm)signs.push({m:mm,y:Y1+.8,txt:'PARKING',col:'#e8512a',wall:1});mm=st2(-78,-61);if(mm)signs.push({m:mm,y:Y1+.9,txt:'ZLATÉ JABLKO',col:'#45474b',wall:1})}
+      blds[i].h=MT-ga;
+    }else if(st==='morys'){
+      // Morýsovy domy podle fotografií: režné cihelné zdivo s bílými okny, štíhlé bílé betonové lizény přes celou výšku,
+      // šedý betonový sokl, šedé konzolové balkony s plechovým zábradlím; střední část má navíc ustupující podlaží za sloupovím
+      const mm=m||mrect(o),along=(mm.a1-mm.a0)>=(mm.b1-mm.b0),[S0,S1,W0,W1]=along?[mm.a0,mm.a1,mm.b0,mm.b1]:[mm.b0,mm.b1,mm.a0,mm.a1];
+      const XY=(s2,w)=>along?rpt(mm,s2,w):rpt(mm,w,s2),R4=(s0,s1,w0,w1)=>[[...XY(s0,w0),...XY(s1,w0),...XY(s1,w1),...XY(s0,w1)]];
+      const box=(s0,s1,w0,w1,y0,y1,col,tex,mw,nv)=>{const r=R4(s0,s1,w0,w1);ringWalls(t,i,r,y0,y1,col,tex||'plain',mw||0,0,nv||1);roofPoly(buf(t,'plain'),i,r,y1,col);roofPoly(buf(t,'plain'),i,r,y0,col,-1)};
+      const L=S1-S0,FH=2.9,NF=8,P0=ga+1.5,Yt=P0+NF*FH,GR=C('#9d9b96'),LZ=C('#e6e6e1'),BAL=C('#c3c6c7'),SL=C('#a7a9a8');
+      const body=R4(S0,S1,W0,W1);
+      ringWalls(t,i,body,yb,P0,GR,'plain');ringWalls(t,i,body,P0,Yt,WHITE,'brick',2.5,0,NF);
+      ringWalls(t,i,body,Yt,Yt+.3,LZ,'plain');roofPoly(buf(t,'plain'),i,body,Yt+.3,C('#8e8f8d'));ringWalls(t,i,body,Yt+.3,Yt+1.2,C('#cdd1d2'),'plain');
+      // ustupující horní podlaží ve střední části za sloupy, s tenkou převislou deskou
+      const e=L*.15,Yr=Yt+3.2;box(S0+e+1,S1-e-1,W0+2.4,W1-2.4,Yt+.3,Yr,C('#c9ced0'),'glass',1.8);box(S0+e,S1-e,W0-.35,W1+.35,Yr,Yr+.35,LZ);
+      // lizény: po celé délce obou dlouhých stran v pravidelném rastru, uprostřed až k horní desce
+      const NB=9;for(let k=0;k<=NB;k++){const s2=S0+L*k/NB,top=(s2>S0+e-.1&&s2<S1-e+.1)?Yr:Yt+1.2,a=Math.max(S0,s2-.3),b=Math.min(S1,s2+.3);
+        box(a,b,W0-.5,W0,ga,top,LZ);box(a,b,W1,W1+.5,ga,top,LZ)}
+      // balkony: v lichých polích na obou dlouhých stranách a uprostřed obou čel
+      const balc=(s0,s1,w0,w1,y)=>{box(s0,s1,w0,w1,y,y+.18,SL);ringWalls(t,i,R4(s0,s1,w0,w1),y+.18,y+1.05,BAL,'plain')};
+      for(let f=1;f<NF;f++){const y=P0+f*FH;
+        for(let k=1;k<NB;k+=2){const c=S0+L*(k+.5)/NB;balc(c-1.6,c+1.6,W0-1.35,W0,y);balc(c-1.6,c+1.6,W1,W1+1.35,y)}
+        const wc=(W0+W1)/2;balc(S0-1.35,S0,wc-1.9,wc+1.9,y);balc(S1,S1+1.35,wc-1.9,wc+1.9,y)}
+      blds[i].h=Yr+.35-ga;
     }else if(st==='tbr'){
       // domy na třídě T. Bati: obchody v přízemí, tři patra, některé s ustoupeným patrem a zábradlím
       const S2=TBR[i],col=C(S2.col),G4=ga+4.4;
