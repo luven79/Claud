@@ -1357,6 +1357,7 @@ function build(){
   for(const [o,pol] of [[ro,[-4,-4]]]){const m=mesh(o.p,o.n,o.c,null,new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:pol[0],polygonOffsetUnits:pol[1]}));m.receiveShadow=true;scene.add(m)}
 
   // stromy
+  forestMask();forestCanopy();
   const DENS={forest:110,wood:110,orchard:60,park:220,garden:260,cemetery:180,recreation_ground:450,grass:650,village_green:450,meadow:1400,
     allotments:220,shrub:300,downhill:1500,playground:800,golf_course:800};
   const CAP=touch?16000:44000,X0=DEM.x0+20,X1=DEM.x0+(GN-1)*GS-20,Z0=DEM.z0+20,Z1=DEM.z0+(GM-1)*GS-20;
@@ -1369,12 +1370,17 @@ function build(){
   D.g.forEach(([cl,rings],gi)=>{const d=DENS[cl];if(!d)return;const o=rings[0];
     let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let j=0;j<o.length;j+=2){x0=Math.min(x0,o[j]);x1=Math.max(x1,o[j]);z0=Math.min(z0,o[j+1]);z1=Math.max(z1,o[j+1])}
     x0=Math.max(x0,X0);x1=Math.min(x1,X1);z0=Math.max(z0,Z0);z1=Math.min(z1,Z1);if(x1<=x0||z1<=z0)return;
-    const tries=(x1-x0)*(z1-z0)/d;let hit=0;for(let q=0;q<200;q++)if(inPoly(rings,x0+rnd(gi+q*.37)*(x1-x0),z0+rnd(gi+q*.71+.13)*(z1-z0)))hit++;
+    const tries=(x1-x0)*(z1-z0)/d;let hit=0;for(let q=0;q<200;q++){const x=x0+rnd(gi+q*.37)*(x1-x0),z=z0+rnd(gi+q*.71+.13)*(z1-z0);if(inPoly(rings,x,z)&&fm(x,z)<.6)hit++}
     exp+=tries*hit/200;zones.push([cl,rings,gi,x0,x1,z0,z1,tries])});
   const thin=Math.min(1,(CAP-tr.length)/Math.max(1,exp));
   for(const [cl,rings,gi,x0,x1,z0,z1,tries] of zones){const f=cl==='forest'||cl==='wood';
     for(let q=0;q<tries*thin&&q<60000;q++){const s=gi*7919+q*13,x=x0+rnd(s)*(x1-x0),z=z0+rnd(s+1)*(z1-z0);
-      if(inPoly(rings,x,z)&&!insideB(x,z,1.5)&&!inStad(x,z,14)&&!noTree(x,z))tr.push([x,z,rnd(s+2),f?1/Math.sqrt(thin):0])}}
+      if(fm(x,z)<.6&&inPoly(rings,x,z)&&!insideB(x,z,1.5)&&!inStad(x,z,14)&&!noTree(x,z))tr.push([x,z,rnd(s+2),f?1/Math.sqrt(thin):0])}}
+  // okraje souvislého lesa (i podél průseků silnic): hustá řada stromů s kmeny před vrstvou korun
+  {const st=7,LIM=touch?6000:22000,cand=[];for(let z=DEM.z0+20;z<DEM.z0+(GM-1)*GS-20;z+=st)for(let x=DEM.x0+20;x<DEM.x0+(GN-1)*GS-20;x+=st){const m=fm(x,z);if(m<.3||m>.7)continue;cand.push([x,z])}
+   const keep=Math.min(1,LIM/Math.max(1,cand.length));let ne=0;
+   for(const [x,z] of cand){const s2=x*.131+z*.071;if(rnd(s2+.9)>keep)continue;const jx=x+(rnd(s2)-.5)*st,jz=z+(rnd(s2+.3)-.5)*st;if(fm(jx,jz)<.2||insideB(jx,jz,1.5)||noTree(jx,jz))continue;tr.push([jx,jz,rnd(s2+.6),1.45]);ne++}
+   console.log('okrajové stromy lesa',ne)}
   const n=tr.length,crown=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial(),n),
     trunk=new T.InstancedMesh(new T.CylinderGeometry(.14,.2,1,5),new T.MeshLambertMaterial({color:'#5b4433'}),n);
   const M=new T.Matrix4(),q0=new T.Quaternion(),TC=['#4f7d36','#5d8a3c','#6b9446','#47702f','#7a9a48'];
@@ -1387,6 +1393,35 @@ function build(){
 }
 
 /* ---------- kolize a vyhledávání ---------- */
+/* ---------- souvislé lesy: maska lesa (rastr 5 m) a zvlněná vrstva korun ----------
+   jednotlivé stromy jen na okrajích lesa; uvnitř (Mladcová–Racková, Tlustá hora, Lesní čtvrť…) hustá souvislá koruna */
+let FM=null;
+function forestMask(){const R=5,W=Math.ceil((GN-1)*GS/R)+1,Hh=Math.ceil((GM-1)*GS/R)+1,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const g=cv.getContext('2d');
+  const path=r=>{for(let j=0;j<r.length;j+=2){const px=(r[j]-DEM.x0)/R,py=(r[j+1]-DEM.z0)/R;j?g.lineTo(px,py):g.moveTo(px,py)}g.closePath()};
+  g.fillStyle='#fff';for(const [cl,rings] of D.g){if(cl!=='forest'&&cl!=='wood')continue;g.beginPath();rings.forEach(path);g.fill('evenodd')}
+  // průseky: silnice, cesty a koleje, budovy s okolím
+  g.globalCompositeOperation='destination-out';g.strokeStyle=g.fillStyle='#000';g.lineCap=g.lineJoin='round';
+  for(const [cl,w,,l] of D.r){g.lineWidth=(w+(/path|footway|track|cycleway|steps/.test(cl)?6:16))/R;g.beginPath();for(let j=0;j<l.length;j+=2){const px=(l[j]-DEM.x0)/R,py=(l[j+1]-DEM.z0)/R;j?g.lineTo(px,py):g.moveTo(px,py)}g.stroke()}
+  g.lineWidth=12/R;for(const b of D.b){g.beginPath();path(b[4][0]);g.fill();g.stroke()}
+  const px=g.getImageData(0,0,W,Hh).data;let a=new Float32Array(W*Hh);for(let q=0;q<a.length;q++)a[q]=px[q*4+3]/255;
+  // rozmazání (2× krabicový filtr 4 buňky): náběh koruny od okraje lesa
+  const blur=(src,r)=>{const t=new Float32Array(src.length),o=new Float32Array(src.length);
+    for(let y=0;y<Hh;y++){let acc=0;for(let x=-r;x<=r;x++)acc+=src[y*W+Math.min(W-1,Math.max(0,x))];for(let x=0;x<W;x++){t[y*W+x]=acc/(2*r+1);acc+=src[y*W+Math.min(W-1,x+r+1)]-src[y*W+Math.max(0,x-r)]}}
+    for(let x=0;x<W;x++){let acc=0;for(let y=-r;y<=r;y++)acc+=t[Math.min(Hh-1,Math.max(0,y))*W+x];for(let y=0;y<Hh;y++){o[y*W+x]=acc/(2*r+1);acc+=t[Math.min(Hh-1,y+r+1)*W+x]-t[Math.max(0,y-r)*W+x]}}return o};
+  a=blur(blur(a,2),1);FM={R,W,H:Hh,a}}
+function fm(x,z){if(!FM)return 0;const fx=(x-DEM.x0)/FM.R,fz=(z-DEM.z0)/FM.R,i=Math.floor(fx),j=Math.floor(fz);if(i<0||j<0||i>=FM.W-1||j>=FM.H-1)return 0;
+  const u=fx-i,v=fz-j,a=FM.a,W=FM.W;return a[j*W+i]*(1-u)*(1-v)+a[j*W+i+1]*u*(1-v)+a[(j+1)*W+i]*(1-u)*v+a[(j+1)*W+i+1]*u*v}
+function forestCanopy(){const CG=touch?24:14,nx=Math.floor((GN-1)*GS/CG),nz=Math.floor((GM-1)*GS/CG),p=[],c=[],TC=[C('#3f6a2c'),C('#4a7832'),C('#557f37'),C('#3a6228'),C('#5f8a3e')];
+  const Y=new Float32Array((nx+1)*(nz+1)),M=new Float32Array((nx+1)*(nz+1));
+  for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=DEM.x0+i*CG,z=DEM.z0+j*CG,m=fm(x,z),k=j*(nx+1)+i;M[k]=m;
+    // jitter vrcholů → nepravidelné koruny; výška 14–22 m ve vnitřku lesa, k okraji klesá pod terén
+    const e=Math.max(0,Math.min(1,(m-.42)/.4));Y[k]=H(x,z)-3+e*e*(3-2*e)*(17+rnd(i*7.13+j*3.71)*7)}
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*(nx+1)+i,ks=[k,k+1,k+nx+2,k+nx+1];if(Math.max(M[ks[0]],M[ks[1]],M[ks[2]],M[ks[3]])<.45)continue;
+    const P=q=>{const ii=i+(q===1||q===2?1:0),jj=j+(q>=2?1:0),jx=(rnd(ii*1.7+jj*9.1)-.5)*CG*.5,jz=(rnd(ii*5.3+jj*2.9)-.5)*CG*.5;return [DEM.x0+ii*CG+jx,Y[ks[q]],DEM.z0+jj*CG+jz]};
+    const v=[P(0),P(1),P(2),P(3)];
+    for(const [a,b,d] of [[0,2,1],[0,3,2]]){p.push(...v[a],...v[b],...v[d]);const col=TC[Math.floor(rnd(i*3.3+j*7.7+a)*TC.length)];for(let q=0;q<3;q++)c.push(col.r,col.g,col.b)}}
+  if(!p.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();
+  const me=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide}));me.receiveShadow=true;me.castShadow=true;scene.add(me)}
 function insideB(x,z,pad=0){for(const i of bGrid.get(gk(x,z))||[]){const b=D.b[i];if(inPoly(b[4],x,z))return i+1;
   if(pad){for(const s of segGrid.get(gk(x,z))||[])if(segD(s,x,z)<pad)return -1}}return 0}
 function segD(s,x,z){const [ax,az,bx,bz]=s,dx=bx-ax,dz=bz-az,L=dx*dx+dz*dz;let t=L?((x-ax)*dx+(z-az)*dz)/L:0;t=Math.max(0,Math.min(1,t));
