@@ -361,6 +361,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(HS.has(i)&&/Záchranná/.test(nm))st='panel';
   else if(HS.has(i)&&!/garage|shelter|roof|parking|cabin|carport/.test(k))st='hbrick';
   else if(QB.has(i))st='brick';
+  else if(i===2636)st='radk';
   else if(/^Magistrát města Zlín$/.test(nm))st='radnice';
   else if(est&&(()=>{const o=b[4][0];let cx=0,cz=0;for(let j=0;j<o.length;j+=2){cx+=o[j];cz+=o[j+1]}cx/=o.length/2;cz/=o.length/2;return cx>109&&cx<117&&cz>-72&&cz<-58})())st='krcek';
   else if(/^OC Zlaté jablko$/.test(nm))st='zj';
@@ -413,7 +414,8 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='zamek'){floors=3;fh=3.7;h=3*3.7+.5}
   else if(st==='yfunc'){floors=4;fh=3.2;h=4.4+3*3.2}
   else if(st==='yfunc2'){floors=5;fh=3.2;h=4.4+4*3.2}
-  else if(st==='radnice'){floors=3;fh=3.6;h=4.4+2*3.6+.4}
+  else if(st==='radnice'){floors=4;fh=3.4;h=15}
+  else if(st==='radk'){floors=3;fh=3.4;h=11.2}
   else if(st==='nam'){floors=fl||Math.max(2,Math.round(h/3.3));fh=3.2;if(!real)h=4+(floors-1)*fh+.4}
   else if(st==='hbrick'){if(!floors)floors=real?Math.max(1,Math.round(h/3.4)):(h>14?Math.round(h/3.4):h<5?1:Math.abs(area(b[4][0]))<150?2:3);fh=3.3;if(!real)h=floors*fh+.5}
   else if(st==='kntb'){floors=4;fh=3.4;h=4*3.4+.4}
@@ -1202,12 +1204,51 @@ function build(){
       ringWalls(t,i,rings,yb,ga+.25,C('#2c3034'),'plain');ringWalls(t,i,rings,ga+.25,yt,C('#9fc3cf'),'glass',1.6,0,1);
       ringWalls(t,i,rings,yt,yt+.3,C('#2c3034'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.3,C('#2c3034'));
     }else if(st==='radnice'){
-      // radnice: podloubí v přízemí, oranžová fasáda s okny, zelená měděná valbová střecha
-      ringWalls(t,i,rings,yb,ga+4.4,C('#c9b49a'),'shop',3.2,0,1);
-      ringWalls(t,i,rings,ga+4.4,yt,C('#de8a62'),'win',3.2,0,(yt-ga-4.4)/3.6);
-      ringWalls(t,i,rings,yt,yt+.5,C('#efe7da'),'plain');
-      if(m&&m.fill>.55)hip(t,i,m,yt+.5,C('#5f9277'),.4,.55);else roofPoly(buf(t,'plain'),i,rings,yt+.5,C('#5f9277'));
-      if(m)signs.push({m,y:ga+3.2,txt:'MAGISTRÁT MĚSTA ZLÍNA',col:'#f4efe6',wall:1});
+      // radnice podle fotografií (pohled z náměstí Míru = východní průčelí):
+      // střed – kamenné podloubí se šesti oblouky a balkonem, nad ním vysoké patro s pěti okny v pískovcovém obkladu,
+      // růžová omítka pod římsou a velká valbová měděná střecha se zeleným pásem a vikýři;
+      // severní křídlo – kamenný parter s obloukovými okny, cihlově červená omítka, vysoká jehlanová břidlicová střecha se dvěma hroty;
+      // zadní části – červená omítka, nízká valba
+      const R=(x0,x1,z0,z1)=>[x0,z0,x1,z0,x1,z1,x0,z1],ST=C('#d6c9ad'),RD=C('#b4604a'),PK=C('#e7c3b2'),CU=C('#5e8a72'),SL=C('#4b514f'),CR=C('#efe6d6');
+      const Cn=R(-71,-53.5,-26.6,-10),Nw=R(-71,-52.8,-40.4,-26.6),Rr=[R(-101,-71,-40.6,-26.7),R(-89.2,-78.5,-26.7,-23.9)];
+      // zadní trakty
+      ringWalls(t,i,Rr,yb,ga+12,RD,'win',3.3,0,3.3);ringWalls(t,i,Rr,ga+12,ga+12.5,CR,'plain');
+      for(const r of Rr){const mr=mrect(r);if(mr)hip(t,i,mr,ga+12.5,CU.clone().multiplyScalar(.85),.4,.5)}
+      // střední trakt
+      ringWalls(t,i,[Cn],yb,ga+5.3,C('#2f3438'),'plain');
+      ringWalls(t,i,[Cn],ga+5.3,ga+10.6,ST,'win',3.3,0,1);
+      ringWalls(t,i,[Cn],ga+10.6,ga+12.6,PK,'plain');ringWalls(t,i,[Cn],ga+12.6,ga+13.1,CR,'plain');
+      ringWalls(t,i,[R(-70.6,-53.9,-26.2,-10.4)],ga+13.1,ga+14.6,CU,'win',2.8,0,.45);
+      const mc=mrect(Cn);if(mc)hip(t,i,mc,ga+14.6,CU,.1,.75);
+      // vikýře ve spodní části střechy do náměstí
+      for(const zc of [-22.5,-18.3,-14.1]){const x0=-53.9,y0=ga+13.4;tri(buf(t,'plain'),i,[x0+.05,y0,zc-1],[x0+.05,y0,zc+1],[x0+.05,y0+1.9,zc],C('#3c4a44'),[1,0,0]);
+        tri(buf(t,'plain'),i,[x0,y0+1.9,zc],[x0,y0-.1,zc-1.15],[x0-1.5,y0+1.9,zc],CU,[.5,1,-.5]);tri(buf(t,'plain'),i,[x0,y0+1.9,zc],[x0,y0-.1,zc+1.15],[x0-1.5,y0+1.9,zc],CU,[.5,1,.5])}
+      // podloubí před středním traktem: pilíře, oblouky, balkon s kamenným zábradlím
+      {const xf=-48.5,xb=-53.5,z0=-26.5,z1=-10,n=6,pw=.75,ow=(z1-z0-(n+1)*pw)/n,ys=ga+2.9,yl=ga+4.7,o=buf(t,'plain');
+       for(let k=0;k<=n;k++){const za=z0+k*(pw+ow),zb=za+pw;wall(o,i,xf,zb,xf,za,yb,yl,ST,0,0,0,0);wall(o,i,xf-pw,za,xf-pw,zb,yb,yl,ST.clone().multiplyScalar(.8),0,0,0,0);
+         if(k<n){wall(o,i,xf,zb,xf-pw,zb,yb,ys,ST.clone().multiplyScalar(.85),0,0,0,0)}if(k>0){wall(o,i,xf-pw,za,xf,za,yb,ys,ST.clone().multiplyScalar(.85),0,0,0,0)}}
+       wall(o,i,xf,z0,xf-pw,z0,yb,yl,ST,0,0,0,0);wall(o,i,xf-pw,z1,xf,z1,yb,yl,ST,0,0,0,0);
+       // oblouky: cvikly mezi půlkruhem a nadpražím (líc i rub)
+       for(let k=0;k<n;k++){const za=z0+pw+k*(pw+ow),zm=za+ow/2,r=ow/2,S=10;
+         for(let q=0;q<S;q++){const t0=Math.PI*q/S,t1=Math.PI*(q+1)/S,za0=zm-Math.cos(t0)*r,za1=zm-Math.cos(t1)*r,ya0=ys+Math.sin(t0)*r,ya1=ys+Math.sin(t1)*r;
+           for(const [xx,sg] of [[xf+.01,1],[xf-pw-.01,-1]]){tri(o,i,[xx,ya0,za0],[xx,ya1,za1],[xx,yl,za1],ST,[sg,0,0]);tri(o,i,[xx,ya0,za0],[xx,yl,za1],[xx,yl,za0],ST,[sg,0,0])}}}
+       // strop podloubí, balkonová deska a zábradlí
+       const sl=[R(xb,xf+.3,z0-.3,z1+.3)];roofPoly(o,i,sl,yl,C('#cfc4ad'),-1);ringWalls(t,i,sl,yl,yl+.55,ST,'plain');roofPoly(o,i,sl,yl+.55,C('#c9bea6'));
+       const bal=R(xb,xf+.3,z0-.3,z1+.3);ringWalls(t,i,[bal],yl+.55,yl+1.5,C('#cbbfa5'),'plain');
+       // dlažba pod podloubím a dveře v zadní stěně
+       roofPoly(o,i,[R(xb,xf,z0,z1)],ga+.05,C('#b9b2a5'));
+       const mp=mrect(R(xb,xf+.32,z0,z1));if(mp)signs.push({m:mp,y:ga+3.95,txt:'MAGISTRÁT MĚSTA ZLÍNA',col:'#3a3632',wall:1})}
+      // severní křídlo s jehlanovou střechou
+      ringWalls(t,i,[Nw],yb,ga+4.7,ST,'win',3.4,0,1);ringWalls(t,i,[Nw],ga+4.7,ga+15,RD,'win',3.1,0,3);
+      ringWalls(t,i,[Nw],ga+15,ga+15.7,CR,'plain');
+      const mn=mrect(Nw);if(mn){hip(t,i,mn,ga+15.7,SL,.45,1.35);
+        const [cx,cz]=[-61.9,-33.5],hw=Math.min(mn.a1-mn.a0,mn.b1-mn.b0)/2+.45,top=ga+15.7+hw*1.35;
+        for(const dx of [-2.2,2.2]){const o=buf(t,'plain'),b0=[cx+dx,top-1,cz-.12],b1=[cx+dx,top-1,cz+.12],pk=[cx+dx,top+2.2,cz];tri(o,i,b0,b1,pk,C('#2f3331'),[1,0,0]);tri(o,i,b1,b0,pk,C('#2f3331'),[-1,0,0])}}
+      blds[i].h=26;
+    }else if(st==='radk'){
+      // dům jižně vedle radnice (podle fotografií): cihlově červená omítka, okna s truhlíky, tmavá valbová střecha s vikýřem
+      ringWalls(t,i,rings,yb,ga+.5,C('#b3a796'),'plain');ringWalls(t,i,rings,ga+.5,yt,C('#b4604a'),'win',3.4,0,(yt-ga-.5)/3.4);
+      ringWalls(t,i,rings,yt,yt+.4,C('#efe6d6'),'plain');if(m)hip(t,i,m,yt+.4,C('#4b514f'),.4,.6);else roofPoly(buf(t,'plain'),i,rings,yt+.4,C('#4b514f'));
     }else if(st==='nam'){
       // domy kolem náměstí: obchody v přízemí, pestrobarevné fasády
       const col=C(['#86c06c','#6b4536','#f0e38e','#e9a462','#f3f1ea','#f2cf7c','#e98b6f','#d9e3e8','#c7d98b'][Math.floor(rnd(i+21)*9)]);
