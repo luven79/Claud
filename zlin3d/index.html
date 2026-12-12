@@ -1417,6 +1417,15 @@ function churchGarden(){const o={p:[],n:[],c:[]},PV=C('#c9c1b3'),CO=C('#8d8c88')
   const rect=(x0,z0,x1,z1,y,col)=>{for(let x=x0;x<x1-1e-6;x+=2)for(let z=z0;z<z1-1e-6;z+=2){const xa=Math.min(x+2,x1),za=Math.min(z+2,z1);dTri(o,x,z,xa,z,xa,za,y,col);dTri(o,x,z,xa,za,x,za,y,col)}};
   // dlážděné předprostranství divadla (Osvoboditelů) a široký chodník podél třídy T. Bati
   const PD=C('#bdb6aa');rect(124,80,141,140,.05,PD);rect(124,82,226,96,.05,PD);
+  // severní strana třídy T. Bati od Dlouhé ke Komerční bance a dál (podle fotografií): celá šířka dlážděná, cyklopruh na dlažbě
+  // vyznačený bílými čarami a symboly kola (místo trávy a červeného pásu), u přechodu malý záhon
+  {const edge=x=>(x<140?75:x<188?75+(x-140)*2/48:x<224?77:77+(x-224)/40)-5.6,inBed=(x,z)=>x>170&&x<201&&z>66&&z<70;
+   for(let x=124;x<266;x+=2)for(let z=54;z<edge(x);z+=2){const xa=Math.min(x+2,266),za=Math.min(z+2,edge(x));if(inBed(x+1,z+1))continue;dTri(o,x,z,xa,z,xa,za,.33,PD);dTri(o,x,z,xa,za,x,za,.33,PD)}
+   const CL=C('#8a8781'),W2=C('#f1f0ea');
+   for(let x=141;x<265;x+=2){const z0=64+(x-141)/124,xa=Math.min(x+2,265);dTri(o,x,z0-1,xa,z0-1,xa,z0+1,.35,CL);dTri(o,x,z0-1,xa,z0+1,x,z0+1,.35,CL);
+     for(const e of [-1.05,1.05])if(Math.floor(x/2)%2===0||e<0){dTri(o,x,z0+e-.06,xa,z0+e-.06,xa,z0+e+.06,.36,W2);dTri(o,x,z0+e-.06,xa,z0+e+.06,x,z0+e+.06,.36,W2)}
+     if((x-141)%24===0){for(const dx of [-.45,.45]){dTri(o,x+dx-.2,z0-.2,x+dx+.2,z0-.2,x+dx+.2,z0+.2,.37,W2);dTri(o,x+dx-.2,z0-.2,x+dx+.2,z0+.2,x+dx-.2,z0+.2,.37,W2)}}}
+   rect(170,66,201,70,.36,C('#5f9b45'))}
   rect(78,94,113,138,.24,CO);rect(85.4,94,91.2,146,.27,PV);rect(78.5,138,112.5,146,.26,PV);
   for(const [x0,x1] of CH_ROWS)for(let z=100.5;z<=137.6;z+=2.6)rect(x0,z-.06,x1,z+.06,.28,WS);
   const box=(x0,z0,x1,z1,h,col=HG,top=HT,base=0)=>{const g=Math.min(H(x0,z0),H(x1,z1),H(x0,z1),H(x1,z0))-.1+base,y=Math.max(H(x0,z0),H(x1,z1))+h;
