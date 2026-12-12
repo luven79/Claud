@@ -826,7 +826,8 @@ const TO=new T.Object3D();
 function updateTraffic(now){if(!TQ||!MHD||now-TQ.t<120)return;TQ.t=now;const ck=clock(),I=intensity(ck.ymd,ck.dow,ck.sod),cg=congestion(ck.ymd,ck.dow,ck.sod);TQ.g=cg;TQ.i=I;let n=0;
   for(const a of TQ.arms){const h=a.h,c=((now/1000+h.ph+(h.g?12:0))%24+24)%24,green=c<9,red=!green;
     // kolona: ve špičce podle vytížení ramene, mimo špičku jen pár aut čekajících na červenou
-    let q=cg*a.rw*a.pts.length/2+(red?I*a.rw*3*Math.min(1,c/14):0);q=Math.min(Math.floor(a.pts.length/2),Math.floor(q));
+    // i v noci občas jedno auto čeká na červenou
+    let q=cg*a.rw*a.pts.length/2+(red?Math.max(I*a.rw*3,rnd(a.col*1.37+Math.floor((now/1000+h.ph)/24))*1.4)*Math.min(1,c/14):0);q=Math.min(Math.floor(a.pts.length/2),Math.floor(q));
     const off=green?Math.min(c,9)*3.2%7:0;
     for(let k=0;k<q&&n<TQ.cap;k++){const dd=k*7-off;if(dd<0)continue;const f=dd/3.5,i=Math.floor(f),u=f-i;if(i+1>=a.pts.length)break;
       const p0=a.pts[i],p1=a.pts[i+1],x=p0[0]+(p1[0]-p0[0])*u,z=p0[1]+(p1[1]-p0[1])*u,r=p0[2],y=H(x,z)+.24;
@@ -1419,7 +1420,7 @@ function build(){
   D.g.forEach(([cl,rings],gi)=>{const d=DENS[cl];if(!d)return;const o=rings[0];
     let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let j=0;j<o.length;j+=2){x0=Math.min(x0,o[j]);x1=Math.max(x1,o[j]);z0=Math.min(z0,o[j+1]);z1=Math.max(z1,o[j+1])}
     x0=Math.max(x0,X0);x1=Math.min(x1,X1);z0=Math.max(z0,Z0);z1=Math.min(z1,Z1);if(x1<=x0||z1<=z0)return;
-    const tries=(x1-x0)*(z1-z0)/d;let hit=0;for(let q=0;q<200;q++){const x=x0+rnd(gi+q*.37)*(x1-x0),z=z0+rnd(gi+q*.71+.13)*(z1-z0);if(inPoly(rings,x,z)&&fm(x,z)<.6)hit++}
+    const tries=(x1-x0)*(z1-z0)/d;let hit=0;for(let q=0;q<200;q++){const x=x0+rnd(gi+q*.37)*(x1-x0),z=z0+rnd(gi+q*.71+.13)*(z1-z0);if(inPoly(rings,x,z))hit++}
     exp+=tries*hit/200;zones.push([cl,rings,gi,x0,x1,z0,z1,tries])});
   const thin=Math.min(1,(CAP-tr.length)/Math.max(1,exp));
   for(const [cl,rings,gi,x0,x1,z0,z1,tries] of zones){const f=cl==='forest'||cl==='wood';
@@ -1428,7 +1429,7 @@ function build(){
   // okraje souvislého lesa (i podél průseků silnic): hustá řada stromů s kmeny před vrstvou korun
   {const st=7,LIM=touch?6000:22000,cand=[];for(let z=DEM.z0+20;z<DEM.z0+(GM-1)*GS-20;z+=st)for(let x=DEM.x0+20;x<DEM.x0+(GN-1)*GS-20;x+=st){const m=fm(x,z);if(m<.3||m>.7)continue;cand.push([x,z])}
    const keep=Math.min(1,LIM/Math.max(1,cand.length));let ne=0;
-   for(const [x,z] of cand){const s2=x*.131+z*.071;if(rnd(s2+.9)>keep)continue;const jx=x+(rnd(s2)-.5)*st,jz=z+(rnd(s2+.3)-.5)*st;if(fm(jx,jz)<.2||insideB(jx,jz,1.5)||noTree(jx,jz))continue;tr.push([jx,jz,rnd(s2+.6),1.45]);ne++}
+   for(const [x,z] of cand){const s2=x*.131+z*.071;if(rnd(s2+.9)>keep)continue;const jx=x+(rnd(s2)-.5)*st,jz=z+(rnd(s2+.3)-.5)*st;if(fm(jx,jz)<.2||insideB(jx,jz,1.5)||noTree(jx,jz))continue;tr.push([jx,jz,rnd(s2+.6),1]);ne++}
    console.log('okrajové stromy lesa',ne)}
   const n=tr.length,crown=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial(),n),
     trunk=new T.InstancedMesh(new T.CylinderGeometry(.14,.2,1,5),new T.MeshLambertMaterial({color:'#5b4433'}),n);
@@ -1448,10 +1449,10 @@ let FM=null;
 function forestMask(){const R=5,W=Math.ceil((GN-1)*GS/R)+1,Hh=Math.ceil((GM-1)*GS/R)+1,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const g=cv.getContext('2d');
   const path=r=>{for(let j=0;j<r.length;j+=2){const px=(r[j]-DEM.x0)/R,py=(r[j+1]-DEM.z0)/R;j?g.lineTo(px,py):g.moveTo(px,py)}g.closePath()};
   g.fillStyle='#fff';for(const [cl,rings] of D.g){if(cl!=='forest'&&cl!=='wood')continue;
-    // jen velké souvislé lesy (nad 15 ha); městské lesíky a parky mají jednotlivé stromy jako dřív
+    // jen velké souvislé lesy (nad 15 ha) severně od města (Mladcová–Racková); ve městě stromy jako dřív
     const o=rings[0];let A=0;for(let j=0;j<o.length;j+=2){const k=(j+2)%o.length;A+=o[j]*o[k+1]-o[k]*o[j+1]}if(Math.abs(A)/2<150000)continue;g.beginPath();rings.forEach(path);g.fill('evenodd')}
-  // průseky: silnice, cesty a koleje, budovy s okolím
-  g.globalCompositeOperation='destination-out';g.strokeStyle=g.fillStyle='#000';g.lineCap=g.lineJoin='round';
+  // průseky: silnice, cesty a koleje, budovy s okolím; celé město (jižně od z=-2600) bez souvislé koruny
+  g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.fillRect(0,(-2600-DEM.z0)/R,W,Hh);g.strokeStyle=g.fillStyle='#000';g.lineCap=g.lineJoin='round';
   for(const [cl,w,,l] of D.r){g.lineWidth=(w+(/path|footway|track|cycleway|steps/.test(cl)?6:16))/R;g.beginPath();for(let j=0;j<l.length;j+=2){const px=(l[j]-DEM.x0)/R,py=(l[j+1]-DEM.z0)/R;j?g.lineTo(px,py):g.moveTo(px,py)}g.stroke()}
   g.lineWidth=12/R;for(const b of D.b){g.beginPath();path(b[4][0]);g.fill();g.stroke()}
   const px=g.getImageData(0,0,W,Hh).data;let a=new Float32Array(W*Hh);for(let q=0;q<a.length;q++)a[q]=px[q*4+3]/255;
