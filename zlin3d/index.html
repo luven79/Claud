@@ -83,6 +83,7 @@ select option{background:#24201d}
         <dt>M</dt><dd>velká mapa s přenosem na místo</dd>
         <dt>Mobil</dt><dd>levý joystick chůze, tažení prstem vpravo rozhlížení</dd>
         <dt>MHD</dt><dd>trolejbusy a autobusy DSZO i regionální autobusy z autobusového nádraží jezdí podle jízdních řádů; tlačítko s časem zrychlí, +1 h posune čas</dd>
+        <dt>Doprava</dt><dd>ve špičkách (po–pá 7–8 a 15–17 h) se u semaforů tvoří kolony a MHD nabírá zpoždění – model podle typického průběhu dne, ne živá data</dd>
       </dl>
       <button id="go" disabled>Vstoupit do města</button>
       <p id="src">Budovy, ulice, voda a zeleň: <a href="https://overturemaps.org">Overture Maps</a> z dat <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). Terén: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> (Mapzen/AWS; SRTM, EU-DEM © Copernicus a další), vyhlazený, rozlišení asi 10 m. Výšky budov jsou z map, u budov bez údaje odhadnuté. MHD: jízdní řády DSZO z <a href="https://portal.cisjr.cz">CIS JŘ</a> (GTFS <a href="https://github.com/tangero/jizdni-rady-czech-republic">jizdni-rady-czech-republic</a>), trasy mezi zastávkami dopočítané po silnicích.</p>
@@ -740,7 +741,7 @@ function roadDetails(RC){
   const nodes=new Map(),key=(x,z)=>Math.round(x*2)+','+Math.round(z*2);
   D.r.forEach(([cl,w,,l],ri)=>{if(!ROADCL.test(cl))return;const n=l.length/2;
     for(let j=0;j<n;j++){const x=l[2*j],z=l[2*j+1],k=key(x,z);let nd=nodes.get(k);if(!nd)nodes.set(k,nd={x,z,arms:[]});
-      for(const jj of [j-1,j+1]){if(jj<0||jj>=n)continue;const dx=l[2*jj]-x,dz=l[2*jj+1]-z,L=Math.hypot(dx,dz);if(L<.3)continue;nd.arms.push({dx:dx/L,dz:dz/L,cl,w})}}});
+      for(const jj of [j-1,j+1]){if(jj<0||jj>=n)continue;const dx=l[2*jj]-x,dz=l[2*jj+1]-z,L=Math.hypot(dx,dz);if(L<.3)continue;nd.arms.push({dx:dx/L,dz:dz/L,cl,w,ri,j,st:jj-j})}}});
   const inter=[...nodes.values()].filter(n=>n.arms.length>=3),ig=new Map();
   for(const n of inter){n.r=Math.max(...n.arms.map(a=>a.w))*.75;put(ig,Math.floor(n.x/40)*100000+Math.floor(n.z/40),n)}
   // semafory: křižovatky aspoň tří ramen hlavních silnic, z toho jedna primární nebo sekundární
@@ -777,7 +778,7 @@ function roadDetails(RC){
       // vozidla přijíždějí ve směru -d a jedou vpravo, tj. na straně -perp
       rect(s.x+a.dx*(sc+2.3)-px*a.w/4,s.z+a.dz*(sc+2.3)-pz*a.w/4,a.dx,a.dz,.2,a.w/4,y);
       const g=Math.abs(Math.cos(Math.atan2(a.dz,a.dx)-ref))>.7?0:1;
-      heads.push({x:s.x+a.dx*(sc+2.3)-px*(a.w/2+.9),z:s.z+a.dz*(sc+2.3)-pz*(a.w/2+.9),dx:a.dx,dz:a.dz,g,ph:si*3.7,st:-1})}});
+      heads.push({x:s.x+a.dx*(sc+2.3)-px*(a.w/2+.9),z:s.z+a.dz*(sc+2.3)-pz*(a.w/2+.9),dx:a.dx,dz:a.dz,g,ph:si*3.7,st:-1});a.head=heads[heads.length-1]}});
   const m=mesh(mk.p,mk.n,mk.c,null,new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8}));m.receiveShadow=true;scene.add(m);
   if(!heads.length)return;
   const n=heads.length,pole=new T.InstancedMesh(new T.CylinderGeometry(.07,.09,3.6,6),new T.MeshLambertMaterial({color:'#6f7377'}),n),
@@ -788,7 +789,7 @@ function roadDetails(RC){
     M.compose(new T.Vector3(h.x,g+1.8,h.z),Q,one);pole.setMatrixAt(k,M);
     M.compose(new T.Vector3(h.x,g+3.25,h.z),Q,one);box.setMatrixAt(k,M);
     for(let q=0;q<3;q++){M.compose(new T.Vector3(h.x+h.dx*.14,g+3.57-q*.32,h.z+h.dz*.14),Q,one);lamp.setMatrixAt(k*3+q,M);lamp.setColorAt(k*3+q,C('#222'))}});
-  pole.castShadow=box.castShadow=true;scene.add(pole,box,lamp);SIG={heads,lamp};
+  pole.castShadow=box.castShadow=true;scene.add(pole,box,lamp);SIG={heads,lamp,sig};
 }
 // cyklus: zelená 9 s, žlutá 2,5 s, červená, červená+žlutá 1 s; druhý směr posunutý o 12 s
 const LC=[[C('#ff2a1a'),C('#3a1512')],[C('#ffb000'),C('#3a2a10')],[C('#1dff6e'),C('#11331d')]];
@@ -796,6 +797,54 @@ function updateSignals(now){if(!SIG)return;const {heads,lamp}=SIG;let dirty=fals
   heads.forEach((h,k)=>{const c=((now/1000+h.ph+(h.g?12:0))%24+24)%24,st=c<9?2:c<11.5?3:c<23?0:1;if(st===h.st)return;h.st=st;dirty=true;
     const on=[st===0||st===1,st===1||st===3,st===2];for(let q=0;q<3;q++)lamp.setColorAt(k*3+q,LC[q][on[q]?0:1])});
   if(dirty)lamp.instanceColor.needsUpdate=true}
+/* ---------- doprava: kolony u řízených křižovatek a zpoždění MHD ----------
+   Otevřená data o aktuální dopravě ve Zlíně nejsou volně k dispozici, proto model: typický průběh intenzit během dne
+   (tvar denních variací ze sčítání dopravy – ranní špička 7–8 h, odpolední 15–17 h, víkend slabší), den ode dne ±15 %.
+   Nad ~50 % špičkové intenzity se u semaforů tvoří kolony a MHD nabírá zpoždění na úsecích přes řízené křižovatky. */
+const TPROF=[[.02,.01,.01,.01,.03,.14,.5,1,.82,.55,.5,.55,.6,.65,.8,.97,1,.82,.58,.38,.24,.16,.09,.04],
+  [.05,.03,.02,.02,.02,.04,.1,.22,.4,.6,.7,.72,.65,.55,.45,.42,.4,.38,.33,.25,.18,.12,.08,.06],
+  [.06,.04,.02,.02,.02,.03,.06,.12,.22,.35,.45,.5,.48,.42,.4,.42,.45,.45,.4,.32,.22,.14,.08,.05]];
+function intensity(ymd,dow,sod){const P=TPROF[dow<5?0:dow===5?1:2],h=((sod/3600)%24+24)%24,i=Math.floor(h),f=h-i;let v=P[i]*(1-f)+P[(i+1)%24]*f;
+  v*=.88+rnd(ymd*.0137)*.27;if(dow===4&&h>12&&h<17)v*=1.06;return v}
+function congestion(ymd,dow,sod){return Math.max(0,Math.min(1,(intensity(ymd,dow,sod)-.5)/.45))}
+let TQ=null;
+function initTraffic(){if(!SIG||!SIG.sig)return;const arms=[],MAXN={3:26,2:18,1:10};
+  SIG.sig.forEach((s,si)=>{for(const a of s.arms){const mx=MAJOR[a.cl];if(!mx||!a.head||a.ri==null)continue;
+    const l=D.r[a.ri][3],pts=[],sc=s.mw/2+4.5,lim=MAXN[mx]*7;let acc=0,need=sc,px=l[2*a.j],pz=l[2*a.j+1];
+    for(let jj=a.j+a.st;jj>=0&&jj<l.length/2&&need<=sc+lim;jj+=a.st){const qx=l[2*jj],qz=l[2*jj+1],L=Math.hypot(qx-px,qz-pz);if(L<.01)continue;
+      const ux=(qx-px)/L,uz=(qz-pz)/L,o=a.w>=6?a.w/4:0;
+      while(need<=acc+L&&need<=sc+lim){const t=need-acc;pts.push([px+ux*t+uz*o,pz+uz*t-ux*o,Math.atan2(-ux,-uz)]);need+=3.5}
+      acc+=L;px=qx;pz=qz}
+    if(pts.length>=3)arms.push({pts,h:a.head,rw:(.45+rnd(si*3.1+arms.length*.71)*.55)*(mx===3?1:mx===2?.8:.55),col:Math.floor(rnd(si+arms.length*1.7)*97)})}});
+  const cap=arms.reduce((s2,a)=>s2+Math.ceil(a.pts.length/2)+1,0);
+  const body=new T.InstancedMesh(new T.BoxGeometry(1.78,.72,4.3),new T.MeshLambertMaterial(),cap),cab=new T.InstancedMesh(new T.BoxGeometry(1.58,.6,2.3),new T.MeshLambertMaterial({color:'#3b4550'}),cap);
+  const CC=['#c8ccd0','#f2f2f0','#2a2c30','#8d939a','#b3262b','#2f4f86','#e6e4dc','#5d6670','#3c6e47','#7a4a2c'].map(v=>C(v));
+  for(let k=0;k<cap;k++)body.setColorAt(k,CC[k*7%CC.length]);
+  for(const m of [body,cab]){m.count=0;m.castShadow=true;m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(m)}
+  TQ={arms,body,cab,cap,t:0,g:0}}
+const TO=new T.Object3D();
+function updateTraffic(now){if(!TQ||!MHD||now-TQ.t<120)return;TQ.t=now;const ck=clock(),I=intensity(ck.ymd,ck.dow,ck.sod),cg=congestion(ck.ymd,ck.dow,ck.sod);TQ.g=cg;TQ.i=I;let n=0;
+  for(const a of TQ.arms){const h=a.h,c=((now/1000+h.ph+(h.g?12:0))%24+24)%24,green=c<9,red=!green;
+    // kolona: ve špičce podle vytížení ramene, mimo špičku jen pár aut čekajících na červenou
+    let q=cg*a.rw*a.pts.length/2+(red?I*a.rw*3*Math.min(1,c/14):0);q=Math.min(Math.floor(a.pts.length/2),Math.floor(q));
+    const off=green?Math.min(c,9)*3.2%7:0;
+    for(let k=0;k<q&&n<TQ.cap;k++){const dd=k*7-off;if(dd<0)continue;const f=dd/3.5,i=Math.floor(f),u=f-i;if(i+1>=a.pts.length)break;
+      const p0=a.pts[i],p1=a.pts[i+1],x=p0[0]+(p1[0]-p0[0])*u,z=p0[1]+(p1[1]-p0[1])*u,r=p0[2],y=H(x,z)+.24;
+      TO.rotation.set(0,r,0);TO.position.set(x,y+.6,z);TO.updateMatrix();TQ.body.setMatrixAt(n,TO.matrix);
+      TO.position.set(x+Math.sin(r)*.2,y+1.26,z+Math.cos(r)*.2);TO.updateMatrix();TQ.cab.setMatrixAt(n,TO.matrix);n++}}
+  TQ.body.count=TQ.cab.count=n;TQ.body.instanceMatrix.needsUpdate=TQ.cab.instanceMatrix.needsUpdate=true}
+const trafficLabel=()=>!TQ?'':TQ.g>.6?' · kolony':TQ.g>.25?' · hustý provoz':TQ.g>0?' · provoz houstne':''
+// zpoždění spoje: na každém úseku podle počtu řízených křižovatek a podílu městské trasy; na zastávkách s rezervou dohání
+function tripDelay(ti,tr,ymd,dow){if(tr.dk===ymd)return tr.dl;const p=MHD.pat[tr[0]],a=tr[4],w=tr[5],dl=new Float32Array(a.length),rf=.55+rnd(ti*.37+ymd*.011)*.8;let L=0;
+  for(let k=0;k<a.length;k++){const sch=a[k]*30,dw=w?w[k]*30:0;dl[k]=L;const late=Math.max(0,L-Math.max(0,dw-15));
+    if(k+1<a.length){const run=Math.max(0,(a[k+1]-a[k])*30-dw),g=congestion(ymd,dow,tr[3]+sch+L);
+      L=late+g*rf*(p.ns[k]*38+run*.3*p.ur[k])}}
+  tr.dk=ymd;tr.dl=dl;return dl}
+function patTraffic(M){const S=SIG&&SIG.sig||[];
+  for(const p of M.pat){const n=p.s.length;p.ns=new Float32Array(n);p.ur=new Float32Array(n);
+    for(let k=0;k+1<n;k++){const d0=p.d[k],d1=p.d[k+1];if(d0<0||d1<0||d1<=d0)continue;const hit=new Set();let urb=0,cnt=0;
+      for(let d=d0;d<=d1;d+=15){const [x,z]=patAt(p,d);cnt++;let u=false;for(let i=0;i<S.length;i++){const e=Math.hypot(S[i].x-x,S[i].z-z);if(e<45)hit.add(i);if(e<450)u=true}if(u)urb++}
+      p.ns[k]=hit.size;p.ur[k]=cnt?urb/cnt:0}}}
 // domy podél Cihlářské (třípodlažní, podsklepené, 6 bytů); vyplní se v build()
 const CIHL=new Set(),QB=new Set(),HS=new Set();let CIHLR=null;
 /* náměstí Míru podle fotografií: dlažba z červených dlaždic s úhlopříčnou mříží z šedých kostek, kolem kostkovaná ulička,
@@ -1384,7 +1433,7 @@ function build(){
   const n=tr.length,crown=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial(),n),
     trunk=new T.InstancedMesh(new T.CylinderGeometry(.14,.2,1,5),new T.MeshLambertMaterial({color:'#5b4433'}),n);
   const M=new T.Matrix4(),q0=new T.Quaternion(),TC=['#4f7d36','#5d8a3c','#6b9446','#47702f','#7a9a48'];
-  tr.forEach(([x,z,r,f],k)=>{const big=f?Math.min(1.8,f):1,s=((f?3.2:2.4)+r*2.2)*big,th=((f?3:2)+r*1.5)*Math.sqrt(big),g=H(x,z);
+  tr.forEach(([x,z,r,f],k)=>{const big=f?Math.min(1.1,f):1,s=((f?2.8:2.4)+r*1.8)*big,th=((f?3:2)+r*1.5)*Math.sqrt(big),g=H(x,z);
     M.compose(new T.Vector3(x,g+th+s*.9,z),q0,new T.Vector3(s,s*1.25,s));crown.setMatrixAt(k,M);
     crown.setColorAt(k,C(TC[Math.floor(r*997)%TC.length]));
     M.compose(new T.Vector3(x,g+th/2,z),q0,new T.Vector3(big,th+.6,big));trunk.setMatrixAt(k,M)});
@@ -1800,7 +1849,9 @@ function svcOn(si,ymd,dow){const [d,s,e,add,rem]=MHD.svc[si];if(rem.includes(ymd
 function initMHD(M){MHD=M;
   // vzory: kumulativní délky po polyline
   for(const p of M.pat){const l=p.l,c=[0];for(let j=2;j<l.length;j+=2)c.push(c[c.length-1]+Math.hypot(l[j]-l[j-2],l[j+1]-l[j-1]));p.c=c}
-  M.trips.forEach(t=>{const a=t[4];t.end=t[3]+a[a.length-1]*30+60});
+  patTraffic(M);
+  // +30 min rezerva na zpoždění
+  M.trips.forEach(t=>{const a=t[4];t.end=t[3]+a[a.length-1]*30+60+1800});
   M.byStop=M.stops.map(()=>[]);M.trips.forEach((t,ti)=>M.pat[t[0]].s.forEach((si,k)=>{if(si>=0)M.byStop[si].push(ti*128+k)}));
   // vozidla: karoserie (barva podle instance), okna, kola; trolejbus má sběrače
   const geo=(parts)=>{const p=[],n=[],c=[];for(const [w,h,l,x,y,z,col,rx] of parts){const g=new T.BoxGeometry(w,h,l).toNonIndexed();
@@ -1895,14 +1946,16 @@ function initMHD(M){MHD=M;
   const pg=new T.CylinderGeometry(.12,.16,6.6,6);pg.translate(0,3.3,0);const pm=new T.InstancedMesh(pg,new T.MeshLambertMaterial({color:'#6f7478'}),poles.length*2);let pk=0;
   for(const [x0,z0,x1,z1] of poles)for(const [x,z] of [[x0,z0],[x1,z1]]){O.position.set(x,H(x,z),z);O.rotation.set(0,0,0);O.updateMatrix();pm.setMatrixAt(pk++,O.matrix)}
   pm.castShadow=true;scene.add(pm);
+  initTraffic();
   $('clk').classList.remove('hide');$('clkp').classList.remove('hide')}
 // poloha na polyline vzoru podle vzdálenosti
 function patAt(p,d){const c=p.c;let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=d)lo=m;else hi=m}
   const L=c[hi]-c[lo]||1,f=Math.max(0,Math.min(1,(d-c[lo])/L));return [p.l[2*lo]+(p.l[2*hi]-p.l[2*lo])*f,p.l[2*lo+1]+(p.l[2*hi+1]-p.l[2*lo+1])*f]}
 // stav spoje v čase t (s od výjezdu): {k, f} – úsek k a podíl cesty, nebo stání na zastávce
-function tripState(tr,t){const a=tr[4],w=tr[5];for(let k=0;k<a.length;k++){const ar=a[k]*30,dp=ar+(w?w[k]*30:0);
+// dl: zpoždění příjezdu na zastávky (s); se zpožděním se pobyt na zastávce zkrátí až na 15 s
+function tripState(tr,t,dl){const a=tr[4],w=tr[5],D0=k=>dl?dl[k]:0;for(let k=0;k<a.length;k++){const sw=w?w[k]*30:0,ar=a[k]*30+D0(k),dp=Math.max(a[k]*30+sw,ar+Math.min(sw,15));
     if(t<ar)return null;if(t<=dp)return {k,f:0,stop:true};
-    if(k+1<a.length&&t<a[k+1]*30){const nx=a[k+1]*30,dw=Math.min(25,(nx-dp)*.3),f=Math.min(1,(t-dp)/Math.max(1,nx-dw-dp));return f>=1?{k:k+1,f:0,stop:true}:{k,f}}}
+    if(k+1<a.length&&t<a[k+1]*30+D0(k+1)){const nx=a[k+1]*30+D0(k+1),dw=Math.min(25,(nx-dp)*.3),f=Math.min(1,(t-dp)/Math.max(1,nx-dw-dp));return f>=1?{k:k+1,f:0,stop:true}:{k,f}}}
   return null}
 const VO=new T.Object3D(),VM=new T.Matrix4(),BMt=new T.Matrix4();
 // postaví článek vozidla na silnici: střed ve vzdálenosti d po trase, pravý jízdní pruh
@@ -1922,19 +1975,20 @@ function updateMHD(dt){if(!MHD)return;CLK.ms+=dt*1000*CLK.speed;const ck=clock()
     if(nb+4<=M.board.instanceMatrix.count){const u=(tr.lab%M.bcols)/M.bcols,v=1-(Math.floor(tr.lab/M.bcols)+1)/M.brows;
       M.bloc.forEach(lm=>{BMt.multiplyMatrices(VM,lm);M.board.setMatrixAt(nb,BMt);M.boff.setXY(nb,u,v);nb++})}
     return true};
-  for(let ti=0;ti<M.trips.length;ti++){const tr=M.trips[ti],rg=(M.routes[tr[1]][3]||'DSZO')!=='DSZO',p=M.pat[tr[0]];let t=-1e9;
+  for(let ti=0;ti<M.trips.length;ti++){const tr=M.trips[ti],rg=(M.routes[tr[1]][3]||'DSZO')!=='DSZO',p=M.pat[tr[0]];let t=-1e9,dy=ck.ymd,dw2=ck.dow;
     const k0=rg?p.s.indexOf(M.st0):-1,pre=k0===0?480:0,post=k0===p.s.length-1?180:0;
     if(ck.sod>=tr[3]-pre&&ck.sod<tr.end+post&&svcOn(tr[2],ck.ymd,ck.dow))t=ck.sod-tr[3];
-    else if(ck.sod+86400<tr.end+post&&ck.sod+86400>=tr[3]-pre&&svcOn(tr[2],ck.pymd,ck.pdow))t=ck.sod+86400-tr[3];
-    if(t===-1e9)continue;
-    if(k0>=0){const a=tr[4],ar=a[k0]*30,dp=ar+(tr[5]?tr[5][k0]*30:0),last=a[a.length-1]*30;
-      if(t<0||(k0===a.length-1&&t>=last)){if(t<0&&k0===0||t>=0)atStand(ti,tr,p,{k:k0,f:0,stop:true},0,0);continue}
-      const s0=tripState(tr,t);
+    else if(ck.sod+86400<tr.end+post&&ck.sod+86400>=tr[3]-pre&&svcOn(tr[2],ck.pymd,ck.pdow)){t=ck.sod+86400-tr[3];dy=ck.pymd;dw2=ck.pdow}
+    if(t===-1e9)continue;const dl=tripDelay(ti,tr,dy,dw2);
+    if(k0>=0){const a=tr[4],ar=a[k0]*30,dp=ar+(tr[5]?tr[5][k0]*30:0),last=a[a.length-1]*30+dl[a.length-1];
+      if(t<0){if(k0===0)atStand(ti,tr,p,{k:k0,f:0,stop:true},0,0);continue}
+      if(k0===a.length-1&&t>=last){if(t<last+post)atStand(ti,tr,p,{k:k0,f:0,stop:true},0,0);continue}
+      const s0=tripState(tr,t,dl);
       if(s0&&s0.stop&&s0.k===k0){atStand(ti,tr,p,s0,0,0);continue}
       if(s0&&!s0.stop&&p.d[k0]>=0){const nearOut=s0.k===k0&&p.v[s0.k],nearIn=s0.k+1===k0&&p.v[s0.k];
         if(nearOut||nearIn){const f=s0.f,e=f*f*(3-2*f),dd=p.d[s0.k]+(p.d[s0.k+1]-p.d[s0.k])*(f*.55+e*.45),dist=Math.abs(dd-p.d[k0]);
           if(dist<45){s0.out=nearOut;atStand(ti,tr,p,s0,dist/45,dd);continue}}}}
-    if(t<0)continue;const s=tripState(tr,t);if(!s)continue;let d;
+    if(t<0)continue;const s=tripState(tr,t,dl);if(!s)continue;let d;
     if(s.stop){if(p.d[s.k]<0)continue;d=p.d[s.k]}
     else{if(!p.v[s.k]||p.d[s.k]<0||p.d[s.k+1]<0)continue;const f=s.f,e=f*f*(3-2*f);d=p.d[s.k]+(p.d[s.k+1]-p.d[s.k])*(f*.55+e*.45)}
     const tb=M.routes[tr[1]][1],art=!rg&&rnd(ti*3+1)<(tb?.5:.35),info=[ti,s];
@@ -1949,19 +2003,21 @@ function updateMHD(dt){if(!MHD)return;CLK.ms+=dt*1000*CLK.speed;const ck=clock()
   M.board.count=nb;M.board.instanceMatrix.needsUpdate=true;M.boff.needsUpdate=true;M.n=nv}
 const hm=s=>{s=Math.floor(s)%86400;return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s/60)%60).padStart(2,'0')};
 const short=n=>n.replace(/^(Zlín|Otrokovice),\s*/,'');
-function clockLabel(){if(!MHD)return;const ck=clock();$('clk').textContent=hm(ck.sod)+(CLK.speed>1?' · '+CLK.speed+'×':'')+(MHD.n?'':' · nic nejede')}
+function clockLabel(){if(!MHD)return;const ck=clock();$('clk').textContent=hm(ck.sod)+(CLK.speed>1?' · '+CLK.speed+'×':'')+(MHD.n?'':' · nic nejede')+trafficLabel()}
 // popis vozidla nebo nejbližší zastávky pro panel
 function mhdInfo(){if(!MHD)return '';const M=MHD;ray.setFromCamera(center,cam);
   const h=ray.intersectObjects(M.mesh,false)[0];
   if(h&&h.distance<150){const L=M.live[M.mesh.indexOf(h.object)][h.instanceId];if(L){const [ti,s]=L,tr=M.trips[ti],p=M.pat[tr[0]],r=M.routes[tr[1]],tb=r[1];
       let nx='';for(let k=s.stop?s.k:s.k+1;k<p.s.length;k++)if(p.s[k]>=0){nx=short(M.stops[p.s[k]][0])+' '+hm(tr[3]+tr[4][k]*30);break}
       const stn=s.stop&&p.s[s.k]===M.st0&&r[3]&&r[3]!=='DSZO'&&M.stands[r.stand]?' st. '+M.stands[r.stand].num:'';
-      return (tb?'Trolejbus ':'Autobus ')+r[0]+(r[3]&&r[3]!=='DSZO'?' ('+r[3]+')':'')+' → '+short(p.e)+(nx?' · '+(s.stop?'stojí: ':'příští: ')+nx+stn:'')}}
+      const dz=tr.dl?Math.round(tr.dl[Math.min(p.s.length-1,s.stop?s.k:s.k+1)]/60):0;
+      return (tb?'Trolejbus ':'Autobus ')+r[0]+(r[3]&&r[3]!=='DSZO'?' ('+r[3]+')':'')+' → '+short(p.e)+(nx?' · '+(s.stop?'stojí: ':'příští: ')+nx+stn:'')+(dz>=1?' · zpoždění '+dz+' min':'')}}
   let best=30,si=-1;for(const [x,z,i] of M.stopPos){const d=Math.hypot(x-P.x,z-P.z);if(d<best){best=d;si=i}}
   if(si<0)return '';const ck=clock(),dep=[];
   for(const code of M.byStop[si]){const ti=code>>7,k=code&127,tr=M.trips[ti],p=M.pat[tr[0]];if(k===p.s.length-1)continue;
     const tt=tr[3]+tr[4][k]*30+(tr[5]?tr[5][k]*30:0);
-    for(const [day,dw,base] of [[ck.ymd,ck.dow,0],[ck.pymd,ck.pdow,-86400]]){const dd=tt+base-ck.sod;if(dd>=-20&&dd<3600&&svcOn(tr[2],day,dw))dep.push([dd,M.routes[tr[1]][0]+' '+short(p.e)+' '+hm(tt)])}}
+    for(const [day,dw,base] of [[ck.ymd,ck.dow,0],[ck.pymd,ck.pdow,-86400]]){if(tt+base-ck.sod>=3600||tt+base-ck.sod<-1800||!svcOn(tr[2],day,dw))continue;
+      const zd=tripDelay(ti,tr,day,dw)[k],dd=tt+zd+base-ck.sod,zm=Math.round(zd/60);if(dd>=-20&&dd<3600)dep.push([dd,M.routes[tr[1]][0]+' '+short(p.e)+' '+hm(tt)+(zm>=1?' (+'+zm+')':'')])}}
   dep.sort((a,b)=>a[0]-b[0]);
   return 'Zastávka '+short(M.stops[si][0])+(dep.length?' · '+dep.slice(0,3).map(d=>d[1]).join(' · '):' · v příští hodině nic nejede')}
 $('clk').addEventListener('click',()=>{CLK.speed=CLK.speed===1?10:CLK.speed===10?60:1;clockLabel()});
@@ -1973,7 +2029,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   cam.position.set(P.x,P.y,P.z);cam.rotation.set(P.pitch,P.yaw,0);
   sun.target.position.set(P.x,H(P.x,P.z),P.z);sun.position.copy(SUN).multiplyScalar(500).add(sun.target.position);
   const sh=P.fly?Math.min(600,170+P.y*1.5):170;const sc=sun.shadow.camera;if(sc.right!==sh){sc.left=sc.bottom=-sh;sc.right=sc.top=sh;sc.updateProjectionMatrix()}
-  updateSignals(now);updateMHD(dt);R.render(scene,cam);
+  updateSignals(now);updateMHD(dt);updateTraffic(now);R.render(scene,cam);
   acc+=dt;if(acc>.25&&started){acc=0;drawMini();
     $('street').textContent=streetAt(P.x,P.z);
     ray.setFromCamera(center,cam);const h=ray.intersectObjects(tileMeshes,false)[0];let t='';
