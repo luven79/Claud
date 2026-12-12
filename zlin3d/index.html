@@ -1433,7 +1433,7 @@ function build(){
   const n=tr.length,crown=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial(),n),
     trunk=new T.InstancedMesh(new T.CylinderGeometry(.14,.2,1,5),new T.MeshLambertMaterial({color:'#5b4433'}),n);
   const M=new T.Matrix4(),q0=new T.Quaternion(),TC=['#4f7d36','#5d8a3c','#6b9446','#47702f','#7a9a48'];
-  tr.forEach(([x,z,r,f],k)=>{const big=f?Math.min(1.1,f):1,s=((f?2.8:2.4)+r*1.8)*big,th=((f?3:2)+r*1.5)*Math.sqrt(big),g=H(x,z);
+  tr.forEach(([x,z,r,f],k)=>{const big=f?Math.min(1.8,f):1,s=((f?3.2:2.4)+r*2.2)*big,th=((f?3:2)+r*1.5)*Math.sqrt(big),g=H(x,z);
     M.compose(new T.Vector3(x,g+th+s*.9,z),q0,new T.Vector3(s,s*1.25,s));crown.setMatrixAt(k,M);
     crown.setColorAt(k,C(TC[Math.floor(r*997)%TC.length]));
     M.compose(new T.Vector3(x,g+th/2,z),q0,new T.Vector3(big,th+.6,big));trunk.setMatrixAt(k,M)});
@@ -1447,7 +1447,9 @@ function build(){
 let FM=null;
 function forestMask(){const R=5,W=Math.ceil((GN-1)*GS/R)+1,Hh=Math.ceil((GM-1)*GS/R)+1,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const g=cv.getContext('2d');
   const path=r=>{for(let j=0;j<r.length;j+=2){const px=(r[j]-DEM.x0)/R,py=(r[j+1]-DEM.z0)/R;j?g.lineTo(px,py):g.moveTo(px,py)}g.closePath()};
-  g.fillStyle='#fff';for(const [cl,rings] of D.g){if(cl!=='forest'&&cl!=='wood')continue;g.beginPath();rings.forEach(path);g.fill('evenodd')}
+  g.fillStyle='#fff';for(const [cl,rings] of D.g){if(cl!=='forest'&&cl!=='wood')continue;
+    // jen velké souvislé lesy (nad 15 ha); městské lesíky a parky mají jednotlivé stromy jako dřív
+    const o=rings[0];let A=0;for(let j=0;j<o.length;j+=2){const k=(j+2)%o.length;A+=o[j]*o[k+1]-o[k]*o[j+1]}if(Math.abs(A)/2<150000)continue;g.beginPath();rings.forEach(path);g.fill('evenodd')}
   // průseky: silnice, cesty a koleje, budovy s okolím
   g.globalCompositeOperation='destination-out';g.strokeStyle=g.fillStyle='#000';g.lineCap=g.lineJoin='round';
   for(const [cl,w,,l] of D.r){g.lineWidth=(w+(/path|footway|track|cycleway|steps/.test(cl)?6:16))/R;g.beginPath();for(let j=0;j<l.length;j+=2){const px=(l[j]-DEM.x0)/R,py=(l[j+1]-DEM.z0)/R;j?g.lineTo(px,py):g.moveTo(px,py)}g.stroke()}
