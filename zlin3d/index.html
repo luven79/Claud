@@ -1086,6 +1086,13 @@ function build(){
        // vodorovná plošina před průjezdem
        const ld=[[GX0,RZ0,GX1,RZ0,GX1,-101.3,GX0,-101.3]];ringWalls(t,i,ld,Y1,DK,CO,'plain');roofPoly(ro,i,ld,DK,AS2);roofPoly(ro,i,ld,Y1,CO,-1);
        const lp=[[GX0,RZ0,GX1,RZ0,GX1,RZ0+.25,GX0,RZ0+.25]];ringWalls(t,i,lp,DK,DK+1,CO,'plain');roofPoly(ro,i,lp,DK+1,CO);
+       // vjezdový portál nad plošinou: oranžové sloupy, stříbrná síť s nápisem PARKING proti přijíždějícím autům, stříška
+       {const PY0=DK+2.9,PY1=DK+4.7;for(const zc of [RZ0+.3,RZ1-.3,-101.6])ringWalls(t,i,[[GX1-.6,zc-.3,GX1,zc-.3,GX1,zc+.3,GX1-.6,zc+.3]],DK,PY1,OR,'plain');
+        const pm=[[GX1-.25,RZ0,GX1+.05,RZ0,GX1+.05,-101.3,GX1-.25,-101.3]];ringWalls(t,i,pm,PY0,PY1,ME,'perf',3,0,1);roofPoly(ro,i,pm,PY0,ME,-1);
+        const cv=[[GX0,RZ0,GX1,RZ0,GX1,-101.3,GX0,-101.3]];ringWalls(t,i,cv,PY1,PY1+.3,C('#d9dbdc'),'plain');roofPoly(ro,i,cv,PY1+.3,C('#8e9194'));roofPoly(ro,i,cv,PY1,C('#d9dbdc'),-1);
+        const mm=mrect([GX1+.06,RZ0+.3,GX1+.06,RZ1+5.5,GX1+.16,RZ1+5.5,GX1+.16,RZ0+.3]);if(mm)signs.push({m:mm,y:PY0+.15,txt:'PARKING',col:'#e8512a',wall:1})}
+       // Čedok (sousední budova u rampy): nápis nahoře na straně ke Kvítkové
+       {const yc=H(200,-106)+7.6,mm=mrect([208,-105.5,192,-106.9,192,-107.0,208,-105.6]);if(mm)signs.push({m:mm,y:yc,txt:'ČEDOK',col:'#1d4f91',wall:1})}
        // oranžové sloupy pod vyšší částí rampy
        for(let x=XE+3;x<XS-14;x+=7.5){const y=yA(x),zc=(RZ0+RZ1)/2;if(y-H(x,zc)<2)continue;ringWalls(t,i,[[x-.3,zc-.3,x+.3,zc-.3,x+.3,zc+.3,x-.3,zc+.3]],H(x,zc)-.3,y,OR,'plain')}}
       roofPoly(buf(t,'plain'),i,rings,DK,C('#a9a8a3'));roofPoly(buf(t,'plain'),i,rings,Y1,C('#5d5f62'),-1);
@@ -2269,7 +2276,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
 $('go').addEventListener('click',()=>{$('start').classList.add('hide');['bar','info'].forEach(id=>$(id).classList.remove('hide'));started=true;
   if(!touch){try{const r=cv.requestPointerLock();r&&r.catch&&r.catch(()=>{})}catch(_){}}});
 
-Promise.all([load(),fetch('zlin_dem.png').then(r=>{if(!r.ok)throw new Error('výškopis '+r.status);return r.blob()}).then(b=>createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}))]).then(([d,dem])=>{D=d;initDem(dem);status.textContent='Stavím 3D model…';bar.style.width='94%';
+Promise.all([load(),fetch('zlin_dem.png').then(r=>{if(!r.ok)throw new Error('výškopis '+r.status);return r.blob()}).then(b=>createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}))]).then(([d,dem])=>{D=d;if(D.b[2878]&&!D.b[2878][3])D.b[2878][3]='Čedok';initDem(dem);status.textContent='Stavím 3D model…';bar.style.width='94%';
   setTimeout(()=>{try{build();drawMap();initPlaces();bar.style.width='100%';
     const [x,z]=freeSpot(P.x,P.z);P.x=x;P.z=z;P.y=H(x,z)+EYE;P.yaw=0.9;
     $('go').disabled=false;requestAnimationFrame(frame);
