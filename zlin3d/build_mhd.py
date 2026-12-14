@@ -1,7 +1,7 @@
 """Jízdní řády MHD Zlín (DSZO) -> zlin_mhd.json pro 3D model.
 
 Vstup: GTFS z repozitáře tangero/jizdni-rady-czech-republic (data CIS JŘ),
-       vyfiltrovaný na dopravce DSZO (agency AG_52) do dszo.json
+       vyfiltrovaný na dopravce DSZO (build_dszo.py) do dszo.json
        (klíče R=routes, T=trips, st=stop_times, S=stops, C=calendar, CD=calendar_dates),
        a silniční síť ze zlin.json.
 GTFS neobsahuje tvary tras (shapes.txt), proto se trasa mezi dvěma po sobě jdoucími
@@ -118,7 +118,12 @@ def leg(a, b):
     return legs[(a, b)]
 
 # dopravci (kód pro barvy vozidel v prohlížeči)
-AG = {'AG_52': 'DSZO', 'AG_7': 'ARRIVA', 'AG_76': 'ČSAD BUS UH', 'AG_5': 'Z-Group', 'AG_85': 'Transdev', 'AG_57': 'FTL', 'AG_133': 'TQM'}
+# zkratky dopravců podle jména (ID dopravců se mezi verzemi dat CIS JŘ mění)
+AGN = [('Zlín-Otrokovice', 'DSZO'), ('ARRIVA', 'ARRIVA'), ('ČSAD BUS Uherské Hradiště', 'ČSAD BUS UH'), ('Z-Group', 'Z-Group'),
+       ('Transdev', 'Transdev'), ('First Transport', 'FTL'), ('TQM', 'TQM')]
+def AGS(r):
+    n = r.get('agency_name', '')
+    return next((v for k, v in AGN if k.lower() in n.lower()), n.split(',')[0].replace(' s.r.o.', '').replace(' a.s.', '').strip())
 # --- vzory tras a spoje ----------------------------------------------------
 R = G['R']; routes = sorted(R.values(), key=lambda r: (len(r['route_short_name']), r['route_short_name']))
 RI = {r['route_id']: i for i, r in enumerate(routes)}
@@ -224,7 +229,7 @@ for s in SV:
 wl = [[round(u[0], 1), round(u[1], 1), round(v[0], 1), round(v[1], 1)] for u, v in wire]
 out = {
     'src': 'CIS JŘ (GTFS tangero/jizdni-rady-czech-republic): MHD DSZO a regionální linky z autobusového nádraží',
-    'routes': [[r['route_short_name'], 1 if r['route_type'] == '11' else 0, r['route_long_name'], AG.get(r['agency_id'], '')] for r in routes],
+    'routes': [[r['route_short_name'], 1 if r['route_type'] == '11' else 0, r['route_long_name'], AGS(r)] for r in routes],
     'stops': stopList,
     'plat': [[round(OP[oi][0][0], 1), round(OP[oi][0][1], 1), SI[s], OP[oi][2], OP[oi][3], round(dx, 3), round(dz, 3)] for oi, (s, dx, dz) in platOut.items() if s in SI],
     'pat': patList, 'trips': trips, 'svc': services, 'wire': [c for w in wl for c in w],
