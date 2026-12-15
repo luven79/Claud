@@ -1128,11 +1128,55 @@ function updateTraffic(now){if(!TQ||!MHD||now-TQ.t<120)return;TQ.t=now;TQ.lp.res
     // i v noci občas jedno auto čeká na červenou
     let q=cg*a.rw*a.pts.length/2+(red?Math.max(I*a.rw*3,rnd(a.col*1.37+Math.floor((now/1000+h.ph)/24))*1.4)*Math.min(1,c/14):0);q=Math.min(Math.floor(a.pts.length/2),Math.floor(q));
     const off=green?Math.min(c,9)*3.2%7:0;
+    {const ti=Math.min(a.pts.length-1,Math.max(1,Math.floor((Math.max(0,q-1)*7+6)/3.5))),p0=a.pts[ti],p1=a.pts[ti-1],L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1])||1;a.tl=q>0||red?[p0[0],p0[1],(p1[0]-p0[0])/L,(p1[1]-p0[1])/L]:null}
     for(let k=0;k<q&&n<TQ.cap;k++){const dd=k*7-off;if(dd<0)continue;const f=dd/3.5,i=Math.floor(f),u=f-i;if(i+1>=a.pts.length)break;
       const p0=a.pts[i],p1=a.pts[i+1],x=p0[0]+(p1[0]-p0[0])*u,z=p0[1]+(p1[1]-p0[1])*u,r=p0[2],y=H(x,z)+.24;
       TO.rotation.set(0,r,0);TO.position.set(x,y-.04,z);TO.updateMatrix();const vt=carType(a.col*13+k*7.1),c=(a.col+k*7)%TQ.body[0].length;TQ.body[vt][c].setMatrixAt(bi[vt][c]++,TO.matrix);
       TQ.cab[vt].setMatrixAt(ci[vt]++,TO.matrix);if(GU.lamp.value>.02){const lp=TQ.lp;for(const sx of [-.64,.64]){lp.add(TO.matrix,sx,.7,-2.3,1,.92,.8);lp.add(TO.matrix,sx,.72,2.3,1,.05,.03)}}n++}}
   TQ.lp.done();TQ.cab.forEach((m,v)=>{m.count=ci[v];m.instanceMatrix.needsUpdate=true});TQ.body.forEach((a,v)=>a.forEach((m,c)=>{m.count=bi[v][c];m.instanceMatrix.needsUpdate=true}))}
+/* ---------- jedoucí auta: po silnicích kolem hráče, vpravo v jízdním pruhu, respektují jednosměrky, odbočují na křižovatkách,
+   drží odstup od auta před sebou a na konci kolony u semaforu se do ní zařadí ---------- */
+let MV=null;
+function initMoving(){if(!TQ)return;const RG=new Map(),NODE=new Map(),CW=60,nk=(x,z)=>Math.round(x*2)+','+Math.round(z*2);const SP={primary:13,secondary:12,tertiary:11,residential:8,unclassified:9,living_street:5};
+  D.r.forEach(([cl,w,nm,l],ri)=>{if(!SP[cl])return;if(cl==='residential'&&!nm)return;
+    for(let j=0;j<l.length/2;j++){const k=nk(l[2*j],l[2*j+1]);let a=NODE.get(k);if(!a)NODE.set(k,a=[]);a.push([ri,j])}
+    for(let j=0;j+3<l.length;j+=2){const mx=(l[j]+l[j+2])/2,mz=(l[j+1]+l[j+3])/2,k=Math.floor(mx/CW)*100000+Math.floor(mz/CW);let a=RG.get(k);if(!a)RG.set(k,a=[]);a.push([ri,j/2])}});
+  const N=touch?36:90,CC=TQ.body[0].length,lm=carLightMat();
+  const body=CARG.V.map((v,vi)=>TQ.body[vi].map(m=>{const b=new T.InstancedMesh(v.body,m.material,N);b.count=0;b.castShadow=true;b.frustumCulled=false;b.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(b);return b}));
+  const det=CARG.V.map(v=>{const d=new T.InstancedMesh(v.det,lm,N);d.count=0;d.castShadow=true;d.frustumCulled=false;d.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(d);return d});
+  const OW=new Map();D.r.forEach((r,ri)=>{if(SP[r[0]]){const o=onewayDir(ri);if(o)OW.set(ri,o)}});
+  MV={RG,NODE,nk,CW,SP,N,CC,body,det,OW,list:[],lp:lightPoints(N*4,1.1),id:0}}
+function mvSpawn(c,far){const M=MV;for(let tr=0;tr<16;tr++){const a=Math.random()*6.283,r=far?220+Math.random()*90:40+Math.random()*260,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;
+    const ids=M.RG.get(Math.floor(x/M.CW)*100000+Math.floor(z/M.CW));if(!ids)continue;const [ri,j]=ids[Math.floor(Math.random()*ids.length)],ow=M.OW.get(ri)||0;
+    const dir=ow||(Math.random()<.5?1:-1),l=D.r[ri][3],L=Math.hypot(l[2*j+2]-l[2*j],l[2*j+3]-l[2*j+1]);if(L<2)continue;
+    Object.assign(c,{ri,j,dir,t:Math.random()*L,L,v:M.SP[D.r[ri][0]]*(.8+Math.random()*.3),vt:carType(Math.random()*97),col:Math.floor(Math.random()*M.CC),cur:0,id:M.id++});c.cur=c.v*.8;return true}return false}
+// další úsek: po vrcholu polyline; na uzlu s jinou silnicí občas odbočí (ne do protisměru jednosměrky)
+function mvNext(c){const M=MV,l=D.r[c.ri][3],n=l.length/2;let vj=c.dir>0?c.j+1:c.j;const opts=[];
+  const fwd=c.dir>0?(vj<n-1?[c.ri,vj,1]:null):(vj>0?[c.ri,vj,-1]:null);
+  for(const [ri,j] of M.NODE.get(M.nk(l[2*vj],l[2*vj+1]))||[]){if(ri===c.ri)continue;const ow=M.OW.get(ri)||0,m=D.r[ri][3].length/2;
+    if(j<m-1&&ow!==-1)opts.push([ri,j,1]);if(j>0&&ow!==1)opts.push([ri,j,-1])}
+  let ch=fwd;if(opts.length&&(!fwd||Math.random()<.35))ch=opts[Math.floor(Math.random()*opts.length)];
+  if(!ch)return false;const [ri,j0,d]=ch,l2=D.r[ri][3],j=d>0?j0:j0-1,L=Math.hypot(l2[2*j+2]-l2[2*j],l2[2*j+3]-l2[2*j+1]);
+  if(ri!==c.ri)c.v=M.SP[D.r[ri][0]]*(.8+Math.random()*.3);Object.assign(c,{ri,j,dir:d,t:d>0?0:L,L});return true}
+const mvPos=c=>{const l=D.r[c.ri][3],ax=l[2*c.j],az=l[2*c.j+1],bx=l[2*c.j+2],bz=l[2*c.j+3],L=c.L||1,ux=(bx-ax)/L,uz=(bz-az)/L,dx=ux*c.dir,dz=uz*c.dir,w=D.r[c.ri][1]||6,ow=MV.OW.has(c.ri),o=ow?w*.18:Math.max(1.4,w/4);
+  return [ax+ux*c.t-dz*o,az+uz*c.t+dx*o,dx,dz]};
+function updateMoving(dt){const M=MV;if(!M||!MHD)return;dt=Math.min(dt,.1);const want=Math.round(M.N*Math.min(1,.2+.8*(TQ.i||0)+.3*(TQ.g||0))*(touch?1:1));
+  while(M.list.length<want){const c={};if(!mvSpawn(c,false))break;M.list.push(c)}if(M.list.length>want)M.list.length=want;
+  const pos=M.list.map(mvPos);
+  M.list.forEach((c,k)=>{let tv=c.v;const [x,z,dx,dz]=pos[k];
+    // odstup od auta před sebou (ve stejném směru do 25 m)
+    for(let q=0;q<M.list.length;q++){if(q===k)continue;const [x2,z2,dx2,dz2]=pos[q],vx=x2-x,vz=z2-z,ahead=vx*dx+vz*dz,lat=Math.abs(-vx*dz+vz*dx);
+      if(ahead>0&&ahead<25&&lat<1.6&&dx*dx2+dz*dz2>.5){tv=Math.min(tv,Math.max(0,(ahead-7)*.8))}}
+    c.cur+=(tv-c.cur)*Math.min(1,dt*(tv<c.cur?3:.8));c.t+=c.dir*c.cur*dt;
+    let guard=0;while((c.t<0||c.t>c.L)&&guard++<4){const over=c.t<0?-c.t:c.t-c.L;if(!mvNext(c)){mvSpawn(c,true);break}c.t+=c.dir*over}
+    if((x-P.x)**2+(z-P.z)**2>360*360)mvSpawn(c,true);
+    // zařazení do kolony před semaforem
+    for(const a of TQ.arms){const tl=a.tl;if(!tl)continue;const ex=tl[0]-x,ez=tl[1]-z;if(ex*ex+ez*ez<25&&dx*tl[2]+dz*tl[3]>.6){mvSpawn(c,true);break}}});
+  const bi=M.body.map(a=>a.map(()=>0)),di=M.det.map(()=>0);M.lp.reset();const night=GU.lamp.value>.02;
+  for(const c of M.list){const [x,z,dx,dz]=mvPos(c);TO.rotation.set(0,Math.atan2(-dx,-dz),0);TO.position.set(x,H(x,z)+.2,z);TO.updateMatrix();
+    M.body[c.vt][c.col].setMatrixAt(bi[c.vt][c.col]++,TO.matrix);M.det[c.vt].setMatrixAt(di[c.vt]++,TO.matrix);
+    if(night)for(const sx of [-.64,.64]){M.lp.add(TO.matrix,sx,.7,-2.3,1,.92,.8);M.lp.add(TO.matrix,sx,.72,2.3,1,.05,.03)}}
+  M.lp.done();M.body.forEach((a,v)=>a.forEach((m,c)=>{m.count=bi[v][c];m.instanceMatrix.needsUpdate=true}));M.det.forEach((m,v)=>{m.count=di[v];m.instanceMatrix.needsUpdate=true})}
 const trafficLabel=()=>!TQ?'':TQ.g>.6?' · kolony':TQ.g>.25?' · hustý provoz':TQ.g>0?' · provoz houstne':''
 // zpoždění spoje: na každém úseku podle počtu řízených křižovatek a podílu městské trasy; na zastávkách s rezervou dohání
 function tripDelay(ti,tr,ymd,dow){if(tr.dk===ymd)return tr.dl;const p=MHD.pat[tr[0]],a=tr[4],w=tr[5],dl=new Float32Array(a.length),rf=.55+rnd(ti*.37+ymd*.011)*.8;let L=0;
@@ -2870,7 +2914,7 @@ function initMHD(M){MHD=M;
   const pg=new T.CylinderGeometry(.12,.16,6.6,6);pg.translate(0,3.3,0);const pm=new T.InstancedMesh(pg,new T.MeshLambertMaterial({color:'#6f7478'}),poles.length*2);let pk=0;
   for(const [x0,z0,x1,z1] of poles)for(const [x,z] of [[x0,z0],[x1,z1]]){O.position.set(x,H(x,z),z);O.rotation.set(0,0,0);O.updateMatrix();pm.setMatrixAt(pk++,O.matrix)}
   pm.castShadow=true;scene.add(pm);
-  initTraffic();
+  initTraffic();initMoving();
   $('ride').classList.remove('hide');$('clk').classList.remove('hide');$('clkp').classList.remove('hide')}
 // poloha na polyline vzoru podle vzdálenosti
 function patAt(p,d){const c=p.c;let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=d)lo=m;else hi=m}
@@ -2985,7 +3029,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   cam.position.set(P.x,P.y,P.z);cam.rotation.set(P.pitch,P.yaw,0);
   sun.target.position.set(P.x,H(P.x,P.z),P.z);sun.position.copy(SUN).multiplyScalar(500).add(sun.target.position);GU.sunDir.value.copy(SUN);GU.time.value=now/1000;GU.cam.value.set(P.x,P.y,P.z);if(started){updateGrass();updateTreeLOD();updateCarLOD()}
   const sh=P.fly?Math.min(600,170+P.y*1.5):170;const sc=sun.shadow.camera;if(sc.right!==sh){sc.left=sc.bottom=-sh;sc.right=sc.top=sh;sc.updateProjectionMatrix()}
-  updateSignals(now);updateMHD(dt);if(RIDE){rideCam();cam.position.set(P.x,P.y,P.z);cam.rotation.set(P.pitch,P.yaw,0)}updateTraffic(now);updatePeds(dt);R.render(scene,cam);
+  updateSignals(now);updateMHD(dt);if(RIDE){rideCam();cam.position.set(P.x,P.y,P.z);cam.rotation.set(P.pitch,P.yaw,0)}updateTraffic(now);updateMoving(dt);updatePeds(dt);R.render(scene,cam);
   acc+=dt;if(acc>.25&&started){acc=0;drawMini();updateNearForest();
     $('street').textContent=streetAt(P.x,P.z);
     ray.setFromCamera(center,cam);const h=ray.intersectObjects(tileMeshes,false)[0];let t='';
