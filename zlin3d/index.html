@@ -1044,44 +1044,78 @@ function initTraffic(){if(!SIG||!SIG.sig)return;const arms=[],MAXN={3:26,2:18,1:
   const cap=arms.reduce((s2,a)=>s2+Math.ceil(a.pts.length/2)+1,0);
   // jeden mesh na barvu karoserie (bez barev instancí – na některých grafikách by auta byla bílá)
   const CC=['#c8ccd0','#f2f2f0','#2a2c30','#8d939a','#b3262b','#2f4f86','#e6e4dc','#5d6670','#3c6e47','#7a4a2c'],
-    body=CC.map(c=>new T.InstancedMesh(CARG.body,CARG.bm(c),cap)),cab=new T.InstancedMesh(CARG.det,carLightMat(),cap);
-  for(const m of [...body,cab]){m.count=0;m.castShadow=true;m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(m)}
+    bmats=CC.map(c=>CARG.bm(c)),lm=carLightMat(),body=CARG.V.map(v=>CC.map((c,k)=>new T.InstancedMesh(v.body,bmats[k],cap))),cab=CARG.V.map(v=>new T.InstancedMesh(v.det,lm,cap));
+  for(const m of [...body.flat(),...cab]){m.count=0;m.castShadow=true;m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(m)}
   TQ={arms,body,cab,cap,t:0,g:0,lp:lightPoints(cap*4,1.1)}}
 const TO=new T.Object3D();let PCARS=[],PCN=null;
-function updateCarLOD(){const N=PCN;if(!N||Math.hypot(P.x-N.cx,P.z-N.cz)<30)return;N.cx=P.x;N.cz=P.z;const R2=(LODL+10+60)**2,ix=N.bodies.map(()=>0);let nd=0;
-  for(const [x,z,c,M] of PCARS){if((x-P.x)**2+(z-P.z)**2>R2||nd>=N.det.instanceMatrix.count)continue;N.bodies[c].setMatrixAt(ix[c]++,M);N.det.setMatrixAt(nd++,M)}
-  N.bodies.forEach((m,c)=>{m.count=ix[c];m.instanceMatrix.needsUpdate=true});N.det.count=nd;N.det.instanceMatrix.needsUpdate=true}
-// model osobního auta (počátek na zemi, vpřed je −z): karoserie s podběhy kol a kabinou; zvlášť sklo, kola, světla, SPZ
-const CARG=(()=>{const P=[[-2.12,.3],[-2.2,.45],[-2.2,.62],[-2.1,.77],[-1.6,.87],[-.9,.95],[-.26,1.42],[.95,1.45],[1.38,.98],[1.9,.96],[2.16,.9],[2.2,.62],[2.15,.34],[1.77,.3]];
-  for(let k=0;k<=8;k++){const a=k/8*Math.PI;P.push([1.35+.42*Math.cos(a),.33+.42*Math.sin(a)])}P.push([.93,.3],[-.93,.3]);
-  for(let k=0;k<=8;k++){const a=k/8*Math.PI;P.push([-1.35+.42*Math.cos(a),.33+.42*Math.sin(a)])}
-  const sh=new T.Shape(P.map(([z,y])=>new T.Vector2(-z,y)).reverse()),W=1.76;
-  let body=new T.ExtrudeGeometry(sh,{depth:W-.12,bevelEnabled:true,bevelThickness:.06,bevelSize:.05,bevelSegments:1,curveSegments:2});
-  body.rotateY(Math.PI/2);body.translate(-(W-.12)/2,0,0);body.computeVertexNormals();
+function updateCarLOD(){const N=PCN;if(!N||Math.hypot(P.x-N.cx,P.z-N.cz)<30)return;N.cx=P.x;N.cz=P.z;const R2=(LODL+10+60)**2,ix=N.bodies.map(a=>a.map(()=>0)),nd=N.det.map(()=>0);
+  for(const [x,z,c,M,v] of PCARS){if((x-P.x)**2+(z-P.z)**2>R2||nd[v]>=N.det[v].instanceMatrix.count)continue;N.bodies[v][c].setMatrixAt(ix[v][c]++,M);N.det[v].setMatrixAt(nd[v]++,M)}
+  N.bodies.forEach((a,v)=>a.forEach((m,c)=>{m.count=ix[v][c];m.instanceMatrix.needsUpdate=true}));N.det.forEach((m,v)=>{m.count=nd[v];m.instanceMatrix.needsUpdate=true})}
+// modely osobních aut (počátek na zemi, vpřed je −z): pět typů běžných v Česku – hatchback, liftback, kombi, SUV, dodávka
+// karoserie = vytažený boční profil s podběhy; zvlášť sklo, kola s disky, světla, SPZ, zrcátka, spáry dveří, lišty
+const CARV=[
+  {n:'hatch',W:1.74,pts:[[-1.92,.3],[-2.0,.45],[-2.0,.62],[-1.9,.76],[-1.45,.85],[-.85,.93],[-.2,1.43],[1.05,1.46],[1.62,1.3],[1.96,.95],[2.0,.62],[1.95,.34],[1.6,.3]],wb:1.25,ar:.4,wr:.31,cy:.33,
+   ws:[-.85,.93,-.2,1.43],rw:[1.05,1.46,1.62,1.3],belt:.98,gf:[-.72,-.18],gb:.32,gr:[1.45,1.08],top:1.39,doors:[-.05,.95]},
+  {n:'lift',W:1.8,pts:[[-2.17,.3],[-2.25,.45],[-2.25,.62],[-2.15,.77],[-1.65,.87],[-.95,.95],[-.28,1.43],[.95,1.46],[1.45,1.08],[1.95,.97],[2.2,.9],[2.25,.62],[2.2,.34],[1.8,.3]],wb:1.36,ar:.42,wr:.32,cy:.33,
+   ws:[-.95,.95,-.28,1.43],rw:[.95,1.46,1.45,1.08],belt:1.0,gf:[-.8,-.26],gb:.3,gr:[1.3,.94],top:1.39,doors:[-.15,1.0]},
+  {n:'combi',W:1.8,pts:[[-2.25,.3],[-2.33,.45],[-2.33,.62],[-2.22,.77],[-1.72,.87],[-1.02,.95],[-.36,1.43],[1.78,1.45],[2.22,1.25],[2.33,.95],[2.34,.62],[2.28,.34],[1.9,.3]],wb:1.37,ar:.42,wr:.32,cy:.33,
+   ws:[-1.02,.95,-.36,1.43],rw:[1.78,1.45,2.22,1.25],belt:1.0,gf:[-.86,-.33],gb:.3,gr:[2.0,1.72],top:1.39,doors:[-.2,1.0],rails:1},
+  {n:'suv',W:1.86,pts:[[-2.15,.4],[-2.26,.56],[-2.26,.8],[-2.12,.97],[-1.6,1.05],[-.95,1.12],[-.3,1.67],[1.55,1.69],[2.06,1.47],[2.22,1.12],[2.25,.76],[2.18,.44],[1.82,.4]],wb:1.36,ar:.5,wr:.37,cy:.4,
+   ws:[-.95,1.12,-.3,1.67],rw:[1.55,1.69,2.06,1.47],belt:1.17,gf:[-.8,-.28],gb:.33,gr:[1.82,1.5],top:1.62,doors:[-.15,1.05],rails:1,clad:1},
+  {n:'van',W:1.86,pts:[[-2.15,.36],[-2.25,.52],[-2.25,.76],[-2.1,.97],[-1.62,1.06],[-1.25,1.13],[-.68,1.84],[2.2,1.86],[2.26,1.76],[2.27,.62],[2.2,.38],[1.8,.36]],wb:1.42,ar:.44,wr:.33,cy:.36,
+   ws:[-1.25,1.13,-.68,1.84],rw:[2.27,1.72,2.27,1.18],belt:1.16,gf:[-1.1,-.66],gb:-.3,gr:[.5,.5],top:1.78,doors:[-.35],side:1}];
+const CARG=(()=>{const mk=V=>{const P=V.pts.slice(0,V.pts.length-1),last=V.pts[V.pts.length-1],seg=9,B=V.wb,ar=V.ar,cy=V.cy;
+  P.push(last);for(let k=0;k<=seg;k++){const a=k/seg*Math.PI;P.push([B+ar*Math.cos(a),cy+ar*Math.sin(a)])}P.push([B-ar-.4,V.pts[0][1]],[-B+ar+.4,V.pts[0][1]]);
+  for(let k=0;k<=seg;k++){const a=k/seg*Math.PI;P.push([-B+ar*Math.cos(a),cy+ar*Math.sin(a)])}
+  const sh=new T.Shape(P.map(([z,y])=>new T.Vector2(-z,y)).reverse()),W=V.W;
+  const body=new T.ExtrudeGeometry(sh,{depth:W-.14,bevelEnabled:true,bevelThickness:.07,bevelSize:.06,bevelSegments:2,curveSegments:3});
+  body.rotateY(Math.PI/2);body.translate(-(W-.14)/2,0,0);body.computeVertexNormals();
   const p=[],n=[],c=[],q=(pts,col)=>{const [a,d,cc,b]=pts,e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[cc[0]-a[0],cc[1]-a[1],cc[2]-a[2]];
     const nn=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],l=Math.hypot(...nn)||1,C2=new T.Color(col);
     for(const v of [a,b,cc,a,cc,d]){p.push(...v);n.push(nn[0]/l,nn[1]/l,nn[2]/l);c.push(C2.r,C2.g,C2.b)}};
   const add=(g,col,M)=>{g=g.toNonIndexed();g.applyMatrix4(M);const C2=new T.Color(col),pa=g.attributes.position.array,na=g.attributes.normal.array;
     for(let k=0;k<pa.length;k++){p.push(pa[k]);n.push(na[k])}for(let k=0;k<pa.length/3;k++)c.push(C2.r,C2.g,C2.b)};
-  const GL='#1b2530',xs=.888;
-  for(const sx of [-1,1]){const x=sx*xs,o=sx>0?(a)=>a:(a)=>a.slice().reverse();
-    q(o([[x,1.0,-.80],[x,1.0,.26],[x,1.38,.26],[x,1.37,-.28]]),GL);q(o([[x,1.0,.38],[x,1.0,1.26],[x,1.39,.92],[x,1.39,.38]]),GL);
-    for(const z of [-1.35,1.35]){const M=new T.Matrix4().makeRotationZ(Math.PI/2).setPosition(sx*.78,.32,z);add(new T.CylinderGeometry(.32,.32,.22,10),'#151515',M);
-      add(new T.CylinderGeometry(.2,.2,.23,7),'#aeb2b6',M)}}
-  // čelní a zadní sklo (na šikmých plochách kabiny, kousek nad karoserií)
-  q([[-.72,.99,-.86],[.72,.99,-.86],[.7,1.39,-.31],[-.7,1.39,-.31]].map(v=>[v[0],v[1]+.053,v[2]-.038]),GL);
-  q([[.72,1.01,1.33],[-.72,1.01,1.33],[-.7,1.41,.97],[.7,1.41,.97]].map(v=>[v[0],v[1]+.044,v[2]+.047]),GL);
-  for(const sx of [-1,1]){const a=sx>0?[.48,.8]:[-.8,-.48];
-    q(sx>0?[[a[0],.62,-2.262],[a[1],.62,-2.262],[a[1],.74,-2.19],[a[0],.74,-2.19]]:[[a[0],.62,-2.262],[a[1],.62,-2.262],[a[1],.74,-2.19],[a[0],.74,-2.19]],'#eef3f6');
-    q([[a[1],.62,2.262],[a[0],.62,2.262],[a[0],.8,2.24],[a[1],.8,2.24]],'#a3141a')}
-  q([[-.42,.42,-2.262],[.42,.42,-2.262],[.42,.56,-2.262],[-.42,.56,-2.262]],'#26282b');
-  q([[-.26,.32,-2.27],[.26,.32,-2.27],[.26,.41,-2.27],[-.26,.41,-2.27]],'#f2f2ee');q([[.26,.45,2.25],[-.26,.45,2.25],[-.26,.56,2.25],[.26,.56,2.25]],'#f2f2ee');
+  const box=(w,h,l,x,y,z,col)=>add(new T.BoxGeometry(w,h,l),col,new T.Matrix4().makeTranslation(x,y,z));
+  const GL='#1b2530',xs=W/2+.005,DKP='#1e2022';
+  // šikmá plocha profilu mezi body a,b posunutá ven (sklo na kapotě/zádi)
+  const slope=(z0,y0,z1,y1,w0,w1,col,off=.05)=>{const dz=z1-z0,dy=y1-y0,L=Math.hypot(dz,dy),nz=-dy/L,ny=dz/L,s=(nz*(z0+z1)/2<0)?1:-1,oz=nz*off*s,oy=ny*off*s;
+    const A=[[-w0,y0+oy,z0+oz],[w0,y0+oy,z0+oz],[w1,y1+oy,z1+oz],[-w1,y1+oy,z1+oz]];q(oz<0?A:[A[1],A[0],A[3],A[2]],col)};
+  for(const sx of [-1,1]){const x=sx*xs,o=sx>0?(a)=>a:(a)=>a.slice().reverse(),bt=V.belt,tp=V.top;
+    // boční okna: přední (zkosené podle A-sloupku), zadní; dodávka má jen přední
+    q(o([[x,bt,V.gf[0]],[x,bt,V.gb-.06],[x,tp,V.gb-.06],[x,tp,V.gf[1]]]),GL);
+    if(!V.side)q(o([[x,bt,V.gb+.06],[x,bt,V.gr[0]],[x,tp,V.gr[1]],[x,tp,V.gb+.06]]),GL);
+    else q(o([[x,bt,.0],[x,bt,1.9],[x,tp,1.9],[x,tp,.0]]),'#2a3440');
+    // spáry dveří, kliky, zrcátko, lišta pod okny
+    for(const dz of V.doors)q(o([[x+sx*.002,.45,dz-.012],[x+sx*.002,.45,dz+.012],[x+sx*.002,bt-.02,dz+.012],[x+sx*.002,bt-.02,dz-.012]]),DKP);
+    for(const dz of V.doors)box(.03,.04,.18,x+sx*.01,bt-.15,dz+.35,'#8a8f94');
+    box(.12,.13,.2,x+sx*.08,bt+.05,V.gf[0]+.12,'#25272a');
+    q(o([[x+sx*.003,bt-.035,V.gf[0]],[x+sx*.003,bt-.035,V.gr[0]],[x+sx*.003,bt-.005,V.gr[0]],[x+sx*.003,bt-.005,V.gf[0]]]),'#2a2c2e');
+    if(V.clad)q(o([[x+sx*.004,cy-.05,-B+ar],[x+sx*.004,cy-.05,B-ar],[x+sx*.004,cy+.2,B-ar],[x+sx*.004,cy+.2,-B+ar]]),'#2c2d2f');
+    // kola: pneumatika, disk s paprsky (tmavé mezery), střed
+    for(const z of [-B,B]){const M=new T.Matrix4().makeRotationZ(Math.PI/2).setPosition(sx*(W/2-.16),V.wr,z);add(new T.CylinderGeometry(V.wr,V.wr,.24,14),'#121212',M);
+      add(new T.CylinderGeometry(V.wr*.64,V.wr*.64,.25,10),'#b9bdc1',M);add(new T.CylinderGeometry(V.wr*.5,V.wr*.5,.255,5),'#55595d',M);add(new T.CylinderGeometry(V.wr*.16,V.wr*.16,.26,6),'#c9ccd0',M)}}
+  // čelní a zadní sklo, střešní ližiny
+  const w2=W/2-.12;slope(V.ws[0],V.ws[1],V.ws[2],V.ws[3],w2,w2-.06,GL);
+  if(V.n==='van')q([[w2,V.rw[3],V.rw[2]+.02],[-w2,V.rw[3],V.rw[2]+.02],[-w2,V.rw[1],V.rw[0]+.02],[w2,V.rw[1],V.rw[0]+.02]],GL);else slope(V.rw[0],V.rw[1],V.rw[2],V.rw[3],w2-.06,w2,GL);
+  if(V.rails)for(const sx of [-1,1])box(.05,.05,V.rw[0]-V.ws[2]-.2,sx*(W/2-.2),V.pts[7][1]+.04,(V.rw[0]+V.ws[2])/2,'#3a3c3f');
+  // světla, maska, SPZ: předek (z<0) a záď
+  const zf=V.pts[1][0]-.012,zr=V.pts[V.pts.length-3][0]+.012,yh=V.pts[3][1]-.15;
+  for(const sx of [-1,1]){const a=sx>0?[.45,.8]:[-.8,-.45];
+    q(sx>0?[[a[0],yh,zf],[a[1],yh,zf],[a[1],yh+.12,zf+.05],[a[0],yh+.12,zf+.05]]:[[a[0],yh,zf],[a[1],yh,zf],[a[1],yh+.12,zf+.05],[a[0],yh+.12,zf+.05]],'#eef3f6');
+    q([[a[1],yh,zr],[a[0],yh,zr],[a[0],yh+.17,zr-.02],[a[1],yh+.17,zr-.02]],'#a3141a')}
+  q([[-.42,yh-.22,zf],[.42,yh-.22,zf],[.42,yh-.06,zf],[-.42,yh-.06,zf]],'#26282b');
+  q([[-.26,.34,zf-.01],[.26,.34,zf-.01],[.26,.45,zf-.01],[-.26,.45,zf-.01]],'#f2f2ee');q([[.26,.5,zr+.01],[-.26,.5,zr+.01],[-.26,.61,zr+.01],[.26,.61,zr+.01]],'#f2f2ee');
+  q([[-.9,.3,zf-.005],[.9,.3,zf-.005],[.9,.36,zf-.005],[-.9,.36,zf-.005]],'#2a2b2d');q([[.9,.3,zr+.005],[-.9,.3,zr+.005],[-.9,.36,zr+.005],[.9,.36,zr+.005]],'#2a2b2d');
   const det=new T.BufferGeometry();det.setAttribute('position',new T.Float32BufferAttribute(p,3));det.setAttribute('normal',new T.Float32BufferAttribute(n,3));det.setAttribute('color',new T.Float32BufferAttribute(c,3));
+  return {body,det}};
+  const V=CARV.map(mk);
   const far=new T.BoxGeometry(1.76,.62,4.3);far.translate(0,.62,0);{const r=new T.BoxGeometry(1.5,.5,2.1);r.translate(0,1.17,.15);
     const a=far.toNonIndexed(),b=r.toNonIndexed(),g=new T.BufferGeometry();for(const k of ['position','normal'])g.setAttribute(k,new T.Float32BufferAttribute([...a.attributes[k].array,...b.attributes[k].array],3));far.copy(g)}
-  return {body,det,far,bm:col=>{const m=new T.MeshPhongMaterial({color:col,specular:'#7a7a7a',shininess:70,envMap:ENV,combine:T.MixOperation,reflectivity:.22});m.userData.refl=.22;DN.envm.push(m);return m},
+  return {V,body:V[1].body,det:V[1].det,far,bm:col=>{const m=new T.MeshPhongMaterial({color:col,specular:'#8a8a8a',shininess:80,envMap:ENV,combine:T.MixOperation,reflectivity:.26});m.userData.refl=.26;DN.envm.push(m);return m},
     dm:(()=>{const m=new T.MeshPhongMaterial({vertexColors:true,specular:'#909090',shininess:90,envMap:ENV,combine:T.MixOperation,reflectivity:.3});m.userData.refl=.3;DN.envm.push(m);return m})()}})();
-function updateTraffic(now){if(!TQ||!MHD||now-TQ.t<120)return;TQ.t=now;TQ.lp.reset();const ck=clock(),I=intensity(ck.ymd,ck.dow,ck.sod),cg=congestion(ck.ymd,ck.dow,ck.sod);TQ.g=cg;TQ.i=I;let n=0;const bi=TQ.body.map(()=>0);
+// typ auta podle polohy (stálý): v Česku nejvíc liftbacků a hatchbacků, pak kombi, SUV, dodávky
+const carType=h=>{const r=rnd(h*3.17+.5);return r<.3?1:r<.55?0:r<.75?2:r<.92?3:4};
+function updateTraffic(now){if(!TQ||!MHD||now-TQ.t<120)return;TQ.t=now;TQ.lp.reset();const ci=TQ.cab.map(()=>0);const ck=clock(),I=intensity(ck.ymd,ck.dow,ck.sod),cg=congestion(ck.ymd,ck.dow,ck.sod);TQ.g=cg;TQ.i=I;let n=0;const bi=TQ.body.map(a=>a.map(()=>0));
   for(const a of TQ.arms){const h=a.h,c=((now/1000+h.ph+(h.g?12:0))%24+24)%24,green=c<9,red=!green;
     // kolona: ve špičce podle vytížení ramene, mimo špičku jen pár aut čekajících na červenou
     // i v noci občas jedno auto čeká na červenou
@@ -1089,9 +1123,9 @@ function updateTraffic(now){if(!TQ||!MHD||now-TQ.t<120)return;TQ.t=now;TQ.lp.res
     const off=green?Math.min(c,9)*3.2%7:0;
     for(let k=0;k<q&&n<TQ.cap;k++){const dd=k*7-off;if(dd<0)continue;const f=dd/3.5,i=Math.floor(f),u=f-i;if(i+1>=a.pts.length)break;
       const p0=a.pts[i],p1=a.pts[i+1],x=p0[0]+(p1[0]-p0[0])*u,z=p0[1]+(p1[1]-p0[1])*u,r=p0[2],y=H(x,z)+.24;
-      TO.rotation.set(0,r,0);TO.position.set(x,y-.04,z);TO.updateMatrix();{const c=n*7%TQ.body.length;TQ.body[c].setMatrixAt(bi[c]++,TO.matrix)}
-      TQ.cab.setMatrixAt(n,TO.matrix);if(GU.lamp.value>.02){const lp=TQ.lp;for(const sx of [-.64,.64]){lp.add(TO.matrix,sx,.7,-2.3,1,.92,.8);lp.add(TO.matrix,sx,.72,2.3,1,.05,.03)}}n++}}
-  TQ.lp.done();TQ.cab.count=n;TQ.cab.instanceMatrix.needsUpdate=true;TQ.body.forEach((m,c)=>{m.count=bi[c];m.instanceMatrix.needsUpdate=true})}
+      TO.rotation.set(0,r,0);TO.position.set(x,y-.04,z);TO.updateMatrix();const vt=carType(a.col*13+k*7.1),c=(a.col+k*7)%TQ.body[0].length;TQ.body[vt][c].setMatrixAt(bi[vt][c]++,TO.matrix);
+      TQ.cab[vt].setMatrixAt(ci[vt]++,TO.matrix);if(GU.lamp.value>.02){const lp=TQ.lp;for(const sx of [-.64,.64]){lp.add(TO.matrix,sx,.7,-2.3,1,.92,.8);lp.add(TO.matrix,sx,.72,2.3,1,.05,.03)}}n++}}
+  TQ.lp.done();TQ.cab.forEach((m,v)=>{m.count=ci[v];m.instanceMatrix.needsUpdate=true});TQ.body.forEach((a,v)=>a.forEach((m,c)=>{m.count=bi[v][c];m.instanceMatrix.needsUpdate=true}))}
 const trafficLabel=()=>!TQ?'':TQ.g>.6?' · kolony':TQ.g>.25?' · hustý provoz':TQ.g>0?' · provoz houstne':''
 // zpoždění spoje: na každém úseku podle počtu řízených křižovatek a podílu městské trasy; na zastávkách s rezervou dohání
 function tripDelay(ti,tr,ymd,dow){if(tr.dk===ymd)return tr.dl;const p=MHD.pat[tr[0]],a=tr[4],w=tr[5],dl=new Float32Array(a.length),rf=.55+rnd(ti*.37+ymd*.011)*.8;let L=0;
@@ -2280,10 +2314,11 @@ function parking(){
   // daleko jednoduchý kvádr se střechou (bez stínu), do 160 m od chodce podrobný model – přepočítá se, když se posuneš
   const cnt=CC.map((_,c)=>cars.filter(v=>v[3]%CC.length===c).length),fg=CARG.far,
     far=CC.map((c,k)=>{const m=new T.InstancedMesh(fg,lodify(new T.MeshLambertMaterial({color:c}),'cfar',false),Math.max(1,cnt[k]));m.receiveShadow=true;return m}),ix=CC.map(()=>0);
-  PCARS=cars.map(([x,z,a,ci,yy])=>{const y=yy!==undefined?yy+.02:H(x,z)+.24,c=ci%CC.length;dm.rotation.set(0,a,0);dm.position.set(x,y-.04,z);dm.updateMatrix();far[c].setMatrixAt(ix[c]++,dm.matrix);return [x,z,c,dm.matrix.clone()]});
+  PCARS=cars.map(([x,z,a,ci,yy])=>{const y=yy!==undefined?yy+.02:H(x,z)+.24,c=ci%CC.length;dm.rotation.set(0,a,0);dm.position.set(x,y-.04,z);dm.updateMatrix();far[c].setMatrixAt(ix[c]++,dm.matrix);return [x,z,c,dm.matrix.clone(),carType(x*.37+z*.71)]});
   far.forEach((m,k)=>{m.count=cnt[k];m.frustumCulled=false;scene.add(m)});
   const capN=touch?600:1600,im2=(g,mt)=>{const m=new T.InstancedMesh(g,mt,capN);m.count=0;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;scene.add(m);return m};
-  PCN={bodies:CC.map(c=>im2(CARG.body,lodify(CARG.bm(c),'cnb',true))),det:im2(CARG.det,lodify(CARG.dm,'cnd',true)),cx:1e9,cz:1e9};
+  const bms=CC.map(c=>lodify(CARG.bm(c),'cnb',true)),dmL=lodify(CARG.dm,'cnd',true);
+  PCN={bodies:CARG.V.map(v=>CC.map((c,k)=>im2(v.body,bms[k]))),det:CARG.V.map(v=>im2(v.det,dmL)),cx:1e9,cz:1e9};
   const lp=new T.InstancedMesh(new T.CylinderGeometry(.09,.13,9,6),new T.MeshLambertMaterial({color:'#9aa0a6'}),lamps.length),
     hd=new T.InstancedMesh(new T.BoxGeometry(2.6,.18,.32),new T.MeshLambertMaterial({color:'#d9dde0'}),lamps.length);
   lamps.forEach(([x,z],q)=>{const y=H(x,z);dm.rotation.set(0,0,0);dm.position.set(x,y+4.5,z);dm.updateMatrix();lp.setMatrixAt(q,dm.matrix);dm.position.set(x,y+9,z);dm.updateMatrix();hd.setMatrixAt(q,dm.matrix)});
@@ -2545,18 +2580,41 @@ function initMHD(M){MHD=M;
   M.trips.forEach(t=>{const a=t[4];t.end=t[3]+a[a.length-1]*30+60+1800});
   M.byStop=M.stops.map(()=>[]);M.trips.forEach((t,ti)=>M.pat[t[0]].s.forEach((si,k)=>{if(si>=0)M.byStop[si].push(ti*128+k)}));
   // vozidla: karoserie (barva podle instance), okna, kola; trolejbus má sběrače
-  const geo=(parts,gl)=>{if(gl!==undefined)parts=parts.filter(q=>(q[6]===GL)===gl);const p=[],n=[],c=[];for(const [w,h,l,x,y,z,col,rx] of parts){const g=new T.BoxGeometry(w,h,l).toNonIndexed();
-      if(rx){g.translate(0,0,l/2);g.rotateX(rx)}g.translate(x,y,z);const cc=C(col);
+  const geo=(parts,gl)=>{if(gl!==undefined)parts=parts.filter(q=>((q.g?q.col:q[6])===GL)===gl);const p=[],n=[],c=[];for(const q of parts){let g,col;
+      if(q.g){g=q.g.index?q.g.toNonIndexed():q.g;col=q.col}else{const [w,h,l,x,y,z,cl,rx]=q;col=cl;g=new T.BoxGeometry(w,h,l).toNonIndexed();if(rx){g.translate(0,0,l/2);g.rotateX(rx)}g.translate(x,y,z)}
+      if(!g.attributes.normal)g.computeVertexNormals();const cc=C(col);
       p.push(...g.attributes.position.array);n.push(...g.attributes.normal.array);for(let k=0;k<g.attributes.position.count;k++)c.push(cc.r,cc.g,cc.b)}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));return g};
   // vozidla v barvách DSZO: žlutá horní část, modrý spodek, tmavá okna a čelo; kloubové vozy mají vlečný článek zvlášť
   const Y='#f3b21b',BL='#1d4ea6',GL='#1f262d',DK='#15191d';
-  const unit=(L,front,rear)=>{const h=L/2,p=[[2.5,.6,L,0,.65,0,BL],[2.5,.42,L,0,1.16,0,Y],[2.52,1.1,L-(front?.25:0)-(rear?.1:0),0,1.92,(rear?-.05:0)+(front?.12:0),GL],[2.5,.62,L,0,2.78,0,Y],[2.2,.1,L-.6,0,3.12,0,Y],
-      [2.62,.95,.95,0,.5,-h+2.6,DK],[2.62,.95,.95,0,.5,h-2.2,DK]];
-    if(front)p.push([2.44,1.6,.1,0,2.08,-h-.02,GL],[2.5,.42,.12,0,.56,-h-.03,BL],[2.5,.14,.12,0,.84,-h-.03,'#c9ccce'],[2.5,.38,.12,0,1.1,-h-.03,Y],[2.5,.35,.14,0,2.95,-h-.03,DK],[.1,.7,.5,1.3,2.6,-h+.15,DK],[.1,.7,.5,-1.3,2.6,-h+.15,DK]);
-    if(rear)p.push([2.3,.8,.08,0,2.05,h+.01,GL],[2.5,.95,.08,0,1.1,h+.01,Y],[2.5,.4,.08,0,.55,h+.01,BL],[.3,.2,.1,.95,1.0,h+.03,'#c8232b'],[.3,.2,.1,-.95,1.0,h+.03,'#c8232b']);return p};
-  const roofEq=z=>[[1.6,.38,3.0,0,3.3,z,Y],[.08,.08,6.0,-.33,3.5,z-.4,'#2c2c2c',-.43],[.08,.08,6.0,.33,3.5,z-.4,'#2c2c2c',-.43]];
-  const rearU=L=>[...unit(L,false,true),[2.35,2.6,1.0,0,1.75,-L/2-.5,'#8d9093']];
+  // karoserie podle fotografií DSZO (Iveco Urbanway, Škoda 35Tr): zaoblená střecha, souvislý tmavý pás oken, modrý spodek,
+  // velké čelní sklo až k nárazníku, oranžový LED panel nahoře, kola s disky v podbězích
+  const BW=1.27,prof=(y0,y1,rb,rt,w=BW)=>{const sh=new T.Shape();sh.moveTo(-w+rb,y0);sh.lineTo(w-rb,y0);if(rb)sh.quadraticCurveTo(w,y0,w,y0+rb);sh.lineTo(w,y1-rt);if(rt)sh.quadraticCurveTo(w,y1,w-rt,y1);
+      sh.lineTo(-w+rt,y1);if(rt)sh.quadraticCurveTo(-w,y1,-w,y1-rt);sh.lineTo(-w,y0+rb);if(rb)sh.quadraticCurveTo(-w,y0,-w+rb,y0);return sh},
+    ext=(sh,z0,z1,col)=>{const g=new T.ExtrudeGeometry(sh,{depth:z1-z0,bevelEnabled:false,curveSegments:5});g.translate(0,0,z0);return {g,col}},
+    cyl=(r,w,x,y,z,col,seg=14)=>{const g=new T.CylinderGeometry(r,r,w,seg);g.rotateZ(Math.PI/2);g.translate(x,y,z);return {g,col}},
+    wheel=(x,z)=>[cyl(.5,.3,x,.5,z,'#141414'),cyl(.3,.32,x,.5,z,'#9ea3a8',10),cyl(.1,.34,x,.5,z,'#3a3d40',6),[.06,.62,1.25,x>0?BW+.005:-BW-.005,.83,z,DK]];
+  const unit=(L,front,rear)=>{const h=L/2,zf=-h+(front?.1:0),zr=h,p=[
+      ext(prof(.3,.86,.16,0),zf,zr,BL),ext(prof(.86,1.12,0,0),zf,zr,Y),ext(prof(2.68,3.16,0,.36),-h+(front?.02:0),zr,Y),
+      [2.5,.05,L-.1,0,1.13,0,'#c9ccce'],
+      // boční okna: souvislé tónované sklo, pod ním černý pruh
+      [.03,1.5,L-(front?.35:.25),BW-.01,1.9,(front?.1:-.05),GL],[.03,1.5,L-(front?.35:.25),-BW+.01,1.9,(front?.1:-.05),GL],
+      [2.52,.1,L-.2,0,1.17,0,DK],[2.52,.08,L-.2,0,2.66,0,DK]];
+    for(const z of [-h+2.6,h-2.2])for(const x of [-1.14,1.14])p.push(...wheel(x,z));
+    if(front)p.push(
+      // čelo: velké sklo s tmavým rámem, žlutá maska, modrý nárazník, světlomety, LED panel
+      [2.42,1.95,.05,0,1.98,-h-.02,GL],[2.5,.06,.1,0,.99,-h-.02,DK],[2.5,.34,.1,0,3.02,-h-.02,DK],
+      [2.5,.5,.12,0,.82,-h-.04,Y],[2.52,.4,.16,0,.42,-h-.05,BL],[.5,.15,.05,.88,.83,-h-.11,'#eef3f6'],[.5,.15,.05,-.88,.83,-h-.11,'#eef3f6'],
+      [.3,.06,.04,.88,.72,-h-.11,'#f0a020'],[.3,.06,.04,-.88,.72,-h-.11,'#f0a020'],[.06,.5,.35,1.32,2.55,-h+.2,DK],[.06,.5,.35,-1.32,2.55,-h+.2,DK],
+      [.5,.12,.04,0,.6,-h-.13,'#f2f2ee']);
+    else p.push([2.5,2.2,.06,0,1.85,-h+.01,'#2a2c2e']);
+    if(rear)p.push([2.3,1.1,.06,0,2.05,h+.01,GL],[2.5,1.06,.08,0,.83,h+.01,Y],[2.52,.42,.12,0,.42,h+.03,BL],[2.5,.4,.06,0,2.92,h+.01,Y],
+      [.22,.5,.06,1.08,1.25,h+.05,'#c8232b'],[.22,.5,.06,-1.08,1.25,h+.05,'#c8232b'],[1.2,.25,.04,0,1.55,h+.04,'#1a1c1e'],[.5,.12,.04,0,.6,h+.06,'#f2f2ee']);
+    return p};
+  // kryt výzbroje na střeše trolejbusu a sběrače
+  const roofEq=z=>[ext(prof(3.16,3.5,0,.14,.95),z-2.4,z+2.4,Y),[.08,.08,6.0,-.33,3.62,z-.4,'#2c2c2c',-.43],[.08,.08,6.0,.33,3.62,z-.4,'#2c2c2c',-.43],
+    [.5,.1,.4,-.33,3.55,z-.3,'#2c2c2c'],[.5,.1,.4,.33,3.55,z-.3,'#2c2c2c']];
+  const rearU=L=>{const p=unit(L,false,true);for(let k=0;k<7;k++)p.push([2.38+(k%2)*.06,2.7,.14,0,1.75,-L/2-.08-k*.14,k%2?'#3a3c3f':'#55585c']);return p};
   // interiér viditelný okny: řady sedaček (opěradlo dozadu, cestující sedí po směru jízdy), u dveří volno; řidič vlevo vpředu
   const seats=(L,front,doors,col,fl=1.37)=>{const h=L/2,p=[];for(let z=(front?-h+2.3:-h+.5);z<=h-.7;z+=.82)for(const x of [-.98,-.54,.54,.98]){
       if(x>0&&doors.some(d=>Math.abs(z-d)<.95))continue;p.push([.42,.1,.42,x,fl+.08,z,col],[.42,.6,.08,x,fl+.38,z+.21,col],[.06,.06,.06,x,fl+.71,z+.21,'#c9ccce'])}
