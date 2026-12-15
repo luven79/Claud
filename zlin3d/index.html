@@ -2004,7 +2004,7 @@ function build(){
           const p1=[cx2-ux*dw/2,cz2-uz*dw/2],p2=[cx2+ux*dw/2,cz2+uz*dw/2],out=(-(p2[1]-p1[1]))*nx+(p2[0]-p1[0])*nz>0,[A1,A2]=out?[p1,p2]:[p2,p1];
           wall(buf(t,'gdoor'),i,A1[0],A1[1],A2[0],A2[1],g0,g0+dh,WHITE,0,1,0,1)}}}
     {const rs=ROOFSIGN.find(r=>r[0].test(name||''));if(rs&&m)signs.push({m,y:ga+blds[i].h+.2,txt:rs[1],col:rs[2]})}
-    {const e=RFM.get(i);if(e&&m&&e.y>ga+Math.max(2.4,h-1.6))roofKit(t,i,st,e,m,ga,h)}
+    {const e=RFM.get(i);if(e&&m&&mh<.5&&!/roof|shelter|carport|canopy|bridge/.test(kind||'')&&e.y>ga+Math.max(2.4,h-1.6))roofKit(t,i,st,e,m,ga,h)}
     if(solid){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let j=0;j<o.length;j+=2){x0=Math.min(x0,o[j]);x1=Math.max(x1,o[j]);z0=Math.min(z0,o[j+1]);z1=Math.max(z1,o[j+1])}
       for(let gx=Math.floor(x0/CS);gx<=Math.floor(x1/CS);gx++)for(let gz=Math.floor(z0/CS);gz<=Math.floor(z1/CS);gz++)put(bGrid,(gx+5000)*10000+gz+5000,i)}
   });
