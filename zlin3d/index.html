@@ -2743,7 +2743,38 @@ cv.addEventListener('pointerup',e=>{if(lookT&&e.pointerId===lookT.id)lookT=null}
 /* ---------- smyčka ---------- */
 const ray=new T.Raycaster();ray.far=250;const center=new T.Vector2(0,0);
 let last=performance.now(),acc=0,started=false;
-function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+/* ---------- filmové dokreslení obrazu: záře jasných míst (bloom), barevné ladění, jemná zrnitost; na mobilech vypnuto ---------- */
+const POST=(()=>{if(touch||!R.capabilities.isWebGL2||/[?&]nopost/.test(location.search))return null;
+  const mk=(w,h,ms)=>{const o={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,type:T.HalfFloatType};const t=ms?new T.WebGLMultisampleRenderTarget(w,h,o):new T.WebGLRenderTarget(w,h,o);if(ms)t.samples=4;return t};
+  const main=mk(4,4,true),b1=mk(4,4),b2=mk(4,4),b3=mk(4,4),b4=mk(4,4);
+  const oc=new T.OrthographicCamera(-1,1,1,-1,0,1),qs=new T.Scene(),quad=new T.Mesh(new T.PlaneGeometry(2,2));quad.frustumCulled=false;qs.add(quad);
+  const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+  const bright=new T.ShaderMaterial({uniforms:{t:{value:null},th:{value:.78}},vertexShader:VS,depthTest:false,depthWrite:false,
+    fragmentShader:'uniform sampler2D t;uniform float th;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(th,th+.35,l),1.);}'});
+  const blur=new T.ShaderMaterial({uniforms:{t:{value:null},d:{value:new T.Vector2()}},vertexShader:VS,depthTest:false,depthWrite:false,
+    fragmentShader:'uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb*.227;c+=(texture2D(t,vUv+d*1.385).rgb+texture2D(t,vUv-d*1.385).rgb)*.316;c+=(texture2D(t,vUv+d*3.231).rgb+texture2D(t,vUv-d*3.231).rgb)*.07;gl_FragColor=vec4(c,1.);}'});
+  const comp=new T.ShaderMaterial({uniforms:{t:{value:null},b:{value:null},b2:{value:null},bs:{value:.3},night:{value:0},tm:{value:0},px:{value:new T.Vector2()}},vertexShader:VS,depthTest:false,depthWrite:false,
+    fragmentShader:`uniform sampler2D t,b,b2;uniform float bs,night,tm;uniform vec2 px;varying vec2 vUv;
+float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec3 c=texture2D(t,vUv).rgb;
+ // jemné doostření (nevýrazný unsharp mask) – textury fasád a listí působí ostřeji
+ vec3 nb=(texture2D(t,vUv+vec2(px.x,0.)).rgb+texture2D(t,vUv-vec2(px.x,0.)).rgb+texture2D(t,vUv+vec2(0.,px.y)).rgb+texture2D(t,vUv-vec2(0.,px.y)).rgb)*.25;c+=(c-nb)*.35;
+ vec3 bl=texture2D(b,vUv).rgb*.6+texture2D(b2,vUv).rgb*.8;c+=bl*bs;
+ float l=dot(c,vec3(.2126,.7152,.0722));
+ // barevné ladění: mírně teplejší světla, chladnější stíny, víc sytosti a kontrastu ve středních tónech
+ c=mix(vec3(l),c,1.12-.1*night);c=mix(c,c*vec3(1.035,1.0,.95),smoothstep(.45,1.,l));c=mix(c,c*vec3(.94,.98,1.06),1.-smoothstep(.0,.35,l));
+ c=clamp(c,0.,1.);c=c*c*(3.-2.*c)*.18+c*.82;
+ c+=(hs(vUv*1000.+tm)-.5)*.012;gl_FragColor=vec4(c,1.);}`});
+  const pass=(m,src,dst)=>{quad.material=m;if(m.uniforms.t)m.uniforms.t.value=src&&src.texture;R.setRenderTarget(dst);R.render(qs,oc)};
+  let W=0,H2=0;
+  return {resize(){const v=R.getDrawingBufferSize(new T.Vector2());W=v.x;H2=v.y;main.setSize(W,H2);b1.setSize(W>>2,H2>>2);b2.setSize(W>>2,H2>>2);b3.setSize(W>>3,H2>>3);b4.setSize(W>>3,H2>>3);comp.uniforms.px.value.set(1/W,1/H2)},
+    render(){if(!W)this.resize();R.setRenderTarget(main);R.render(scene,cam);
+      const n=GU.lamp?GU.lamp.value:0;bright.uniforms.th.value=.8-.22*n;pass(bright,main,b1);
+      blur.uniforms.d.value.set(1/(W>>2),0);pass(blur,b1,b2);blur.uniforms.d.value.set(0,1/(H2>>2));pass(blur,b2,b1);
+      pass(bright,b1,b3);blur.uniforms.d.value.set(1/(W>>3),0);pass(blur,b3,b4);blur.uniforms.d.value.set(0,1/(H2>>3));pass(blur,b4,b3);
+      comp.uniforms.b.value=b1.texture;comp.uniforms.b2.value=b3.texture;comp.uniforms.bs.value=.22+.75*n;comp.uniforms.night.value=n;comp.uniforms.tm.value=(performance.now()%1000)/1000;
+      pass(comp,main,null)}}})();
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(POST)POST.resize()}
 addEventListener('resize',resize);resize();
 function step(dt){if(RIDE)return;
   let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-J.y,s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+J.x;
@@ -3029,7 +3060,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   cam.position.set(P.x,P.y,P.z);cam.rotation.set(P.pitch,P.yaw,0);
   sun.target.position.set(P.x,H(P.x,P.z),P.z);sun.position.copy(SUN).multiplyScalar(500).add(sun.target.position);GU.sunDir.value.copy(SUN);GU.time.value=now/1000;GU.cam.value.set(P.x,P.y,P.z);if(started){updateGrass();updateTreeLOD();updateCarLOD()}
   const sh=P.fly?Math.min(600,170+P.y*1.5):170;const sc=sun.shadow.camera;if(sc.right!==sh){sc.left=sc.bottom=-sh;sc.right=sc.top=sh;sc.updateProjectionMatrix()}
-  updateSignals(now);updateMHD(dt);if(RIDE){rideCam();cam.position.set(P.x,P.y,P.z);cam.rotation.set(P.pitch,P.yaw,0)}updateTraffic(now);updateMoving(dt);updatePeds(dt);R.render(scene,cam);
+  updateSignals(now);updateMHD(dt);if(RIDE){rideCam();cam.position.set(P.x,P.y,P.z);cam.rotation.set(P.pitch,P.yaw,0)}updateTraffic(now);updateMoving(dt);updatePeds(dt);if(POST)POST.render();else R.render(scene,cam);
   acc+=dt;if(acc>.25&&started){acc=0;drawMini();updateNearForest();
     $('street').textContent=streetAt(P.x,P.z);
     ray.setFromCamera(center,cam);const h=ray.intersectObjects(tileMeshes,false)[0];let t='';
