@@ -952,14 +952,20 @@ function intensity(ymd,dow,sod){const P=TPROF[dow<5?0:dow===5?1:2],h=((sod/3600)
   v*=.88+rnd(ymd*.0137)*.27;if(dow===4&&h>12&&h<17)v*=1.06;return v}
 function congestion(ymd,dow,sod){return Math.max(0,Math.min(1,(intensity(ymd,dow,sod)-.5)/.45))}
 let TQ=null;
+// jednosměrky (v datech nejsou): třída T. Bati u nám. T. G. Masaryka jen ven z města, Štefánikova jen zpět (stejně jako build_mhd.py)
+const ONEWAY=[['třída Tomáše Bati',-304,214,-530,368],['Štefánikova',-530,368,-260,310]];
+function onewayDir(ri){const [,,nm,l]=D.r[ri],n=l.length,d=(x,z,X,Z)=>Math.hypot(x-X,z-Z)<4;
+  for(const [m,sx,sz,ex,ez] of ONEWAY){if(nm!==m)continue;if(d(l[0],l[1],sx,sz)&&d(l[n-2],l[n-1],ex,ez))return 1;if(d(l[0],l[1],ex,ez)&&d(l[n-2],l[n-1],sx,sz))return -1}return 0}
 function initTraffic(){if(!SIG||!SIG.sig)return;const arms=[],MAXN={3:26,2:18,1:10};
   SIG.sig.forEach((s,si)=>{for(const a of s.arms){const mx=MAJOR[a.cl];if(!mx||!a.head||a.ri==null)continue;
+    const ow=onewayDir(a.ri);if(ow&&-a.st!==ow)continue;
+    for(const lane of ow?[1,-1]:[1]){
     const l=D.r[a.ri][3],pts=[],sc=s.mw/2+4.5,lim=MAXN[mx]*7;let acc=0,need=sc,px=l[2*a.j],pz=l[2*a.j+1];
     for(let jj=a.j+a.st;jj>=0&&jj<l.length/2&&need<=sc+lim;jj+=a.st){const qx=l[2*jj],qz=l[2*jj+1],L=Math.hypot(qx-px,qz-pz);if(L<.01)continue;
-      const ux=(qx-px)/L,uz=(qz-pz)/L,o=a.w>=6?a.w/4:0;
+      const ux=(qx-px)/L,uz=(qz-pz)/L,o=(a.w>=6?a.w/4:0)*lane;
       while(need<=acc+L&&need<=sc+lim){const t=need-acc;pts.push([px+ux*t+uz*o,pz+uz*t-ux*o,Math.atan2(-ux,-uz)]);need+=3.5}
       acc+=L;px=qx;pz=qz}
-    if(pts.length>=3)arms.push({pts,h:a.head,rw:(.45+rnd(si*3.1+arms.length*.71)*.55)*(mx===3?1:mx===2?.8:.55),col:Math.floor(rnd(si+arms.length*1.7)*97)})}});
+    if(pts.length>=3)arms.push({pts,h:a.head,rw:(.45+rnd(si*3.1+arms.length*.71)*.55)*(mx===3?1:mx===2?.8:.55),col:Math.floor(rnd(si+arms.length*1.7)*97)})}}});
   const cap=arms.reduce((s2,a)=>s2+Math.ceil(a.pts.length/2)+1,0);
   // jeden mesh na barvu karoserie (bez barev instancí – na některých grafikách by auta byla bílá)
   const CC=['#c8ccd0','#f2f2f0','#2a2c30','#8d939a','#b3262b','#2f4f86','#e6e4dc','#5d6670','#3c6e47','#7a4a2c'],

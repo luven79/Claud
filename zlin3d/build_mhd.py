@@ -33,6 +33,17 @@ Z = json.load(open(ZL, encoding='utf-8'))
 # --- silniční graf -------------------------------------------------------
 COST = {'primary': 1.0, 'secondary': 1.0, 'tertiary': 1.05, 'unclassified': 1.25, 'residential': 1.35,
         'unknown': 1.6, 'service': 2.6, 'living_street': 2.0}
+# jednosměrné úseky (OSM/Overture je v datech modelu nemají): název, začátek, konec ve směru jízdy
+# třída T. Bati u nám. T. G. Masaryka: severní větev jen ven z města (na západ), Štefánikova jen zpět do centra
+ONEWAY = [('třída Tomáše Bati', (-304, 214), (-530, 368)), ('Štefánikova', (-530, 368), (-260, 310))]
+def oneway(name, l):
+    a, b = (l[0], l[1]), (l[-2], l[-1])
+    for n, s, e in ONEWAY:
+        if name != n: continue
+        if math.dist(a, s) < 4 and math.dist(b, e) < 4: return 1
+        if math.dist(a, e) < 4 and math.dist(b, s) < 4: return -1
+    return 0
+ONE = set()  # orientované hrany (A, B), po kterých se smí jen z A do B
 nid = {}; XY = []; adj = collections.defaultdict(list); EDGES = []
 def node(p):
     k = (round(p[0], 1), round(p[1], 1))
@@ -40,11 +51,14 @@ def node(p):
     return nid[k]
 for cl, w, name, l in Z['r']:
     if cl not in COST: continue
-    pts = [(l[j], l[j + 1]) for j in range(0, len(l), 2)]
+    pts = [(l[j], l[j + 1]) for j in range(0, len(l), 2)]; ow = oneway(name, l)
     for a, b in zip(pts, pts[1:]):
         A, B = node(a), node(b); L = math.dist(a, b)
         if L < .01: continue
-        adj[A].append((B, L * COST[cl])); adj[B].append((A, L * COST[cl])); EDGES.append((A, B, cl, w))
+        if ow: A2, B2 = (A, B) if ow > 0 else (B, A); ONE.add((A2, B2)); adj[A2].append((B2, L * COST[cl]))
+        else: adj[A].append((B, L * COST[cl])); adj[B].append((A, L * COST[cl]))
+        EDGES.append((A, B, cl, w))
+print('jednosměrné hrany', len(ONE))
 
 # mřížka hran pro hledání nejbližší silnice k zastávce
 CS = 50; grid = collections.defaultdict(list)
@@ -70,18 +84,37 @@ def snap(x, z, maxd=70):
     return best
 
 # --- zastávky -------------------------------------------------------------
-stops = {}; SN = {}
+stops = {}; SN = {}; ALT = {}
+def addStop(ei, px, pz):
+    A, B, cl, _ = EDGES[ei]
+    k = len(XY); XY.append((round(px, 1), round(pz, 1)))
+    LA = math.dist(XY[A], (px, pz)); LB = math.dist(XY[B], (px, pz)); f = COST[cl]
+    if (A, B) in ONE: adj[A].append((k, LA * f)); adj[k].append((B, LB * f))
+    elif (B, A) in ONE: adj[B].append((k, LB * f)); adj[k].append((A, LA * f))
+    else: adj[k] += [(A, LA * f), (B, LB * f)]; adj[A].append((k, LA * f)); adj[B].append((k, LB * f))
+    return k
 for sid, s in G['S'].items():
     x, z = P(float(s['stop_lon']), float(s['stop_lat']))
     if not (-3450 < x < 3950 and -6750 < z < 3150): continue  # oblast výškopisu (včetně Rackové)
     b = snap(x, z)
     if not b: continue
     _, ei, t, px, pz, d = b
-    A, B, cl, _ = EDGES[ei]
-    k = len(XY); XY.append((round(px, 1), round(pz, 1)))
-    LA = math.dist(XY[A], (px, pz)); LB = math.dist(XY[B], (px, pz)); f = COST[cl]
-    adj[k] += [(A, LA * f), (B, LB * f)]; adj[A].append((k, LA * f)); adj[B].append((k, LB * f))
-    stops[sid] = k; SN[sid] = (s['stop_name'], ei, t)
+    stops[sid] = addStop(ei, px, pz); SN[sid] = (s['stop_name'], ei, t)
+    # zastávka na jednosměrce: druhá poloha na nejbližší větvi v opačném směru (pro spoje jedoucí opačně)
+    A, B, _, _ = EDGES[ei]
+    if (A, B) in ONE or (B, A) in ONE:
+        (ax, az), (bx, bz) = XY[A], XY[B]; ux, uz = bx - ax, bz - az
+        if (B, A) in ONE: ux, uz = -ux, -uz
+        alt = None
+        for ej, (C, D, cl2, _) in enumerate(EDGES):
+            if (C, D) not in ONE and (D, C) not in ONE: continue
+            (cx, cz), (dx2, dz2) = XY[C], XY[D]; vx, vz = dx2 - cx, dz2 - cz
+            if (D, C) in ONE: vx, vz = -vx, -vz
+            if ux * vx + uz * vz >= 0: continue
+            L2 = (dx2 - cx) ** 2 + (dz2 - cz) ** 2; tt = max(0, min(1, ((x - cx) * (dx2 - cx) + (z - cz) * (dz2 - cz)) / L2))
+            qx, qz = cx + tt * (dx2 - cx), cz + tt * (dz2 - cz); dd = math.hypot(x - qx, z - qz)
+            if dd < 150 and (not alt or dd < alt[0]): alt = (dd, ej, qx, qz)
+        if alt: ALT[sid] = addStop(alt[1], alt[2], alt[3])
 # zastávky na téže hraně spojí přímá hrana
 byE = collections.defaultdict(list)
 for sid, (_, ei, t) in SN.items(): byE[ei].append(sid)
@@ -90,7 +123,10 @@ for ei, l in byE.items():
     for i in range(len(l)):
         for j in range(i + 1, len(l)):
             a, b = stops[l[i]], stops[l[j]]; d = abs(SN[l[i]][2] - SN[l[j]][2]) * L * COST[cl]
-            adj[a].append((b, d)); adj[b].append((a, d))
+            ta, tb = SN[l[i]][2], SN[l[j]][2]
+            if (A, B) in ONE: (adj[a].append((b, d)) if ta < tb else adj[b].append((a, d)))
+            elif (B, A) in ONE: (adj[a].append((b, d)) if ta > tb else adj[b].append((a, d)))
+            else: adj[a].append((b, d)); adj[b].append((a, d))
 
 def dijkstra(s, t, limit):
     dist = {s: 0}; prev = {}; pq = [(0, s)]
@@ -107,9 +143,9 @@ def dijkstra(s, t, limit):
     return path[::-1]
 
 legs = {}
-def leg(a, b):
-    if (a, b) in legs: return legs[(a, b)]
-    A, B = stops[a], stops[b]; straight = math.dist(XY[A], XY[B])
+def leg(A, B):
+    if (A, B) in legs: return legs[(A, B)]
+    a, b = A, B; straight = math.dist(XY[A], XY[B])
     p = dijkstra(A, B, straight * 4 + 800)
     if p:
         pts = [XY[i] for i in p]; L = sum(math.dist(u, v) for u, v in zip(pts, pts[1:]))
@@ -184,13 +220,22 @@ for tid, st in G['st'].items():
     key = tuple(seq)
     if key not in patterns:
         # polyline přes všechny zastávky v modelu; úseky mimo model / bez silnice = None
+        # poloha každé zastávky (u jednosměrek dvě možné): ta, ke které i od které vede kratší cesta
+        def plen(p): return sum(math.dist(u, v) for u, v in zip(p, p[1:])) if p else 1e9
+        nodeOf = {}
+        for k, s in enumerate(seq):
+            if s not in stops: continue
+            cand = [stops[s]] + ([ALT[s]] if s in ALT else [])
+            if len(cand) == 1: nodeOf[k] = cand[0]; continue
+            pv = nodeOf.get(k - 1); nx = stops.get(seq[k + 1]) if k + 1 < len(seq) else None
+            nodeOf[k] = min(cand, key=lambda c: (plen(leg(pv, c)) if pv is not None else 0) + (plen(leg(c, nx)) if nx is not None else 0))
         segs = []
-        for a, b in zip(seq, seq[1:]):
-            segs.append(leg(a, b) if a in stops and b in stops else None)
+        for k in range(len(seq) - 1):
+            segs.append(leg(nodeOf[k], nodeOf[k + 1]) if k in nodeOf and k + 1 in nodeOf else None)
         line = []; cum = []; stopAt = []; L = 0; hid = []
         for k, s in enumerate(seq):
             if s in stops:
-                p = XY[stops[s]]
+                p = XY[nodeOf[k]]
                 if line and segs[k - 1]:
                     for q in segs[k - 1][1:]:
                         L += math.dist(line[-1], q); line.append(q); cum.append(round(L, 1))
