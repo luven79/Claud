@@ -352,6 +352,10 @@ const TX={
     g.fillStyle='#6d4729';g.fillRect(10,58,w-20,28);g.fillRect(10,92,w-20,30);g.fillStyle='#46607a';g.fillRect(12,12,w-24,38);
     g.fillStyle='#8aa4bc';g.fillRect(14,14,(w-28)/2,16);g.fillStyle='#c9c2ad';g.fillRect(w-17,70,4,10)}),
   // vchod do bytového domu: hliníkové dvoukřídlé dveře se sklem a nadsvětlíkem
+  // garážová výklopná vrata: plech s vodorovnými žebry, rám a madlo
+  gdoor:cvTex(64,64,(g,w,h)=>{g.fillStyle='#9a9993';g.fillRect(0,0,w,h);g.fillStyle='#c9c7bf';g.fillRect(4,4,w-8,h-4);
+    for(let y=8;y<h;y+=5){g.fillStyle='rgba(0,0,0,.13)';g.fillRect(4,y,w-8,1);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(4,y+1,w-8,1)}
+    g.fillStyle='rgba(90,70,50,.15)';g.fillRect(4,h*.8,w-8,h*.2);g.fillStyle='#55575a';g.fillRect(w*.42,h*.58,w*.16,3)}),
   door2:cvTex(128,128,(g,w,h)=>{g.fillStyle='#b9b6ae';g.fillRect(0,0,w,h);g.fillStyle='#4c5257';g.fillRect(6,6,w-12,h-6);
     g.fillStyle='#4a6680';for(const [x,y,ww,hh] of [[10,10,w-20,22],[10,38,w/2-14,h-44],[w/2+4,38,w/2-14,h-44]])g.fillRect(x,y,ww,hh);
     g.fillStyle='#7f9db8';g.fillRect(12,40,12,40);g.fillRect(w/2+6,40,12,40);g.fillStyle='#c9ccce';g.fillRect(w/2-9,80,4,16);g.fillRect(w/2+5,80,4,16)}),
@@ -1070,9 +1074,14 @@ function build(){
   const roofPoly=(o,i,rings,y,col,up=1)=>{const k=fillPoly(o,rings,y,col,up);for(let q=0;q<k;q++)o.f.push(i)};
   // obvodová stěna celého obrysu: textura po celých modulech šířky modW, kratší úseky bez textury
   const ringWalls=(t,i,rings,y0,y1,col,mat,modW,v0,v1,plainCol,shortMax=0,shortCol)=>rings.forEach((r,ri)=>{const s=(ri?-1:1)*Math.sign(area(r)),m=r.length/2;
+    // délka celé rovné stěny (OSM často dělí jednu stěnu na víc úseků): krátké jsou jen skutečné štíty
+    const EL=[],EA=[];for(let j=0;j<m;j++){const dx=r[(2*j+2)%r.length]-r[2*j],dz=r[(2*j+3)%r.length]-r[2*j+1];EL.push(Math.hypot(dx,dz));EA.push(Math.atan2(dz,dx))}
+    const same=(p,q)=>{const d=Math.abs(((EA[p]-EA[q])%6.2832+9.4248)%6.2832-3.1416);return d<.2};
+    // drobné odskoky (dilatace panelů do 0,6 m) stěnu nepřerušují
+    const run=j=>{if(!shortMax)return EL[j];let t2=EL[j];for(const d of [1,-1])for(let k=1;k<m;k++){const e=((j+d*k)%m+m)%m;if(EL[e]<.6)continue;if(!same(e,j))break;t2+=EL[e]}return t2};
     for(let j=0;j<m;j++){let ax=r[2*j],az=r[2*j+1],bx=r[(2*j+2)%r.length],bz=r[(2*j+3)%r.length];const L=Math.hypot(bx-ax,bz-az);if(L<.01)continue;
-      if(s>0){[ax,bx]=[bx,ax];[az,bz]=[bz,az]}const nm=modW?Math.round(L/modW):0;
-      if(L<shortMax)wall(buf(t,'plain'),i,ax,az,bx,bz,y0,y1,shortCol,0,0,0,0);
+      if(s>0){[ax,bx]=[bx,ax];[az,bz]=[bz,az]}const nm=modW?Math.max(L>2.5?1:0,Math.round(L/modW)):0;
+      if(run(j)<shortMax)wall(buf(t,'plain'),i,ax,az,bx,bz,y0,y1,shortCol,0,0,0,0);
       else if(mat==='plain'||!nm)wall(buf(t,'plain'),i,ax,az,bx,bz,y0,y1,plainCol||col,0,0,0,0);
       else wall(buf(t,mat),i,ax,az,bx,bz,y0,y1,col,0,nm,v0,v1)}});
   const CON=C(CONC),DARK=C('#6b6864'),ants=[];
@@ -1785,6 +1794,17 @@ function build(){
           const st2=[[cx2-ux*(dw/2+.3),cz2-uz*(dw/2+.3)],[cx2+ux*(dw/2+.3),cz2+uz*(dw/2+.3)],[cx2+ux*(dw/2+.3)+nx*(big?1.6:.9),cz2+uz*(dw/2+.3)+nz*(big?1.6:.9)],[cx2-ux*(dw/2+.3)+nx*(big?1.6:.9),cz2-uz*(dw/2+.3)+nz*(big?1.6:.9)]].flat();
           ringWalls(t,i,[st2],g0-.3,g0+.12,C('#bdb8ae'),'plain');roofPoly(buf(t,'plain'),i,[st2],g0+.12,C('#c4bfb5'));
           if(big){ringWalls(t,i,[st2],g0+dh+.15,g0+dh+.35,C('#d8d5ce'),'plain');roofPoly(buf(t,'plain'),i,[st2],g0+dh+.35,C('#9c9a95'));roofPoly(buf(t,'plain'),i,[st2],g0+dh+.15,C('#cfccc4'),-1)}}}}
+    // řadové garáže: vrata vedle sebe na straně k příjezdové cestě
+    if(/^garages?$/.test(kind||'')&&h<4.5&&mh<.5){let best=null;const n2=o.length/2;
+      for(let k=0;k<n2;k++){const ax=o[k*2],az=o[k*2+1],bx=o[((k+1)%n2)*2],bz=o[((k+1)%n2)*2+1],L=Math.hypot(bx-ax,bz-az);if(L<2.8)continue;
+        let nx=(bz-az)/L,nz=-(bx-ax)/L;const mx=(ax+bx)/2,mz=(az+bz)/2;if(inPoly(rings,mx+nx*.4,mz+nz*.4)){nx=-nx;nz=-nz}
+        let dmin=60;const gx=Math.floor(mx/25),gz=Math.floor(mz/25);
+        for(let a=-1;a<=1;a++)for(let b2=-1;b2<=1;b2++)for(const [px,pz] of RPG.get((gx+a)*100000+gz+b2)||[]){const vx=px-mx,vz=pz-mz,d=Math.hypot(vx,vz);if(d<dmin&&vx*nx+vz*nz>d*.4)dmin=d}
+        const sc=dmin-L*.6;if(!best||sc<best.sc)best={sc,ax,az,bx,bz,L,nx,nz}}
+      if(best){const {ax,az,bx,bz,L,nx,nz}=best,ux=(bx-ax)/L,uz=(bz-az)/L,nd=Math.max(1,Math.min(40,Math.round(L/3.1))),dw=Math.min(2.4,L/nd-.5),dh=Math.min(2.15,h-.45);
+        for(let q=0;q<nd;q++){const s0=L*(q+.5)/nd,cx2=ax+ux*s0+nx*.03,cz2=az+uz*s0+nz*.03,g0=Math.max(ga,H0(cx2,cz2))+.02;
+          const p1=[cx2-ux*dw/2,cz2-uz*dw/2],p2=[cx2+ux*dw/2,cz2+uz*dw/2],out=(-(p2[1]-p1[1]))*nx+(p2[0]-p1[0])*nz>0,[A1,A2]=out?[p1,p2]:[p2,p1];
+          wall(buf(t,'gdoor'),i,A1[0],A1[1],A2[0],A2[1],g0,g0+dh,WHITE,0,1,0,1)}}}
     {const rs=ROOFSIGN.find(r=>r[0].test(name||''));if(rs&&m)signs.push({m,y:ga+blds[i].h+.2,txt:rs[1],col:rs[2]})}
     if(solid){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let j=0;j<o.length;j+=2){x0=Math.min(x0,o[j]);x1=Math.max(x1,o[j]);z0=Math.min(z0,o[j+1]);z1=Math.max(z1,o[j+1])}
       for(let gx=Math.floor(x0/CS);gx<=Math.floor(x1/CS);gx++)for(let gz=Math.floor(z0/CS);gz<=Math.floor(z1/CS);gz++)put(bGrid,(gx+5000)*10000+gz+5000,i)}
