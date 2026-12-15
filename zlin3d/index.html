@@ -1761,6 +1761,9 @@ function build(){
       for(let k=0;k<Math.min(10,Math.floor(m.A/90));k++){const a=m.a0+1+rnd(i*5.9+k*2.3)*(la-2),b2=m.b0+1+rnd(i*8.1+k*.9)*(lb-2);box(a,b2,.22,.22,yr,.6+rnd(k+i)*.5,C('#8f9296'))}
       if(/panelak|panel|segment|morys/.test(st)){box(am+la*.18,bm,2.6,2.2,yr,2.3,C('#d3d0c9'));const q=rpt(m,am-la*.2,bm);
         if(inPoly(rings,q[0],q[1])){ants.push([q[0],yr,q[1]]);box(am-la*.2+1.2,bm+.8,.6,.08,yr+.6,.6,C('#e4e4e2'))}}}
+    // sokl rodinných domů (tmavší omítka u země) a plechová okapnice atiky panelových domů
+    if(m&&m.fill>.93&&(st==='house'||st==='kvp')&&h<12){const pr=[rring(m,.05)];ringWalls(t,i,pr,yb,ga+.5,C('#8f8a80'),'plain');roofPoly(buf(t,'plain'),i,pr,ga+.5,C('#a29c91'))}
+    if(m&&m.fill>.93&&st==='panelak'){const cr=[rring(m,.14),rring(m,-.3)],y0=ga+h+.58;ringWalls(t,i,cr,y0,y0+.14,C('#c9c6bf'),'plain');roofPoly(buf(t,'plain'),i,cr,y0+.14,C('#b7b4ad'));roofPoly(buf(t,'plain'),i,cr,y0,C('#8d8b86'),-1)}
     // okapové svody na rozích domů
     if(m&&m.fill>.9&&/house|brick|hbrick|cihl|kvp|panelak|terasa|obec/.test(st)&&h>3){const yr=ga+blds[i].h-.1,ns=st==='panelak'?4:2;
       for(let k=0;k<ns;k++){const [a,b2]=[[m.a0-.08,m.b0+.35],[m.a1+.08,m.b1-.35],[m.a1-.35,m.b0-.08],[m.a0+.35,m.b1+.08]][k],q=[[a-.06,b2-.06],[a+.06,b2-.06],[a+.06,b2+.06],[a-.06,b2+.06]].flatMap(([u,v])=>rpt(m,u,v));
@@ -1838,7 +1841,7 @@ function build(){
   const isc=tr.map(([x,z,r,f])=>rnd(r*91.7+x*.01)<(f?.42:.1)),trunk=new T.InstancedMesh(new T.CylinderGeometry(.12,.22,1,6),new T.MeshLambertMaterial({color:'#4e3b2c'}),n);
   const M=new T.Matrix4(),q0=new T.Quaternion();
   MAINT=tr.map(([x,z,r,f],k)=>{const big=f?Math.min(1.8,f):1,s=((f?3.2:2.4)+r*2.2)*big,th=((f?3:2)+r*1.5)*Math.sqrt(big),g=H(x,z);let it;
-    if(isc[k]){const hs=s*(f?1.5:1.05);it={x,y:g+th*.5+hs*1.25,z,sx:s*(f?.95:.6),sy:hs,con:1,ci:tci[k]%TCON.length};M.compose(new T.Vector3(x,g+th*.5+hs*.6,z),q0,new T.Vector3(big,th+hs*1.6,big))}
+    if(isc[k]){const hs=s*(f?1.1:1.05);it={x,y:g+th*.5+hs*1.25,z,sx:s*(f?.78:.6),sy:hs,con:1,ci:tci[k]%TCON.length};M.compose(new T.Vector3(x,g+th*.5+hs*.6,z),q0,new T.Vector3(big,th+hs*1.6,big))}
     else{it={x,y:g+th+s*.9,z,sx:s,sy:s*1.15,con:0,ci:tci[k]%TDEC.length};M.compose(new T.Vector3(x,g+th/2,z),q0,new T.Vector3(big,th+.6,big))}
     it.rot=r*40;trunk.setMatrixAt(k,M);return it});
   scene.add(trunk);
@@ -1876,7 +1879,7 @@ function treeGeo(con){const p=[],n=[],u=[],c=[],V=(x,y,z)=>[x,y,z];
     const NL=6;for(let L=0;L<NL;L++){const f=L/(NL-1),y0=-1.3+f*2.55,r0=1.08*(1-f*.82)+.06,hh=.75-f*.15,m=9;
       for(let k=0;k<m;k++){const a0=k/m*6.283+L*.37,a1=(k+1)/m*6.283+L*.37,j0=.78+.4*rnd(k*7.7+L),j1=.78+.4*rnd((k+1)%m*7.7+L),am=(a0+a1)/2,
         b0=[Math.cos(a0)*r0*j0,y0-.1*j0,Math.sin(a0)*r0*j0],bm=[Math.cos(am)*r0*1.12,y0-.18,Math.sin(am)*r0*1.12],b1=[Math.cos(a1)*r0*j1,y0-.1*j1,Math.sin(a1)*r0*j1],tp=[0,y0+hh,0];
-        const nn=[Math.cos(am)*.75,.66,Math.sin(am)*.75],sh=.5+.35*f;
+        const nn=[Math.cos(am)*.75,.66,Math.sin(am)*.75],sh=.68+.35*f;
         push(b0,nn,[.05,.05],sh*.8);push(bm,nn,[.25,.02],sh*.7);push(tp,nn,[.2,.42],sh*1.3);push(bm,nn,[.25,.02],sh*.7);push(b1,nn,[.45,.05],sh*.8);push(tp,nn,[.2,.42],sh*1.3)}}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));
   g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('color',new T.Float32BufferAttribute(c,3));return g}
@@ -1912,7 +1915,7 @@ function lodify(m,key,near){const prev=m.onBeforeCompile;m.onBeforeCompile=sh=>{
 #include <project_vertex>`)};m.customProgramCacheKey=()=>key;return m}
 const LEAFDEPTH=lodify(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:LEAF,alphaTest:.45}),'ldn',true),FARDEPTH=lodify(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}),'ldf',false);
 const FARG={dec:new T.IcosahedronGeometry(1,0),con:(()=>{const g=new T.ConeGeometry(1,3.3,7);g.translate(0,.3,0);return g})()};
-function farSet(cap){const mk=(g,cols,key)=>cols.map(c=>{const m=new T.InstancedMesh(g,lodify(new T.MeshLambertMaterial({color:C(c).multiplyScalar(key==='fd'?.6:.5),flatShading:true}),key,false),cap);
+function farSet(cap){const mk=(g,cols,key)=>cols.map(c=>{const m=new T.InstancedMesh(g,lodify(new T.MeshLambertMaterial({color:C(c).multiplyScalar(key==='fd'?.6:.42),flatShading:true}),key,false),cap);
     m.count=0;m.frustumCulled=false;m.receiveShadow=true;scene.add(m);return m});
   return {dec:mk(FARG.dec,TDEC,'fd'),con:mk(FARG.con,TCON,'fc')}}
 const TM=new T.Matrix4(),TQY=new T.Quaternion(),TUP=new T.Vector3(0,1,0),TV=new T.Vector3(),TS=new T.Vector3();
@@ -1940,7 +1943,7 @@ function initGrass(){if(!TCAN)return;
   const PK=new Map();(D.pk||[]).forEach((r,pi)=>{let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let j=0;j<r.length;j+=2){x0=Math.min(x0,r[j]);x1=Math.max(x1,r[j]);z0=Math.min(z0,r[j+1]);z1=Math.max(z1,r[j+1])}
     for(let gx=Math.floor(x0/20);gx<=Math.floor(x1/20);gx++)for(let gz=Math.floor(z0/20);gz<=Math.floor(z1/20);gz++){const k=gx*100000+gz;let a=PK.get(k);if(!a)PK.set(k,a=[]);a.push(r)}});
   const blocked=(x,z)=>{const k=Math.floor(x/20)*100000+Math.floor(z/20);for(const [ax,az,bx,bz,hw] of RG.get(k)||[]){const dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/L2));if(Math.hypot(x-ax-dx*t,z-az-dz*t)<hw)return true}
-    for(const r of PK.get(k)||[])if(inRing(r,x,z))return true;return insideB(x,z,.6)};
+    for(const r of PK.get(k)||[])if(inRing(r,x,z))return true;if(x>SQR.x0-10&&x<SQR.x1&&z>SQR.z0&&z<SQR.z1+2)return true;return insideB(x,z,.6)};
   // trs: 9 stébel (zúžené trojúhelníky), každé jinak vysoké a nakloněné
   const p=[],c=[],n=[];for(let k=0;k<11;k++){const a=rnd(k*3.7)*6.283,r=Math.sqrt(rnd(k*1.3))*.2,x=Math.cos(a)*r,z=Math.sin(a)*r,h=.16+rnd(k*5.1)*.24,w=.014+rnd(k*2.2)*.01,
       ang=rnd(k*7.9)*3.14,ux=Math.cos(ang)*w,uz=Math.sin(ang)*w,la=rnd(k*6.1)*6.283,lx=Math.cos(la)*h*.18,lz=Math.sin(la)*h*.18,nx=-Math.sin(ang),nz=Math.cos(ang),v=.9+rnd(k*9.3)*.25;
@@ -1956,8 +1959,9 @@ transformed.x+=(sin(uT*2.1+wp.x*.4+wp.y*.25)*.09+sin(uT*5.3+wp.x*1.7)*.025)*hh*h
 transformed.z+=(cos(uT*1.7+wp.y*.4+wp.x*.2)*.06)*hh*hh*(.6+gust);
 float dc=distance(wp,cameraPosition.xz);transformed.y*=1.-smoothstep(uR*.35,uR,dc);
 float hr=fract(sin(dot(wp,vec2(12.9898,78.233)))*43758.5);vTC=texture2D(tmap,vec2((wp.x-tb.x)/tb.z,1.-(wp.y-tb.y)/tb.w)).rgb*(.7+.55*hr)*mix(vec3(1.),vec3(1.15,1.08,.78),step(.8,hr));`);
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vTC;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=vTC*vec3(.95,1.02,.86);')};
-  m.customProgramCacheKey=()=>'grass2';
+    sh.vertexShader=sh.vertexShader.replace('#include <shadowmap_vertex>','worldPosition.y+=.45;\n#include <shadowmap_vertex>');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vTC;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=vTC*vec3(.95,1.02,.86);').replace(/gl_FrontFacing/g,'true')};
+  m.customProgramCacheKey=()=>'grass4';
   const im=new T.InstancedMesh(g,m,cap);im.count=0;im.frustumCulled=false;im.receiveShadow=true;scene.add(im);
   GRASS={im,R,cap,blocked,cx:1e9,cz:1e9,st:touch?.6:.42}}
 function updateGrass(){const G=GRASS;if(!G||P.fly&&P.y-H(P.x,P.z)>40){if(G)G.im.count=0;return}if(Math.hypot(P.x-G.cx,P.z-G.cz)<4)return;G.cx=P.x;G.cz=P.z;
@@ -1982,7 +1986,7 @@ function updateNearForest(){if(!NF||Math.hypot(P.x-NF.cx,P.z-NF.cz)<NF.R*.25)ret
   for(let j=j0;j<=j1&&n<cap;j++)for(let i=i0;i<=i1&&n<cap;i++){const s2=i*12.9898+j*78.233,x=(i+.15+rnd(s2)*.7)*st,z=(j+.15+rnd(s2+.3)*.7)*st;
     if((x-P.x)**2+(z-P.z)**2>R*R||fm(x,z)<.3||insideB(x,z,1.5)||noTree(x,z))continue;
     const r=rnd(s2+.6),s=(2.6+r*1.8),th=2.6+r*1.6,g=H(x,z),con=r<.55,k=Math.floor(r*997);
-    if(con){const hs=s*1.7;items.push({x,y:g+th*.5+hs*1.25,z,sx:s,sy:hs,con:1,ci:k%TCON.length,rot:r*40});M.compose(V.set(x,g+th*.5+hs*.6,z),q0,S.set(1,th+hs*1.6,1))}
+    if(con){const hs=s*1.5;items.push({x,y:g+th*.5+hs*1.25,z,sx:s*.82,sy:hs,con:1,ci:k%TCON.length,rot:r*40});M.compose(V.set(x,g+th*.5+hs*.6,z),q0,S.set(1,th+hs*1.6,1))}
     else{items.push({x,y:g+th+s*.9,z,sx:s,sy:s*1.2,con:0,ci:k%TDEC.length,rot:r*40});M.compose(V.set(x,g+th/2,z),q0,S.set(1,th+.6,1))}
     trunk.setMatrixAt(n,M);n++}
   trunk.count=n;trunk.instanceMatrix.needsUpdate=true;NF.items=items;fillFar(NF.far,items);updateTreeLOD(true)}
