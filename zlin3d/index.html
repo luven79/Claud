@@ -281,7 +281,14 @@ function grainify(mat,key,amt){mat.onBeforeCompile=sh=>{sh.uniforms.wn=GU.wn;
     .replace('#include <color_fragment>',`#include <color_fragment>
 {vec3 N=abs(vQN);vec2 q=N.y>.6?vQP.xz:vec2(dot(vQP.xz,normalize(vec2(-vQN.z,vQN.x)+1e-4)),vQP.y);
  float a=texture2D(wn,q/17.).r,b=texture2D(wn,q/1.3).r,c=texture2D(wn,q/.21).r;
- diffuseColor.rgb*=1.+${amt.toFixed(3)}*((a-.5)*.9+(b-.5)*.6+(c-.5)*.8);}`)};mat.customProgramCacheKey=()=>key;return mat}
+ diffuseColor.rgb*=1.+${amt.toFixed(3)}*((a-.5)*.9+(b-.5)*.6+(c-.5)*.8);
+ ${key==='gplain'?`// ploché střechy: lepenka / PVC fólie / štěrk – mapy, zatékání, opravené pruhy, mech u atiky
+ float sat=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));
+ if(vQN.y>.97&&vQP.y>4.&&sat<.07){float lum=dot(diffuseColor.rgb,vec3(.333));
+  float st=texture2D(wn,vQP.xz/9.).r,st2=texture2D(wn,vQP.xz/3.1+.37).r,gr=texture2D(wn,vQP.xz/.11).r;
+  float sh=smoothstep(.06,.0,abs(fract((vQP.x+vQP.z*.13)/1.)-.5)-.44);
+  vec3 rc=diffuseColor.rgb*(1.+.45*(gr-.5)*smoothstep(.2,.45,lum))*(1.-.25*smoothstep(.55,.78,st))*(1.+.18*sh*step(lum,.24));
+  diffuseColor.rgb=mix(rc,rc*vec3(.8,.92,.7),.3*smoothstep(.62,.82,st2));}`:''}}`)};mat.customProgramCacheKey=()=>key;return mat}
 
 /* ---------- textury fasád (kreslené do canvasu) ---------- */
 const ANI=R.capabilities.getMaxAnisotropy();
@@ -1186,7 +1193,9 @@ function build(){
     let n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];
     if(n[0]*hint[0]+n[1]*hint[1]+n[2]*hint[2]<0){[b,c]=[c,b];n=n.map(v=>-v)}const l=Math.hypot(...n)||1;
     o.p.push(...a,...b,...c);for(let k=0;k<3;k++){o.n.push(n[0]/l,n[1]/l,n[2]/l);o.c.push(col.r,col.g,col.b);o.u.push(0,0)}o.f.push(i)};
-  const roofPoly=(o,i,rings,y,col,up=1)=>{const k=fillPoly(o,rings,y,col,up);for(let q=0;q<k;q++)o.f.push(i)};
+  const roofPoly=(o,i,rings,y,col,up=1)=>{const c0=o.c.length,k=fillPoly(o,rings,y,col,up);for(let q=0;q<k;q++)o.f.push(i);if(up===1&&o===t0buf){const e=RFM.get(i);if(!e||y>=e.y)RFM.set(i,{rings,y,c0,c1:o.c.length,col})}};let t0buf=null;
+  // nejvyšší plochá střecha každé budovy (pro střešní vybavení)
+  const RFM=new Map();const roofPolyR=roofPoly;
   // obvodová stěna celého obrysu: textura po celých modulech šířky modW, kratší úseky bez textury
   const ringWalls=(t,i,rings,y0,y1,col,mat,modW,v0,v1,plainCol,shortMax=0,shortCol)=>rings.forEach((r,ri)=>{const s=(ri?-1:1)*Math.sign(area(r)),m=r.length/2;
     // délka celé rovné stěny (OSM často dělí jednu stěnu na víc úseků): krátké jsou jen skutečné štíty
@@ -1215,6 +1224,36 @@ function build(){
       const hn=along?rpt(m,0,sg):rpt(m,sg,0);tri(ro,i,a,b2,c,rc,[hn[0],1,hn[1]]);tri(ro,i,a,c,d,rc,[hn[0],1,hn[1]])}
     for(const [se,sg] of [[s0,-1],[s1,1]]){const hn=along?rpt(m,sg,0):rpt(m,0,sg);tri(ro,i,P3(se,w0,yt),P3(se,w1,yt),P3(se,wm,top),col,[hn[0],0,hn[1]])}};
 
+  // střešní vybavení plochých střech: strojovny výtahů nad vchody paneláků, výtahové nástavby baťovských budov,
+  // klimatizační jednotky, výdechy vzduchotechniky, světlíky, poklopy, komínky a antény
+  const obox=(o,i,m,s0,s1,w0,w1,y0,y1,col,top)=>{const P=(s,w)=>rpt(m,s,w),c=[P(s0,w0),P(s1,w0),P(s1,w1),P(s0,w1)];
+    for(let k=0;k<4;k++){const [ax,az]=c[k],[bx,bz]=c[(k+1)%4];wall(o,i,bx,bz,ax,az,y0,y1,col,0,0,0,0)}
+    const r=[c.flat()];if(area(r[0])<0)r[0]=[c[3],c[2],c[1],c[0]].flat();const k=fillPoly(o,r,y1,top||col,1);for(let q=0;q<k;q++)o.f.push(i)};
+  const roofKit=(t,i,st,e,m,ga,h)=>{const o=buf(t,'plain'),y=e.y,R=e.rings,L=m.a1-m.a0,Wd=m.b1-m.b0,A=Math.abs(area(R[0]));if(A<40)return;
+    // krytina podle budovy: černá lepenka, šedá fólie, světlá fólie, štěrk (jen šedé střechy, barevné nechá)
+    {const cl=e.col,sat=Math.max(cl.r,cl.g,cl.b)-Math.min(cl.r,cl.g,cl.b);if(sat<.06){const hb=rnd(i*1.37+.5),v=hb<.42?.17+rnd(i)*.05:hb<.7?.3+rnd(i)*.06:hb<.86?.52+rnd(i)*.08:.27;
+      const rc=hb>=.86?[v*1.12,v,v*.9]:[v,v,v*1.03];for(let q=e.c0;q<e.c1;q+=3){o.c[q]=rc[0];o.c[q+1]=rc[1];o.c[q+2]=rc[2]}}}
+    const okR=(s0,s1,w0,w1)=>[[s0,w0],[s1,w0],[s1,w1],[s0,w1],[(s0+s1)/2,(w0+w1)/2]].every(([s,w])=>{const [x,z]=rpt(m,s,w);return inPoly(R,x,z)});
+    const along=L>=Wd,SL=along?L:Wd,SW=along?Wd:L,s0=along?m.a0:m.b0,w0=along?m.b0:m.a0;
+    const put=(sc,wc,ls,lw,hh,col,top)=>{const a=sc-ls/2,b2=sc+ls/2,c=wc-lw/2,d=wc+lw/2;if(along){if(!okR(a,b2,c,d))return 0;obox(o,i,m,a,b2,c,d,y,y+hh,col,top)}
+      else{if(!okR(c,d,a,b2))return 0;obox(o,i,m,c,d,a,b2,y,y+hh,col,top)}return 1};
+    const tone=v=>C('#000').setRGB(v,v*.99,v*.97);let n=0;
+    if(/^(panelak|panel|kvp|kvb|segment|pdl)$/.test(st)&&h>11&&SW>7){
+      // strojovna výtahu nad každým vchodem (rozteč sekcí asi 22–24 m), u věžáků jedna velká
+      const ns=Math.max(1,Math.round(SL/23));for(let q=0;q<ns;q++){const sc=s0+SL*(q+.5)/ns,wc=w0+SW*(.5+(rnd(i+q)-.5)*.12);
+        if(put(sc,wc,3.4,4.2,2.6,tone(.74+rnd(i*3+q)*.08),tone(.42)))n++;put(sc+2.6,wc-1.4,.5,.5,1.6,tone(.6));put(sc-2.4,wc+1.2,.9,.9,.5,tone(.5))}
+      // antény a satelity
+      for(let q=0;q<Math.min(6,ns*2);q++)put(s0+SL*rnd(i*7+q),w0+SW*(.2+.6*rnd(i*11+q)),.12,.12,2.4+rnd(q)*1.5,tone(.35))}
+    else if(st==='bata'&&SL>24){
+      // výtahové a schodišťové nástavby na koncích baťovských budov
+      for(const sc of [s0+4,s0+SL-4])put(sc,w0+SW*.5,5.8,Math.min(SW-2,8),3.4,C('#e4e1da'),tone(.45));
+      const ns=Math.floor(SL/18);for(let q=1;q<ns;q++){put(s0+q*SL/ns,w0+SW*.3,2.2,1.6,1.3,tone(.78));put(s0+q*SL/ns+1,w0+SW*.72,.7,.7,2.1,tone(.55))}}
+    else if(A>140){
+      // komerční a ostatní ploché střechy: klimatizace, vzduchotechnika, světlíky, poklopy
+      const k=Math.min(14,Math.round(A/260)+1);for(let q=0;q<k;q++){const sc=s0+SL*(.12+.76*rnd(i*5+q)),wc=w0+SW*(.12+.76*rnd(i*9+q)),ty=rnd(i*13+q);
+        if(ty<.4)put(sc,wc,1.3,.9,1.05,tone(.82),tone(.66));else if(ty<.6)put(sc,wc,2.6,1.6,1.5,tone(.7),tone(.5));
+        else if(ty<.8)put(sc,wc,2.2,1.4,.45,C('#9fb4c0'),C('#b8ccd6'));else put(sc,wc,.45,.45,1.4,tone(.58))}}
+    else if(A>60&&rnd(i)<.6)put(s0+SL*(.3+.4*rnd(i+1)),w0+SW*(.3+.4*rnd(i+2)),.8,.8,.6,tone(.6))};
   D.b.forEach((b,i)=>{
     const [,mh,kind,name,rings]=b,o=rings[0];if(o.length<6)return;
     const S=classify(b,i,bh),h=S.h;if(h<=mh)return;
@@ -1224,7 +1263,7 @@ function build(){
     const ga=gsum/n,yb=mh>.5?ga+mh:gmin-1.5,yt=ga+h;
     blds[i]={cx,cz,rr,h,st:S.st};
     B.minX=Math.min(B.minX,cx);B.maxX=Math.max(B.maxX,cx);B.minZ=Math.min(B.minZ,cz);B.maxZ=Math.max(B.maxZ,cz);
-    const tk=Math.floor(cx/400)+','+Math.floor(cz/400);let t=tiles.get(tk);if(!t)tiles.set(tk,t={});
+    const tk=Math.floor(cx/400)+','+Math.floor(cz/400);let t=tiles.get(tk);if(!t)tiles.set(tk,t={});t0buf=buf(t,'plain');
     const solid=mh<2.2&&h>1&&S.st!=='krcek'&&S.st!=='pruchod',m=mrect(o),st=S.st;
     if(solid)rings.forEach(r=>{for(let j=0;j<r.length;j+=2){const ax=r[j],az=r[j+1],bx=r[(j+2)%r.length],bz=r[(j+3)%r.length];
       for(let gx=Math.floor((Math.min(ax,bx)-1)/CS);gx<=Math.floor((Math.max(ax,bx)+1)/CS);gx++)for(let gz=Math.floor((Math.min(az,bz)-1)/CS);gz<=Math.floor((Math.max(az,bz)+1)/CS);gz++)
@@ -1921,6 +1960,7 @@ function build(){
           const p1=[cx2-ux*dw/2,cz2-uz*dw/2],p2=[cx2+ux*dw/2,cz2+uz*dw/2],out=(-(p2[1]-p1[1]))*nx+(p2[0]-p1[0])*nz>0,[A1,A2]=out?[p1,p2]:[p2,p1];
           wall(buf(t,'gdoor'),i,A1[0],A1[1],A2[0],A2[1],g0,g0+dh,WHITE,0,1,0,1)}}}
     {const rs=ROOFSIGN.find(r=>r[0].test(name||''));if(rs&&m)signs.push({m,y:ga+blds[i].h+.2,txt:rs[1],col:rs[2]})}
+    {const e=RFM.get(i);if(e&&m&&e.y>ga+Math.max(2.4,h-1.6))roofKit(t,i,st,e,m,ga,h)}
     if(solid){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let j=0;j<o.length;j+=2){x0=Math.min(x0,o[j]);x1=Math.max(x1,o[j]);z0=Math.min(z0,o[j+1]);z1=Math.max(z1,o[j+1])}
       for(let gx=Math.floor(x0/CS);gx<=Math.floor(x1/CS);gx++)for(let gz=Math.floor(z0/CS);gz<=Math.floor(z1/CS);gz++)put(bGrid,(gx+5000)*10000+gz+5000,i)}
   });
@@ -1970,6 +2010,14 @@ function build(){
    for(let z=DEM.z0+20;z<DEM.z0+(GM-1)*GS-20;z+=st)for(let x=DEM.x0+20;x<DEM.x0+(GN-1)*GS-20;x+=st){const s2=x*.131+z*.071,jx=x+(rnd(s2)-.5)*st*.9,jz=z+(rnd(s2+.3)-.5)*st*.9;
      if(fm(jx,jz)<.3||insideB(jx,jz,1.5)||noTree(jx,jz))continue;tr.push([jx,jz,rnd(s2+.6),1.3]);ne++}
    console.log('okrajové stromy lesa',ne,'rozestup',st.toFixed(1))}
+  // zahrady rodinných a baťovských domků: ovocné stromy a keře za domem (po stranách kratší osy domu, mimo silnice a budovy)
+  {const nearRoad=(x,z,r)=>{const cx=Math.floor(x/60),cz=Math.floor(z/60);for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)for(const sg of roadGrid.get((cx+a)*100000+cz+c)||[])if(segD(sg,x,z)<r+3.5)return true;return false};
+   let ng=0;const LIMG=touch?2500:9000;blds.forEach((b,i)=>{if(!b||ng>=LIMG||!/^(brick|house|batavila)$/.test(b.st))return;const m=mrect(D.b[i][4][0]);if(!m)return;
+    const along=(m.a1-m.a0)>=(m.b1-m.b0),k=1+Math.floor(rnd(i*.71)*3);
+    for(let q=0;q<k;q++){const side=rnd(i+q*3.1)<.5?-1:1,d=6+rnd(i*1.3+q)*6,lat=(rnd(i*2.7+q)-.5)*10;
+      const sc=along?(m.a0+m.a1)/2+lat:(m.a0+m.a1)/2+side*((m.a1-m.a0)/2+d),wc=along?(m.b0+m.b1)/2+side*((m.b1-m.b0)/2+d):(m.b0+m.b1)/2+lat;
+      const [x,z]=rpt(m,sc,wc);if(insideB(x,z,2.2)||noTree(x,z)||nearRoad(x,z,4))continue;tr.push([x,z,rnd(i*5.3+q)*.35,0]);ng++}});
+   console.log('zahradní stromy',ng)}
   const n=tr.length,TC=['#4f7d36','#5d8a3c','#6b9446','#47702f','#7a9a48'],tci=tr.map(t=>Math.floor(t[2]*997)%TC.length);
   // každý odstín má vlastní mesh a materiál (barvy instancí na některých grafikách nefungují → bílé stromy)
   // smrky: v lese asi dvě pětiny, jinde občas; každý strom náhodně pootočený
@@ -2049,8 +2097,21 @@ function lodify(m,key,near,lim=LODL){const prev=m.onBeforeCompile;m.onBeforeComp
 #endif
 #include <project_vertex>`)};m.customProgramCacheKey=()=>key;return m}
 const LEAFDEPTH=lodify(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:LEAF,alphaTest:.45}),'ldn',true),FARDEPTH=lodify(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}),'ldf',false);
-const FARG={dec:new T.IcosahedronGeometry(1,0),con:(()=>{const g=new T.ConeGeometry(1,3.3,7);g.translate(0,.3,0);return g})()};
-function farSet(cap){const mk=(g,cols,key)=>cols.map(c=>{const m=new T.InstancedMesh(g,lodify(new T.MeshLambertMaterial({color:C(c).multiplyScalar(key==='fd'?.6:.42),flatShading:true}),key,false),cap);
+// vzdálené stromy: hrbolatá koruna z několika chomáčů s kmenem (listnáč), patrová kuželová koruna (jehličnan); barvy vrcholů = světlo / stín uvnitř
+const FARG=(()=>{const mg=parts=>{const P2=[],N2=[],C2=[];for(const [g,f] of parts){const q=g.index?g.toNonIndexed():g;q.computeVertexNormals();const pa=q.attributes.position.array,na=q.attributes.normal.array;
+    for(let k=0;k<pa.length;k+=3){P2.push(pa[k],pa[k+1],pa[k+2]);N2.push(na[k],na[k+1],na[k+2]);C2.push(...f(pa[k],pa[k+1],pa[k+2]))}}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P2,3));g.setAttribute('normal',new T.Float32BufferAttribute(N2,3));g.setAttribute('color',new T.Float32BufferAttribute(C2,3));return g};
+  const lump=(r,x,y,z,sd)=>{const g=new T.IcosahedronGeometry(r,1);const pa=g.attributes.position.array;
+    for(let k=0;k<pa.length;k+=3){const u=pa[k]/r,v=pa[k+1]/r,w=pa[k+2]/r,d=1+.16*Math.sin(u*5.1+sd)*Math.sin(v*4.3+sd*2)*Math.sin(w*4.7+sd*.7)+.08*Math.sin((u+v+w)*9+sd);pa[k]=pa[k]*d+x;pa[k+1]=pa[k+1]*d*.92+y;pa[k+2]=pa[k+2]*d+z}
+    g.computeVertexNormals();return g};
+  const lf=(x,y,z)=>{const t=Math.min(1,Math.max(0,(y+.7)/1.6)),v=.62+.48*t;return[v,v*1.02,v*.92]};
+  const trunk=new T.CylinderGeometry(.07,.11,1.1,5);trunk.translate(0,-1.2,0);
+  const dec=mg([[lump(.78,0,.05,0,1),lf],[lump(.55,.45,-.15,.2,2),lf],[lump(.5,-.4,-.1,-.25,3),lf],[lump(.45,-.1,.45,.3,4),lf],[trunk,()=>[.55,.42,.3]]]);
+  const tiers=[];for(let k=0;k<4;k++){const r=1-.22*k,hh=1.5-.15*k,g=new T.ConeGeometry(r,hh,9,1,true);g.translate(0,-1.35+k*.78+hh/2,0);
+    const pa=g.attributes.position.array;for(let q=0;q<pa.length;q+=3){const yy=pa[q+1]-(-1.35+k*.78+hh/2);if(yy<-hh*.45){const a=Math.atan2(pa[q+2],pa[q]);pa[q+1]-=.12*(1+Math.sin(a*5+k));}}tiers.push([g,(x,y,z)=>{const v=(y-(-1.35+k*.78))<.3?.55:1.05;return[v,v,v]}])}
+  const ct=new T.CylinderGeometry(.06,.1,.6,5);ct.translate(0,-1.6,0);tiers.push([ct,()=>[.7,.5,.35]]);
+  return {dec,con:mg(tiers)}})();
+function farSet(cap){const mk=(g,cols,key)=>cols.map(c=>{const m=new T.InstancedMesh(g,lodify(grainify(new T.MeshLambertMaterial({color:C(c).multiplyScalar(key==='fd'?.62:.46),vertexColors:true}),'g'+key,.5),key,false),cap);
     m.count=0;m.frustumCulled=false;m.receiveShadow=true;scene.add(m);return m});
   return {dec:mk(FARG.dec,TDEC,'fd'),con:mk(FARG.con,TCON,'fc')}}
 const TM=new T.Matrix4(),TQY=new T.Quaternion(),TUP=new T.Vector3(0,1,0),TV=new T.Vector3(),TS=new T.Vector3();
