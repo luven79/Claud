@@ -2403,7 +2403,8 @@ function initFences(){const RG=new Map(),FG=new Map();for(const [cl,,,l] of D.r)
     quad(o,ax-px,az-pz,ax+px,az+pz,y0a,y0a,y0a+ha,y0a+ha,-ux,-uz,col,hw*2);quad(o,bx+px,bz+pz,bx-px,bz-pz,y0b,y0b,y0b+ha,y0b+ha,ux,uz,col,hw*2);
     top(o,ax,az,bx,bz,ux,uz,hw,y0a+ha,y0b+ha,col)};
   const done=new Set();let n=0;const LIM=touch?1500:6000;
-  blds.forEach((b,i)=>{if(!b||n>=LIM||!/^(brick|house|batavila|cihl)$/.test(b.st))return;const m=mrect(D.b[i][4][0]);if(!m)return;
+  // baťovské domky (brick) bez plotů – v baťovských čtvrtích se ploty nestavěly, trávníky jsou otevřené
+  blds.forEach((b,i)=>{if(!b||n>=LIM||!/^(house|batavila|cihl)$/.test(b.st))return;const m=mrect(D.b[i][4][0]);if(!m)return;
     const sg=near(b.cx,b.cz);if(!sg)return;const [ax,az,bx,bz,w]=sg,L=Math.hypot(bx-ax,bz-az);if(L<4)return;const ux=(bx-ax)/L,uz=(bz-az)/L;
     let nx=-uz,nz=ux;if((b.cx-ax)*nx+(b.cz-az)*nz<0){nx=-nx;nz=-nz}
     // rozsah domu podél silnice a jeho nejbližší okraj
