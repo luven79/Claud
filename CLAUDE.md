@@ -12,6 +12,12 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 5. Co nesedí, oprav a **porovnej znovu**, dokud to nesedí. Kontroluj i pohled shora (návaznost na okolí a celý Zlín).
 6. Teprve pak commit, zátěžový test (desktop + iPhone 13) a publikace.
 
+## Kontrola NIKDY zběžně, vždy pořádně
+- Ke každé budově si udělej **zvětšený výřez z fotky/videa** (plné rozlišení) a spočítej okna, dveře, jejich velikost a polohu
+  na každé viditelné stěně (štít vs. bok), střechu, komín, panely, plot, povrchy – a stejně tak výřez z renderu ze stejného místa.
+- Porovnávej **prvek po prvku** (okno po okně, dveře, plocha po ploše), ne jen celkový dojem. Nic nepřidávej, co na fotce není.
+- Než řekneš, že je hotovo, projdi výřez ještě jednou a odškrtej každý prvek.
+
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
 - Kontroluj si práci sám – „nemůžu tě pořád opravovat“. Nespěchej, pracuj kvalitně.
