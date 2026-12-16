@@ -3056,8 +3056,15 @@ function square(){
     const mx=x+cs/2,mz=z+cs/2;if(inRing(pr,mx,mz)){const band=edgeD(mx,mz)<1.6;q(P1,x,z,cs,(a,b)=>[(a+b)/15,(a-b)/15],band)}else q(P2,x,z,cs,(a,b)=>[a/3,b/3])}
   // kostky až k radnici a domu vedle (podle fotografií bez trávníku), i pod podloubím
   for(let x=-53.5;x<SQR.x0;x+=cs)for(let z=-41;z<5;z+=cs){const mx=x+cs/2,mz=z+cs/2;if(!(mx>-53.6&&mx<-48.4&&mz>-26.8&&mz<-9.7)&&insideB(mx,mz))continue;q(P2,x,z,cs,(a,b)=>[a/3,b/3])}
-  for(const [o,tx] of [[P1,pv],[P2,cb]]){tx.wrapS=tx.wrapT=T.RepeatWrapping;
-    const m=mesh(o.p,o.n,o.c,o.u,new T.MeshLambertMaterial({map:tx,vertexColors:true,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}));m.receiveShadow=true;scene.add(m)}
+  // ostré spáry a odstíny jednotlivých desek (náměstí, diagonální síť ~0,94 m) a kostek (~0,19 m, na vazbu) počítané v shaderu, ne z rozmazané textury
+  const pavSh=(mat,mode)=>{mat.onBeforeCompile=sh=>{sh.uniforms.uCam=GU.cam;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPW=(modelMatrix*vec4(transformed,1.)).xyz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vPW;uniform vec3 uCam;').replace('#include <color_fragment>',`#include <color_fragment>
+{float fd=1.-smoothstep(12.,45.,distance(vPW,uCam));if(fd>0.){vec2 q=${mode?'vPW.xz/vec2(.19,.19);q.x+=mod(floor(q.y),2.)*.5':'vec2(vPW.x+vPW.z,vPW.x-vPW.z)/15.*16.'};vec2 c=floor(q),f=fract(q);
+ float e=${mode?'.09':'.025'},jn=smoothstep(0.,e,f.x)*smoothstep(1.,1.-e,f.x)*smoothstep(0.,e,f.y)*smoothstep(1.,1.-e,f.y);
+ float hv=fract(sin(dot(c,vec2(27.1,61.7)))*4375.85);diffuseColor.rgb*=mix(1.,mix(${mode?'.62':'.8'},1.,jn)*(.92+.14*hv),fd);}}`)};mat.customProgramCacheKey=()=>'pav'+mode;return mat};
+  for(const [o,tx,md] of [[P1,pv,0],[P2,cb,1]]){tx.wrapS=tx.wrapT=T.RepeatWrapping;
+    const m=mesh(o.p,o.n,o.c,o.u,pavSh(new T.MeshLambertMaterial({map:tx,vertexColors:true,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),md));m.receiveShadow=true;scene.add(m)}
   // drobná architektura z kvádrů
   const o={p:[],n:[],c:[]},box=(x0,x1,z0,z1,y0,y1,col)=>{const c=C(col),f=[[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1]],[[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-1]],
       [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0]],[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0]],[[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0]]];
