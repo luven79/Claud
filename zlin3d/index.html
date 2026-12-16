@@ -2246,6 +2246,12 @@ function build(){
       const sc=along?(m.a0+m.a1)/2+lat:(m.a0+m.a1)/2+side*((m.a1-m.a0)/2+d),wc=along?(m.b0+m.b1)/2+side*((m.b1-m.b0)/2+d):(m.b0+m.b1)/2+lat;
       const [x,z]=rpt(m,sc,wc);if(insideB(x,z,2.2)||noTree(x,z)||nearRoad(x,z,4))continue;tr.push([x,z,rnd(i*5.3+q)*.35,0]);ng++}});
    console.log('zahradní stromy',ng)}
+  // kontrola: žádný kmen ve vozovce ani na chodníku/cestě (stromy ze zón i zmapované body) – vozovka + 1 m od obrubníku, cesty + 0,5 m
+  {const RG=new Map(),k=(x,z)=>Math.floor(x/25)*100000+Math.floor(z/25);for(const [cl,w,,l] of D.r){if(/rail/.test(cl))continue;const foot=/footway|path|steps|cycleway|track|pedestrian/.test(cl),m=(w||(foot?2:6))/2+(foot?.5:1.1);
+     for(let j=0;j+3<l.length;j+=2){const sg=[l[j],l[j+1],l[j+2],l[j+3],m];const xa=Math.min(l[j],l[j+2])-m,xb=Math.max(l[j],l[j+2])+m,za=Math.min(l[j+1],l[j+3])-m,zb=Math.max(l[j+1],l[j+3])+m;
+       for(let gx=Math.floor(xa/25);gx<=Math.floor(xb/25);gx++)for(let gz=Math.floor(za/25);gz<=Math.floor(zb/25);gz++){const kk=gx*100000+gz;let a=RG.get(kk);if(!a)RG.set(kk,a=[]);a.push(sg)}}}
+   const bad=(x,z)=>{for(const sg of RG.get(k(x,z))||[])if(segD(sg,x,z)<sg[4])return true;return false};const n0=tr.length;
+   for(let i=tr.length-1;i>=0;i--)if(bad(tr[i][0],tr[i][1]))tr.splice(i,1);console.log('okrajové stromy: odstraněno ve vozovce/na cestách',n0-tr.length)}
   const n=tr.length,TC=['#4f7d36','#5d8a3c','#6b9446','#47702f','#7a9a48'],tci=tr.map(t=>Math.floor(t[2]*997)%TC.length);
   // každý odstín má vlastní mesh a materiál (barvy instancí na některých grafikách nefungují → bílé stromy)
   // smrky: v lese asi dvě pětiny, jinde občas; každý strom náhodně pootočený
@@ -3024,8 +3030,10 @@ function riverBed(){const wp=[],wn=[],wc=[],wat=[],watL=[],ST=C('#8c877c'),WET=C
     {let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<r[0].length;j+=2){x0=Math.min(x0,r[0][j]);x1=Math.max(x1,r[0][j]);z0=Math.min(z0,r[0][j+1]);z1=Math.max(z1,r[0][j+1])}
      const inW=(x,z)=>{let c=false;for(const q of r)if(inRing(q,x,z))c=!c;return c},cs=2.5,lake=(x1-x0)<200&&(z1-z0)<200;
      let ly=1e9;if(lake){const ys=rings.flatMap(R2=>R2.gy).sort((a,b)=>a-b);ly=ys[Math.floor(ys.length/2)]}
-     for(let x=Math.floor(x0/cs)*cs;x<x1;x+=cs)for(let z=Math.floor(z0/cs)*cs;z<z1;z+=cs){if(!inW(x+cs/2,z+cs/2))continue;
-       const Y=(px,pz)=>lake?ly-.3:H(px,pz)-1.45,a=Y(x,z),b=Y(x,z+cs),c=Y(x+cs,z+cs),d=Y(x+cs,z);(lake?watL:wat).push(x,a,z,x,b,z+cs,x+cs,c,z+cs,x,a,z,x+cs,c,z+cs,x+cs,d,z)}
+     // řádkové vyplňování (průsečíky řádku s hranami, sudé/liché) – rychlé i pro dlouhý polygon Dřevnice
+     for(let z=Math.floor(z0/cs)*cs;z<z1;z+=cs){const zc=z+cs/2,X=[];for(const q of r)for(let j=0;j<q.length;j+=2){const ax=q[j],az=q[j+1],bx=q[(j+2)%q.length],bz=q[(j+3)%q.length];if((az>zc)!=(bz>zc))X.push(ax+(zc-az)*(bx-ax)/(bz-az))}
+       X.sort((a,b)=>a-b);for(let p=0;p+1<X.length;p+=2)for(let x=Math.floor(X[p]/cs)*cs;x<X[p+1];x+=cs){if(x+cs/2<X[p]||x+cs/2>X[p+1])continue;
+       const Y=(px,pz)=>lake?ly-.3:H(px,pz)-1.45,a=Y(x,z),b=Y(x,z+cs),c=Y(x+cs,z+cs),d=Y(x+cs,z);(lake?watL:wat).push(x,a,z,x,b,z+cs,x+cs,c,z+cs,x,a,z,x+cs,c,z+cs,x+cs,d,z)}}
      if(lake)LAKES.push({r,ly:ly-.3,x0,x1,z0,z1})}}
   const g1=new T.BufferGeometry();g1.setAttribute('position',new T.Float32BufferAttribute(wp,3));g1.setAttribute('normal',new T.Float32BufferAttribute(wn,3));g1.setAttribute('color',new T.Float32BufferAttribute(wc,3));
   const bank=new T.Mesh(g1,grainify(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'gfwall',.35));bank.receiveShadow=true;scene.add(bank);
@@ -3084,6 +3092,19 @@ function riverBed(){const wp=[],wn=[],wc=[],wat=[],watL=[],ST=C('#8c877c'),WET=C
        sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vFP;uniform float uT;').replace('#include <color_fragment>','#include <color_fragment>\nfloat fo=fract(sin(dot(floor(vFP*vec3(6.,9.,6.)+vec3(0.,uT*14.,0.)),vec3(12.9,78.2,37.7)))*43758.5);diffuseColor.a*=.55+.45*fo;diffuseColor.rgb*=.86+.14*fo;')};
      fm.customProgramCacheKey=()=>'foam';scene.add(new T.Mesh(g4,fm))
    if(BROOK.length){const g5=new T.BufferGeometry();g5.setAttribute('position',new T.Float32BufferAttribute(BROOK,3));g5.computeVertexNormals();scene.add(new T.Mesh(g5,new T.MeshPhongMaterial({color:'#5d5c46',specular:'#8a9097',shininess:50,transparent:true,opacity:.85})))}}}console.log('štíty koryta',nb,wat.length/9,wp.length/9)}
+/* ---------- silnice nesmí zasahovat do domů: šířka z dat je často jen odhad (6–8 m); kde by vozovka zajela pod dům,
+   zúží se na dostupný prostor (min. 3,6 m). Silnice, které budovou procházejí (průjezdy, mosty), se nemění ---------- */
+function fitRoads(){const G=new Map(),K=(x,z)=>Math.floor(x/30)*100000+Math.floor(z/30);
+  D.b.forEach((b,i)=>{if(/roof|shelter|carport|bridge/.test(b[2]||''))return;const o=b[4][0];let a=1e9,bb=-1e9,c=1e9,d=-1e9;for(let j=0;j<o.length;j+=2){a=Math.min(a,o[j]);bb=Math.max(bb,o[j]);c=Math.min(c,o[j+1]);d=Math.max(d,o[j+1])}
+    for(let gx=Math.floor(a/30);gx<=Math.floor(bb/30);gx++)for(let gz=Math.floor(c/30);gz<=Math.floor(d/30);gz++){const k=gx*100000+gz;let A=G.get(k);if(!A)G.set(k,A=[]);A.push(o)}});
+  const inR=(r,x,z)=>{let c=false;for(let i=0,j=r.length-2;i<r.length;j=i,i+=2){const xi=r[i],zi=r[i+1],xj=r[j],zj=r[j+1];if((zi>z)!=(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};
+  // vzdálenost bodu k nejbližší budově (0 uvnitř)
+  const dB=(x,z,lim)=>{let best=lim;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)for(const o of G.get((Math.floor(x/30)+a)*100000+Math.floor(z/30)+c)||[]){
+      if(inR(o,x,z))return 0;for(let j=0;j<o.length;j+=2){const ax=o[j],az=o[j+1],bx=o[(j+2)%o.length],bz=o[(j+3)%o.length],ex=bx-ax,ez=bz-az,L2=ex*ex+ez*ez||1;let t=((x-ax)*ex+(z-az)*ez)/L2;t=t<0?0:t>1?1:t;const dd=Math.hypot(ax+ex*t-x,az+ez*t-z);if(dd<best)best=dd}}return best};
+  let n=0;for(const r of D.r){const [cl,w,,l]=r;if(/rail|footway|path|steps|cycleway|track|pedestrian/.test(cl)||!w||w<=3.6)continue;const hw=w/2;let mn=1e9,inside=0,tot=0;
+    for(let j=0;j+3<l.length;j+=2){const L=Math.hypot(l[j+2]-l[j],l[j+3]-l[j+1]);for(let d=0;d<=L;d+=2){const t=L?d/L:0,x=l[j]+(l[j+2]-l[j])*t,z=l[j+1]+(l[j+3]-l[j+1])*t,dd=dB(x,z,hw+1);tot++;if(dd===0)inside++;else mn=Math.min(mn,dd)}}
+    if(inside>0||mn>=hw+.15)continue;const nw=Math.max(3.6,2*(mn-.15));if(nw<w-.2){r[1]=nw;n++}}
+  console.log('štíty: zúžené silnice u domů',n)}
 function tvTower(){const x0=-1448.4,z0=1955.7,g=H0(x0,z0)-1,p=[],n=[],c=[],V=new T.Vector3(),UP=new T.Vector3(0,1,0);
   const add=(geo,col)=>{geo=geo.toNonIndexed();const pa=geo.attributes.position.array,na=geo.attributes.normal.array,C2=new T.Color(col);for(let k=0;k<pa.length;k+=3){p.push(pa[k]+x0,pa[k+1]+g,pa[k+2]+z0);n.push(na[k],na[k+1],na[k+2]);c.push(C2.r,C2.g,C2.b)}};
   const bar=(a,b,r,col)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),L=A.distanceTo(B),geo=new T.CylinderGeometry(r,r,L,5,1,true);
@@ -3711,7 +3732,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
 $('go').addEventListener('click',()=>{$('start').classList.add('hide');['bar','info'].forEach(id=>$(id).classList.remove('hide'));started=true;
   if(!touch){try{const r=cv.requestPointerLock();r&&r.catch&&r.catch(()=>{})}catch(_){}}});
 
-Promise.all([load(),fetch('zlin_dem.png').then(r=>{if(!r.ok)throw new Error('výškopis '+r.status);return r.blob()}).then(b=>createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}))]).then(([d,dem])=>{D=d;if(D.b[2878]&&!D.b[2878][3])D.b[2878][3]='Čedok';initDem(dem);status.textContent='Stavím 3D model…';bar.style.width='94%';
+Promise.all([load(),fetch('zlin_dem.png').then(r=>{if(!r.ok)throw new Error('výškopis '+r.status);return r.blob()}).then(b=>createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}))]).then(([d,dem])=>{D=d;if(D.b[2878]&&!D.b[2878][3])D.b[2878][3]='Čedok';fitRoads();initDem(dem);status.textContent='Stavím 3D model…';bar.style.width='94%';
   setTimeout(()=>{try{build();drawMap();initPlaces();bar.style.width='100%';
     const [x,z]=freeSpot(P.x,P.z);P.x=x;P.z=z;P.y=H(x,z)+EYE;P.yaw=1.45;
     $('go').disabled=false;requestAnimationFrame(frame);
