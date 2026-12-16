@@ -316,6 +316,11 @@ const TX={
     const x=w*.07,y=h*.03,ww=w*.86,hh=h*.66;g.fillStyle='#f4f4f0';g.fillRect(x,y,ww,hh);const c=6,r=4,pw=ww/c,ph=hh/r;
     for(let i=0;i<c;i++)for(let j=0;j<r;j++){const k=rnd(40+i*7+j*13),l=j<2?16:0;g.fillStyle=`rgb(${62+l+k*25|0},${84+l+k*24|0},${100+l+k*22|0})`;g.fillRect(x+i*pw+3,y+j*ph+3,pw-6,ph-6)}
     g.fillStyle='#ffffff';for(let i=0;i<=c;i+=3)g.fillRect(x+i*pw-3,y,6,hh)}),
+  // Obchodní akademie T. Bati: vodorovné betonové pásy, mezi okny pilíře z červených režných cihel, bílá okna 2 × 3 tabulky
+  oatb:cvTex(128,128,(g,w,h)=>{g.fillStyle='#e4e1da';g.fillRect(0,0,w,h);bricks(g,0,h*.22,w,h*.58,4.2,9,0);
+    g.fillStyle='#f7f7f3';g.fillRect(w*.13,h*.25,w*.74,h*.52);
+    for(let i=0;i<2;i++)for(let j=0;j<3;j++){const k=rnd(70+i*5+j*11),l=j===0?14:0;g.fillStyle=`rgb(${60+l+k*22|0},${80+l+k*22|0},${96+l+k*20|0})`;g.fillRect(w*.16+i*w*.35,h*.28+j*h*.155,w*.32,h*.14)}
+    g.fillStyle='rgba(0,0,0,.14)';g.fillRect(0,h*.8,w,h*.025)}),
   // hotel: v poli dvě menší okna, mezi nimi cihla
   // Obchodní dům (Prior): závěsná fasáda, šedé sklo v hliníkových sloupcích, světle šedé parapetní pásy
   cw:cvTex(128,128,(g,w,h)=>{g.fillStyle='#c9ccce';g.fillRect(0,0,w,h);g.fillStyle='#5d6872';g.fillRect(0,h*.06,w,h*.62);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,h*.06,w*.5,h*.2);
@@ -550,6 +555,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(/^Lázně Zlín$/.test(nm))st='lazne';
   else if(/^Velké kino$/.test(nm))st='kino';
   else if(/^Zimní stadion Luďka Čajky$/.test(nm))st='zstad';
+  else if(/^Obchodní akademie Tomáše Bati$/.test(nm))st='oatb';
   else if(/^Evangelický kostel$/.test(nm))st='evk';
   else if(/^Kostel Panny Marie Pomocnice křesťanů$/.test(nm))st='sal';
   else if(/^Kolektivní dům/.test(nm))st='kolektiv';
@@ -623,6 +629,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='kino'){floors=1;fh=12;h=12.5}
   else if(st==='zstad'){floors=3;fh=3.6;h=11.3}
   else if(st==='evk'){floors=1;fh=5.8;h=5.8}
+  else if(st==='oatb'){floors=4;fh=3.6;h=.9+4*3.6+.5}
   else if(st==='sal'){floors=2;fh=5;h=10.8}
   else if(st==='zamek'){floors=3;fh=3.7;h=3*3.7+.5}
   else if(st==='yfunc'){floors=4;fh=3.2;h=4.4+3*3.2}
@@ -1725,6 +1732,10 @@ function build(){
       const G=ga+4.2;ringWalls(t,i,rings,yb,ga+3.2,WHITE,'shop2',6.15,0,1);ringWalls(t,i,rings,ga+3.2,G,C('#e2572e'),'plain');
       ringWalls(t,i,rings,G,yt,WHITE,'bata',6.15,0,1,C('#eceae4'));ringWalls(t,i,rings,yt,yt+.55,C('#f3f2ee'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.55,DARK);
       if(m)signs.push({m,y:ga+3.25,txt:'TRŽNICE',col:'#ffffff',wall:1});
+    }else if(st==='oatb'){
+      // Obchodní akademie T. Bati podle fotografií: čtyři podlaží, betonové pásy a cihlové pilíře mezi bílými okny, štítové stěny z režných cihel, světlý sokl
+      const y1=ga+.9+4*3.6;ringWalls(t,i,rings,yb,ga+.9,C('#d2cec6'),'plain');ringWalls(t,i,rings,ga+.9,y1,C('#ffffff'),'oatb',1.9,0,4,null,9,C('#a4513d'));
+      ringWalls(t,i,rings,y1,y1+.5,C('#e2dfd8'),'plain');roofPoly(buf(t,'plain'),i,rings,y1+.5,DARK);
     }else if(st==='sal'){
       // salesiánský kostel P. Marie Pomocnice křesťanů (Jižní Svahy) podle fotografií: spodní objem z terakotové omítky,
       // nad ním bílé patro s pásem svislých štěrbinových oken, štíhlá bílá věž s křížem na severovýchodním konci
