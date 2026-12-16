@@ -551,6 +551,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(/^Velké kino$/.test(nm))st='kino';
   else if(/^Zimní stadion Luďka Čajky$/.test(nm))st='zstad';
   else if(/^Evangelický kostel$/.test(nm))st='evk';
+  else if(/^Kostel Panny Marie Pomocnice křesťanů$/.test(nm))st='sal';
   else if(/^Kolektivní dům/.test(nm))st='kolektiv';
   else if(/Segment$/.test(nm))st='segment';
   else if(nm==='ZŠ'&&k==='school')st='zs';
@@ -622,6 +623,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='kino'){floors=1;fh=12;h=12.5}
   else if(st==='zstad'){floors=3;fh=3.6;h=11.3}
   else if(st==='evk'){floors=1;fh=5.8;h=5.8}
+  else if(st==='sal'){floors=2;fh=5;h=10.8}
   else if(st==='zamek'){floors=3;fh=3.7;h=3*3.7+.5}
   else if(st==='yfunc'){floors=4;fh=3.2;h=4.4+3*3.2}
   else if(st==='yfunc2'){floors=5;fh=3.2;h=4.4+4*3.2}
@@ -1723,6 +1725,16 @@ function build(){
       const G=ga+4.2;ringWalls(t,i,rings,yb,ga+3.2,WHITE,'shop2',6.15,0,1);ringWalls(t,i,rings,ga+3.2,G,C('#e2572e'),'plain');
       ringWalls(t,i,rings,G,yt,WHITE,'bata',6.15,0,1,C('#eceae4'));ringWalls(t,i,rings,yt,yt+.55,C('#f3f2ee'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.55,DARK);
       if(m)signs.push({m,y:ga+3.25,txt:'TRŽNICE',col:'#ffffff',wall:1});
+    }else if(st==='sal'){
+      // salesiánský kostel P. Marie Pomocnice křesťanů (Jižní Svahy) podle fotografií: spodní objem z terakotové omítky,
+      // nad ním bílé patro s pásem svislých štěrbinových oken, štíhlá bílá věž s křížem na severovýchodním konci
+      const TER=C('#c9603e'),WH=C('#f2f1ed'),ro=buf(t,'plain');
+      ringWalls(t,i,rings,yb,ga+6.4,TER,'plain');ringWalls(t,i,rings,ga+6.4,ga+10.4,WH,'evt',4,0,1,WH,25,WH);ringWalls(t,i,rings,ga+10.4,ga+10.8,C('#e4e3df'),'plain');
+      roofPoly(ro,i,rings,ga+10.8,C('#8f8e8a'));
+      const tw=[-203.6,-801.4,-199.6,-801.3,-199.7,-797.3,-203.7,-797.4];ringWalls(t,i,[tw],ga+10.8,ga+24,WH,'plain');roofPoly(ro,i,[tw],ga+24,C('#d9d8d4'));
+      ringWalls(t,i,[[-203.2,-800.3,-202.9,-800.3,-202.9,-800,-203.2,-800]],ga+24,ga+26.4,C('#4a4c4f'),'plain');
+      ringWalls(t,i,[[-203.9,-800.3,-202.2,-800.3,-202.2,-800,-203.9,-800]],ga+25.4,ga+25.7,C('#4a4c4f'),'plain');
+      blds[i].h=26.4;
     }else if(st==='evk'){
       // evangelický kostel (1937) podle fotografií: funkcionalistická béžová omítka; podél ulice nízké křídlo s řadou vysokých úzkých oken,
       // za ním vyšší hlavní loď s vysokými okny, na severovýchodním nároží hranolová zvonice se štěrbinami žaluzií nahoře; rovné střechy
