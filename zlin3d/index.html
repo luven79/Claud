@@ -2201,7 +2201,7 @@ function build(){
   const inSq=l=>{for(let j=0;j<l.length;j+=2)if(l[j]<SQR.x0||l[j]>SQR.x1||l[j+1]<SQR.z0||l[j+1]>SQR.z1+4)return false;return true};
   D.r.forEach(([cl,w,name,l],ri)=>{if(cl==='rail')return;let [c,y]=RC[cl]||RC.unknown;if(/^(Rašínova|náměstí Míru)$/.test(name||''))c='#8d8984';if(!(/pedestrian|footway|steps|cycleway|path/.test(cl)&&inSq(l)))ribbon(ro,l,w,y+.18,C(c));
     if(name)for(let j=0;j+3<l.length;j+=2){const mx=(l[j]+l[j+2])/2,mz=(l[j+1]+l[j+3])/2;put(roadGrid,Math.floor(mx/60)*100000+Math.floor(mz/60),[l[j],l[j+1],l[j+2],l[j+3],name])}});
-  roadDetails(RC);roundabouts(RC);square();xmas();railways();bridges();parking();stadium();churchGarden();curbs(RC);tvTower();birds();shopSigns();streetFurniture();
+  roadDetails(RC);roundabouts(RC);square();xmas();pigeons();railways();bridges();parking();stadium();churchGarden();curbs(RC);tvTower();birds();shopSigns();streetFurniture();
   for(const [o,pol] of [[ro,[-4,-4]]]){const m=mesh(o.p,o.n,o.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:pol[0],polygonOffsetUnits:pol[1]}),'groad',.35));m.receiveShadow=true;scene.add(m)}
 
   // stromy
@@ -2969,6 +2969,26 @@ function birds(){const N=touch?60:140,fl=[[-40,-120,70],[350,260,55]];
       const vx=(x2-x)-Math.sin(q)*2.4*b.s,vz=(z2-z)+Math.cos(q)*2.4*b.s;
       dm.position.set(px,H(px,pz)+42+y+b.oy,pz);dm.rotation.set(0,Math.atan2(-vx,-vz),Math.sin(q)*.35);dm.scale.setScalar(1.6);dm.updateMatrix();m.setMatrixAt(i,dm.matrix)});
     m.instanceMatrix.needsUpdate=true}}
+/* ---------- holubi na náměstí Míru: chodí po dlažbě, zobou (kývání hlavou), před chodcem uhnou ---------- */
+function pigeons(){const N=touch?14:30,BD=[];
+  const bodyG=new T.SphereGeometry(.1,7,5);bodyG.scale(.85,.75,1.7);
+  const headG=new T.SphereGeometry(.052,6,5);
+  const cols=['#6f747c','#7d828a','#5e6168','#8a8f96','#4f5258'];
+  const mB=new T.InstancedMesh(bodyG,new T.MeshLambertMaterial({color:'#ffffff'}),N),mH=new T.InstancedMesh(headG,new T.MeshLambertMaterial({color:'#4a4e55'}),N);
+  for(let i=0;i<N;i++){let x,z,k=0;const GC=[[8,-22],[22,-38],[-6,-50]][i%3];do{x=GC[0]+(rnd(i*3.3+k)-.5)*7;z=GC[1]+(rnd(i*5.1+k*1.7)-.5)*7;k++}while(k<20&&(insideB(x,z,1)||Math.hypot(x-30,z+49)<3.2));
+    BD.push({x,z,a:rnd(i*7.7)*6.28,s:0,ph:rnd(i*2.2)*6.28,t:0});mB.setColorAt(i,C(cols[i%cols.length]))}
+  mB.instanceColor.needsUpdate=true;mB.castShadow=true;mB.frustumCulled=mH.frustumCulled=false;scene.add(mB,mH);
+  const dm=new T.Object3D();let last=0;
+  mB.onBeforeRender=()=>{const t=GU.time.value,dt=Math.min(.1,Math.max(0,t-last));last=t;if(Math.hypot(P.x-5,P.z+30)>120)return;
+    BD.forEach((b,i)=>{const dx=b.x-P.x,dz=b.z-P.z,d=Math.hypot(dx,dz);
+      if(d<3.5){b.a=Math.atan2(dx,dz);b.s=1.6}else{b.t-=dt;if(b.t<=0){b.t=1+rnd(t*3.1+i)*4;b.s=rnd(t*1.3+i*7)<.45?.35:0;b.a+=(rnd(t+i)-.5)*2.4}}
+      const nx=b.x+Math.sin(b.a)*b.s*dt,nz=b.z+Math.cos(b.a)*b.s*dt;
+      if(nx>-40&&nx<45&&nz>-64&&nz<4&&!insideB(nx,nz,.6)){b.x=nx;b.z=nz}else{b.a+=Math.PI*.7;b.s*=.5}
+      const y=H(b.x,b.z)+.36,peck=b.s<.1?Math.max(0,Math.sin(t*5+b.ph))**3:0,bob=b.s>.1?Math.sin(t*14+b.ph)*.025:0;
+      dm.position.set(b.x,y+.1,b.z);dm.rotation.set(-.15-peck*.25,b.a,0);dm.scale.setScalar(1);dm.updateMatrix();mB.setMatrixAt(i,dm.matrix);
+      const fx=Math.sin(b.a),fz=Math.cos(b.a),hf=.14+bob-peck*.03;
+      dm.position.set(b.x+fx*hf,y+.21-peck*.15,b.z+fz*hf);dm.rotation.set(0,0,0);dm.updateMatrix();mH.setMatrixAt(i,dm.matrix)});
+    mB.instanceMatrix.needsUpdate=mH.instanceMatrix.needsUpdate=true}}
 function tvTower(){const x0=-1448.4,z0=1955.7,g=H0(x0,z0)-1,p=[],n=[],c=[],V=new T.Vector3(),UP=new T.Vector3(0,1,0);
   const add=(geo,col)=>{geo=geo.toNonIndexed();const pa=geo.attributes.position.array,na=geo.attributes.normal.array,C2=new T.Color(col);for(let k=0;k<pa.length;k+=3){p.push(pa[k]+x0,pa[k+1]+g,pa[k+2]+z0);n.push(na[k],na[k+1],na[k+2]);c.push(C2.r,C2.g,C2.b)}};
   const bar=(a,b,r,col)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),L=A.distanceTo(B),geo=new T.CylinderGeometry(r,r,L,5,1,true);
