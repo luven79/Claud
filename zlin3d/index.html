@@ -537,6 +537,8 @@ const TBR={2616:{shop:'shop2',col:'#dcdcd8',tex:'band',sign:'A R C H A',sc:'#2f3
 const KVT={2870:'kvroh',3089:'kvb',3090:'kvp',2880:'jed'};
 // písmo na střeše podle fotografií
 const ROOFSIGN=[[/^Dům kultury/,'DŮM KULTURY','#1d4ea6'],[/^Památník Tomáše Bati/,'DŮM UMĚNÍ','#f6f6f4']];
+// názvy prodejen na fasádě pod atikou (podle jména budovy v mapových datech), barvou písma jako jejich nápisy
+const WALLSIGN=[[/^Kaufland$/,'Kaufland','#e10915'],[/^Lidl$/,'LIDL','#0050aa'],[/^Billa$/,'BILLA','#e30613'],[/^Albert$/,'Albert','#1d3f8f'],[/^Penny$/,'PENNY','#cd1414']];
 const SHOPV=i=>['shop','shop2','shop3','shop4'][Math.floor(rnd(Math.round(i)*1.37+.3)*4)];
 // panelová řada na Dlouhé (západní strana mezi Vodní a centrem): odstupňované sekce, pasáž s obchody v přízemí
 const PDL={2930:6,2929:6,2928:6,2927:6,2926:5,2925:5,2805:5,2804:5};
@@ -2141,6 +2143,7 @@ function build(){
           const p1=[cx2-ux*dw/2,cz2-uz*dw/2],p2=[cx2+ux*dw/2,cz2+uz*dw/2],out=(-(p2[1]-p1[1]))*nx+(p2[0]-p1[0])*nz>0,[A1,A2]=out?[p1,p2]:[p2,p1];
           wall(buf(t,'gdoor'),i,A1[0],A1[1],A2[0],A2[1],g0,g0+dh,WHITE,0,1,0,1)}}}
     {const rs=ROOFSIGN.find(r=>r[0].test(name||''));if(rs&&m)signs.push({m,y:ga+blds[i].h+.2,txt:rs[1],col:rs[2]})}
+    {const ws=WALLSIGN.find(r=>r[0].test(name||''));if(ws&&m)signs.push({m,y:ga+Math.max(2.6,blds[i].h-.9),txt:ws[1],col:ws[2],wall:1})}
     {const e=RFM.get(i);if(e&&m&&mh<.5&&!/roof|shelter|carport|canopy|bridge/.test(kind||'')&&e.y>ga+Math.max(2.4,h-1.6))roofKit(t,i,st,e,m,ga,h)}
     if(solid){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let j=0;j<o.length;j+=2){x0=Math.min(x0,o[j]);x1=Math.max(x1,o[j]);z0=Math.min(z0,o[j+1]);z1=Math.max(z1,o[j+1])}
       for(let gx=Math.floor(x0/CS);gx<=Math.floor(x1/CS);gx++)for(let gz=Math.floor(z0/CS);gz<=Math.floor(z1/CS);gz++)put(bGrid,(gx+5000)*10000+gz+5000,i)}
