@@ -1159,11 +1159,29 @@ function initMoving(){if(!TQ)return;const RG=new Map(),NODE=new Map(),CW=60,nk=(
   const body=CARG.V.map((v,vi)=>TQ.body[vi].map(m=>{const b=new T.InstancedMesh(v.body,m.material,N);b.count=0;b.castShadow=true;b.frustumCulled=false;b.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(b);return b}));
   const det=CARG.V.map(v=>{const d=new T.InstancedMesh(v.det,lm,N);d.count=0;d.castShadow=true;d.frustumCulled=false;d.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(d);return d});
   const OW=new Map();D.r.forEach((r,ri)=>{if(SP[r[0]]){const o=onewayDir(ri);if(o)OW.set(ri,o)}});
-  MV={RG,NODE,nk,CW,SP,N,CC,body,det,OW,list:[],lp:lightPoints(N*4,1.1),id:0}}
+  // skříňové nákladní auto (do 7,5 t, typu Iveco Daily / Eurocargo): kabina se zaobleným čelem, skříň, dvojitá zadní kola; vpřed je −z
+  const tk=(cab,box,stripe)=>{const P2=[],N2=[],C2=[],add=(g,col)=>{const q=g.index?g.toNonIndexed():g;if(!q.attributes.normal)q.computeVertexNormals();const c=C(col);
+      P2.push(...q.attributes.position.array);N2.push(...q.attributes.normal.array);for(let k=0;k<q.attributes.position.count;k++)C2.push(c.r,c.g,c.b)},
+    bx=(w,h,l,x,y,z,col)=>{const g=new T.BoxGeometry(w,h,l);g.translate(x,y,z);add(g,col)},
+    wh=(x,z,w=.28)=>{const g=new T.CylinderGeometry(.47,.47,w,12);g.rotateZ(Math.PI/2);g.translate(x,.47,z);add(g,'#151515');const r=new T.CylinderGeometry(.27,.27,w+.02,8);r.rotateZ(Math.PI/2);r.translate(x,.47,z);add(r,'#9aa0a6')};
+    // kabina se zkoseným čelem
+    {const sh=new T.Shape();sh.moveTo(-1.08,.75);sh.lineTo(1.08,.75);sh.lineTo(1.1,2.55);sh.quadraticCurveTo(1.1,2.75,.9,2.75);sh.lineTo(-.9,2.75);sh.quadraticCurveTo(-1.1,2.75,-1.1,2.55);sh.closePath();
+     const g=new T.ExtrudeGeometry(sh,{depth:1.9,bevelEnabled:true,bevelSize:.08,bevelThickness:.12,bevelSegments:2,curveSegments:4});g.translate(0,0,-3.55);add(g,cab)}
+    bx(2.0,.9,.06,0,2.05,-3.72,'#1c2228');bx(.06,.7,1.0,1.17,2.1,-2.75,'#1c2228');bx(.06,.7,1.0,-1.17,2.1,-2.75,'#1c2228');   // čelní a boční okna
+    bx(2.1,.35,.12,0,.78,-3.7,'#2a2c2e');bx(.42,.16,.06,.78,1.15,-3.73,'#eef3f6');bx(.42,.16,.06,-.78,1.15,-3.73,'#eef3f6');bx(.6,.3,.04,0,1.4,-3.74,'#3a3d40');
+    bx(.08,.5,.3,1.25,2.3,-3.3,'#1c2228');bx(.08,.5,.3,-1.25,2.3,-3.3,'#1c2228');
+    // skříň, rám, zadní dveře a světla, pruh s logem
+    bx(2.4,2.75,5.0,0,2.38,.95,box);bx(2.42,.35,5.02,0,2.2,.95,stripe);bx(1.0,.25,6.8,0,.82,-.4,'#2a2c2e');
+    bx(2.3,2.6,.04,0,2.38,3.46,'#d9dbdc');bx(.04,2.5,.04,0,2.38,3.49,'#8a8d90');bx(.2,.3,.05,1.0,1.0,3.47,'#c8232b');bx(.2,.3,.05,-1.0,1.0,3.47,'#c8232b');
+    for(const x of [-.98,.98]){wh(x,-2.75);wh(x*1.0,2.1,.5)}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P2,3));g.setAttribute('normal',new T.Float32BufferAttribute(N2,3));g.setAttribute('color',new T.Float32BufferAttribute(C2,3));return g};
+  const tmat=new T.MeshLambertMaterial({vertexColors:true}),TRV=[['#f2f2f0','#f4f4f2','#c8232b'],['#c8232b','#eeeeec','#c8232b'],['#2f4f86','#e9e9e6','#2f4f86'],['#f2f2f0','#d9d9d4','#2f8a46'],['#e8b41a','#f1f1ee','#e8b41a']];
+  const trucks=TRV.map(([c,b2,st])=>{const m=new T.InstancedMesh(tk(c,b2,st),tmat,Math.ceil(N/6)+2);m.count=0;m.castShadow=true;m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(m);return m});
+  MV={RG,NODE,nk,CW,SP,N,CC,body,det,OW,trucks,list:[],lp:lightPoints(N*4,1.1),id:0}}
 function mvSpawn(c,far){const M=MV;for(let tr=0;tr<16;tr++){const a=Math.random()*6.283,r=far?220+Math.random()*90:40+Math.random()*260,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;
     const ids=M.RG.get(Math.floor(x/M.CW)*100000+Math.floor(z/M.CW));if(!ids)continue;const [ri,j]=ids[Math.floor(Math.random()*ids.length)],ow=M.OW.get(ri)||0;
     const dir=ow||(Math.random()<.5?1:-1),l=D.r[ri][3],L=Math.hypot(l[2*j+2]-l[2*j],l[2*j+3]-l[2*j+1]);if(L<2)continue;
-    Object.assign(c,{ri,j,dir,t:Math.random()*L,L,v:M.SP[D.r[ri][0]]*(.8+Math.random()*.3),vt:carType(Math.random()*97),col:Math.floor(Math.random()*M.CC),cur:0,id:M.id++});c.cur=c.v*.8;return true}return false}
+    Object.assign(c,{ri,j,dir,t:Math.random()*L,L,v:M.SP[D.r[ri][0]]*(.8+Math.random()*.3),vt:carType(Math.random()*97),col:Math.floor(Math.random()*M.CC),cur:0,id:M.id++,tr:/primary|secondary|tertiary/.test(D.r[ri][0])&&Math.random()<.09?Math.floor(Math.random()*M.trucks.length):-1});if(c.tr>=0)c.v*=.85;c.cur=c.v*.8;return true}return false}
 // další úsek: po vrcholu polyline; na uzlu s jinou silnicí občas odbočí (ne do protisměru jednosměrky)
 function mvNext(c){const M=MV,l=D.r[c.ri][3],n=l.length/2;let vj=c.dir>0?c.j+1:c.j;const opts=[];
   const fwd=c.dir>0?(vj<n-1?[c.ri,vj,1]:null):(vj>0?[c.ri,vj,-1]:null);
@@ -1180,17 +1198,19 @@ function updateMoving(dt){const M=MV;if(!M||!MHD)return;dt=Math.min(dt,.1);const
   M.list.forEach((c,k)=>{let tv=c.v;const [x,z,dx,dz]=pos[k];
     // odstup od auta před sebou (ve stejném směru do 25 m)
     for(let q=0;q<M.list.length;q++){if(q===k)continue;const [x2,z2,dx2,dz2]=pos[q],vx=x2-x,vz=z2-z,ahead=vx*dx+vz*dz,lat=Math.abs(-vx*dz+vz*dx);
-      if(ahead>0&&ahead<25&&lat<1.6&&dx*dx2+dz*dz2>.5){tv=Math.min(tv,Math.max(0,(ahead-7)*.8))}}
+      if(ahead>0&&ahead<28&&lat<1.6&&dx*dx2+dz*dz2>.5){tv=Math.min(tv,Math.max(0,(ahead-(M.list[q].tr>=0||c.tr>=0?9.5:7))*.8))}}
     c.cur+=(tv-c.cur)*Math.min(1,dt*(tv<c.cur?3:.8));c.t+=c.dir*c.cur*dt;
     let guard=0;while((c.t<0||c.t>c.L)&&guard++<4){const over=c.t<0?-c.t:c.t-c.L;if(!mvNext(c)){mvSpawn(c,true);break}c.t+=c.dir*over}
     if((x-P.x)**2+(z-P.z)**2>360*360)mvSpawn(c,true);
     // zařazení do kolony před semaforem
     for(const a of TQ.arms){const tl=a.tl;if(!tl)continue;const ex=tl[0]-x,ez=tl[1]-z;if(ex*ex+ez*ez<25&&dx*tl[2]+dz*tl[3]>.6){mvSpawn(c,true);break}}});
-  const bi=M.body.map(a=>a.map(()=>0)),di=M.det.map(()=>0);M.lp.reset();const night=GU.lamp.value>.02;
+  const bi=M.body.map(a=>a.map(()=>0)),di=M.det.map(()=>0),ti=M.trucks.map(()=>0);M.lp.reset();const night=GU.lamp.value>.02;
   for(const c of M.list){const [x,z,dx,dz]=mvPos(c);TO.rotation.set(0,Math.atan2(-dx,-dz),0);TO.position.set(x,H(x,z)+.2,z);TO.updateMatrix();
+    if(c.tr>=0){const m=M.trucks[c.tr];if(ti[c.tr]<m.instanceMatrix.count)m.setMatrixAt(ti[c.tr]++,TO.matrix);
+      if(night)for(const sx of [-.78,.78]){M.lp.add(TO.matrix,sx,1.15,-3.8,1,.92,.8);M.lp.add(TO.matrix,sx,1.0,3.52,1,.05,.03)}continue}
     M.body[c.vt][c.col].setMatrixAt(bi[c.vt][c.col]++,TO.matrix);M.det[c.vt].setMatrixAt(di[c.vt]++,TO.matrix);
     if(night)for(const sx of [-.64,.64]){M.lp.add(TO.matrix,sx,.7,-2.3,1,.92,.8);M.lp.add(TO.matrix,sx,.72,2.3,1,.05,.03)}}
-  M.lp.done();M.body.forEach((a,v)=>a.forEach((m,c)=>{m.count=bi[v][c];m.instanceMatrix.needsUpdate=true}));M.det.forEach((m,v)=>{m.count=di[v];m.instanceMatrix.needsUpdate=true})}
+  M.lp.done();M.body.forEach((a,v)=>a.forEach((m,c)=>{m.count=bi[v][c];m.instanceMatrix.needsUpdate=true}));M.det.forEach((m,v)=>{m.count=di[v];m.instanceMatrix.needsUpdate=true});M.trucks.forEach((m,v)=>{m.count=ti[v];m.instanceMatrix.needsUpdate=true})}
 const trafficLabel=()=>!TQ?'':TQ.g>.6?' · kolony':TQ.g>.25?' · hustý provoz':TQ.g>0?' · provoz houstne':''
 // zpoždění spoje: na každém úseku podle počtu řízených křižovatek a podílu městské trasy; na zastávkách s rezervou dohání
 function tripDelay(ti,tr,ymd,dow){if(tr.dk===ymd)return tr.dl;const p=MHD.pat[tr[0]],a=tr[4],w=tr[5],dl=new Float32Array(a.length),rf=.55+rnd(ti*.37+ymd*.011)*.8;let L=0;
