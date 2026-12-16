@@ -2675,12 +2675,16 @@ function parking(){
    const FG=new Map();for(const [cl,,,l] of D.r){if(!/footway|path|pedestrian|steps|cycleway|primary|secondary|tertiary|residential|service|unclassified/.test(cl))continue;for(let j=0;j+3<l.length;j+=2){const k=Math.floor(l[j]/30)*100000+Math.floor(l[j+1]/30);let a=FG.get(k);if(!a)FG.set(k,a=[]);a.push([l[j],l[j+1],l[j+2],l[j+3]])}}
    const clear=(x,z,own,r)=>{const cx=Math.floor(x/30),cz=Math.floor(z/30);for(let a=-2;a<=1;a++)for(let c=-2;c<=1;c++)for(const sg of FG.get((cx+a)*100000+cz+c)||[])if(sg!==own&&segD(sg,x,z)<r)return false;return true};
    const DEG=new Map(),nk=(x,z)=>Math.round(x)+','+Math.round(z);for(const [cl,,,l] of D.r)if(!/footway|path|steps|cycleway|track|rail/.test(cl))for(let j=0;j<l.length;j+=2){const k=nk(l[j],l[j+1]);DEG.set(k,(DEG.get(k)||0)+((j===0||j===l.length-2)?1:2))}
+   // zmapované stromy a stromořadí: na místě stromu se neparkuje (auto by stálo v kmeni)
+   const TG=new Map(),tput=(x,z)=>{const k=Math.floor(x/10)*100000+Math.floor(z/10);let a=TG.get(k);if(!a)TG.set(k,a=[]);a.push([x,z])};
+   for(const [x,z] of D.tp)tput(x,z);for(const l of D.tl)for(let j=0;j+3<l.length;j+=2){const L=Math.hypot(l[j+2]-l[j],l[j+3]-l[j+1]);for(let d=0;d<L;d+=8)tput(l[j]+(l[j+2]-l[j])*d/L,l[j+1]+(l[j+3]-l[j+1])*d/L)}
+   const nearTree=(x,z,r)=>{const cx=Math.floor(x/10),cz=Math.floor(z/10);for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)for(const [tx,tz] of TG.get((cx+a)*100000+cz+c)||[])if(Math.hypot(tx-x,tz-z)<r)return true;return false};
    let ns=0;const LIM=touch?500:1800;
    for(const [cl,w,,l] of D.r){if(!/^(residential|unclassified|living_street)$/.test(cl)||ns>=LIM)continue;const hw=(w||5.5)/2;
      for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],bx=l[j+2],bz=l[j+3],L=Math.hypot(bx-ax,bz-az);if(L<14)continue;const ux=(bx-ax)/L,uz=(bz-az)/L;
        const ea=(DEG.get(nk(ax,az))||0)>2?9:2,eb=(DEG.get(nk(bx,bz))||0)>2?9:2;
        for(const side of [1,-1])for(let t=ea+2.6;t<L-eb-2.6;t+=5.4){const off=hw+1.2,x=ax+ux*t-uz*off*side,z=az+uz*t+ux*off*side;
-         if(!nearP(x,z)||insideB(x,z,1.6)||!clear(x,z,null,1.5))continue;  // nesmí ležet na jiné cestě ani chodníku (vlastní silnice je dál)
+         if(!nearP(x,z)||insideB(x,z,1.6)||!clear(x,z,null,1.5)||nearTree(x,z,3.6))continue;  // nesmí ležet na jiné cestě ani chodníku (vlastní silnice je dál)
          // asfaltový parkovací pruh pod stáním (i prázdným), pak auto s pravděpodobností obsazenosti
          {const px=-uz*side,pz=ux*side,c0=[ax+ux*(t-2.7)+px*(hw),az+uz*(t-2.7)+pz*(hw)],c1=[ax+ux*(t+2.7)+px*hw,az+uz*(t+2.7)+pz*hw],c2=[c1[0]+px*2.45,c1[1]+pz*2.45],c3=[c0[0]+px*2.45,c0[1]+pz*2.45];
           dTri(o,c0[0],c0[1],c1[0],c1[1],c2[0],c2[1],.235,AS);dTri(o,c0[0],c0[1],c2[0],c2[1],c3[0],c3[1],.235,AS);PSTRIP.push([ax+ux*t+px*(hw+1.2),az+uz*t+pz*(hw+1.2)])}
