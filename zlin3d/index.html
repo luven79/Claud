@@ -821,9 +821,12 @@ function hull(pts){const p=[];for(let j=0;j<pts.length;j+=2)p.push([pts[j],pts[j
   for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
   for(const q of p.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}
   return [...lo.slice(0,-1),...up.slice(0,-1)].flat()}
-const FLATS=[{r:null,pts:()=>[...CEP_B,...CEP_PARK],y:-11.2,pad:4,fade:30}];
+const FLATS=[{r:null,pts:()=>[...CEP_B,...CEP_PARK],y:-11.2,pad:4,fade:30},
+  // Kudlovská přehrada: hladina vodorovná, břehy kolem srovnané na úroveň obruby (výškopis 10 m údolí jen naznačí)
+  {r:null,pts:()=>{for(const w of D.w){const o=w[0];let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let j=0;j<o.length;j+=2){a=Math.min(a,o[j]);b=Math.max(b,o[j]);c=Math.min(c,o[j+1]);d=Math.max(d,o[j+1])}if(a<284&&b>284&&c<342&&d>342&&b-a<200)return o}return [0,0,1,0,1,1]},
+   y:()=>{const o=FLATS[1].r,h=[];for(let j=0;j<o.length;j+=2)h.push(H(o[j],o[j+1]));h.sort((a,b)=>a-b);return h[Math.floor(h.length/2)]+.3},pad:3,fade:16,poly:true}];
 function flatten(){const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
-  for(const f of FLATS){const r=f.r||(f.r=hull(f.pts()));let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<r.length;j+=2){x0=Math.min(x0,r[j]);x1=Math.max(x1,r[j]);z0=Math.min(z0,r[j+1]);z1=Math.max(z1,r[j+1])}
+  for(const f of FLATS){const r=f.r||(f.r=f.poly?f.pts():hull(f.pts()));if(typeof f.y==='function')f.y=f.y();let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<r.length;j+=2){x0=Math.min(x0,r[j]);x1=Math.max(x1,r[j]);z0=Math.min(z0,r[j+1]);z1=Math.max(z1,r[j+1])}
     const R=f.pad+f.fade;
     for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const x=DEM.x0+i*GS,z=DEM.z0+j*GS;if(x<x0-R||x>x1+R||z<z0-R||z>z1+R)continue;
       let d=0;if(!inRing(r,x,z)){d=1e9;for(let k=0;k<r.length;k+=2){const ax=r[k],az=r[k+1],bx=r[(k+2)%r.length],bz=r[(k+3)%r.length],ex=bx-ax,ez=bz-az,L2=ex*ex+ez*ez||1;
@@ -2997,33 +3000,41 @@ function pigeons(){const N=touch?14:30,BD=[];
    zrcadlí oblohu; dno pokračuje svisle dolů, aby nikde nebyla vidět mezera ---------- */
 function bedOK(r){const o=r[0];if(!o||o.length<8)return false;let A=0;for(let j=0;j<o.length;j+=2){const k=(j+2)%o.length;A+=o[j]*o[k+1]-o[k]*o[j+1]}return Math.abs(A)/2>250}
 const LAKES=[],BROOK=[];
-function riverBed(){const wp=[],wn=[],wc=[],wat=[],ST=C('#8c877c'),WET=C('#5a574f'),BED=C('#3b3a33');let nb=0;
+function riverBed(){const wp=[],wn=[],wc=[],wat=[],watL=[],ST=C('#8c877c'),WET=C('#5a574f'),BED=C('#3b3a33');let nb=0;
   const sub=q=>{const o=[];const n=q.length/2;for(let j=0;j<n;j++){const ax=q[2*j],az=q[2*j+1],bx=q[(2*j+2)%q.length],bz=q[(2*j+3)%q.length],L=Math.hypot(bx-ax,bz-az),m=Math.max(1,Math.ceil(L/5));
     for(let k=0;k<m;k++)o.push([ax+(bx-ax)*k/m,az+(bz-az)*k/m])}return o};
   const quad=(a,b,c,d,ca,cb)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
     for(const [v,cc] of [[a,ca],[b,ca],[c,cb],[a,ca],[c,cb],[d,cb]]){wp.push(...v);wn.push(nx,ny,nz);wc.push(cc.r,cc.g,cc.b)}};
   for(const r of D.w){if(!bedOK(r))continue;nb++;
+    let bx0=1e9,bx1=-1e9,bz0=1e9,bz1=-1e9;for(let j=0;j<r[0].length;j+=2){bx0=Math.min(bx0,r[0][j]);bx1=Math.max(bx1,r[0][j]);bz0=Math.min(bz0,r[0][j+1]);bz1=Math.max(bz1,r[0][j+1])}
+    const isLake=(bx1-bx0)<200&&(bz1-bz0)<200;
     const rings=r.map((q,ri)=>{const P=sub(q);let A=0;for(let j=0;j<P.length;j++){const k=(j+1)%P.length;A+=P[j][0]*P[k][1]-P[k][0]*P[j][1]}const s=(A>0?1:-1)*(ri?-1:1);
       // posun dovnitř vodní plochy o d (normála v rohu jako průměr sousedních hran)
       const off=d=>P.map((p,j)=>{const a=P[(j-1+P.length)%P.length],b=P[(j+1)%P.length];let e1x=p[0]-a[0],e1z=p[1]-a[1],e2x=b[0]-p[0],e2z=b[1]-p[1];const l1=Math.hypot(e1x,e1z)||1,l2=Math.hypot(e2x,e2z)||1;
         let nx=-(e1z/l1+e2z/l2)*s,nz=(e1x/l1+e2x/l2)*s;const ln=Math.hypot(nx,nz)||1;nx/=ln;nz/=ln;const cs=Math.max(.5,((-e1z/l1*s)*nx+(e1x/l1*s)*nz));return [p[0]+nx*d/cs,p[1]+nz*d/cs]});
-      const T1=off(1.25),T2=off(2.6),W=off(2.35),gy=T1.map(p=>H(p[0],p[1]));return {T1,T2,W,gy}});
-    for(const {T1,T2,gy} of rings)for(let j=0;j<T1.length;j++){const k=(j+1)%T1.length,ya=gy[j],yb=gy[k];
+      const T1=off(1.25),T2=off(isLake?1.4:2.6),W=off(isLake?1.3:2.35),gy=T1.map(p=>H(p[0],p[1]));return {T1,T2,W,gy,T0:off(.7)}});
+    // nádrž (podle fotografií Kudlovské přehrady): betonová obruba břehu, svislá stěna, hladina těsně pod obrubou; řeka: kamenný svah
+    for(const {T0,T1,T2,gy} of rings)for(let j=0;j<T1.length;j++){const k=(j+1)%T1.length,ya=gy[j],yb=gy[k];
+      if(isLake){const CB=C('#bdb9ae'),a0=[T0[j][0],ya+.22,T0[j][1]],b0=[T0[k][0],yb+.22,T0[k][1]],a=[T1[j][0],ya+.22,T1[j][1]],b=[T1[k][0],yb+.22,T1[k][1]];
+        quad(a0,b0,b,a,CB,CB);quad([a0[0],ya-.1,a0[2]],[b0[0],yb-.1,b0[2]],b0,a0,CB,CB);
+        const c=[T2[k][0],yb-2.4,T2[k][1]],d=[T2[j][0],ya-2.4,T2[j][1]];quad(a,b,c,d,CB,WET);quad(d,c,[c[0],c[1]-5,c[2]],[d[0],d[1]-5,d[2]],WET,BED);continue}
       const a=[T1[j][0],ya+.03,T1[j][1]],b=[T1[k][0],yb+.03,T1[k][1]],c=[T2[k][0],yb-1.9,T2[k][1]],d=[T2[j][0],ya-1.9,T2[j][1]];
       quad(a,b,c,d,ST,WET);quad(d,c,[c[0],c[1]-5,c[2]],[d[0],d[1]-5,d[2]],WET,BED)}
     // hladina: mřížka 2,5 m uvnitř vodní plochy (ostrovy vynechá pravidlo sudé/liché); u nádrže vodorovná, u řeky ~1,45 m pod terénem
     {let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<r[0].length;j+=2){x0=Math.min(x0,r[0][j]);x1=Math.max(x1,r[0][j]);z0=Math.min(z0,r[0][j+1]);z1=Math.max(z1,r[0][j+1])}
      const inW=(x,z)=>{let c=false;for(const q of r)if(inRing(q,x,z))c=!c;return c},cs=2.5,lake=(x1-x0)<200&&(z1-z0)<200;
-     let ly=1e9;if(lake)for(const R2 of rings)for(const y of R2.gy)ly=Math.min(ly,y);
+     let ly=1e9;if(lake){const ys=rings.flatMap(R2=>R2.gy).sort((a,b)=>a-b);ly=ys[Math.floor(ys.length/2)]}
      for(let x=Math.floor(x0/cs)*cs;x<x1;x+=cs)for(let z=Math.floor(z0/cs)*cs;z<z1;z+=cs){if(!inW(x+cs/2,z+cs/2))continue;
-       const Y=(px,pz)=>lake?ly-.35:H(px,pz)-1.45,a=Y(x,z),b=Y(x,z+cs),c=Y(x+cs,z+cs),d=Y(x+cs,z);wat.push(x,a,z,x,b,z+cs,x+cs,c,z+cs,x,a,z,x+cs,c,z+cs,x+cs,d,z)}
-     if(lake)LAKES.push({r,ly:ly-.35,x0,x1,z0,z1})}}
+       const Y=(px,pz)=>lake?ly-.3:H(px,pz)-1.45,a=Y(x,z),b=Y(x,z+cs),c=Y(x+cs,z+cs),d=Y(x+cs,z);(lake?watL:wat).push(x,a,z,x,b,z+cs,x+cs,c,z+cs,x,a,z,x+cs,c,z+cs,x+cs,d,z)}
+     if(lake)LAKES.push({r,ly:ly-.3,x0,x1,z0,z1})}}
   const g1=new T.BufferGeometry();g1.setAttribute('position',new T.Float32BufferAttribute(wp,3));g1.setAttribute('normal',new T.Float32BufferAttribute(wn,3));g1.setAttribute('color',new T.Float32BufferAttribute(wc,3));
   const bank=new T.Mesh(g1,grainify(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'gfwall',.35));bank.receiveShadow=true;scene.add(bank);
   const g2=new T.BufferGeometry();g2.setAttribute('position',new T.Float32BufferAttribute(wat,3));g2.computeVertexNormals();
   const n2=g2.attributes.normal;for(let i=0;i<n2.count;i++)n2.setXYZ(i,0,1,0);
   const wm=new T.MeshPhongMaterial({color:'#54563f',specular:'#9aa6ad',shininess:60,side:T.DoubleSide});
   const wmesh=new T.Mesh(g2,wm);wmesh.receiveShadow=true;scene.add(wmesh);
+  if(watL.length){const gL=new T.BufferGeometry();gL.setAttribute('position',new T.Float32BufferAttribute(watL,3));gL.computeVertexNormals();const nL=gL.attributes.normal;for(let i=0;i<nL.count;i++)nL.setXYZ(i,0,1,0);
+    const mL=new T.Mesh(gL,new T.MeshPhongMaterial({color:'#5f5a3e',specular:'#a7b0b5',shininess:80,side:T.DoubleSide}));mL.receiveShadow=true;scene.add(mL)}
   // přeliv (splav) nádrží: kde z nádrže vytéká potok, betonová přelivná hrana a stupňovitý skluz s pěnou až do koryta potoka
   // (Kudlovská přehrada 1931–32: boční přeliv na západní straně, potok pak teče na sever pod Divadelní)
   {const cp=[],cn=[],cc=[],fp=[],CO=C('#b9b5ab'),CO2=C('#9d998f');
@@ -3045,14 +3056,17 @@ function riverBed(){const wp=[],wn=[],wc=[],wat=[],ST=C('#8c877c'),WET=C('#5a574
      const ST2=C('#6f6a5f'),STB=C('#4f4b43'),W=3.2,yTop=L.ly;
      let ux,uz,Ls;if(cr){ux=cr.x-best.ex;uz=cr.z-best.ez;const l2=Math.hypot(ux,uz)||1;ux/=l2;uz/=l2;Ls=Math.max(6,l2-cr.hw)}else{ux=best.sx-best.ex;uz=best.sz-best.ez;const l2=Math.hypot(ux,uz)||1;ux/=l2;uz/=l2;Ls=12}
      // koryto začíná 2,5 m od přelivné hrany (souběžně s břehem), dno ~2 m pod hladinou
-     const vx=-uz,vz=ux,ex=best.ex-vx*0,ez=best.ez,yB=yTop-2.1,yEnd=yB-.5;
+     const vx=-uz,vz=ux,A0=-7,ex=best.ex-vx*(W/2+.95)+ux*A0,ez=best.ez-vz*(W/2+.95)+uz*A0,yB=yTop-2.1,yEnd=yB-.5;Ls-=A0;
      for(let a=0;a<Ls+(cr?cr.hw*2:4)+1;a+=1.5){const px=ex+ux*a,pz=ez+uz*a,yb=yB-(yB-yEnd)*Math.min(1,a/(Ls+(cr?cr.hw*2:4)));
        box(px,0,pz,ux,uz,1.52,W,yb-1,yb,STB);                                                   // kamenité dno
-       for(const sg of [-1,1]){const g=Math.max(H(px+vx*sg*(W/2+.4),pz+vz*sg*(W/2+.4)),yTop+.3);box(px+vx*sg*(W/2+.3),0,pz+vz*sg*(W/2+.3),ux,uz,1.52,.6,yb-1,a<Ls?Math.min(g,yTop+.35):g-.05,ST2)}}  // zdi z lomového kamene
+       for(const sg of [-1,1]){const g=Math.max(H(px+vx*sg*(W/2+.4),pz+vz*sg*(W/2+.4)),yTop+.3);if(sg>0&&a>2.4&&a<4.6)continue;box(px+vx*sg*(W/2+.3),0,pz+vz*sg*(W/2+.3),ux,uz,1.52,.6,yb-1,sg>0&&a<Ls?yTop+.35:Math.max(g-.05,yb+1),sg>0?C('#bdb9ae'):ST2)}}  // zdi z lomového kamene
+     // terén nad korytem vyříznout (stejná purpurová značka jako u řeky)
+     {const g=TCAN.g,LL=Ls+(cr?cr.hw*2:4)+.5,hw2=W/2+.05,P=(a,b)=>[ex+ux*a+vx*b,ez+uz*a+vz*b],c=[P(-.3,-hw2),P(LL,-hw2),P(LL,hw2),P(-.3,hw2)];
+      g.fillStyle='#ff00ff';g.beginPath();g.moveTo(...c[0]);for(const q of c.slice(1))g.lineTo(...q);g.closePath();g.fill();TCAN.tex.needsUpdate=true}
      // betonová přelivná hrana na straně nádrže se zářezem, kudy voda přepadá
-     {const sg=1,px=ex+ux*2.5+vx*sg*(W/2+.3),pz=ez+uz*2.5+vz*sg*(W/2+.3);box(px,0,pz,ux,uz,5,.75,yTop-.1,yTop+.32,CO)}
+     box(ex+ux*3.6+vx*(W/2+.3),0,ez+uz*3.6+vz*(W/2+.3),ux,uz,1.3,.8,yTop-.6,yTop-.05,CO);
      // přepadávající voda (závoj) a pěna pod ním, dál tekoucí voda
-     {const a0=2.2,a1=2.9,sx2=ex+vx*(W/2-.05),sz2=ez+vz*(W/2-.05),P=(a,dv,y)=>[sx2+ux*a-vx*dv,y,sz2+uz*a-vz*dv];
+     {const a0=3.05,a1=4.15,sx2=ex+vx*(W/2-.05),sz2=ez+vz*(W/2-.05),P=(a,dv,y)=>[sx2+ux*a-vx*dv,y,sz2+uz*a-vz*dv];
       const q=(A,B,Cc,Dd)=>fp.push(...A,...B,...Cc,...A,...Cc,...Dd);
       q(P(a0,0,yTop-.02),P(a1,0,yTop-.02),P(a1,.5,yB+.1),P(a0,.5,yB+.1));
       q(P(a0-.8,.3,yB+.08),P(a1+1.6,.3,yB+.08),P(a1+1.6,W-.3,yB+.08),P(a0-.8,W-.3,yB+.08))}
