@@ -3178,18 +3178,17 @@ function rkYards(){const so={p:[],n:[],c:[]},pv={p:[],n:[],c:[]},TFX=[];
       blob(4.6,5.4,1.6,2.2,1.5,HA,HB,3.3);
       // keře na zahrádce před bílým domem
       for(const [t,d,r,h] of [[11.8,13.2,.8,.7],[13.4,12.6,.55,.6],[12.6,14.8,.7,.8],[9.8,13.8,.5,.45]])blob(t,d,r,h,r,C('#3d4a33'),C('#4a4f3a'),t*d)}
-    // mezera mezi oranžovým domem s vikýři a domem č. 110 (upozornění uživatele, video 2 sn. 24–26): hnědá plechová dvoukřídlá vrata v čáře průčelí, za nimi dvorek
-    {const GT=C('#6e4a36'),GP=C('#4c3324');for(const [a,b] of [[64.1,65.3],[65.35,66.5]]){seg(so,a,b,5.1,5.1,.05,1.7,GT);seg(so,b,a,5.13,5.13,.05,1.7,GT);for(let x=a+.12;x<b;x+=.24)seg(so,x,x+.05,5.08,5.08,.06,1.68,GP)}
-      blk(64.0,64.12,5.03,5.2,-.2,1.8,GP);blk(66.48,66.6,5.03,5.2,-.2,1.8,GP);for(let t0=64;t0<66.6;t0+=1.3)pad(pv,t0,Math.min(t0+1.3,66.6),5.6,1.2,.1,C('#857f78'))}
+    // mezera mezi oranžovým domem s vikýři a domem č. 110 (upozornění uživatele, video 2 sn. 24–26): hnědá plechová dvoukřídlá vrata mezi rohy obou domů, bez sloupků (vrata uchycená na domy), za nimi dvorek
+    {const GT=C('#5a3a2a'),GP=C('#43301f');for(const [a,b] of [[64.0,65.28],[65.32,66.6]]){seg(so,a,b,5.1,5.1,.05,1.7,GT);seg(so,b,a,5.13,5.13,.05,1.7,GT);for(let x=a+.12;x<b;x+=.24)seg(so,x,x+.05,5.08,5.08,.06,1.68,GP)}
+      for(let t0=64;t0<66.6;t0+=1.3)pad(pv,t0,Math.min(t0+1.3,66.6),5.6,1.2,.1,C('#857f78'))}
     // hnědý dřevěný plot z vodorovných prken od rohu garáže podél jižní stěny bílého domu
     {const WD=C('#8a4f33');for(let t0=14.9;t0<26.9;t0+=2){const t1=Math.min(t0+2,26.9);seg(so,t0,t1,6.9,6.9,0,1.8,WD);seg(so,t1,t0,6.92,6.92,0,1.8,WD)}}
     // chodník ze šedé dlažby s obrubníkem a pás dlažby před domy až k fasádám
     const SW=C('#8c8984'),SA=C('#857f78'),CB=C('#b5b2ab');for(let t0=1.5;t0<66;t0+=2){const t1=Math.min(t0+2,66);pad(pv,t0,t1,3.75,1.5,.1,SW);seg(so,t0,t1,3.0,3.0,-.1,.12,CB);pad(so,t0,t1,3.06,.12,.12,CB);
       if(t0>=26&&t0<64)pad(pv,t0,t1,(4.5+5.7)/2,1.2,.1,SA)}
-    // před domem č. 110 černý kovový laťkový plot na nízké hnědé podezdívce s brankou a cihlovým pilířkem, až k rohovému krémovému domu
+    // před domem č. 110 černý kovový laťkový plot na nízké hnědé podezdívce od rohu domu až k rohovému krémovému domu (bez sloupků)
     {const BB=C('#6e4a3a'),BK=C('#1d1e1f');for(let t0=66.6;t0<76.8;t0+=1.4){const t1=Math.min(t0+1.4,76.8);seg(so,t0,t1,4.22,4.22,-.15,.3,BB);seg(so,t1,t0,4.42,4.42,-.15,.3,BB);pad(so,t0,t1,4.32,.22,.32,BB);
-        for(let x=t0+.06;x<t1;x+=.13)seg(so,x,x+.04,4.32,4.32,.32,1.35,BK),seg(so,x+.04,x,4.33,4.33,.32,1.35,BK);seg(so,t0,t1,4.3,4.3,1.18,1.23,BK);seg(so,t0,t1,4.3,4.3,.5,.55,BK)}
-      blk(67.6,68.1,4.07,4.57,0,1.55,C('#6b4537'),C('#5a3a2e'))}
+        for(let x=t0+.06;x<t1;x+=.13)seg(so,x,x+.04,4.32,4.32,.32,1.35,BK),seg(so,x+.04,x,4.33,4.33,.32,1.35,BK);seg(so,t0,t1,4.3,4.3,1.18,1.23,BK);seg(so,t0,t1,4.3,4.3,.5,.55,BK)}}
     for(let t0=66;t0<85.5;t0+=2){const t1=Math.min(t0+2,85.5);pad(pv,t0,t1,3.7,1.4,.1,SW);seg(so,t0,t1,3.0,3.0,-.1,.12,CB);pad(so,t0,t1,3.06,.12,.12,CB)}
     // truhlíky s květinami před lososovým domem, keře u zeleného domu, bílá elektroskříň
     for(const [t0,t1] of [[33.9,35.3],[36.9,38.3]])blk(t0,t1,4.65,5.55,0,.42,C('#6a5442'),C('#4c5a34'));
