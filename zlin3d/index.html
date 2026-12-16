@@ -544,6 +544,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(/^Tržnice$/.test(nm))st='trznice';
   else if(/^Lázně Zlín$/.test(nm))st='lazne';
   else if(/^Velké kino$/.test(nm))st='kino';
+  else if(/^Zimní stadion Luďka Čajky$/.test(nm))st='zstad';
   else if(/^Kolektivní dům/.test(nm))st='kolektiv';
   else if(/Segment$/.test(nm))st='segment';
   else if(nm==='ZŠ'&&k==='school')st='zs';
@@ -613,6 +614,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='trznice'){floors=2;fh=4;h=8.6}
   else if(st==='lazne'){floors=2;fh=4.3;h=9.2}
   else if(st==='kino'){floors=1;fh=12;h=12.5}
+  else if(st==='zstad'){floors=3;fh=3.6;h=11.3}
   else if(st==='zamek'){floors=3;fh=3.7;h=3*3.7+.5}
   else if(st==='yfunc'){floors=4;fh=3.2;h=4.4+3*3.2}
   else if(st==='yfunc2'){floors=5;fh=3.2;h=4.4+4*3.2}
@@ -1714,6 +1716,22 @@ function build(){
       const G=ga+4.2;ringWalls(t,i,rings,yb,ga+3.2,WHITE,'shop2',6.15,0,1);ringWalls(t,i,rings,ga+3.2,G,C('#e2572e'),'plain');
       ringWalls(t,i,rings,G,yt,WHITE,'bata',6.15,0,1,C('#eceae4'));ringWalls(t,i,rings,yt,yt+.55,C('#f3f2ee'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.55,DARK);
       if(m)signs.push({m,y:ga+3.25,txt:'TRŽNICE',col:'#ffffff',wall:1});
+    }else if(st==='zstad'&&m){
+      // Zimní stadion Luďka Čajky podle fotografie: obvodový trojpodlažní plášť z červených režných cihel s řadami oken,
+      // nad ním šedá valená (obloukově klenutá) střecha haly podél delší osy, štíty pod obloukem obložené šedým plechem
+      ringWalls(t,i,rings,yb,ga+.5,C('#b9b4ab'),'plain');ringWalls(t,i,rings,ga+.5,yt,C('#e8d4cc'),'brick',4,0,(yt-ga-.5)/S.fh);
+      ringWalls(t,i,rings,yt,yt+.4,C('#d6d3cc'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.4,C('#7d8083'));
+      const lg=(m.a1-m.a0)>=(m.b1-m.b0),P2=(a,b)=>lg?rpt(m,a,b):rpt(m,b,a),A0=lg?m.a0:m.b0,A1=lg?m.a1:m.b1,B0=(lg?m.b0:m.a0)-.6,B1=(lg?m.b1:m.a1)+.6,
+        N=16,rise=Math.min(9,(B1-B0)*.11),y0=yt+.4,ro=buf(t,'plain'),Y=k=>y0+rise*Math.sin(Math.PI*k/N),Q=k=>B0+(B1-B0)*k/N;
+      for(let k=0;k<N;k++){const q0=Q(k),q1=Q(k+1),ya=Y(k),yb2=Y(k+1),c=k%2?C('#8e9296'):C('#999da1'),[ax,az]=P2(A0-.6,q0),[bx,bz]=P2(A1+.6,q0),[cx,cz]=P2(A1+.6,q1),[dx,dz]=P2(A0-.6,q1),
+          up=[0,1,0];tri(ro,i,[ax,ya,az],[bx,ya,bz],[cx,yb2,cz],c,up);tri(ro,i,[ax,ya,az],[cx,yb2,cz],[dx,yb2,dz],c,up);
+        // štíty (oba konce) a podhled
+        for(const [e,sg] of [[A0-.6,-1],[A1+.6,1]]){const [px,pz]=P2(e,q0),[qx,qz]=P2(e,q1),[mx,mz]=P2(e,(B0+B1)/2),nn=lg?[m.ux*sg,0,m.uz*sg]:[-m.uz*sg,0,m.ux*sg];
+          tri(ro,i,[px,ya,pz],[qx,yb2,qz],[mx,y0,mz],C('#80868b'),nn)}}
+      // světlík v hřebeni podél osy
+      {const [ax,az]=P2(A0+8,(B0+B1)/2-1.6),[bx,bz]=P2(A1-8,(B0+B1)/2-1.6),[cx,cz]=P2(A1-8,(B0+B1)/2+1.6),[dx,dz]=P2(A0+8,(B0+B1)/2+1.6),yy=y0+rise+.12;
+        tri(ro,i,[ax,yy,az],[bx,yy,bz],[cx,yy,cz],C('#c9d3d8'),[0,1,0]);tri(ro,i,[ax,yy,az],[cx,yy,cz],[dx,yy,dz],C('#c9d3d8'),[0,1,0])}
+      blds[i].h=yt+.4+rise-ga;
     }else if(st==='kino'){
       // Velké kino (1932) podle fotografií: velký bílý hranol sálu s plochou střechou, nízké prosklené foyer s markýzou do náměstí Práce (východ)
       ringWalls(t,i,rings,yb,yt,WHITE,'kino',4,0,(yt-yb)/4);ringWalls(t,i,rings,yt,yt+.5,C('#dfe1e0'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.5,C('#9c9f9f'));
