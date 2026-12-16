@@ -2339,30 +2339,36 @@ function initPeds(){const SEG=[],G=new Map(),CW=50;
   // náměstí Míru: několik příčných tras přes dlažbu
   for(const [ax,az,bx,bz] of [[-40,-60,44,4],[-40,4,44,-40],[-40,-20,44,-20],[2,-64,2,6]]){const L=Math.hypot(bx-ax,bz-az),id=SEG.length;SEG.push({ax,az,bx,bz,L,off:0,ri:-1,j:0});
     for(let t=0;t<=L;t+=25){const x=ax+(bx-ax)*t/L,z=az+(bz-az)*t/L,k=Math.floor(x/CW)*100000+Math.floor(z/CW);let a=G.get(k);if(!a)G.set(k,a=[]);a.push(id)}}
-  // postava 1,75 m: části s klouby (1,2 nohy, 3,4 ruce), druh barvy (0 pevná, 1 horní oděv, 2 kalhoty)
-  const P2=[],N2=[],C2=[],K2=[],J2=[];
-  const part=(g,x,y,z,col,k,j)=>{const q=g.index?g.toNonIndexed():g;q.translate(x,y,z);const pa=q.attributes.position.array,na=q.attributes.normal.array,c=C(col);
+  // postava 1,75 m z oblých dílů: části s klouby (1,2 nohy, 3,4 ruce), druh barvy (0 pevná, 1 horní oděv, 2 kalhoty/sukně, 3 vlasy, 4 kůže)
+  const mkBody=fem=>{const P2=[],N2=[],C2=[],K2=[],J2=[];
+  const part=(g,x,y,z,col,k,j,sx=1,sy=1,sz=1)=>{const q=g.index?g.toNonIndexed():g;q.scale(sx,sy,sz);q.translate(x,y,z);const pa=q.attributes.position.array,na=q.attributes.normal.array,c=C(col);
     for(let i=0;i<pa.length;i+=3){P2.push(pa[i],pa[i+1],pa[i+2]);N2.push(na[i],na[i+1],na[i+2]);C2.push(c.r,c.g,c.b);K2.push(k);J2.push(j)}};
-  const bx=(w,h,d)=>new T.BoxGeometry(w,h,d),sp=(r,a=8,b=6)=>new T.SphereGeometry(r,a,b);
-  for(const sd of [-1,1]){const j=sd<0?1:2;part(bx(.15,.8,.17),.1*sd,.47,0,'#333',2,j);part(bx(.12,.09,.28),.1*sd,.045,.04,'#2a2622',0,j);
-    part(bx(.1,.56,.12),.255*sd,1.14,0,'#fff',1,sd<0?3:4);part(sp(.055,6,4),.26*sd,.83,0,'#d7a98a',0,sd<0?3:4)}
-  part(bx(.36,.16,.21),0,.92,0,'#333',2,0);{const t=new T.CylinderGeometry(.2,.17,.58,8);t.scale(1,1,.62);part(t,0,1.15,0,'#fff',1,0)}
-  part(new T.CylinderGeometry(.05,.06,.1,6),0,1.48,0,'#d7a98a',0,0);part(sp(.11),0,1.6,.01,'#d7a98a',0,0);
-  {const h=new T.SphereGeometry(.118,8,5,0,Math.PI*2,0,Math.PI*.55);part(h,0,1.615,-.008,'#3a2a20',0,0)}
-  const base=new T.BufferGeometry();base.setAttribute('position',new T.Float32BufferAttribute(P2,3));base.setAttribute('normal',new T.Float32BufferAttribute(N2,3));
-  base.setAttribute('color',new T.Float32BufferAttribute(C2,3));base.setAttribute('aK',new T.Float32BufferAttribute(K2,1));base.setAttribute('aJ',new T.Float32BufferAttribute(J2,1));
+  const cy=(r0,r1,h,n=8)=>new T.CylinderGeometry(r0,r1,h,n),sp=(r,a=8,b=6)=>new T.SphereGeometry(r,a,b);
+  for(const sd of [-1,1]){const j=sd<0?1:2,a=sd<0?3:4;
+    part(cy(.074,.052,.8),.095*sd,.47,0,'#333',2,j);part(sp(.074,8,5),.095*sd,.86,0,'#333',2,j,1,.8,1);
+    part(sp(.06,8,5),.095*sd,.045,.045,fem?'#3b2b26':'#25221f',0,j,.95,.55,1.75);
+    part(sp(.062,8,5),.235*sd,1.37,0,'#fff',1,a);part(cy(.05,.04,.5,7),.245*sd,1.12,0,'#fff',1,a);part(sp(.044,7,5),.25*sd,.84,.005,'#d7a98a',4,a,.85,1.15,.85)}
+  part(sp(.17,10,6),0,.92,0,'#333',2,0,1,.62,.72);
+  if(fem)part(cy(.17,.26,.4,12),0,.8,0,'#333',2,0);
+  part(cy(fem?.165:.19,fem?.15:.165,.52,12),0,1.16,0,'#fff',1,0,1,1,.62);part(sp(fem?.17:.195,12,6),0,1.4,0,'#fff',1,0,1,.42,.62);
+  part(cy(.048,.055,.1,7),0,1.48,0,'#d7a98a',4,0);part(sp(.104,12,9),0,1.6,.012,'#d7a98a',4,0,.95,1.12,1.04);part(sp(.022,5,4),0,1.585,.115,'#d7a98a',4,0);
+  part(new T.SphereGeometry(.112,12,6,0,Math.PI*2,0,Math.PI*(fem?.62:.5)),0,1.618,-.006,'#3a2a20',3,0);
+  if(fem)part(cy(.105,.12,.27,10,1),0,1.5,-.045,'#3a2a20',3,0,1,1,.65);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P2,3));g.setAttribute('normal',new T.Float32BufferAttribute(N2,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(C2,3));g.setAttribute('aK',new T.Float32BufferAttribute(K2,1));g.setAttribute('aJ',new T.Float32BufferAttribute(J2,1));return g};
+  const BODY=[mkBody(false),mkBody(true)],HAIR=['#2a1d15','#3a2a20','#5a3d26','#8a6a43','#1a1716','#b9a27a','#7a7672','#4a3326'],SKIN=['#d7a98a','#e3b89b','#c99677','#b98568','#e8c2a8'];
   const SH=['#2d3e5c','#8a2f2a','#e8e6e0','#3d5a3a','#c9a227','#1e1e22','#6b7f99','#a8506e','#d9772b','#5e4a3c','#9fb6c8','#444a52'],PA=['#2b3445','#1d1d20','#4a4f57','#3a4a66','#6b5a45','#22252b'];
   const NM=touch?6:12,cap=touch?12:20,meshes=[];
-  for(let k=0;k<NM;k++){const g=base.clone(),ph=new T.InstancedBufferAttribute(new Float32Array(cap),1);ph.setUsage(T.DynamicDrawUsage);g.setAttribute('aPh',ph);
-    const mat=new T.MeshLambertMaterial({vertexColors:true}),uS={value:C(SH[k%SH.length])},uP={value:C(PA[(k*5+1)%PA.length])};
-    mat.onBeforeCompile=sh=>{sh.uniforms.uS=uS;sh.uniforms.uP=uP;
-      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aK;attribute float aJ;attribute float aPh;uniform vec3 uS;uniform vec3 uP;')
+  for(let k=0;k<NM;k++){const g=BODY[k%3===1?1:0].clone(),ph=new T.InstancedBufferAttribute(new Float32Array(cap),1);ph.setUsage(T.DynamicDrawUsage);g.setAttribute('aPh',ph);
+    const mat=new T.MeshLambertMaterial({vertexColors:true}),uS={value:C(SH[k%SH.length])},uP={value:C(k%3===1?['#2b3445','#1d1d20','#7a2f3a','#3a4a66','#5a4a3c'][k%5]:PA[(k*5+1)%PA.length])},uH={value:C(HAIR[(k*3+1)%HAIR.length])},uK={value:C(SKIN[(k*7)%SKIN.length])};
+    mat.onBeforeCompile=sh=>{sh.uniforms.uS=uS;sh.uniforms.uP=uP;sh.uniforms.uH=uH;sh.uniforms.uK=uK;
+      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aK;attribute float aJ;attribute float aPh;uniform vec3 uS;uniform vec3 uP;uniform vec3 uH;uniform vec3 uK;')
         .replace('#include <begin_vertex>',`#include <begin_vertex>
 {float sw=sin(aPh),a=aJ<.5?0.:aJ<1.5?.5*sw:aJ<2.5?-.5*sw:aJ<3.5?-.42*sw:.42*sw;float py=aJ<2.5?.88:1.4;
  float cs=cos(a),sn=sin(a);vec2 yz=vec2(transformed.y-py,transformed.z);transformed.y=py+yz.x*cs-yz.y*sn;transformed.z=yz.x*sn+yz.y*cs;
  transformed.y+=.025*abs(cos(aPh));}`)
         .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>')
-        .replace('#include <color_vertex>','#include <color_vertex>\nif(aK>.5&&aK<1.5)vColor.xyz=uS;else if(aK>1.5)vColor.xyz=uP;')};
+        .replace('#include <color_vertex>','#include <color_vertex>\nif(aK>.5&&aK<1.5)vColor.xyz=uS;else if(aK>1.5&&aK<2.5)vColor.xyz=uP;else if(aK>2.5&&aK<3.5)vColor.xyz=uH;else if(aK>3.5)vColor.xyz=uK;')};
     mat.customProgramCacheKey=()=>'ped'+k;
     const m=new T.InstancedMesh(g,mat,cap);m.count=0;m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;scene.add(m);meshes.push(m)}
   PEDS={SEG,G,CW,meshes,cap,list:[],N:NM*cap,t:0};console.log('chodci: úseků',SEG.length)}
