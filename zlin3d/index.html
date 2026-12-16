@@ -2393,17 +2393,17 @@ function build(){
       const ux=.828/Math.hypot(.828,.561),uz=.561/Math.hypot(.828,.561),p0=-3277*ux+-5815.4*uz,q0=3277*uz+-5815.4*ux;
       const W=(u,n)=>rpt({ux,uz},p0+u,q0+n),YC=C('#f7e9bd'),RC=C('#4f2c27'),o=buf(t,'plain'),ro=buf(t,'plain'),P=(u,n,y)=>{const [x,z]=W(u,n);return [x,y,z]};
       ringWalls(t,i,rings,yb,ga+.35,C('#b8a982'),'plain');ringWalls(t,i,rings,ga+.35,yt,YC,'plain');
-      const N0=12.2,N1=20.8,nm=(N0+N1)/2,ov=.45,U0=16.45,UB=25.2,UE=33.3;
+      const N0=12.2,N1=20.8,nm=(N0+N1)/2,ov=.45,U0=18.4,UB=25.2,UE=33.3;
       const roof=(ua,ub,ye,top,ga0,gb1)=>{const a=P(ua,N0-ov,ye),b=P(ub,N0-ov,ye),c=P(ub,nm,top),d=P(ua,nm,top),e=P(ua,N1+ov,ye),f=P(ub,N1+ov,ye);
         tri(ro,i,a,b,c,RC,[-uz,1,ux]);tri(ro,i,a,c,d,RC,[-uz,1,ux]);tri(ro,i,e,d,c,RC,[uz,1,-ux]);tri(ro,i,e,c,f,RC,[uz,1,-ux]);
         roofPoly(buf(t,'plain'),i,[[a[0],a[2],b[0],b[2],f[0],f[2],e[0],e[2]]],ye-.02,C('#d9d2c0'),-1)};
       // garáž (k čp. 230): nižší sedlová střecha, štít k čp. 230 s oknem
-      roof(U0-ov,UB,yt-.3,yt+2.5);tri(o,i,P(U0,N0,yt),P(U0,N1,yt),P(U0,nm,yt+2.45),YC,[-ux,0,-uz]);
+      roof(U0-ov,UB,yt-.3,yt+2.25);tri(o,i,P(U0,N0,yt),P(U0,N1,yt),P(U0,nm,yt+2.2),YC,[-ux,0,-uz]);
       // obytná část (ke křižovatce): vyšší sedlová střecha, štít nad garáží i ke křižovatce
       roof(UB,UE+ov,yt-.3,yt+3.2);for(const [uu,sg] of [[UB,-1],[UE,1]])tri(o,i,P(uu,N0,yt),P(uu,N1,yt),P(uu,nm,yt+3.15),YC,[ux*sg,0,uz*sg]);
       // otvory ve fasádě k cestě a ve štítu garáže
       const fac=(ua,ub,n,y0,y1,cl,of=.06)=>{const [bx,bz]=W(ua,n-of),[ax,az]=W(ub,n-of);wall(o,i,ax,az,bx,bz,ga+y0,ga+y1,C(cl),0,0,0,0)};
-      fac(18.4,23.2,N0,.02,2.35,'#d6d6d2');fac(18.55,23.05,N0,.04,2.25,'#f4f4f1',.09);   // široká bílá garážová vrata
+      fac(19.4,24.2,N0,.02,2.35,'#d6d6d2');fac(19.55,24.05,N0,.04,2.25,'#f4f4f1',.09);   // široká bílá garážová vrata
       fac(26.0,27.0,N0,1.45,2.15,'#3a3c3e');fac(25.93,27.07,N0,1.38,1.45,'#f2f2ef',.08);   // malé okno u svodu
       fac(31.0,31.9,N0,.9,2.15,'#3a3c3e');
       {const [bx,bz]=W(U0-.06,nm+.5),[ax,az]=W(U0-.06,nm-.5);wall(o,i,ax,az,bx,bz,yt+.5,yt+1.5,C('#f4f4f1'),0,0,0,0);const [dx2,dz2]=W(U0-.09,nm+.35),[cx2,cz2]=W(U0-.09,nm-.35);wall(o,i,cx2,cz2,dx2,dz2,yt+.6,yt+1.4,C('#3d4246'),0,0,0,0)}   // okno ve štítu garáže (foto 20)
@@ -2934,8 +2934,8 @@ function rkYards(){const so={p:[],n:[],c:[]},pv={p:[],n:[],c:[]},TFX=[];
     // od začátku zídky kolmo od cesty pletivo na betonových deskách (hranice zahrady se žlutým domem)
     TFX.push([...W(10.5,nW(10.5)+.3),...W(-2,22),7,0]);
     // vjezd ze zámkové dlažby (cihlově hnědé) od cesty k domu a garáži, podél cesty obrubník
-    for(let u=16.4;u<33.6;u+=2.15){const ue=Math.min(u+2.15,33.6),n0=nC(u)+2.15,n1=12.2;pad(pv,u,ue,(n0+n1)/2,n1-n0,.08,C('#634640'))}
-    for(let u=16.4;u<33.6;u+=2.15){const ue=Math.min(u+2.15,33.6);seg(so,u,ue,nC(u)+2.12,nC(ue)+2.12,-.1,.14,C('#a8a59f'));pad(so,u,ue,nC(u)+2.2,.16,.14,C('#b3b0aa'))}
+    for(let u=18.4;u<33.6;u+=2.15){const ue=Math.min(u+2.15,33.6),n0=nC(u)+2.15,n1=12.2;pad(pv,u,ue,(n0+n1)/2,n1-n0,.08,C('#634640'))}
+    for(let u=18.4;u<33.6;u+=2.15){const ue=Math.min(u+2.15,33.6);seg(so,u,ue,nC(u)+2.12,nC(ue)+2.12,-.1,.14,C('#a8a59f'));pad(so,u,ue,nC(u)+2.2,.16,.14,C('#b3b0aa'))}
     // popelnice u rohu domu (žlutá na plast, modrá na papír)
     blk(23.85,24.47,11.5,12.1,0,1.05,C('#e2bd1c'));blk(24.55,25.17,11.5,12.1,0,1.05,C('#1f5cb8'));
     // vlevo: zahrada s nízkým zeleným pletivem podél cesty a řadou zakrslých jehličnanů, pak vysoký živý plot před šedým domem
