@@ -2203,7 +2203,7 @@ function build(){
   const inSq=l=>{for(let j=0;j<l.length;j+=2)if(l[j]<SQR.x0||l[j]>SQR.x1||l[j+1]<SQR.z0||l[j+1]>SQR.z1+4)return false;return true};
   D.r.forEach(([cl,w,name,l],ri)=>{if(cl==='rail')return;let [c,y]=RC[cl]||RC.unknown;if(/^(Rašínova|náměstí Míru)$/.test(name||''))c='#8d8984';if(!(/pedestrian|footway|steps|cycleway|path/.test(cl)&&inSq(l)))ribbon(ro,l,w,y+.18,C(c));
     if(name)for(let j=0;j+3<l.length;j+=2){const mx=(l[j]+l[j+2])/2,mz=(l[j+1]+l[j+3])/2;put(roadGrid,Math.floor(mx/60)*100000+Math.floor(mz/60),[l[j],l[j+1],l[j+2],l[j+3],name])}});
-  roadDetails(RC);roundabouts(RC);square();xmas();railways();bridges();parking();stadium();churchGarden();curbs(RC);tvTower();shopSigns();streetFurniture();
+  roadDetails(RC);roundabouts(RC);square();xmas();railways();bridges();parking();stadium();churchGarden();curbs(RC);tvTower();birds();shopSigns();streetFurniture();
   for(const [o,pol] of [[ro,[-4,-4]]]){const m=mesh(o.p,o.n,o.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:pol[0],polygonOffsetUnits:pol[1]}),'groad',.35));m.receiveShadow=true;scene.add(m)}
 
   // stromy
@@ -2942,6 +2942,33 @@ function xmas(){const G=new T.Group(),g0=(x,z)=>H(x,z)+.36;
   scene.add(G);
   const upd=()=>{const I=typeof CLK!=='undefined'&&CLK.info;if(!I)return;const md=I.ymd%10000;G.visible=md>=1128||md<=106};
   setInterval(upd,2000);setTimeout(upd,50);console.log('štíty advent',ST.length)}
+/* ---------- hejna havranů: v zimě (listopad–březen) krouží nad centrem a nad Dřevnicí volná hejna havranů polních; mávání křídel ve vertex shaderu,
+   pohyb hejna po pomalých smyčkách, každý pták s vlastní odchylkou ---------- */
+function birds(){const N=touch?60:140,fl=[[-40,-120,70],[350,260,55]];
+  const g=new T.BufferGeometry(),p=[],w=[];
+  // tělo (kosočtverec) + dvě křídla (lichoběžníky) ve vodorovné rovině, vpřed je −z
+  const tri=(a,b,c,wa,wb,wc)=>{p.push(...a,...b,...c);w.push(wa,wb,wc)};
+  tri([0,0,-.28],[-.07,0,0],[.07,0,0],0,0,0);tri([-.07,0,0],[0,0,.26],[.07,0,0],0,0,0);tri([-.05,0,.26],[.05,0,.26],[0,0,.38],0,0,0);
+  for(const sg of [-1,1]){const A=[.06*sg,0,-.06],B=[.06*sg,0,.1],Cc=[.28*sg,0,.12],Dd=[.3*sg,0,-.1],E=[.48*sg,0,.04];
+    tri(A,B,Cc,0,0,.55);tri(A,Cc,Dd,0,.55,.55);tri(Dd,Cc,E,.55,.55,1)}
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('aW',new T.Float32BufferAttribute(w,1));
+  const ph=new Float32Array(N);for(let i=0;i<N;i++)ph[i]=rnd(i*3.7)*6.28;
+  const ig=new T.InstancedBufferGeometry().copy(g);ig.setAttribute('aPh',new T.InstancedBufferAttribute(ph,1));
+  const mt=new T.MeshBasicMaterial({color:'#17181b',side:T.DoubleSide,fog:true});
+  mt.onBeforeCompile=sh=>{sh.uniforms.uT=GU.time;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aW;attribute float aPh;uniform float uT;')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\nfloat fp=uT*7.+aPh;float fl=sin(fp)*step(.3,fract(aPh*3.1+uT*.07))+sin(fp)*.25;transformed.y+=aW*fl*.32;transformed.x*=1.-aW*.12*abs(fl);')};
+  mt.customProgramCacheKey=()=>'birds';
+  const m=new T.InstancedMesh(ig,mt,N);m.frustumCulled=false;scene.add(m);
+  const B=[];for(let i=0;i<N;i++)B.push({f:i%2,ox:(rnd(i*1.1)-.5)*60,oy:(rnd(i*2.3)-.5)*14,oz:(rnd(i*4.7)-.5)*60,s:.6+rnd(i*5.9)*.8,pp:rnd(i*7.3)*6.28});
+  const dm=new T.Object3D(),pos=(f,t)=>{const [cx,cz,R0]=fl[f],a=t*.045+f*2.1;return [cx+Math.cos(a)*R0*1.6+Math.sin(a*.37)*90,Math.sin(a*.61)*8,cz+Math.sin(a)*R0+Math.cos(a*.53)*60]};
+  setInterval(()=>{const mo=+(typeof CLK!=='undefined'&&CLK.info?String(CLK.info.ymd).slice(4,6):12);m.visible=(mo>=11||mo<=3)&&GU.day.value>.25},1500);
+  m.onBeforeRender=()=>{const t=GU.time.value;
+    B.forEach((b,i)=>{const tt=t+b.pp*.8,[x,y,z]=pos(b.f,tt*1),[x2,,z2]=pos(b.f,tt+.3);
+      // vlastní kroužení ptáka uvnitř hejna
+      const q=t*(.25+b.s*.15)+b.pp,px=x+b.ox+Math.cos(q)*8*b.s,pz=z+b.oz+Math.sin(q)*8*b.s;
+      const vx=(x2-x)-Math.sin(q)*2.4*b.s,vz=(z2-z)+Math.cos(q)*2.4*b.s;
+      dm.position.set(px,H(px,pz)+42+y+b.oy,pz);dm.rotation.set(0,Math.atan2(-vx,-vz),Math.sin(q)*.35);dm.scale.setScalar(1.6);dm.updateMatrix();m.setMatrixAt(i,dm.matrix)});
+    m.instanceMatrix.needsUpdate=true}}
 function tvTower(){const x0=-1448.4,z0=1955.7,g=H0(x0,z0)-1,p=[],n=[],c=[],V=new T.Vector3(),UP=new T.Vector3(0,1,0);
   const add=(geo,col)=>{geo=geo.toNonIndexed();const pa=geo.attributes.position.array,na=geo.attributes.normal.array,C2=new T.Color(col);for(let k=0;k<pa.length;k+=3){p.push(pa[k]+x0,pa[k+1]+g,pa[k+2]+z0);n.push(na[k],na[k+1],na[k+2]);c.push(C2.r,C2.g,C2.b)}};
   const bar=(a,b,r,col)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),L=A.distanceTo(B),geo=new T.CylinderGeometry(r,r,L,5,1,true);
