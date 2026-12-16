@@ -2202,7 +2202,7 @@ function build(){
   const n=tr.length,TC=['#4f7d36','#5d8a3c','#6b9446','#47702f','#7a9a48'],tci=tr.map(t=>Math.floor(t[2]*997)%TC.length);
   // každý odstín má vlastní mesh a materiál (barvy instancí na některých grafikách nefungují → bílé stromy)
   // smrky: v lese asi dvě pětiny, jinde občas; každý strom náhodně pootočený
-  const isc=tr.map(([x,z,r,f])=>rnd(r*91.7+x*.01)<(f?.42:.1)),trunk=new T.InstancedMesh(new T.CylinderGeometry(.12,.22,1,6,1,true),lodify(new T.MeshLambertMaterial({color:'#4e3b2c'}),'trk',true,LODL+40),n);trunk.frustumCulled=false;
+  const isc=tr.map(([x,z,r,f])=>rnd(r*91.7+x*.01)<(f?.42:.1)),trunk=new T.InstancedMesh(new T.CylinderGeometry(.065,.15,1,7,1,true),lodify(new T.MeshLambertMaterial({color:'#4e3b2c'}),'trk',true,LODL+40),n);trunk.frustumCulled=false;
   const M=new T.Matrix4(),q0=new T.Quaternion();
   MAINT=tr.map(([x,z,r,f],k)=>{const big=f?Math.min(1.8,f):1,s=((f?3.2:2.4)+r*2.2)*big,th=((f?3:2)+r*1.5)*Math.sqrt(big),g=H(x,z);let it;
     if(isc[k]){const hs=s*(f?1.1:1.05);it={x,y:g+th*.5+hs*1.25,z,sx:s*(f?.78:.6),sy:hs,con:1,ci:tci[k]%TCON.length};M.compose(new T.Vector3(x,g+th*.5+hs*.6,z),q0,new T.Vector3(big,th+hs*1.6,big))}
@@ -2255,9 +2255,9 @@ function limbGeo(){const p=[],n=[],seg=(a,b,r0,r1)=>{const d=new T.Vector3().sub
       for(const q of [A[k],B[k],B[k2],A[k],B[k2],A[k2]]){p.push(q.x,q.y,q.z);n.push(nm.x,nm.y,nm.z)}}};
   const base=new T.Vector3(0,-1.05,0);
   for(let k=0;k<6;k++){const a=k*1.047+rnd(k*2.1)*.6,el=-.35+rnd(k*4.4)*.5,m=new T.Vector3(Math.cos(a)*.32,el,Math.sin(a)*.32),tip=new T.Vector3(Math.cos(a)*.62,el+.35+rnd(k*.7)*.3,Math.sin(a)*.62);
-    seg(base,m,.055,.035);seg(m,tip,.035,.014);
-    for(const s2 of [-1,1]){const t2=new T.Vector3(Math.cos(a+s2*.6)*.55,el+.15+rnd(k*9.1+s2)*.35,Math.sin(a+s2*.6)*.55);seg(m,t2,.025,.01)}}
-  seg(base,new T.Vector3(0,.55,0),.06,.02);
+    seg(base,m,.02,.013);seg(m,tip,.013,.005);
+    for(const s2 of [-1,1]){const t2=new T.Vector3(Math.cos(a+s2*.6)*.55,el+.15+rnd(k*9.1+s2)*.35,Math.sin(a+s2*.6)*.55);seg(m,t2,.009,.004)}}
+  seg(base,new T.Vector3(0,.55,0),.026,.008);
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));return g}
 const TREEG={dec:treeGeo(0),con:treeGeo(1),limb:limbGeo()};
 // listí ve větru: posun vrcholů podle času a polohy stromu (vyšší body víc)
