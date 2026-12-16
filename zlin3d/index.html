@@ -574,6 +574,8 @@ function mrect(r){let best=null;const n=r.length/2;
     const A=(a1-a0)*(b1-b0);if(!best||A<best.A)best={A,ux,uz,a0,a1,b0,b1}}
   if(best){best.fill=Math.abs(area(r))/best.A;best.ang=((Math.atan2(best.uz,best.ux)%(Math.PI/2))+Math.PI/2)%(Math.PI/2)}return best}
 // domy bez zděného komína (podle videa jen tenký kovový komínek): čp. 230 a dům naproti
+// barvy omítky a střechy podle fotek pro jinak obecné domy v Rackové
+const RKOV={14281:['#ebe6db','#45484d']};
 const NOCH=new Set([14471,14469,14476,14477,14485,14513,14512,14511,14510,14514,14515,14508,14509,14729,14529,14525,14518,14519,14530,14537,14539,14531,14534,14536,14535,14260,14266,14267]);
 const RK_CREAM=14729;   // krémový dům na rohu v Rackové (doplněn podle videa, poslední položka D.b)
 const rpt=(m,p,q)=>[p*m.ux-q*m.uz,p*m.uz+q*m.ux];
@@ -2905,14 +2907,14 @@ function build(){
     }else if(st==='house'&&m&&((m.fill>.84&&n<=10)||RK)&&m.A<450){
       // rodinný dům se sedlovou střechou nad opsaným obdélníkem (v Rackové vždy, i u členitých půdorysů – na videích mají všechny domy sedlové střechy)
       // Hospůdka U Karla, Racková 40 (video uživatele): lososová omítka, tmavší růžový sokl, tmavá střecha, hnědý malovaný nápis na fasádě
-      const UK=i===14236,C230=i===14471,G485=i===14485,col=C(UK?'#ff9f5e':C230?'#f3f2ef':G485?'#d3cec3':RK?RKW[Math.floor(rnd(i)*RKW.length)]:PAL.plaster[Math.floor(rnd(i)*PAL.plaster.length)]),rc=C(UK?'#4d4a48':C230?'#3b3a3a':G485?'#3d4145':RK?RKR[Math.floor(rnd(i+1)*RKR.length)]:PAL.roof[Math.floor(rnd(i+1)*PAL.roof.length)]);
+      const UK=i===14236,C230=i===14471,G485=i===14485,col=C(UK?'#ff9f5e':C230?'#f3f2ef':G485?'#d3cec3':RKOV[i]?RKOV[i][0]:RK?RKW[Math.floor(rnd(i)*RKW.length)]:PAL.plaster[Math.floor(rnd(i)*PAL.plaster.length)]),rc=C(UK?'#4d4a48':C230?'#3b3a3a':G485?'#3d4145':RKOV[i]?RKOV[i][1]:RK?RKR[Math.floor(rnd(i+1)*RKR.length)]:PAL.roof[Math.floor(rnd(i+1)*PAL.roof.length)]);
       // čp. 230 (první video): bílý přízemní bungalov, antracitová tašková střecha, jen nízký šedý sokl
       const pk=C230?ga+.3:ga+.7;if(RK)ringWalls(t,i,rings,yb,pk,UK?C('#d98a7e'):C230?C('#8d8c88'):col.clone().multiplyScalar(.62),'plain');
       ringWalls(t,i,rings,RK?pk:yb,yt,col,'win',4,((RK?pk:yb)-ga)/3.1,h/3.1);gable(t,i,m,yt,col,rc);
       if(UK)signs.push({m,y:yt-1.25,txt:'Hospůdka U Karla',col:'#6a3a28',wall:1});
     }else if(st==='house'&&m&&m.A<700&&rings.length===1&&(OR2=orthoRects(rings[0],m))){
       // členitý rodinný dům (L, T…): každé křídlo vlastní sedlová střecha, průniky střech jako u skutečných domů
-      const col=C(RK?RKW[Math.floor(rnd(i)*RKW.length)]:PAL.plaster[Math.floor(rnd(i)*PAL.plaster.length)]),rc=C(RK?RKR[Math.floor(rnd(i+1)*RKR.length)]:PAL.roof[Math.floor(rnd(i+1)*PAL.roof.length)]);
+      const ovc=RKOV[i],col=C(ovc?ovc[0]:RK?RKW[Math.floor(rnd(i)*RKW.length)]:PAL.plaster[Math.floor(rnd(i)*PAL.plaster.length)]),rc=C(ovc?ovc[1]:RK?RKR[Math.floor(rnd(i+1)*RKR.length)]:PAL.roof[Math.floor(rnd(i+1)*PAL.roof.length)]);
       if(RK)ringWalls(t,i,rings,yb,ga+.7,col.clone().multiplyScalar(.62),'plain');
       ringWalls(t,i,rings,RK?ga+.7:yb,yt,col,'win',4,((RK?ga+.7:yb)-ga)/3.1,h/3.1);roofPoly(buf(t,'plain'),i,rings,yt,col.clone().multiplyScalar(.75));
       // jako na fotkách z Rackové a zlínských čtvrtí rodinných domů: sedlové střechy se štíty (hlavní křídlo i přístavky)
