@@ -1126,7 +1126,7 @@ function initTraffic(){if(!SIG||!SIG.sig)return;const arms=[],MAXN={3:26,2:18,1:
   SIG.sig.forEach((s,si)=>{for(const a of s.arms){const mx=MAJOR[a.cl];if(!mx||!a.head||a.ri==null)continue;
     const ow=onewayDir(a.ri);if(ow&&-a.st!==ow)continue;
     for(const lane of ow?[1,-1]:[1]){
-    const l=D.r[a.ri][3],pts=[],sc=s.mw/2+4.5,lim=MAXN[mx]*7;let acc=0,need=sc,px=l[2*a.j],pz=l[2*a.j+1];
+    const l=D.r[a.ri][3],pts=[],sc=s.mw/2+7.4,lim=MAXN[mx]*7;let acc=0,need=sc,px=l[2*a.j],pz=l[2*a.j+1];
     for(let jj=a.j+a.st;jj>=0&&jj<l.length/2&&need<=sc+lim;jj+=a.st){const qx=l[2*jj],qz=l[2*jj+1],L=Math.hypot(qx-px,qz-pz);if(L<.01)continue;
       const ux=(qx-px)/L,uz=(qz-pz)/L,o=(a.w>=6?a.w/4:0)*lane;
       while(need<=acc+L&&need<=sc+lim){const t=need-acc;pts.push([px+ux*t+uz*o,pz+uz*t-ux*o,Math.atan2(-ux,-uz)]);need+=3.5}
