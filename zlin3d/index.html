@@ -1040,8 +1040,12 @@ function roadDetails(RC){
     if(sig.some(s2=>Math.hypot(s2.x-n.x,s2.z-n.z)<45)||zc.some(s2=>Math.hypot(s2.x-n.x,s2.z-n.z)<70)||RB.some(([cx,cz,R])=>Math.hypot(cx-n.x,cz-n.z)<R+25))continue;zc.push(n);
     const mw=Math.max(...n.arms.map(a=>a.w));
     for(const a of n.arms){if(a.w<5.5)continue;const y=(RC[a.cl]||RC.unknown)[1]+.23,sc=mw/2+2.4,px=-a.dz,pz=a.dx;
-      if(MAJOR[a.cl]||n.arms.length>=4)for(let o2=-a.w/2+.6;o2<=a.w/2-.5;o2+=1.1)rect(n.x+a.dx*sc+px*o2,n.z+a.dz*sc+pz*o2,a.dx,a.dz,1.4,.25,y);
-      if(!MAJOR[a.cl])for(let o2=.4;o2<a.w/2-.2;o2+=1)rect(n.x+a.dx*(sc+2.2)-px*o2,n.z+a.dz*(sc+2.2)-pz*o2,a.dx,a.dz,.15,.3,y)}}
+      if(MAJOR[a.cl]||n.arms.length>=4){for(let o2=-a.w/2+.6;o2<=a.w/2-.5;o2+=1.1)rect(n.x+a.dx*sc+px*o2,n.z+a.dz*sc+pz*o2,a.dx,a.dz,1.4,.25,y);
+        // svislé značky „přechod pro chodce“ (IP6) po obou stranách přechodu
+        for(const sd of [-1,1])SGN.ip6.push([n.x+a.dx*(sc+.9)+px*sd*(a.w/2+1.3),n.z+a.dz*(sc+.9)+pz*sd*(a.w/2+1.3),a.dx*-sd,a.dz*-sd])}
+      if(!MAJOR[a.cl]){for(let o2=.4;o2<a.w/2-.2;o2+=1)rect(n.x+a.dx*(sc+2.2)-px*o2,n.z+a.dz*(sc+2.2)-pz*o2,a.dx,a.dz,.15,.3,y);
+        // značka „dej přednost v jízdě“ (P4) vpravo před čarou
+        SGN.p4.push([n.x+a.dx*(sc+2.6)-px*(a.w/2+1.2),n.z+a.dz*(sc+2.6)-pz*(a.w/2+1.2),a.dx,a.dz])}}}
   sig.forEach((s,si)=>{const arms=s.arms.filter(a=>MAJOR[a.cl]||a.cl==='residential'||a.cl==='unclassified'),ref=Math.atan2(arms[0].dz,arms[0].dx);
     for(const a of arms){const y=(RC[a.cl]||RC.unknown)[1]+.23,sc=s.mw/2+2.5,px=-a.dz,pz=a.dx;
       for(let o=-a.w/2+.6;o<=a.w/2-.5;o+=1.1)rect(s.x+a.dx*sc+px*o,s.z+a.dz*sc+pz*o,a.dx,a.dz,1.5,.25,y);
@@ -1050,6 +1054,7 @@ function roadDetails(RC){
       const g=Math.abs(Math.cos(Math.atan2(a.dz,a.dx)-ref))>.7?0:1;
       heads.push({x:s.x+a.dx*(sc+2.3)-px*(a.w/2+.9),z:s.z+a.dz*(sc+2.3)-pz*(a.w/2+.9),dx:a.dx,dz:a.dz,g,ph:si*3.7,st:-1});a.head=heads[heads.length-1]}});
   const m=mesh(mk.p,mk.n,mk.c,null,new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8}));m.receiveShadow=true;scene.add(m);
+  signPosts();
   if(!heads.length)return;
   const n=heads.length,pole=new T.InstancedMesh(new T.CylinderGeometry(.07,.09,3.6,6),new T.MeshLambertMaterial({color:'#6f7377'}),n),
     box=new T.InstancedMesh(new T.BoxGeometry(.36,1.05,.26),new T.MeshLambertMaterial({color:'#1d1f21'}),n),
@@ -1061,6 +1066,22 @@ function roadDetails(RC){
     for(let q=0;q<3;q++){M.compose(new T.Vector3(h.x+h.dx*.14,g+3.57-q*.32,h.z+h.dz*.14),Q,one);lamp.setMatrixAt(k*3+q,M);lamp.setColorAt(k*3+q,C('#222'))}});
   pole.castShadow=box.castShadow=true;scene.add(pole,box,lamp);SIG={heads,lamp,sig};
 }
+// svislé dopravní značky na sloupcích: lícem proti přijíždějícím vozidlům, rub šedý plech
+const SGN={p4:[],ip6:[]};
+function signPosts(){const all=[...SGN.p4,...SGN.ip6].filter(([x,z])=>!insideB(x,z,.3));if(!all.length)return;
+  const tx={p4:cvTex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#c8102e';g.beginPath();g.moveTo(4,10);g.lineTo(124,10);g.lineTo(64,118);g.closePath();g.fill();
+      g.fillStyle='#ffffff';g.beginPath();g.moveTo(24,22);g.lineTo(104,22);g.lineTo(64,94);g.closePath();g.fill()}),
+    p4b:cvTex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#fff';g.beginPath();g.moveTo(4,10);g.lineTo(124,10);g.lineTo(64,118);g.closePath();g.fill()}),
+    ip6:cvTex(128,128,(g,w,h)=>{g.fillStyle='#1d5fb4';g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(5,5,w-10,h-10);g.fillStyle='#fff';
+      g.beginPath();g.moveTo(64,16);g.lineTo(116,108);g.lineTo(12,108);g.closePath();g.fill();g.fillStyle='#111';for(let k=0;k<4;k++)g.fillRect(30+k*18,92,10,10);
+      g.beginPath();g.arc(66,42,7,0,7);g.fill();g.lineWidth=6;g.strokeStyle='#111';g.beginPath();g.moveTo(64,50);g.lineTo(60,70);g.lineTo(50,86);g.moveTo(60,70);g.lineTo(72,86);g.moveTo(52,60);g.lineTo(76,58);g.stroke()})};
+  const pole=new T.InstancedMesh(new T.CylinderGeometry(.035,.035,2.75,6),new T.MeshLambertMaterial({color:'#8a8e92'}),all.length),M=new T.Matrix4(),Q=new T.Quaternion(),one=new T.Vector3(1,1,1),up=new T.Vector3(0,1,0);
+  all.forEach(([x,z],k)=>{M.compose(new T.Vector3(x,H(x,z)+1.37,z),Q.identity(),one);pole.setMatrixAt(k,M)});pole.castShadow=true;scene.add(pole);
+  for(const key of ['p4','ip6']){const L=SGN[key].filter(([x,z])=>!insideB(x,z,.3));if(!L.length)continue;const sz=key==='p4'?.9:.7,
+    face=new T.InstancedMesh(new T.PlaneGeometry(sz,sz),new T.MeshLambertMaterial({map:tx[key],transparent:true,alphaTest:.5}),L.length),
+    back=new T.InstancedMesh(new T.PlaneGeometry(sz,sz),new T.MeshLambertMaterial({color:'#9a9da0',map:key==='p4'?tx.p4b:null,transparent:key==='p4',alphaTest:key==='p4'?.5:0,side:T.BackSide}),L.length);
+    L.forEach(([x,z,dx,dz],k)=>{Q.setFromAxisAngle(up,Math.atan2(dx,dz));M.compose(new T.Vector3(x+dx*.04,H(x,z)+2.75-sz/2,z+dz*.04),Q,one);face.setMatrixAt(k,M);back.setMatrixAt(k,M)});
+    face.castShadow=true;scene.add(face,back)}}
 // cyklus: zelená 9 s, žlutá 2,5 s, červená, červená+žlutá 1 s; druhý směr posunutý o 12 s
 const LC=[[C('#ff2a1a'),C('#3a1512')],[C('#ffb000'),C('#3a2a10')],[C('#1dff6e'),C('#11331d')]];
 function updateSignals(now){if(!SIG)return;const {heads,lamp}=SIG;let dirty=false;
