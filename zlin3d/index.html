@@ -574,7 +574,7 @@ function mrect(r){let best=null;const n=r.length/2;
     const A=(a1-a0)*(b1-b0);if(!best||A<best.A)best={A,ux,uz,a0,a1,b0,b1}}
   if(best){best.fill=Math.abs(area(r))/best.A;best.ang=((Math.atan2(best.uz,best.ux)%(Math.PI/2))+Math.PI/2)%(Math.PI/2)}return best}
 // domy bez zděného komína (podle videa jen tenký kovový komínek): čp. 230 a dům naproti
-const NOCH=new Set([14471,14469,14476,14477,14485,14513,14512,14511,14510,14514,14515,14508,14509,14729,14529,14525,14518,14519,14530,14537,14539,14531,14534,14536,14535,14260]);
+const NOCH=new Set([14471,14469,14476,14477,14485,14513,14512,14511,14510,14514,14515,14508,14509,14729,14529,14525,14518,14519,14530,14537,14539,14531,14534,14536,14535,14260,14266,14267]);
 const RK_CREAM=14729;   // krémový dům na rohu v Rackové (doplněn podle videa, poslední položka D.b)
 const rpt=(m,p,q)=>[p*m.ux-q*m.uz,p*m.uz+q*m.ux];
 // pravoúhlý půdorys (L, T, U) rozložený na nejvýše 4 obdélníky v osách opsaného obdélníku m – každý dostane vlastní střechu
@@ -697,7 +697,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(i===14264)st='rkou';
   else if(i===14471||i===14469)st='rkbung';   // Racková čp. 230 a dům naproti přes polní cestu (první video): nízké bílé bungalovy
   else if(i===14513||i===14512||i===14511||i===14510||i===14514||i===14515||i===14508||i===14509||i===RK_CREAM)st='rkrow';   // ulice od křižovatky k hospůdce (video 2): bílý dům s balkonem, lososový č. 132, zelený, oranžový s vikýři
-  else if(i===14529||i===14525||i===14518||i===14519||i===14530||i===14537||i===14539||i===14531||i===14534||i===14536||i===14535||i===14260)st='rk3';   // ulice od křižovatky dolů ke škole (video 3)
+  else if(i===14529||i===14525||i===14518||i===14519||i===14530||i===14537||i===14539||i===14531||i===14534||i===14536||i===14535||i===14260||i===14266||i===14267)st='rk3';   // ulice od křižovatky dolů ke škole (video 3)
   else if(i===14476)st='rk476';   // žlutý dům s dvojgaráží u cesty od čp. 230 (video 1, foto 20)
   else if(i===14477)st='rk477';   // šedý dům naproti žlutému (video 1 sn. 22–32): hrubá šedobéžová omítka, vysoký sokl, štít k čp. 230, tmavý plechový falcovaný krov
   else if(i===14485)st='rk485';   // dům na rohu u křižovatky (video 1 sn. 41–43): krémová omítka, modrošedý plechový krov, štít s lodžií ke křižovatce
@@ -2678,6 +2678,21 @@ function build(){
         for(const sc of [10.2,7.4,4.6,1.8])bwin(18.4,sc,1.15,3.95,5.5,BW);for(const sc of [8.8,6.0,3.2])B(18.4,sc-.7,sc+.7,3.85,5.6,TN,.02);
         bwin(18.4,10.2,1.15,1.0,2.6,BW);for(const sc of [7.4,4.6,1.8])B(18.4,sc-.6,sc+.6,1.0,2.6,'#ece8df',.03);for(const sc of [8.8,6.0,3.2])B(18.4,sc-.7,sc+.7,.9,2.7,TN,.02);
         for(const sc of [13.0,15.4])bwin(12.8,sc,1.1,3.95,5.5,BW);B(12.8,13.75,14.65,3.85,5.6,TN,.02);bwin(12.8,14.2,1.1,1.0,2.6,BW)}
+      if(i===14266||i===14267){
+        // čp. 55 u zastávky (video 123955, 124037 sn. 3): vysoká okrová budova, do silnice hnědá dřevěná vrata se cedulí sběru pneumatik a malé dveře,
+        // nahoře malá okna; vedle (14267) nižší patrová okrová stavba s rovnou střechou, žebříkem, zabedněným zeleným oknem a hnědými dveřmi
+        const N=fr(-3141.9,-5501.2,.635,-.77),{P,quad,box,F,G}=N,OC='#d5bf98',DC='#4a4440',BRW='#6d3f2c';
+        if(i===14266){const L=12.6,Dd=8.6,ye=9.0;box(0,L,0,Dd,null,ye,OC);box(0,L,-.02,Dd+.02,null,.5,'#a8977a');
+          hip(t,i,(()=>{const hy=Math.hypot(.635,.77),ux=.635/hy,uz=-.77/hy,p0=-3141.9*ux+-5501.2*uz,q0=3141.9*uz+-5501.2*ux;return {ux,uz,a0:p0,a1:p0+L,b0:q0-Dd,b1:q0,A:L*Dd,fill:1}})(),ga+ye,C(DC),.4,.3);
+          F(0,6.2,8.6,0,2.6,BRW,.04);for(let x=6.35;x<8.5;x+=.22)F(0,x,x+.04,0,2.6,'#5a3324',.06);F(0,7.9,8.5,1.5,2.3,'#f1f2ec',.08);F(0,7.95,8.45,2.05,2.25,'#4f9a3a',.09);
+          F(0,.7,1.5,0,1.95,BRW,.04);F(0,.25,.5,2.2,2.5,'#f4f4f4',.05);
+          for(const [sc,w,y0,y1] of [[1.2,.6,3.4,4.6],[4.6,1.0,5.0,6.2],[9.4,1.0,5.0,6.2],[4.6,1.0,7.0,8.0],[9.4,1.0,7.0,8.0]]){F(0,sc-w/2,sc+w/2,y0,y1,'#5a3d2c',.04);F(0,sc-w/2+.08,sc+w/2-.08,y0+.08,y1-.08,'#3b4249',.06)}
+          F(0,2.5,2.62,0,ye,'#7d5a44',.07)}
+        else{const s0=-9.0,s1=-3.5,d0=.6,d1=6.0,ye=3.0,yr=6.0,dm=(d0+d1)/2,k=(yr-ye)/(dm-d0),ov=.35,yo=ye-ov*k,PC='#dcc2ab',RF=C('#3e4247');box(s0,s1,d0,d1,null,ye,PC);
+          for(const [sx,hn] of [[s0,N.TW],[s1,N.TE]])tri(ro,i,P(sx,d0,ye),P(sx,d1,ye),P(sx,dm,yr),C(PC),hn);
+          quad(P(s0-.3,d0-ov,yo),P(s1+.3,d0-ov,yo),P(s1+.3,dm,yr),P(s0-.3,dm,yr),RF,[N.FW[0],2,N.FW[2]]);quad(P(s1+.3,d1+ov,yo),P(s0-.3,d1+ov,yo),P(s0-.3,dm,yr),P(s1+.3,dm,yr),RF,[N.BK[0],2,N.BK[2]]);
+          N.GE(s1,dm-.35,dm+.35,3.7,4.35,'#5a3d2c',.04);N.GE(s1,dm-.27,dm+.27,3.78,4.27,'#3b4249',.06);
+          }}
       if(i===14260){
         // dům u parkoviště pod školou (v3 sn. 37–43): k parkovišti štít patrového křídla s opadanou omítkou a odhalenými cihlami,
         // komín u hřebene, malé okénko vpravo dole; k silnici navazuje dlouhá přízemní stavba se špinavě krémovou omítkou, tmavou plechovou střechou a komínem
@@ -3503,6 +3518,21 @@ function rkYards(){const so={p:[],n:[],c:[]},pv={p:[],n:[],c:[]},TFX=[];
       {const AS=C('#424345'),wx=z=>-3117.5+(z+5575.5)/(-14)*13,ex=z=>z>-5584?-3102.5+(z+5575.5)/(-8.5)*5:-3097.5+(z+5584)/(-5.5)*-7;
         for(let z=-5575.7;z>-5589.3;z-=.9){const zc=z-.45;top(pv,wx(zc),zc,ex(zc),zc,.92,.07,AS)}
         const HG=C('#2d4a26');for(let z=-5576.5;z>-5589.5;z-=.5){const x=-3097.1+(z+5576)*.05,y=H(x,z);blk(0,.55,-.42,.42,0,1.15,HG,C('#365a2e'),(s2,d2)=>[x+d2,z-s2])}}
+      // čp. 55 u zastávky (video 123955): štěrková krajnice s kontejnery na textil a sklo, nízká zídka s vývěskami a oranžovou brankou,
+      // dál k jihozápadu cihlové zídky a pilíře s červenými plechovými vraty a brankami
+      {const N=fr(-3141.9,-5501.2,.635,-.77);pad(pv,-9.2,12.6,-2.35,4.6,.05,C('#7f796f'),N);
+        blk(.6,1.6,-1.05,-.15,0,1.75,C('#f0f0ec'),C('#f0f0ec'),N);seg(so,.65,1.55,-1.07,-1.07,1.1,1.6,C('#7cc243'),N);
+        blk(1.85,2.4,-.9,-.3,0,1.05,C('#2f5a35'),C('#2b4f30'),N);
+        for(const [sc,cl] of [[3.05,'#3f9a3e'],[4.6,'#e9e8e3']]){const [cx,cz]=N(sc,-.85),y=H(cx,cz),CC=C(cl);for(let q=0;q<10;q++){const a=q/10*6.283,b=(q+1)/10*6.283;
+          for(const [r0,y0,r1,y1] of [[.7,0,.72,1.1],[.72,1.1,.45,1.55],[.45,1.55,0,1.6]]){const Qd=[[cx+Math.cos(a)*r0,y+y0,cz+Math.sin(a)*r0],[cx+Math.cos(b)*r0,y+y0,cz+Math.sin(b)*r0],[cx+Math.cos(b)*r1,y+y1,cz+Math.sin(b)*r1],[cx+Math.cos(a)*r1,y+y1,cz+Math.sin(a)*r1]];
+            for(const v of [Qd[0],Qd[2],Qd[1],Qd[0],Qd[3],Qd[2]]){so.p.push(...v);so.n.push(Math.cos((a+b)/2),.3,Math.sin((a+b)/2));so.c.push(CC.r,CC.g,CC.b)}}}}
+        const PW=C('#d8bcae'),DK=C('#4a4440');blk(-9.0,-4.5,-2.4,-2.1,0,1.9,PW,DK,N);seg(so,-9.0,-4.5,-2.42,-2.42,1.9,2.05,DK,N);
+        for(let x=-8.7;x<-5.6;x+=.72){seg(so,x,x+.6,-2.43,-2.43,.85,1.6,C('#3f4448'),N);seg(so,x+.05,x+.55,-2.44,-2.44,.9,1.55,C('#e6e6e1'),N)}seg(so,-5.4,-4.55,-2.43,-2.43,.1,1.8,C('#cf7430'),N);
+        const BK=C('#9a5a44'),RD=C('#8e1f2e');
+        for(const [a0,a1,tp] of [[-24,-18,'w'],[-18,-16,'w'],[-16,-12.8,'g'],[-12.8,-10.8,'w'],[-10.8,-10,'g'],[-10,-9.1,'w']]){
+          if(tp==='w'){blk(a0,a1,-2.42,-2.02,0,1.7,BK,C('#8a4f3c'),N);if(a1-a0>1.5)seg(so,a0+.3,a1-.3,-2.44,-2.44,.35,1.45,RD,N)}
+          else{seg(so,a0,a1,-2.25,-2.25,.05,1.6,RD,N);seg(so,a1,a0,-2.19,-2.19,.05,1.6,RD,N);for(let x=a0+.15;x<a1;x+=.3)seg(so,x,x+.04,-2.27,-2.27,.05,1.6,C('#7a1a27'),N)}}
+        for(let x=-24;x<=-18;x+=3)blk(x-.25,x+.25,-2.47,-1.97,0,1.85,BK,C('#8a4f3c'),N)}
       // u křižovatky dolů ke škole (v3 sn. 29–39): příjezd z betonových pražců k vratům mezi šedým domem a béžovou garáží,
       // předzahrádka č. 58 s nízkou betonovou podezdívkou a hnědým plotem s bílými mřížovými lamelami, záhon s mulčem u silnice;
       // před č. 62 zámková dlažba až k silnici, pilířek z betonových tvárnic se skříní, dál trávník s chodníčkem ke dveřím
@@ -3535,7 +3565,7 @@ function rkYards(){const so={p:[],n:[],c:[]},pv={p:[],n:[],c:[]},TFX=[];
       dTri(so,c[0][0],c[0][1],c[1][0],c[1][1],c[2][0],c[2][1],y1,col);dTri(so,c[0][0],c[0][1],c[2][0],c[2][1],c[3][0],c[3][1],y1,col)};
     for(const u of [5,9.5,14]){const w=Math.min(1.9,dw-1);slab(u,w,1.9,.75,.68,.76,WD);slab(u,w-.62,1.9,.28,.4,.46,WD);slab(u,w+.62,1.9,.28,.4,.46,WD);
       for(const du of [-.75,.75]){slab(u+du,w,.1,.6,0,.7,WL);slab(u+du,w-.62,.08,.2,0,.42,WL);slab(u+du,w+.62,.08,.2,0,.42,WL)}}}
-  blds.forEach((B,i)=>{if(!B||B.st!=='house'||!inRK(B.cx,B.cz)||i===14236||i===14536||i===14535||i===14260||i===14485||i===14488||(B.cx>-3178&&B.cx<-3075&&B.cz>-5705&&B.cz<-5612))return;const r=D.b[i][4][0];
+  blds.forEach((B,i)=>{if(!B||B.st!=='house'||!inRK(B.cx,B.cz)||i===14236||i===14536||i===14535||i===14260||i===14281||i===14266||i===14267||i===14485||i===14488||(B.cx>-3178&&B.cx<-3075&&B.cz>-5705&&B.cz<-5612))return;const r=D.b[i][4][0];
     const [s,d]=near(B.cx,B.cz);if(!s||d>32)return;const [ax,az,bx,bz,hw]=s,dx=bx-ax,dz=bz-az,L=Math.hypot(dx,dz);if(L<2)return;const tx=dx/L,tz=dz/L;
     let sg=(B.cx-ax)*(-tz)+(B.cz-az)*tx>0?1:-1;const nx=-tz*sg,nz=tx*sg;
     let df=1e9,u0=1e9,u1=-1e9;for(let j=0;j<r.length;j+=2){const qx=r[j]-ax,qz=r[j+1]-az,dn=qx*nx+qz*nz,du=qx*tx+qz*tz;df=Math.min(df,dn);u0=Math.min(u0,du);u1=Math.max(u1,du)}
@@ -3702,7 +3732,7 @@ function initFences(){const RG=new Map(),FG=new Map();for(const [cl,,,l] of D.r)
     top(o,ax,az,bx,bz,ux,uz,hw,y0a+ha,y0b+ha,col)};
   const done=new Set();let n=0;const LIM=touch?1500:6000;
   // baťovské domky (brick) bez plotů – v baťovských čtvrtích se ploty nestavěly, trávníky jsou otevřené
-  blds.forEach((b,i)=>{if(!b||n>=LIM||!/^(house|batavila|cihl)$/.test(b.st))return;if((b.cx>-3178&&b.cx<-3075&&b.cz>-5705&&b.cz<-5612)||i===14536||i===14535||i===14260)return;const m=mrect(D.b[i][4][0]);if(!m)return;
+  blds.forEach((b,i)=>{if(!b||n>=LIM||!/^(house|batavila|cihl)$/.test(b.st))return;if((b.cx>-3178&&b.cx<-3075&&b.cz>-5705&&b.cz<-5612)||i===14536||i===14535||i===14260||i===14281||i===14266||i===14267)return;const m=mrect(D.b[i][4][0]);if(!m)return;
     const sg=near(b.cx,b.cz);if(!sg)return;const [ax,az,bx,bz,w]=sg,L=Math.hypot(bx-ax,bz-az);if(L<4)return;const ux=(bx-ax)/L,uz=(bz-az)/L;
     let nx=-uz,nz=ux;if((b.cx-ax)*nx+(b.cz-az)*nz<0){nx=-nx;nz=-nz}
     // rozsah domu podél silnice a jeho nejbližší okraj
