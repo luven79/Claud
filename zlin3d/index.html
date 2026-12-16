@@ -3045,9 +3045,15 @@ function square(){
       const sc2=sc.clone();sc2.position.y=yb+.15;sg.add(sc2)}}
    sg.position.set(sx,g0,sz);sg.rotation.y=Math.PI;scene.add(sg)}
   // květináče podél okrajů a lampy
-  for(let x=-26;x<=36;x+=4)at(x,-57.3,.45,.45,-.2,.6,'#cfc9be'),at(x,-57.3,.38,.38,.6,.75,'#6f8f45');
-  {const [ax,az,bx,bz]=PEDGE[4],L=Math.hypot(bx-ax,bz-az),nx=(bz-az)/L,nz=-(bx-ax)/L;for(let d=2;d<L;d+=4.5){const x=ax+(bx-ax)*d/L-nx*.9,z=az+(bz-az)*d/L-nz*.9;at(x,z,.45,.45,-.2,.6,'#cfc9be');at(x,z,.38,.38,.6,.75,'#6f8f45')}}
+  for(let x=-26;x<=36;x+=4)at(x,-57.3,.45,.45,-.2,.6,'#cfc9be'),at(x,-57.3,.38,.38,.6,.75,'#4a3b2c');
+  {const [ax,az,bx,bz]=PEDGE[4],L=Math.hypot(bx-ax,bz-az),nx=(bz-az)/L,nz=-(bx-ax)/L;for(let d=2;d<L;d+=4.5){const x=ax+(bx-ax)*d/L-nx*.9,z=az+(bz-az)*d/L-nz*.9;at(x,z,.45,.45,-.2,.6,'#cfc9be');at(x,z,.38,.38,.6,.75,'#4a3b2c')}}
   for(const [x,z] of [[8.5,-34],[16,-36],[2,-8],[22,-4],[-24,-48],[30,-12]]){at(x,z,.08,.08,0,4,'#5b6066');at(x,z,.25,.25,4,4.45,'#f6f4ee')}
+  // v květináčích keříky (zakulacené trsy), ne plochá zelená deska
+  {const pts=[];for(let x=-26;x<=36;x+=4)pts.push([x,-57.3]);{const [ax,az,bx,bz]=PEDGE[4],L=Math.hypot(bx-ax,bz-az),nx=(bz-az)/L,nz=-(bx-ax)/L;for(let d=2;d<L;d+=4.5)pts.push([ax+(bx-ax)*d/L-nx*.9,az+(bz-az)*d/L-nz*.9])}
+   const bp=[],bn=[],bc=[];pts.forEach(([x,z],k)=>{const g0=H(x,z);for(let q=0;q<4;q++){const r=.24+rnd(k*3.1+q)*.12,g=new T.IcosahedronGeometry(r,1).toNonIndexed(),a=q*1.7+k,ox=q?Math.cos(a)*.2:0,oz=q?Math.sin(a)*.2:0;
+     g.scale(1,.8,1);g.translate(x+ox,g0+.86+r*.6+(q?0:.12),z+oz);const pa=g.attributes.position.array,na=g.attributes.normal.array,cl=C(['#4f7a33','#5e8a3a','#466e2c','#6b9443'][(k+q)%4]);
+     for(let i=0;i<pa.length;i+=3){const j=.85+.3*rnd(pa[i]*7.1+pa[i+2]*3.3);bp.push(pa[i],pa[i+1],pa[i+2]);bn.push(na[i],na[i+1],na[i+2]);bc.push(cl.r*j,cl.g*j,cl.b*j)}}});
+   const bm=mesh(bp,bn,bc,null,grainify(new T.MeshLambertMaterial({vertexColors:true}),'gbush',.6));bm.castShadow=bm.receiveShadow=true;scene.add(bm)}
   const m=mesh(o.p,o.n,o.c,null,new T.MeshLambertMaterial({vertexColors:true}));m.castShadow=m.receiveShadow=true;scene.add(m)}
 function streetAt(x,z){let best=22,nm='';const cx=Math.floor(x/60),cz=Math.floor(z/60);
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const s of roadGrid.get((cx+i)*100000+cz+j)||[]){const d=segD(s,x,z);if(d<best){best=d;nm=s[4]}}return nm}
