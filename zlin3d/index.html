@@ -2010,7 +2010,9 @@ function build(){
       blds[i].h=26;
     }else if(st==='roko'){
       // autosalon: prosklený showroom v přízemí, nahoře tmavě šedý kovový plášť, tenká atika, nápis firmy
-      const yg=ga+5;ringWalls(t,i,rings,yb,ga+.3,C('#8d8f91'),'plain');ringWalls(t,i,rings,ga+.3,yg,C('#9aa4ab'),'cw',3,0,1);
+      // výlohy: velké tabule skla přes celou výšku showroomu (po 3 m, tenké rámy), nad nimi tmavý pás
+      const yg=ga+6;ringWalls(t,i,rings,yb,ga+.3,C('#8d8f91'),'plain');ringWalls(t,i,rings,ga+.3,yg,C('#7f9099'),'glass',3,0,1);
+      ringWalls(t,i,rings,yg,yg+.25,C('#2f3133'),'plain');
       ringWalls(t,i,rings,yg,yt,C('#4a4d50'),'plain');ringWalls(t,i,rings,yt,yt+.4,C('#3a3c3e'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.4,C('#6a6d70'));
       if(m)signs.push({m,y:yt-.6,txt:'ROKO-MOTOR'});
     }else if(st==='cpro'){
@@ -2731,7 +2733,7 @@ function initGrass(){if(!TCAN)return;
     for(let gx=Math.floor((Math.min(ax,bx)-hw)/20);gx<=Math.floor((Math.max(ax,bx)+hw)/20);gx++)for(let gz=Math.floor((Math.min(az,bz)-hw)/20);gz<=Math.floor((Math.max(az,bz)+hw)/20);gz++)put2(gx*100000+gz,[ax,az,bx,bz,hw])}
   const PK=new Map();(D.pk||[]).forEach((r,pi)=>{let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let j=0;j<r.length;j+=2){x0=Math.min(x0,r[j]);x1=Math.max(x1,r[j]);z0=Math.min(z0,r[j+1]);z1=Math.max(z1,r[j+1])}
     for(let gx=Math.floor(x0/20);gx<=Math.floor(x1/20);gx++)for(let gz=Math.floor(z0/20);gz<=Math.floor(z1/20);gz++){const k=gx*100000+gz;let a=PK.get(k);if(!a)PK.set(k,a=[]);a.push(r)}});
-  const LA=LETNA.area,blocked=(x,z)=>{if(x>100&&x<245&&z>-640&&z<-455&&inRing(LA,x,z)||inPitch(x,z)||inRokoPad(x,z))return true;const k=Math.floor(x/20)*100000+Math.floor(z/20);for(const [ax,az,bx,bz,hw] of RG.get(k)||[]){const dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/L2));if(Math.hypot(x-ax-dx*t,z-az-dz*t)<hw)return true}
+  const LA=LETNA.area,blocked=(x,z)=>{if(x>100&&x<245&&z>-640&&z<-455&&inRing(LA,x,z)||inPitch(x,z))return true;const k=Math.floor(x/20)*100000+Math.floor(z/20);for(const [ax,az,bx,bz,hw] of RG.get(k)||[]){const dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/L2));if(Math.hypot(x-ax-dx*t,z-az-dz*t)<hw)return true}
     for(const r of PK.get(k)||[])if(inRing(r,x,z))return true;if(x>SQR.x0-10&&x<SQR.x1&&z>SQR.z0&&z<SQR.z1+2)return true;return insideB(x,z,.6)};
   // trs: 9 stébel (zúžené trojúhelníky), každé jinak vysoké a nakloněné
   const p=[],c=[],n=[];for(let k=0;k<11;k++){const a=rnd(k*3.7)*6.283,r=Math.sqrt(rnd(k*1.3))*.2,x=Math.cos(a)*r,z=Math.sin(a)*r,h=.1+rnd(k*5.1)*.17,w=.014+rnd(k*2.2)*.01,
@@ -3061,7 +3063,25 @@ function parking(){
   const lots=(D.pk||[]).filter(P=>{let cx=0,cz=0;for(let j=0;j<P.length;j+=2){cx+=P[j];cz+=P[j+1]}cx/=P.length/2;cz/=P.length/2;return !inRing(CEP_PARK,cx,cz)&&!(cx>78&&cx<113&&cz>94&&cz<138)});lots.push(CEP_PARK);
   for(const P of lots){const m=mrect(P);if(!m)continue;
     let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<P.length;j+=2){x0=Math.min(x0,P[j]);x1=Math.max(x1,P[j]);z0=Math.min(z0,P[j+1]);z1=Math.max(z1,P[j+1])}
-    const cs=(x1-x0)*(z1-z0)>3000?3:2;
+    const cs=(x1-x0)*(z1-z0)>3000?3:2,roko=Math.hypot((x0+x1)/2-1585.5,(z0+z1)/2+1448.5)<15;  // stání před autosalonem Roko-Motor
+    if(roko){
+      // úzký pruh stání (4,9 m) před výlohami Roko-Motor podle obrysu z mapy: asfalt, šikmá stání 45°, Land Rovery čelem k salonu
+      const E=[[1568.8,-1423.2],[1592.2,-1474.6],[1598.1,-1475.5],[1573.3,-1421.2]],T2=[[1598.1,-1475.5],[1597.5,-1483.2],[1595.1,-1487.7],[1590.9,-1484.3],[1593,-1478.8],[1592.2,-1474.6]];
+      // po malých dílech (2 m), aby asfalt sledoval terén a nezapadl pod něj
+      const sub=(A,B,Cc)=>{const n=Math.max(1,Math.ceil(Math.max(Math.hypot(B[0]-A[0],B[1]-A[1]),Math.hypot(Cc[0]-A[0],Cc[1]-A[1]))/2));
+        const p=(i2,j2)=>[A[0]+(B[0]-A[0])*i2/n+(Cc[0]-A[0])*j2/n,A[1]+(B[1]-A[1])*i2/n+(Cc[1]-A[1])*j2/n];
+        for(let i2=0;i2<n;i2++)for(let j2=0;j2<n-i2;j2++){dTri(o,...p(i2,j2),...p(i2+1,j2),...p(i2,j2+1),.24,AS);if(j2<n-i2-1)dTri(o,...p(i2+1,j2),...p(i2+1,j2+1),...p(i2,j2+1),.24,AS)}};
+      {const n=Math.ceil(Math.hypot(E[1][0]-E[0][0],E[1][1]-E[0][1])/2);for(let k=0;k<n;k++){const f0=k/n,f1=(k+1)/n,P0=[E[0][0]+(E[1][0]-E[0][0])*f0,E[0][1]+(E[1][1]-E[0][1])*f0],P1=[E[0][0]+(E[1][0]-E[0][0])*f1,E[0][1]+(E[1][1]-E[0][1])*f1],
+        Q0=[E[3][0]+(E[2][0]-E[3][0])*f0,E[3][1]+(E[2][1]-E[3][1])*f0],Q1=[E[3][0]+(E[2][0]-E[3][0])*f1,E[3][1]+(E[2][1]-E[3][1])*f1];dTri(o,...P0,...P1,...Q1,.24,AS);dTri(o,...P0,...Q1,...Q0,.24,AS)}}
+      for(let k=1;k+1<T2.length;k++)sub(T2[0],T2[k],T2[k+1]);
+      const a=[(E[0][0]+E[3][0])/2,(E[0][1]+E[3][1])/2],b=[(E[1][0]+E[2][0])/2,(E[1][1]+E[2][1])/2],L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
+      let vx=-uz,vz=ux;if((E[0][0]-a[0])*vx+(E[0][1]-a[1])*vz>0){vx=-vx;vz=-vz}  // v míří od salonu k silnici
+      const fx=(ux-vx)*.707,fz=(uz-vz)*.707,hw=2.3;let k=0;
+      for(let d=3;d<=L-2.5;d+=3.4,k++){const cx=a[0]+ux*d,cz=a[1]+uz*d,l0=[cx-ux*1.7-vx*hw+ux*-hw,cz-uz*1.7-vz*hw+uz*-hw],l1=[cx-ux*1.7+vx*hw+ux*hw,cz-uz*1.7+vz*hw+uz*hw];
+        const LL=Math.hypot(l1[0]-l0[0],l1[1]-l0[1]),px=-(l1[1]-l0[1])/LL*.06,pz=(l1[0]-l0[0])/LL*.06;
+        dTri(o,l0[0]+px,l0[1]+pz,l1[0]+px,l1[1]+pz,l1[0]-px,l1[1]-pz,.27,WS);dTri(o,l0[0]+px,l0[1]+pz,l1[0]-px,l1[1]-pz,l0[0]-px,l0[1]-pz,.27,WS);
+        if(rnd(d*2.3)<.85)cars.push([cx,cz,Math.atan2(-fx,-fz),[2,1,3,7,0,1,2,3][k%8],undefined,3])}
+      continue}
     for(let x=Math.floor(x0/cs)*cs;x<x1;x+=cs)for(let z=Math.floor(z0/cs)*cs;z<z1;z+=cs)if(inRing(P,x+cs/2,z+cs/2)){dTri(o,x,z,x+cs,z,x+cs,z+cs,.24,AS);dTri(o,x,z,x+cs,z+cs,x,z+cs,.24,AS)}
     // řady stání podél delší strany opsaného obdélníku
     const along=(m.a1-m.a0)>=(m.b1-m.b0),A0=along?m.a0:m.b0,A1=along?m.a1:m.b1,B0=along?m.b0:m.a0,B1=along?m.b1:m.a1;
@@ -3073,7 +3093,7 @@ function parking(){
     const seed=Math.round(P[0]*7+P[1]*3);
     for(const [da,db] of rows)for(let s2=A0+.4;s2+2.6<=A1;s2+=2.6){if(!(ok(s2,da)&&ok(s2+2.6,da)&&ok(s2,db)&&ok(s2+2.6,db)))continue;
       line(s2,da,s2,db,.06);line(s2+2.6,da,s2+2.6,db,.06);
-      if(rnd(s2*3.1+da*1.7+seed)<.6){const [cx,cz]=W(s2+1.3,(da+db)/2);cars.push([cx,cz,ang,Math.floor(rnd(s2+da*7.7+seed*.3)*8)])}}}
+      if(rnd(s2*3.1+da*1.7+seed)<(roko?.85:.6)){const [cx,cz]=W(s2+1.3,(da+db)/2);cars.push(roko?[cx,cz,ang,[2,1,3,7,0,1,2,3][Math.floor(rnd(s2*1.7)*8)],undefined,3]:[cx,cz,ang,Math.floor(rnd(s2+da*7.7+seed*.3)*8)])}}}
   // podélné parkování na sídlištích: auta podél obrubníků ulic u panelových domů (jako ve skutečnosti), mimo křižovatky, chodníky a vjezdy
   {const PG=new Map();blds.forEach(b=>{if(b&&/^(panelak|panel|kvp|kvb|segment|pdl|cihl)$/.test(b.st)){const k=Math.floor(b.cx/60)*100000+Math.floor(b.cz/60);let a=PG.get(k);if(!a)PG.set(k,a=[]);a.push(b)}});
    const nearP=(x,z)=>{const cx=Math.floor(x/60),cz=Math.floor(z/60);for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)for(const b of PG.get((cx+a)*100000+cz+c)||[])if(Math.hypot(b.cx-x,b.cz-z)<b.rr+38)return true;return false};
@@ -3097,11 +3117,6 @@ function parking(){
          const hx=ux*side,hz=uz*side;cars.push([x+(rnd(x)-.5)*.3,z,Math.atan2(-hx,-hz),Math.floor(rnd(x*1.3+z)*8)]);ns++}}}
    console.log('podélné parkování',ns)}
   const me=mesh(o.p,o.n,o.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),'groad',.35));me.receiveShadow=true;scene.add(me);
-  // předváděcí plocha autosalonu Roko-Motor (Jaguar / Land Rover) mezi salonem a Sokolskou: dlažba, řada SUV šikmo čelem k silnici
-  {const ax=1584,az=-1405,dx=.404,dz=-.915,px=-.915,pz=-.404,PV=C('#a29f98'),W=(t,q)=>[ax+dx*t+px*q,az+dz*t+pz*q];
-   for(let t=30;t<70;t+=2)for(let q=8;q<14;q+=2){const A=W(t,q),B=W(t+2,q),Cc=W(t+2,q+2),Dd=W(t,q+2);dTri(o,A[0],A[1],B[0],B[1],Cc[0],Cc[1],.24,PV);dTri(o,A[0],A[1],Cc[0],Cc[1],Dd[0],Dd[1],.24,PV)}
-   let fx=-px*.7+dx*.7,fz=-pz*.7+dz*.7;const fl=Math.hypot(fx,fz);fx/=fl;fz/=fl;
-   [2,1,3,2,0,1,7].forEach((ci,k)=>{const [x,z]=W(33+k*5.3,11);cars.push([x,z,Math.atan2(-fx,-fz),ci,undefined,3])})}
   cars.push(...CH_CARS,...DECK_CARS);
   // auta: karoserie a kabina (instance), pestré barvy
   const CC=['#c8ccd0','#f2f2f0','#2a2c30','#8d939a','#b3262b','#2f4f86','#e6e4dc','#5d6670'].map(v=>C(v)),n=cars.length,dm=new T.Object3D();
