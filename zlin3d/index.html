@@ -311,6 +311,11 @@ const TX={
   // baťovský skelet: jedno pole 6,15 m × jedno patro. Sloupy a deska z betonu, parapet z cihel, nad ním velké ocelové okno.
   bata:cvTex(256,192,(g,w,h)=>{g.fillStyle=CONC;g.fillRect(0,0,w,h);bricks(g,w*.06,h*.7,w*.88,h*.22,5.4,1);
     steelWin(g,w*.07,h*.03,w*.86,h*.66,5,3,2)}),
+  // 14|15 Baťův institut po rekonstrukci (podle fotografie): bílé rámy oken s jemným členěním 4 × 4, cihlový parapet, betonový skelet
+  bata14:cvTex(256,192,(g,w,h)=>{g.fillStyle=CONC;g.fillRect(0,0,w,h);bricks(g,w*.06,h*.7,w*.88,h*.22,5.4,4);
+    const x=w*.07,y=h*.03,ww=w*.86,hh=h*.66;g.fillStyle='#f4f4f0';g.fillRect(x,y,ww,hh);const c=6,r=4,pw=ww/c,ph=hh/r;
+    for(let i=0;i<c;i++)for(let j=0;j<r;j++){const k=rnd(40+i*7+j*13),l=j<2?16:0;g.fillStyle=`rgb(${62+l+k*25|0},${84+l+k*24|0},${100+l+k*22|0})`;g.fillRect(x+i*pw+3,y+j*ph+3,pw-6,ph-6)}
+    g.fillStyle='#ffffff';for(let i=0;i<=c;i+=3)g.fillRect(x+i*pw-3,y,6,hh)}),
   // hotel: v poli dvě menší okna, mezi nimi cihla
   // Obchodní dům (Prior): závěsná fasáda, šedé sklo v hliníkových sloupcích, světle šedé parapetní pásy
   cw:cvTex(128,128,(g,w,h)=>{g.fillStyle='#c9ccce';g.fillRect(0,0,w,h);g.fillStyle='#5d6872';g.fillRect(0,h*.06,w,h*.62);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,h*.06,w*.5,h*.2);
@@ -1325,7 +1330,7 @@ function build(){
     if(st==='kolektiv'&&m){kolektiv(t,i,m,ga,yb,yt);blds[i].h=yt+4-ga}
     else if(st==='bata'||st==='od'||st==='hotel'){
       // baťovský skelet: (přízemí) + patra v rastru 6,15 m + betonová atika
-      const tex=st==='hotel'?'hotel':'bata',num=(name||'').match(/budova (\d+)/)||(/mrakodrap/.test(name||'')?[0,'21']:null)||(HS.has(i)&&(name||'').match(/(\d+[A-Z]?(?:\/\d+)?)$/));
+      const tex=st==='hotel'?'hotel':/^1[45]\. budova|Baťův institut/.test(name||'')?'bata14':'bata',num=(name||'').match(/budova (\d+)/)||(/mrakodrap/.test(name||'')?[0,'21']:null)||(HS.has(i)&&(name||'').match(/(\d+[A-Z]?(?:\/\d+)?)$/));
       const att=num?3.2:.9,g0=st==='od'?5:st==='hotel'?4.2:0,yr=ga+g0;
       if(g0){ringWalls(t,i,rings,yb,ga,CON,'plain');ringWalls(t,i,rings,ga,yr,WHITE,SHOPV(i),6.15,0,1)}
       const fh=(yt-yr)/Math.max(1,S.floors-(g0?1:0));
@@ -2074,7 +2079,7 @@ function build(){
   const n=tr.length,TC=['#4f7d36','#5d8a3c','#6b9446','#47702f','#7a9a48'],tci=tr.map(t=>Math.floor(t[2]*997)%TC.length);
   // každý odstín má vlastní mesh a materiál (barvy instancí na některých grafikách nefungují → bílé stromy)
   // smrky: v lese asi dvě pětiny, jinde občas; každý strom náhodně pootočený
-  const isc=tr.map(([x,z,r,f])=>rnd(r*91.7+x*.01)<(f?.42:.1)),trunk=new T.InstancedMesh(new T.CylinderGeometry(.12,.22,1,6),new T.MeshLambertMaterial({color:'#4e3b2c'}),n);
+  const isc=tr.map(([x,z,r,f])=>rnd(r*91.7+x*.01)<(f?.42:.1)),trunk=new T.InstancedMesh(new T.CylinderGeometry(.12,.22,1,6,1,true),lodify(new T.MeshLambertMaterial({color:'#4e3b2c'}),'trk',true,LODL+40),n);trunk.frustumCulled=false;
   const M=new T.Matrix4(),q0=new T.Quaternion();
   MAINT=tr.map(([x,z,r,f],k)=>{const big=f?Math.min(1.8,f):1,s=((f?3.2:2.4)+r*2.2)*big,th=((f?3:2)+r*1.5)*Math.sqrt(big),g=H(x,z);let it;
     if(isc[k]){const hs=s*(f?1.1:1.05);it={x,y:g+th*.5+hs*1.25,z,sx:s*(f?.78:.6),sy:hs,con:1,ci:tci[k]%TCON.length};M.compose(new T.Vector3(x,g+th*.5+hs*.6,z),q0,new T.Vector3(big,th+hs*1.6,big))}
