@@ -1376,7 +1376,14 @@ function build(){
     const [s0,s1,w0,w1]=along?[m.a0,m.a1,m.b0,m.b1]:[m.b0,m.b1,m.a0,m.a1],wm=(w0+w1)/2,top=yt+rise,ro=buf(t,'plain');
     for(const [we,sg] of [[w0-ov,-1],[w1+ov,1]]){const a=P3(s0-ov,we,yt-drop),b2=P3(s1+ov,we,yt-drop),c=P3(s1+ov,wm,top),d=P3(s0-ov,wm,top);
       const hn=along?rpt(m,0,sg):rpt(m,sg,0);tri(ro,i,a,b2,c,rc,[hn[0],1,hn[1]]);tri(ro,i,a,c,d,rc,[hn[0],1,hn[1]])}
-    for(const [se,sg] of [[s0,-1],[s1,1]]){const hn=along?rpt(m,sg,0):rpt(m,0,sg);tri(ro,i,P3(se,w0,yt),P3(se,w1,yt),P3(se,wm,top),col,[hn[0],0,hn[1]])}};
+    for(const [se,sg] of [[s0,-1],[s1,1]]){const hn=along?rpt(m,sg,0):rpt(m,0,sg);tri(ro,i,P3(se,w0,yt),P3(se,w1,yt),P3(se,wm,top),col,[hn[0],0,hn[1]])}
+    // komín u hřebene (rodinné domy ho mají skoro vždy): zděný nebo omítnutý, s krycí deskou
+    if(sw>4.5&&s1-s0>5&&rnd(i*1.37)<.85){const cs=s0+(s1-s0)*(.25+rnd(i*2.3)*.5),cw=wm+(rnd(i*3.9)<.5?-1:1)*Math.min(.9,sw*.12),hw=.27,ht=top+.75,yb2=yt+rise*(1-Math.abs(cw-wm)/(sw/2+ov))-.6;
+      const cc=rnd(i*4.7)<.55?C('#9a4f35'):col.clone().multiplyScalar(.92),CP=C('#6b6a67');
+      const bx2=(a0,a1,b0,b1,y0,y1,cl)=>{const q=(A,B,Cc,Dd,hn)=>{tri(ro,i,A,B,Cc,cl,hn);tri(ro,i,A,Cc,Dd,cl,hn)},sh=(x,y)=>along?rpt(m,x,y):rpt(m,y,x),hS=(sg)=>{const v=sh(sg,0),o0=sh(0,0);return [v[0]-o0[0],0,v[1]-o0[1]]},hW=(sg)=>{const v=sh(0,sg),o0=sh(0,0);return [v[0]-o0[0],0,v[1]-o0[1]]};
+        q(P3(a0,b0,y1),P3(a1,b0,y1),P3(a1,b1,y1),P3(a0,b1,y1),[0,1,0]);q(P3(a0,b0,y0),P3(a1,b0,y0),P3(a1,b0,y1),P3(a0,b0,y1),hW(-1));q(P3(a0,b1,y0),P3(a1,b1,y0),P3(a1,b1,y1),P3(a0,b1,y1),hW(1));
+        q(P3(a0,b0,y0),P3(a0,b1,y0),P3(a0,b1,y1),P3(a0,b0,y1),hS(-1));q(P3(a1,b0,y0),P3(a1,b1,y0),P3(a1,b1,y1),P3(a1,b0,y1),hS(1))};
+      bx2(cs-hw,cs+hw,cw-hw,cw+hw,yb2,ht,cc);bx2(cs-hw-.06,cs+hw+.06,cw-hw-.06,cw+hw+.06,ht,ht+.08,CP)}};
 
   // střešní vybavení plochých střech: strojovny výtahů nad vchody paneláků, výtahové nástavby baťovských budov,
   // klimatizační jednotky, výdechy vzduchotechniky, světlíky, poklopy, komínky a antény
