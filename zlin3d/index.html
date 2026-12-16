@@ -110,7 +110,7 @@ const T=THREE;
 /* ---------- načtení dat s průběhem ---------- */
 async function load(){
   status.textContent='Stahuji mapová data…';
-  const res=await fetch('zlin.json');
+  const res=await fetch('zlin.json',{cache:'no-cache'});
   const total=+res.headers.get('content-length')||4019224;
   const rd=res.body&&res.body.getReader?res.body.getReader():null;
   if(!rd)return res.json();
