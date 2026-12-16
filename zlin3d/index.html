@@ -577,6 +577,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(/^Zimní stadion Luďka Čajky$/.test(nm))st='zstad';
   else if(/^Obchodní akademie Tomáše Bati$/.test(nm))st='oatb';
   else if(/^Sportovní hala Novesta$/.test(nm))st='shala';
+  else if(/^Lázně Zlín$/.test(nm))st='lazne';
   else if(/^Evangelický kostel$/.test(nm))st='evk';
   else if(/^Kostel Panny Marie Pomocnice křesťanů$/.test(nm))st='sal';
   else if(/^Kolektivní dům/.test(nm))st='kolektiv';
@@ -651,6 +652,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='zstad'){floors=3;fh=3.6;h=11.3}
   else if(st==='evk'){floors=1;fh=5.8;h=5.8}
   else if(st==='shala'){floors=1;fh=12;h=12.4}
+  else if(st==='lazne'){floors=2;fh=3.6;h=15}
   else if(st==='oatb'){floors=4;fh=3.6;h=.9+4*3.6+.5}
   else if(st==='sal'){floors=2;fh=5;h=10.8}
   else if(st==='zamek'){floors=3;fh=3.7;h=3*3.7+.5}
@@ -1789,6 +1791,17 @@ function build(){
       const G=ga+4.2;ringWalls(t,i,rings,yb,ga+3.2,WHITE,'shop2',6.15,0,1);ringWalls(t,i,rings,ga+3.2,G,C('#e2572e'),'plain');
       ringWalls(t,i,rings,G,yt,WHITE,'bata',6.15,0,1,C('#eceae4'));ringWalls(t,i,rings,yt,yt+.55,C('#f3f2ee'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.55,DARK);
       if(m)signs.push({m,y:ga+3.25,txt:'TRŽNICE',col:'#ffffff',wall:1});
+    }else if(st==='lazne'){
+      // městské lázně (u stadionu Letná) podle fotografie: dvoupodlažní nízká část s betonovými pásy, cihlovými pilíři a pásy oken,
+      // nad hlavním (jižním) blokem ustoupená vysoká hala bazénu obložená tmavě hnědými svislými lamelami, na ploché střeše pásy světlíků
+      const y1=ga+.6+2*3.6;ringWalls(t,i,rings,yb,ga+.6,C('#c9c5bd'),'plain');ringWalls(t,i,rings,ga+.6,y1,C('#ffffff'),'oatb',1.9,0,2,null,6,C('#b0573c'));
+      ringWalls(t,i,rings,y1,y1+.45,C('#d9d6cf'),'plain');roofPoly(buf(t,'plain'),i,rings,y1+.45,C('#8f8e8a'));
+      const hall=[[164,566,212,567.5,210.5,611.5,162.5,610]],y2=y1+7.4;
+      ringWalls(t,i,hall,y1+.45,y2,C('#5e4d43'),'wlam',2.4,0,1);ringWalls(t,i,hall,y2,y2+.4,C('#4a3a30'),'plain');roofPoly(buf(t,'plain'),i,hall,y2+.4,C('#7c7c78'));
+      {const o=buf(t,'plain'),GLS=C('#5d7486'),FR=C('#c9ccd0');for(const zc of [578,590,602]){const x0=170,x1=205,w=1.6,hh=1.1,y=y2+.4;
+        const A=[x0,y,zc-w],B=[x1,y,zc-w],Cc=[x1,y+hh,zc],Dd=[x0,y+hh,zc],E=[x1,y,zc+w],F=[x0,y,zc+w];
+        tri(o,i,A,B,Cc,GLS,[0,.7,-.7]);tri(o,i,A,Cc,Dd,GLS,[0,.7,-.7]);tri(o,i,F,Dd,Cc,GLS,[0,.7,.7]);tri(o,i,F,Cc,E,GLS,[0,.7,.7]);
+        tri(o,i,A,Dd,F,FR,[-1,0,0]);tri(o,i,B,E,Cc,FR,[1,0,0])}}
     }else if(st==='shala'){
       // sportovní hala (u točny trolejbusů) podle fotografie: bílé přízemí s pásem oken, nad ním vysoký objem haly z modrošedého obkladu se skly
       ringWalls(t,i,rings,yb,ga+.6,C('#bdb8b0'),'plain');ringWalls(t,i,rings,ga+.6,ga+3.9,C('#f1f1ee'),'win',2.6,0,1);
