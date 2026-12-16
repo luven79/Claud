@@ -248,8 +248,8 @@ function glassify(mat){mat.onBeforeCompile=sh=>{sh.uniforms.sunDir=GU.sunDir;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGP;varying vec3 vGN;')
     .replace('#include <begin_vertex>','#include <begin_vertex>\nvGP=(modelMatrix*vec4(transformed,1.)).xyz;vGN=normalize(mat3(modelMatrix)*objectNormal);');
   sh.uniforms.wn=GU.wn;
-  sh.uniforms.uDay=GU.day;sh.uniforms.uWin=GU.win;
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGP;varying vec3 vGN;uniform vec3 sunDir;uniform sampler2D wn;uniform float uDay,uWin;')
+  sh.uniforms.uDay=GU.day;sh.uniforms.uWin=GU.win;sh.uniforms.uCam=GU.cam;
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGP;varying vec3 vGN;uniform vec3 sunDir;uniform sampler2D wn;uniform float uDay,uWin;uniform vec3 uCam;')
     .replace('#include <envmap_fragment>',`#include <envmap_fragment>
 #ifdef USE_MAP
 {vec3 tc=texelColor.rgb;float lum=dot(tc,vec3(.299,.587,.114));vec3 N=normalize(vGN);
@@ -265,7 +265,7 @@ function glassify(mat){mat.onBeforeCompile=sh=>{sh.uniforms.sunDir=GU.sunDir;
   // okna: každé trochu jiné – záclony, tmavší pokoje
   vec2 cl=floor(vUv*vec2(2.,1.));float hr=fract(sin(dot(cl,vec2(12.9898,78.233)))*43758.5453);
   outgoingLight=mix(outgoingLight,outgoingLight*mix(vec3(.75),vec3(1.35,1.3,1.22),step(.72,hr)),gm*.6);}
- if(gm>.01){vec3 V=normalize(vGP-cameraPosition);vec3 Rf=reflect(V,N);float fr=.18+.82*pow(1.-max(dot(-V,N),0.),4.);
+ if(gm>.01){vec3 V=normalize(vGP-uCam);vec3 Rf=reflect(V,N);float fr=.18+.82*pow(1.-max(dot(-V,N),0.),4.);
   vec3 sk=Rf.y>0.?mix(vec3(.80,.86,.92),vec3(.36,.56,.80),smoothstep(0.,.55,Rf.y)):mix(vec3(.50,.50,.48),vec3(.30,.30,.29),smoothstep(0.,-.25,Rf.y));
   sk*=mix(vec3(.05,.065,.1),vec3(1.),uDay);float sp=pow(max(dot(Rf,sunDir),0.),400.)*4.*uDay;
   outgoingLight=mix(outgoingLight,sk*.62+outgoingLight*.3,clamp(gm*fr,0.,.75))+sp*gm*vec3(1.,.93,.8);
@@ -278,10 +278,10 @@ function glassify(mat){mat.onBeforeCompile=sh=>{sh.uniforms.sunDir=GU.sunDir;
 #endif`)};mat.customProgramCacheKey=()=>'glass';return mat}
 
 // zrnitost bez textury (asfalt, beton, střechy): šum podle polohy ve světě, hrubý i jemný
-function grainify(mat,key,amt){mat.onBeforeCompile=sh=>{sh.uniforms.wn=GU.wn;
+function grainify(mat,key,amt){mat.onBeforeCompile=sh=>{sh.uniforms.wn=GU.wn;sh.uniforms.uCam=GU.cam;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vQP;varying vec3 vQN;')
     .replace('#include <begin_vertex>','#include <begin_vertex>\nvQP=(modelMatrix*vec4(transformed,1.)).xyz;vQN=normalize(mat3(modelMatrix)*objectNormal);');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vQP;varying vec3 vQN;uniform sampler2D wn;')
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vQP;varying vec3 vQN;uniform sampler2D wn;uniform vec3 uCam;')
     .replace('#include <color_fragment>',`#include <color_fragment>
 {vec3 N=abs(vQN);vec2 q=N.y>.6?vQP.xz:vec2(dot(vQP.xz,normalize(vec2(-vQN.z,vQN.x)+1e-4)),vQP.y);
  float a=texture2D(wn,q/17.).r,b=texture2D(wn,q/1.3).r,c=texture2D(wn,q/.21).r;
@@ -298,7 +298,13 @@ function grainify(mat,key,amt){mat.onBeforeCompile=sh=>{sh.uniforms.wn=GU.wn;
  if(vQN.y>.9&&sat<.06&&lum<.42){vec2 cq=floor(vQP.xz/vec2(3.7,2.3));float pr=fract(sin(dot(cq,vec2(12.99,78.23)))*43758.5),pm=texture2D(wn,vQP.xz/41.).r;
   float ptc=step(.9,pr)*step(.55,pm);diffuseColor.rgb*=1.-ptc*(fract(pr*7.)>.5?.17:-.1);
   float cr=texture2D(wn,vQP.xz/5.3).r,cr2=texture2D(wn,vQP.xz/2.1+.5).r,cm=smoothstep(.56,.68,texture2D(wn,vQP.xz/23.+.2).r);
-  float ln=(1.-smoothstep(.0,.012,abs(cr-.5)))+(1.-smoothstep(.0,.01,abs(cr2-.5)))*.6;diffuseColor.rgb*=1.-.33*min(1.,ln)*cm;}}`:''}}`)};mat.customProgramCacheKey=()=>key;return mat}
+  float ln=(1.-smoothstep(.0,.012,abs(cr-.5)))+(1.-smoothstep(.0,.01,abs(cr2-.5)))*.6;diffuseColor.rgb*=1.-.33*min(1.,ln)*cm;}
+ // chodníky (světlé béžovošedé plochy): zámková dlažba v řádcích na vazbu, tmavé spáry, kostky různě odstíněné; do dálky se vzor ztrácí
+ float rb=diffuseColor.r-diffuseColor.b;
+ if(vQN.y>.9&&rb>.025&&rb<.14&&lum>.28&&lum<.85){float fd=1.-smoothstep(7.,24.,distance(vQP,uCam));
+  if(fd>0.){vec2 pp=vQP.xz/vec2(.24,.12);float row=floor(pp.y);pp.x+=mod(row,2.)*.5;vec2 cel=floor(pp),f=fract(pp);
+   float jn=smoothstep(.0,.07,f.x)*smoothstep(1.,.93,f.x)*smoothstep(.0,.13,f.y)*smoothstep(1.,.87,f.y);
+   float hv=fract(sin(dot(cel,vec2(41.3,17.9)))*9631.7);diffuseColor.rgb*=mix(1.,mix(.72,1.,jn)*(.93+.12*hv),fd);}}}`:''}}`)};mat.customProgramCacheKey=()=>key;return mat}
 
 /* ---------- textury fasád (kreslené do canvasu) ---------- */
 const ANI=R.capabilities.getMaxAnisotropy();
@@ -859,10 +865,10 @@ function terrain(){
       g.strokeStyle=`rgb(${v*.93|0},${v},${v*.82|0})`;g.lineWidth=.8+rnd(k*7.7)*1.1;g.beginPath();for(const dx of [0,w,-w])for(const dy of [0,h,-h]){g.moveTo(x+dx,y+dy);g.lineTo(x+dx+Math.sin(a)*l,y+dy-Math.cos(a)*l)}g.stroke()}}),
     gN=cvTex(128,128,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let k=0;k<90;k++){const x=rnd(k*9.1)*w,y=rnd(k*4.3+.7)*h,r=8+rnd(k*2.2)*26,v=rnd(k*6.6)>.5?255:0;
       for(const dx of [0,w,-w])for(const dy of [0,h,-h]){const gr=g.createRadialGradient(x+dx,y+dy,0,x+dx,y+dy,r);gr.addColorStop(0,`rgba(${v},${v},${v},.22)`);gr.addColorStop(1,`rgba(${v},${v},${v},0)`);g.fillStyle=gr;g.fillRect(x+dx-r,y+dy-r,2*r,2*r)}}});
-  tm.onBeforeCompile=sh=>{sh.uniforms.gD={value:gD};sh.uniforms.gN={value:gN};sh.uniforms.uT=GU.time;sh.uniforms.uDay=GU.day;
+  tm.onBeforeCompile=sh=>{sh.uniforms.gD={value:gD};sh.uniforms.gN={value:gN};sh.uniforms.uT=GU.time;sh.uniforms.uDay=GU.day;sh.uniforms.uCam=GU.cam;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vGW;varying float vGD;varying vec3 vTP;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvTP=(modelMatrix*vec4(transformed,1.)).xyz;vGW=vTP.xz;vGD=length((modelViewMatrix*vec4(transformed,1.)).xyz);');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vGW;varying float vGD;varying vec3 vTP;uniform sampler2D gD;uniform sampler2D gN;uniform float uT,uDay;')
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vGW;varying float vGD;varying vec3 vTP;uniform sampler2D gD;uniform sampler2D gN;uniform float uT,uDay;uniform vec3 uCam;')
       .replace('#include <map_fragment>',`#include <map_fragment>
 {vec3 bc=diffuseColor.rgb;float gr=smoothstep(.015,.08,bc.g-max(bc.r,bc.b));float fd=1.-smoothstep(35.,320.,vGD);
  vec3 d1=texture2D(gD,vGW/2.2).rgb,d2=texture2D(gD,vGW/9.).rgb;float mc=texture2D(gN,vGW/70.).r,mc2=texture2D(gN,vGW/13.).r;
@@ -876,7 +882,7 @@ function terrain(){
  diffuseColor.rgb=mix(oc,gc,gr);}
 // voda: zrcadlí oblohu, vlnky se pohybují po proudu
 float wW=smoothstep(.07,.18,diffuseColor.b-diffuseColor.r)*smoothstep(.0,.05,diffuseColor.b-diffuseColor.g);vec3 wRef=vec3(0.);
-if(wW>0.){vec3 V=normalize(vTP-cameraPosition);vec2 rp=vGW+vec2(uT*.6,uT*.25);
+if(wW>0.){vec3 V=normalize(vTP-uCam);vec2 rp=vGW+vec2(uT*.6,uT*.25);
  vec3 N=normalize(vec3((texture2D(gN,rp/6.).r-.5)*.16+(texture2D(gD,rp/1.7).g-.5)*.07,1.,(texture2D(gN,rp/4.3+.37).r-.5)*.16));
  // Fresnel jako u skutečné vody: shora je vidět tmavá zelenohnědá voda, odlesk oblohy jen při pohledu po hladině;
  // u obzoru se zrcadlí stromy a břehy (tmavě zelené), nahoře obloha
@@ -2474,14 +2480,14 @@ function initGrass(){if(!TCAN)return;
     p.push(x-ux,0,z-uz,x+ux,0,z+uz,x+lx,h,z+lz);c.push(.58*v,.62*v,.48*v,.58*v,.62*v,.48*v,1.12*v,1.1*v,.92*v);for(let q=0;q<3;q++)n.push(nx*.3,.95,nz*.3)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));
   const R=touch?18:30,cap=touch?4500:22000,m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
-  m.onBeforeCompile=sh=>{sh.uniforms.uT=GU.time;sh.uniforms.tmap={value:TCAN.tex};sh.uniforms.tb={value:new T.Vector4(DEM.x0,DEM.z0,(GN-1)*GS,(GM-1)*GS)};sh.uniforms.uR={value:R};
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT,uR;uniform sampler2D tmap;uniform vec4 tb;varying vec3 vTC;')
+  m.onBeforeCompile=sh=>{sh.uniforms.uT=GU.time;sh.uniforms.tmap={value:TCAN.tex};sh.uniforms.tb={value:new T.Vector4(DEM.x0,DEM.z0,(GN-1)*GS,(GM-1)*GS)};sh.uniforms.uR={value:R};sh.uniforms.uCam=GU.cam;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT,uR;uniform vec3 uCam;uniform sampler2D tmap;uniform vec4 tb;varying vec3 vTC;')
       .replace('#include <begin_vertex>',`#include <begin_vertex>
 vec2 wp=vec2(instanceMatrix[3][0],instanceMatrix[3][2]);float hh=position.y/.6;
 float gust=.5+.5*sin(uT*.7+wp.x*.05+wp.y*.03);
 transformed.x+=(sin(uT*2.1+wp.x*.4+wp.y*.25)*.09+sin(uT*5.3+wp.x*1.7)*.025)*hh*hh*(.6+gust);
 transformed.z+=(cos(uT*1.7+wp.y*.4+wp.x*.2)*.06)*hh*hh*(.6+gust);
-float dc=distance(wp,cameraPosition.xz);transformed.y*=1.-smoothstep(uR*.35,uR,dc);
+float dc=distance(wp,uCam.xz);transformed.y*=1.-smoothstep(uR*.35,uR,dc);
 float hr=fract(sin(dot(wp,vec2(12.9898,78.233)))*43758.5);vTC=texture2D(tmap,vec2((wp.x-tb.x)/tb.z,1.-(wp.y-tb.y)/tb.w)).rgb*(.7+.55*hr)*mix(vec3(1.),vec3(1.15,1.08,.78),step(.8,hr));`);
     sh.vertexShader=sh.vertexShader.replace('#include <shadowmap_vertex>','worldPosition.y+=.45;\n#include <shadowmap_vertex>');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vTC;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=vTC*vec3(.95,1.02,.86);').replace(/gl_FrontFacing/g,'true')};
