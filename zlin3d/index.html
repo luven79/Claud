@@ -578,7 +578,6 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(/^Zimní stadion Luďka Čajky$/.test(nm))st='zstad';
   else if(/^Obchodní akademie Tomáše Bati$/.test(nm))st='oatb';
   else if(/^Sportovní hala Novesta$/.test(nm))st='shala';
-  else if(/^Lázně Zlín$/.test(nm))st='lazne';
   else if(/^Evangelický kostel$/.test(nm))st='evk';
   else if(/^Kostel Panny Marie Pomocnice křesťanů$/.test(nm))st='sal';
   else if(/^Kolektivní dům/.test(nm))st='kolektiv';
@@ -2449,6 +2448,8 @@ function shopSigns(){const by=new Map();for(const q of POI){const b=blds[q[4]];i
   const tex=new T.CanvasTexture(cv);tex.anisotropy=ANI;
   const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(o.p,3));ge.setAttribute('normal',new T.Float32BufferAttribute(o.n,3));ge.setAttribute('uv',new T.Float32BufferAttribute(o.u,2));
   const me=new T.Mesh(ge,new T.MeshLambertMaterial({map:tex,emissive:'#ffffff',emissiveMap:tex,emissiveIntensity:.18,polygonOffset:true,polygonOffsetFactor:-2}));scene.add(me);
+  // za šera a v noci štíty svítí (podsvícené písmo), kříž lékárny jasně zeleně
+  setInterval(()=>{const l=GU.lamp.value;me.material.emissiveIntensity=.18+.62*l;crossM.emissiveIntensity=.85+.25*l},2000);
   const fm=mesh(sb.p,sb.n,sb.c,null,new T.MeshLambertMaterial({vertexColors:true}));scene.add(fm);
   console.log('štíty obchodů',cnt)}
 /* ---------- mobiliář podle skutečných poloh: lavičky čelem k cestě, trojice kontejnerů (plast, papír, sklo), oranžové schránky České pošty,
