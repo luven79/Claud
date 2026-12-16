@@ -2817,7 +2817,7 @@ function stadium(){const o={p:[],n:[],c:[]},RED=C('#a54a3f'),RED2=C('#9a443a'),W
   const me=mesh(o.p,o.n,o.c,null,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));me.receiveShadow=me.castShadow=true;scene.add(me)}
 function parking(){
   // všechna parkoviště z mapových dat (Overture/OSM amenity=parking) + OC Čepkov: asfalt, vodorovné značení stání, auta, u velkých ploch vysoké lampy
-  const o={p:[],n:[],c:[]},AS=C('#5a5c60'),WS=C('#e9e9e4'),cars=[],lamps=[];
+  const o={p:[],n:[],c:[]},AS=C('#505256'),WS=C('#e4e4de'),cars=[],lamps=[];
   const lots=(D.pk||[]).filter(P=>{let cx=0,cz=0;for(let j=0;j<P.length;j+=2){cx+=P[j];cz+=P[j+1]}cx/=P.length/2;cz/=P.length/2;return !inRing(CEP_PARK,cx,cz)&&!(cx>78&&cx<113&&cz>94&&cz<138)});lots.push(CEP_PARK);
   for(const P of lots){const m=mrect(P);if(!m)continue;
     let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<P.length;j+=2){x0=Math.min(x0,P[j]);x1=Math.max(x1,P[j]);z0=Math.min(z0,P[j+1]);z1=Math.max(z1,P[j+1])}
@@ -2856,7 +2856,7 @@ function parking(){
          if(rnd(x*.71+z*.33)>.66)continue;
          const hx=ux*side,hz=uz*side;cars.push([x+(rnd(x)-.5)*.3,z,Math.atan2(-hx,-hz),Math.floor(rnd(x*1.3+z)*8)]);ns++}}}
    console.log('podélné parkování',ns)}
-  const me=mesh(o.p,o.n,o.c,null,new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));me.receiveShadow=true;scene.add(me);
+  const me=mesh(o.p,o.n,o.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),'groad',.35));me.receiveShadow=true;scene.add(me);
   cars.push(...CH_CARS,...DECK_CARS);
   // auta: karoserie a kabina (instance), pestré barvy
   const CC=['#c8ccd0','#f2f2f0','#2a2c30','#8d939a','#b3262b','#2f4f86','#e6e4dc','#5d6670'].map(v=>C(v)),n=cars.length,dm=new T.Object3D();
