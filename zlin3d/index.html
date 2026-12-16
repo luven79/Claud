@@ -556,6 +556,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(/^Velké kino$/.test(nm))st='kino';
   else if(/^Zimní stadion Luďka Čajky$/.test(nm))st='zstad';
   else if(/^Obchodní akademie Tomáše Bati$/.test(nm))st='oatb';
+  else if(/^Sportovní hala Novesta$/.test(nm))st='shala';
   else if(/^Evangelický kostel$/.test(nm))st='evk';
   else if(/^Kostel Panny Marie Pomocnice křesťanů$/.test(nm))st='sal';
   else if(/^Kolektivní dům/.test(nm))st='kolektiv';
@@ -629,6 +630,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='kino'){floors=1;fh=12;h=12.5}
   else if(st==='zstad'){floors=3;fh=3.6;h=11.3}
   else if(st==='evk'){floors=1;fh=5.8;h=5.8}
+  else if(st==='shala'){floors=1;fh=12;h=12.4}
   else if(st==='oatb'){floors=4;fh=3.6;h=.9+4*3.6+.5}
   else if(st==='sal'){floors=2;fh=5;h=10.8}
   else if(st==='zamek'){floors=3;fh=3.7;h=3*3.7+.5}
@@ -1732,6 +1734,11 @@ function build(){
       const G=ga+4.2;ringWalls(t,i,rings,yb,ga+3.2,WHITE,'shop2',6.15,0,1);ringWalls(t,i,rings,ga+3.2,G,C('#e2572e'),'plain');
       ringWalls(t,i,rings,G,yt,WHITE,'bata',6.15,0,1,C('#eceae4'));ringWalls(t,i,rings,yt,yt+.55,C('#f3f2ee'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.55,DARK);
       if(m)signs.push({m,y:ga+3.25,txt:'TRŽNICE',col:'#ffffff',wall:1});
+    }else if(st==='shala'){
+      // sportovní hala (u točny trolejbusů) podle fotografie: bílé přízemí s pásem oken, nad ním vysoký objem haly z modrošedého obkladu se skly
+      ringWalls(t,i,rings,yb,ga+.6,C('#bdb8b0'),'plain');ringWalls(t,i,rings,ga+.6,ga+3.9,C('#f1f1ee'),'win',2.6,0,1);
+      ringWalls(t,i,rings,ga+3.9,ga+4.5,C('#e9e9e6'),'plain');ringWalls(t,i,rings,ga+4.5,yt,C('#c4d0da'),'perf',4,0,(yt-ga-4.5)/4);
+      roofPoly(buf(t,'plain'),i,rings,yt,C('#8d9093'));
     }else if(st==='oatb'){
       // Obchodní akademie T. Bati podle fotografií: čtyři podlaží, betonové pásy a cihlové pilíře mezi bílými okny, štítové stěny z režných cihel, světlý sokl
       const y1=ga+.9+4*3.6;ringWalls(t,i,rings,yb,ga+.9,C('#d2cec6'),'plain');ringWalls(t,i,rings,ga+.9,y1,C('#ffffff'),'oatb',1.9,0,4,null,9,C('#a4513d'));
