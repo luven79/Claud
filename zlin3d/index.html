@@ -200,7 +200,7 @@ function lightPoints(cap,size){const W=glowMesh(cap,'#fff0d8',.9*size,3,2500),Rd
   return {reset(){nw=nr=0},add(M,x,y,z,r,gg){LV.set(x,y,z).applyMatrix4(M);LM.makeTranslation(LV.x,LV.y,LV.z);if(gg>.5){if(nw<cap)W.setMatrixAt(nw++,LM)}else if(nr<cap)Rd.setMatrixAt(nr++,LM)},
     done(){W.count=nw;Rd.count=nr;W.instanceMatrix.needsUpdate=Rd.instanceMatrix.needsUpdate=true;W.visible=Rd.visible=GU.lamp.value>.02}}}
 // lak a světla aut: v noci svítí přední (bílé) a koncové (červené) svítilny – rozpozná se podle barvy vrcholu
-function carLightMat(){const m=new T.MeshPhongMaterial({vertexColors:true,specular:'#909090',shininess:90,envMap:ENV,combine:T.MixOperation,reflectivity:.3});m.userData.refl=.3;DN.envm.push(m);
+function carLightMat(){const m=new T.MeshPhongMaterial({vertexColors:true,specular:'#4a4a4a',shininess:140,envMap:ENV,combine:T.MixOperation,reflectivity:.3});m.userData.refl=.3;DN.envm.push(m);
   m.onBeforeCompile=sh=>{sh.uniforms.uL=GU.lamp;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uL;')
     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 {vec3 vc=vColor;float hl=step(.9,vc.r)*step(.9,vc.g)*step(.955,vc.b)*step(vc.r,.945);float tl=step(.55,vc.r)*step(vc.g,.12)*step(vc.b,.15);
@@ -240,7 +240,7 @@ function updateDayNight(){if(typeof CLK==='undefined'||Math.abs(CLK.ms-DN.ms)<20
 
 // jednoduchá odrazová krychle: obloha, opar u obzoru, šedé město a zem
 const ENV=(()=>{const side=()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,64);
-    gr.addColorStop(0,'#5f93cf');gr.addColorStop(.46,'#d4e2ee');gr.addColorStop(.5,'#9a9a96');gr.addColorStop(.62,'#6c6a64');gr.addColorStop(1,'#4c4a46');g.fillStyle=gr;g.fillRect(0,0,64,64);return c},
+    gr.addColorStop(0,'#5f93cf');gr.addColorStop(.3,'#a4c0db');gr.addColorStop(.42,'#b9c6cf');gr.addColorStop(.47,'#7f8a86');gr.addColorStop(.5,'#6e6f69');gr.addColorStop(.62,'#6c6a64');gr.addColorStop(1,'#4c4a46');g.fillStyle=gr;g.fillRect(0,0,64,64);return c},
   flat=col=>{const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');g.fillStyle=col;g.fillRect(0,0,8,8);return c};
   const t=new T.CubeTexture([side(),side(),flat('#5f93cf'),flat('#4c4a46'),side(),side()]);t.needsUpdate=true;return t})();
 // okna fasád: tmavá/modravá místa textury dostanou odraz oblohy (Fresnel) a odlesk slunce
@@ -1208,8 +1208,8 @@ const CARG=(()=>{const mk=V=>{const P=V.pts.slice(0,V.pts.length-1),last=V.pts[V
   const V=CARV.map(mk);
   const far=new T.BoxGeometry(1.76,.62,4.3);far.translate(0,.62,0);{const r=new T.BoxGeometry(1.5,.5,2.1);r.translate(0,1.17,.15);
     const a=far.toNonIndexed(),b=r.toNonIndexed(),g=new T.BufferGeometry();for(const k of ['position','normal'])g.setAttribute(k,new T.Float32BufferAttribute([...a.attributes[k].array,...b.attributes[k].array],3));far.copy(g)}
-  return {V,body:V[1].body,det:V[1].det,far,bm:col=>{const m=new T.MeshPhongMaterial({color:col,specular:'#8a8a8a',shininess:80,envMap:ENV,combine:T.MixOperation,reflectivity:.26});m.userData.refl=.26;DN.envm.push(m);return m},
-    dm:(()=>{const m=new T.MeshPhongMaterial({vertexColors:true,specular:'#909090',shininess:90,envMap:ENV,combine:T.MixOperation,reflectivity:.3});m.userData.refl=.3;DN.envm.push(m);return m})()}})();
+  return {V,body:V[1].body,det:V[1].det,far,bm:col=>{const m=new T.MeshPhongMaterial({color:col,specular:'#5a5a5a',shininess:70,envMap:ENV,combine:T.MixOperation,reflectivity:.26});m.userData.refl=.26;DN.envm.push(m);return m},
+    dm:(()=>{const m=new T.MeshPhongMaterial({vertexColors:true,specular:'#4a4a4a',shininess:140,envMap:ENV,combine:T.MixOperation,reflectivity:.3});m.userData.refl=.3;DN.envm.push(m);return m})()}})();
 // typ auta podle polohy (stálý): v Česku nejvíc liftbacků a hatchbacků, pak kombi, SUV, dodávky
 const carType=h=>{const r=rnd(h*3.17+.5);return r<.3?1:r<.55?0:r<.75?2:r<.92?3:4};
 function updateTraffic(now){if(!TQ||!MHD||now-TQ.t<120)return;TQ.t=now;TQ.lp.reset();const ci=TQ.cab.map(()=>0);const ck=clock(),I=intensity(ck.ymd,ck.dow,ck.sod),cg=congestion(ck.ymd,ck.dow,ck.sod);TQ.g=cg;TQ.i=I;let n=0;const bi=TQ.body.map(a=>a.map(()=>0));
