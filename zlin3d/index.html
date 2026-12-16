@@ -2140,7 +2140,7 @@ function build(){
   const inSq=l=>{for(let j=0;j<l.length;j+=2)if(l[j]<SQR.x0||l[j]>SQR.x1||l[j+1]<SQR.z0||l[j+1]>SQR.z1+4)return false;return true};
   D.r.forEach(([cl,w,name,l],ri)=>{if(cl==='rail')return;let [c,y]=RC[cl]||RC.unknown;if(/^(Rašínova|náměstí Míru)$/.test(name||''))c='#8d8984';if(!(/pedestrian|footway|steps|cycleway|path/.test(cl)&&inSq(l)))ribbon(ro,l,w,y+.18,C(c));
     if(name)for(let j=0;j+3<l.length;j+=2){const mx=(l[j]+l[j+2])/2,mz=(l[j+1]+l[j+3])/2;put(roadGrid,Math.floor(mx/60)*100000+Math.floor(mz/60),[l[j],l[j+1],l[j+2],l[j+3],name])}});
-  roadDetails(RC);roundabouts(RC);square();railways();bridges();parking();stadium();churchGarden();
+  roadDetails(RC);roundabouts(RC);square();railways();bridges();parking();stadium();churchGarden();curbs(RC);
   for(const [o,pol] of [[ro,[-4,-4]]]){const m=mesh(o.p,o.n,o.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:pol[0],polygonOffsetUnits:pol[1]}),'groad',.35));m.receiveShadow=true;scene.add(m)}
 
   // stromy
@@ -2631,7 +2631,7 @@ function parking(){
          if(!nearP(x,z)||insideB(x,z,1.6)||!clear(x,z,null,1.5))continue;  // nesmí ležet na jiné cestě ani chodníku (vlastní silnice je dál)
          // asfaltový parkovací pruh pod stáním (i prázdným), pak auto s pravděpodobností obsazenosti
          {const px=-uz*side,pz=ux*side,c0=[ax+ux*(t-2.7)+px*(hw),az+uz*(t-2.7)+pz*(hw)],c1=[ax+ux*(t+2.7)+px*hw,az+uz*(t+2.7)+pz*hw],c2=[c1[0]+px*2.45,c1[1]+pz*2.45],c3=[c0[0]+px*2.45,c0[1]+pz*2.45];
-          dTri(o,c0[0],c0[1],c1[0],c1[1],c2[0],c2[1],.235,AS);dTri(o,c0[0],c0[1],c2[0],c2[1],c3[0],c3[1],.235,AS)}
+          dTri(o,c0[0],c0[1],c1[0],c1[1],c2[0],c2[1],.235,AS);dTri(o,c0[0],c0[1],c2[0],c2[1],c3[0],c3[1],.235,AS);PSTRIP.push([ax+ux*t+px*(hw+1.2),az+uz*t+pz*(hw+1.2)])}
          if(rnd(x*.71+z*.33)>.66)continue;
          const hx=ux*side,hz=uz*side;cars.push([x+(rnd(x)-.5)*.3,z,Math.atan2(-hx,-hz),Math.floor(rnd(x*1.3+z)*8)]);ns++}}}
    console.log('podélné parkování',ns)}
@@ -2652,6 +2652,31 @@ function parking(){
     hd=new T.InstancedMesh(new T.BoxGeometry(2.6,.18,.32),new T.MeshLambertMaterial({color:'#d9dde0'}),lamps.length);
   lamps.forEach(([x,z],q)=>{const y=H(x,z);dm.rotation.set(0,0,0);dm.position.set(x,y+4.5,z);dm.updateMatrix();lp.setMatrixAt(q,dm.matrix);dm.position.set(x,y+9,z);dm.updateMatrix();hd.setMatrixAt(q,dm.matrix)});
   for(const im of [lp,hd]){im.castShadow=true;scene.add(im)}}
+// obrubníky podél silnic v zastavěném území: svislá hrana k vozovce, horní plocha a vnější hrana k terénu;
+// přerušené v křižovatkách a na mostech, u podélného parkování až za stáním
+let PSTRIP=[];
+function curbs(RC){const o={p:[],n:[],c:[]},CF=C('#b3b0a8'),CT=C('#c6c3bb'),CL=/^(primary|secondary|tertiary|residential|unclassified)$/,G=new Map(),CW=30,PG2=new Map();
+  D.r.forEach(([cl,w,,l],ri)=>{if(!ROADCL.test(cl))return;for(let j=0;j+3<l.length;j+=2){const s=[l[j],l[j+1],l[j+2],l[j+3],(w||5)/2,ri];
+    for(let gx=Math.floor(Math.min(s[0],s[2])/CW)-1;gx<=Math.floor(Math.max(s[0],s[2])/CW)+1;gx++)for(let gz=Math.floor(Math.min(s[1],s[3])/CW)-1;gz<=Math.floor(Math.max(s[1],s[3])/CW)+1;gz++)put(G,gx*100000+gz,s)}});
+  for(const [x,z] of PSTRIP)put(PG2,Math.floor(x/10)*100000+Math.floor(z/10),[x,z]);
+  const other=(x,z,ri)=>{for(const s of G.get(Math.floor(x/CW)*100000+Math.floor(z/CW))||[])if(s[5]!==ri&&segD(s,x,z)<s[4]+.3)return true;return false};
+  const strip=(x,z)=>{const gx=Math.floor(x/10),gz=Math.floor(z/10);for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)for(const [px,pz] of PG2.get((gx+a)*100000+gz+c)||[])if(Math.hypot(px-x,pz-z)<2.9)return true;return false};
+  const built=(x,z)=>{const gx=Math.floor(x/CS),gz=Math.floor(z/CS);for(let a=-2;a<=2;a++)for(let c=-2;c<=2;c++)if(bGrid.has((gx+a+5000)*10000+gz+c+5000))return true;return false};
+  const vq=(x0,z0,x1,z1,y0,y1,nx,nz,col)=>{const a=[x0,H(x0,z0)+y0,z0],b=[x1,H(x1,z1)+y0,z1],c=[x1,H(x1,z1)+y1,z1],d=[x0,H(x0,z0)+y1,z0];
+    const cr=(b[2]-a[2])*(c[1]-a[1])-(b[1]-a[1])*(c[2]-a[2]),cz2=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);const fl=(cr*nx-cz2*nz)>0;
+    const P=fl?[a,c,b,a,d,c]:[a,b,c,a,c,d];for(const v of P){o.p.push(...v);o.n.push(nx,0,nz);o.c.push(col.r,col.g,col.b)}};
+  let n=0;const LIM=touch?25000:70000;
+  D.r.forEach(([cl,w,,l],ri)=>{if(!CL.test(cl)||n>=LIM)return;const e=(w||5)/2,ry=(RC[cl]||RC.unknown)[1]+.18,top=ry+.13;
+    for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],bx=l[j+2],bz=l[j+3],L=Math.hypot(bx-ax,bz-az);if(L<1)continue;const ux=(bx-ax)/L,uz=(bz-az)/L,st=Math.max(1,Math.round(L/3));
+      for(const sd of [1,-1]){const px=-uz*sd,pz=ux*sd;
+        for(let q=0;q<st;q++){const t0=L*q/st,t1=L*(q+1)/st,tm=(t0+t1)/2,mx=ax+ux*tm,mz=az+uz*tm;
+          if(mx>SQR.x0-6&&mx<SQR.x1+6&&mz>SQR.z0-6&&mz<SQR.z1+10)continue;
+          let ee=e;if(strip(mx+px*(e+1.2),mz+pz*(e+1.2)))ee=e+2.45;
+          const cx=mx+px*(ee+.09),cz=mz+pz*(ee+.09);if(other(cx,cz,ri)||other(mx+px*(ee+.6),mz+pz*(ee+.6),ri)||(RIB_SKIP&&RIB_SKIP(mx,mz,ux,uz))||!built(mx,mz)||insideB(cx,cz))continue;
+          const x0=ax+ux*t0+px*ee,z0=az+uz*t0+pz*ee,x1=ax+ux*t1+px*ee,z1=az+uz*t1+pz*ee,X0=x0+px*.18,Z0=z0+pz*.18,X1=x1+px*.18,Z1=z1+pz*.18;
+          vq(x0,z0,x1,z1,ry-.08,top,-px,-pz,CF);dTri(o,x0,z0,x1,z1,X1,Z1,top,CT);dTri(o,x0,z0,X1,Z1,X0,Z0,top,CT);vq(X0,Z0,X1,Z1,-.1,top,px,pz,CF);n++}}}});
+  console.log('obrubníky',n);
+  const m=mesh(o.p,o.n,o.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true}),'gcurb',.3));m.receiveShadow=true;scene.add(m)}
 function railways(){
   const o={p:[],n:[],c:[]},SL=[],nrm=(a,b,c)=>{const e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
     const n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],l=Math.hypot(...n)||1;return n.map(v=>v/l)};
