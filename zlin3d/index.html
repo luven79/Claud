@@ -2393,7 +2393,7 @@ function build(){
       const ux=.828,uz=.561,p0=-3277*ux+-5815.4*uz,q0=3277*uz+-5815.4*ux,M=(u0,u1,n0,n1)=>({ux,uz,a0:p0+u0,a1:p0+u1,b0:q0+n0,b1:q0+n1,A:(u1-u0)*(n1-n0),fill:1});
       const W=(u,n)=>rpt({ux,uz},p0+u,q0+n),YC=C('#f7e9bd'),RC=C('#4f2c27'),o=buf(t,'plain');
       ringWalls(t,i,rings,yb,ga+.35,C('#b8a982'),'plain');ringWalls(t,i,rings,ga+.35,yt,YC,'plain');
-      gable(t,i,M(16.9,23.6,12.95,16.6),yt,YC,RC,.75,2.7);gable(t,i,M(16.45,23.2,16.0,20.6),yt,YC,RC,.75,3.4);
+      gable(t,i,M(16.45,23.6,12.95,20.6),yt,YC,RC,.45,3.4);   // obytná část: jedna sedlová střecha (hřeben podél cesty), garáž má svou
       // garáž: valbová střecha (hřeben podél cesty)
       {const u0=23.6-.4,u1=33.3+.4,n0=12.2-.4,n1=21.4+.4,yr=yt-.25,rise=2.85,nm=(n0+n1)/2,ro=buf(t,'plain'),P=(u,n,y)=>{const [x,z]=W(u,n);return [x,y,z]};
         const a=P(u0,n0,yr),b=P(u1,n0,yr),c=P(u1,n1,yr),d=P(u0,n1,yr),e=P(u0+(nm-n0),nm,yr+rise),f=P(u1-(nm-n0),nm,yr+rise);
@@ -2404,9 +2404,9 @@ function build(){
       fac(25.4,30.2,12.2,.02,2.35,'#d6d6d2');fac(25.55,30.05,12.2,.04,2.25,'#f4f4f1',.09);   // široká bílá garážová vrata
       fac(21.4,22.4,12.95,1.45,2.15,'#3a3c3e');fac(21.33,22.47,12.95,1.38,1.45,'#f2f2ef',.08);   // malé okno u svodu
       fac(17.6,18.5,12.95,.9,2.15,'#3a3c3e');
-      {const [bx,bz]=W(16.45-.06,18.8),[ax,az]=W(16.45-.06,17.8);wall(o,i,ax,az,bx,bz,ga+yt-ga+.9,ga+yt-ga+2.0,C('#f4f4f1'),0,0,0,0);const [dx2,dz2]=W(16.45-.09,18.65),[cx2,cz2]=W(16.45-.09,17.95);wall(o,i,cx2,cz2,dx2,dz2,yt+1.0,yt+1.9,C('#3d4246'),0,0,0,0)}   // okno v podkroví pravého štítu (foto 20)
+      {const [bx,bz]=W(16.45-.06,17.3),[ax,az]=W(16.45-.06,16.3);wall(o,i,ax,az,bx,bz,ga+yt-ga+.9,ga+yt-ga+2.0,C('#f4f4f1'),0,0,0,0);const [dx2,dz2]=W(16.45-.09,17.15),[cx2,cz2]=W(16.45-.09,16.45);wall(o,i,cx2,cz2,dx2,dz2,yt+1.0,yt+1.9,C('#3d4246'),0,0,0,0)}   // okno v podkroví pravého štítu (foto 20)
       // střešní okno na svahu k cestě a žlutý omítaný komín se stříškou
-      {const P=(u,n)=>{const [x,z]=W(u,n);return [x,yt-.288+(n-12.55)*1.343+.07,z]};
+      {const P=(u,n)=>{const [x,z]=W(u,n);return [x,yt-.288+(n-12.55)*.873+.07,z]};
         const GL=C('#55606a');tri(o,i,P(18.6,13.6),P(19.4,13.6),P(19.4,14.7),GL,[-uz,1,ux]);tri(o,i,P(18.6,13.6),P(19.4,14.7),P(18.6,14.7),GL,[-uz,1,ux])}
       {const [cx2,cz2]=W(20.2,14.2),sq=(r)=>[[-r,-r],[r,-r],[r,r],[-r,r]].flatMap(([a,b])=>{const [x,z]=W(20.2+a,14.2+b);return [x,z]});
         ringWalls(t,i,[sq(.32)],yt+1.6,yt+3.7,C('#e6d29c'),'plain');ringWalls(t,i,[sq(.38)],yt+3.7,yt+3.82,C('#5a4a42'),'plain');roofPoly(buf(t,'plain'),i,[sq(.38)],yt+3.82,C('#5a4a42'))}
