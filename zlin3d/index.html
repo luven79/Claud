@@ -3571,7 +3571,7 @@ $('go').addEventListener('click',()=>{$('start').classList.add('hide');['bar','i
 
 Promise.all([load(),fetch('zlin_dem.png').then(r=>{if(!r.ok)throw new Error('výškopis '+r.status);return r.blob()}).then(b=>createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}))]).then(([d,dem])=>{D=d;if(D.b[2878]&&!D.b[2878][3])D.b[2878][3]='Čedok';initDem(dem);status.textContent='Stavím 3D model…';bar.style.width='94%';
   setTimeout(()=>{try{build();drawMap();initPlaces();bar.style.width='100%';
-    const [x,z]=freeSpot(P.x,P.z);P.x=x;P.z=z;P.y=H(x,z)+EYE;P.yaw=0.9;
+    const [x,z]=freeSpot(P.x,P.z);P.x=x;P.z=z;P.y=H(x,z)+EYE;P.yaw=1.45;
     $('go').disabled=false;requestAnimationFrame(frame);
     fetch('zlin_mhd.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(initMHD).catch(e=>console.warn('MHD se nenačetla',e))}catch(e){status.textContent='Chyba při stavbě modelu: '+e.message;console.error(e)}},30)})
  .catch(e=>{status.textContent='Data se nepodařilo načíst: '+e.message});
