@@ -840,6 +840,10 @@ function terrain(){
  vec3 d1=texture2D(gD,vGW/2.2).rgb,d2=texture2D(gD,vGW/9.).rgb;float mc=texture2D(gN,vGW/70.).r,mc2=texture2D(gN,vGW/13.).r;
  vec3 gc=bc*vec3(.86,.94,.78);gc=mix(gc,gc*vec3(1.22,1.08,.78),smoothstep(.5,.8,mc)*.8);gc*=.78+.44*mc2;
  gc*=mix(vec3(1.),d1*2.,fd*.9)*mix(vec3(1.),d2*2.,.35*(1.-fd*.5));
+ // velké plochy (stovky metrů): střídání sytější posekané a sušší olivové trávy, v dálce méně syté – shora už ne jednolitý trávník
+ float M3=smoothstep(.49,.66,texture2D(gN,vGW/380.+.21).r),M4=smoothstep(.5,.7,texture2D(gN,vGW/150.+.63).r);
+ gc=mix(gc*vec3(.74,.84,.72),gc*vec3(1.08,1.03,.8),M3)*(.86+.24*M4);
+ gc=mix(gc,vec3(dot(gc,vec3(.36,.42,.22)))*vec3(1.,1.05,.86),.28*(1.-fd));
  vec3 oc=bc*(.86+.28*mc2)*mix(1.,d2.g*2.,.25*fd);
  diffuseColor.rgb=mix(oc,gc,gr);}
 // voda: zrcadlí oblohu, vlnky se pohybují po proudu
