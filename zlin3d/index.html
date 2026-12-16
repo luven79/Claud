@@ -2203,7 +2203,7 @@ function build(){
   const inSq=l=>{for(let j=0;j<l.length;j+=2)if(l[j]<SQR.x0||l[j]>SQR.x1||l[j+1]<SQR.z0||l[j+1]>SQR.z1+4)return false;return true};
   D.r.forEach(([cl,w,name,l],ri)=>{if(cl==='rail')return;let [c,y]=RC[cl]||RC.unknown;if(/^(Rašínova|náměstí Míru)$/.test(name||''))c='#8d8984';if(!(/pedestrian|footway|steps|cycleway|path/.test(cl)&&inSq(l)))ribbon(ro,l,w,y+.18,C(c));
     if(name)for(let j=0;j+3<l.length;j+=2){const mx=(l[j]+l[j+2])/2,mz=(l[j+1]+l[j+3])/2;put(roadGrid,Math.floor(mx/60)*100000+Math.floor(mz/60),[l[j],l[j+1],l[j+2],l[j+3],name])}});
-  roadDetails(RC);roundabouts(RC);square();railways();bridges();parking();stadium();churchGarden();curbs(RC);tvTower();shopSigns();streetFurniture();
+  roadDetails(RC);roundabouts(RC);square();xmas();railways();bridges();parking();stadium();churchGarden();curbs(RC);tvTower();shopSigns();streetFurniture();
   for(const [o,pol] of [[ro,[-4,-4]]]){const m=mesh(o.p,o.n,o.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:pol[0],polygonOffsetUnits:pol[1]}),'groad',.35));m.receiveShadow=true;scene.add(m)}
 
   // stromy
@@ -2910,6 +2910,38 @@ function curbs(RC){const o={p:[],n:[],c:[]},CF=C('#b3b0a8'),CT=C('#c6c3bb'),CL=/
 // vysílač Tlustá hora (Wikimedia Commons: 49,2086 N, 17,6471 E, výška 83 m) podle fotografie: tmavá ocelová příhradová konstrukce,
 // dole čtyři rozevřené nohy se dvěma plošinami s parabolami a kulovým radomem, nad nimi štíhlý příhradový dřík,
 // červeně natřený vrchol dříku a anténní nástavec s červenobílými pruhy
+/* ---------- advent na náměstí Míru (28. 11. – 6. 1.): vysoký vánoční smrk se svítícími řetězy a hvězdou, řada dřevěných stánků trhů
+   s girlandami; zobrazuje se jen v adventním a vánočním období podle hodin ve hře ---------- */
+function xmas(){const G=new T.Group(),g0=(x,z)=>H(x,z)+.36;
+  // smrk: patra kuželů, mírně zvlněná, tmavě zelená
+  const tx=-12,tz=-28,ty=g0(tx,tz),TH=17;
+  const ndl=new T.MeshLambertMaterial({color:'#1a3222',flatShading:true});
+  const trunk=new T.Mesh(new T.CylinderGeometry(.22,.32,2.2,8),new T.MeshLambertMaterial({color:'#4a3626'}));trunk.position.set(tx,ty+1.1,tz);G.add(trunk);
+  const NT=13;for(let k=0;k<NT;k++){const f=k/NT,r=(1-f)*4.3+.35,h=TH/NT*1.9,y=ty+1.4+f*(TH-1.8)+h/2;
+    const cg=new T.ConeGeometry(r,h,28,1,true),pa=cg.attributes.position;for(let i=0;i<pa.count;i++){if(pa.getY(i)<0){const a=Math.atan2(pa.getZ(i),pa.getX(i));const w=1+.12*Math.sin(a*7+k*1.3)+.08*Math.sin(a*17+k);pa.setX(i,pa.getX(i)*w);pa.setZ(i,pa.getZ(i)*w);pa.setY(i,pa.getY(i)-.25*Math.abs(Math.sin(a*7+k)))}}
+    cg.computeVertexNormals();const m=new T.Mesh(cg,ndl);m.position.set(tx,y,tz);m.rotation.y=k*.7;m.castShadow=true;G.add(m)}
+  // ohrádka kolem kmene
+  const fen=new T.Mesh(new T.CylinderGeometry(2.1,2.1,.7,20,1,true),new T.MeshLambertMaterial({color:'#7b5a3f',side:T.DoubleSide}));fen.position.set(tx,ty+.35,tz);G.add(fen);
+  // světelné řetězy: spirála žárovek po povrchu kuželu + hvězda
+  const bulbs=[],LM=new T.MeshBasicMaterial({color:'#ffd88a'}),dm=new T.Object3D();
+  for(let i=0;i<900;i++){const f=i/900,y=1.6+f*(TH-1.6),r=(1-(y-1.4)/(TH-.4))*4.4+.25,a=f*TH*6.3+rnd(i*1.7)*.3;bulbs.push([tx+Math.cos(a)*r,ty+y-.15,tz+Math.sin(a)*r])}
+  // stánky: dřevěné boudy se sedlovou střechou, pultem a girlandou
+  const wood=new T.MeshLambertMaterial({color:'#5f4129'}),wood2=new T.MeshLambertMaterial({color:'#7d5a39'}),roofM=new T.MeshLambertMaterial({color:'#5b2620',side:T.DoubleSide}),
+    dark=new T.MeshLambertMaterial({color:'#2b1d14'}),snow=new T.MeshLambertMaterial({color:'#efe9df'});
+  const ST=[];for(let k=0;k<6;k++)ST.push([-30+k*4.4,-6.5,Math.PI]);for(let k=0;k<4;k++)ST.push([-36,-14-k*4.4,Math.PI/2]);
+  for(const [x,z,a] of ST){if(insideB(x,z,2.5))continue;const s=new T.Group(),y=g0(x,z);s.position.set(x,y,z);s.rotation.y=a;
+    const add=(geo,mt,px,py,pz,rx=0,rz=0)=>{const m=new T.Mesh(geo,mt);m.position.set(px,py,pz);m.rotation.x=rx;m.rotation.z=rz;m.castShadow=true;s.add(m);return m};
+    add(new T.BoxGeometry(3.6,.95,2),wood,0,.475,0);add(new T.BoxGeometry(3.7,.08,.45),wood2,0,1.0,-1.1);            // spodek a pult
+    add(new T.BoxGeometry(3.6,1.3,.08),dark,0,1.6,.4);add(new T.BoxGeometry(.12,1.3,2),wood,-1.74,1.6,0);add(new T.BoxGeometry(.12,1.3,2),wood,1.74,1.6,0);  // vnitřek, boky
+    add(new T.BoxGeometry(3.6,.5,2),wood,0,2.5,0);                                                                       // štítová lišta
+    {const rf=add(new T.CylinderGeometry(1.3,1.3,4.1,3),roofM,0,3.01,0,0,Math.PI/2);rf.rotation.set(-Math.PI/2,0,-Math.PI/2,'XYZ');rf.scale.set(1,1,.4)}  // sedlová střecha (hranol)
+    for(let i=0;i<14;i++){const u=-1.85+i*3.7/13;const v=new T.Vector3(u,2.2-.12*Math.sin(Math.PI*i/13),-1.22).applyAxisAngle(new T.Vector3(0,1,0),a);bulbs.push([x+v.x,y+v.y,z+v.z])}
+    G.add(s)}
+  const bi=new T.InstancedMesh(new T.SphereGeometry(.065,5,4),LM,bulbs.length);bulbs.forEach((b,i)=>{dm.position.set(...b);dm.updateMatrix();bi.setMatrixAt(i,dm.matrix)});G.add(bi);
+  const star=new T.Mesh(new T.OctahedronGeometry(.75,0),new T.MeshBasicMaterial({color:'#ffe08a'}));star.position.set(tx,ty+TH+.4,tz);star.scale.set(1,1.3,.35);G.add(star);
+  scene.add(G);
+  const upd=()=>{const I=typeof CLK!=='undefined'&&CLK.info;if(!I)return;const md=I.ymd%10000;G.visible=md>=1128||md<=106};
+  setInterval(upd,2000);setTimeout(upd,50);console.log('štíty advent',ST.length)}
 function tvTower(){const x0=-1448.4,z0=1955.7,g=H0(x0,z0)-1,p=[],n=[],c=[],V=new T.Vector3(),UP=new T.Vector3(0,1,0);
   const add=(geo,col)=>{geo=geo.toNonIndexed();const pa=geo.attributes.position.array,na=geo.attributes.normal.array,C2=new T.Color(col);for(let k=0;k<pa.length;k+=3){p.push(pa[k]+x0,pa[k+1]+g,pa[k+2]+z0);n.push(na[k],na[k+1],na[k+2]);c.push(C2.r,C2.g,C2.b)}};
   const bar=(a,b,r,col)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),L=A.distanceTo(B),geo=new T.CylinderGeometry(r,r,L,5,1,true);
