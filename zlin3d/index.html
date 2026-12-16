@@ -898,9 +898,9 @@ if(wW>0.){vec3 V=normalize(vTP-uCam);vec2 rp=vGW+vec2(uT*.6,uT*.25);
  // u obzoru se zrcadlí stromy a břehy (tmavě zelené), nahoře obloha
  vec3 Rf=reflect(V,N);float fr=.03+.97*pow(1.-max(dot(-V,N),0.),5.);
  vec3 skyR=mix(vec3(.62,.7,.78),vec3(.33,.5,.72),smoothstep(.1,.6,Rf.y));skyR=mix(vec3(.12,.17,.1),skyR,smoothstep(.02,.16,Rf.y));
- wRef=skyR*fr*mix(vec3(.05,.065,.1),vec3(1.),uDay)*.7;
+ wRef=skyR*fr*mix(vec3(.05,.065,.1),vec3(1.),uDay)*.85;
  float sun=pow(max(dot(Rf,vec3(0.,1.,0.)*.0+normalize(vec3(.3,.8,.2))),0.),300.)*0.;
- diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.55,.5,.42),vec3(.075,.095,.06)*(1.+.25*(texture2D(gN,vGW/9.).r-.5)),smoothstep(.25,.75,wW));}`).replace('#include <envmap_fragment>','#include <envmap_fragment>\noutgoingLight=mix(outgoingLight,outgoingLight*.8+wRef,wW*.95);')};
+ diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.55,.5,.42),vec3(.15,.155,.098)*(1.+.3*(texture2D(gN,vGW/9.).r-.5))*(1.-.18*smoothstep(.55,.8,texture2D(gN,vGW/37.+.21).r)),smoothstep(.25,.75,wW));}`).replace('#include <envmap_fragment>','#include <envmap_fragment>\noutgoingLight=mix(outgoingLight,outgoingLight*.8+wRef,wW*.95);')};
   tm.customProgramCacheKey=()=>'grass';
   const m=new T.Mesh(geo,tm);m.receiveShadow=true;scene.add(m);
   const fl=new T.Mesh(new T.PlaneGeometry(40000,40000),new T.MeshLambertMaterial({color:'#8d9470'}));fl.rotation.x=-Math.PI/2;fl.position.y=-40;scene.add(fl)}
