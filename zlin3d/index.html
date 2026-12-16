@@ -1090,14 +1090,19 @@ const CARG=(()=>{const mk=V=>{const P=V.pts.slice(0,V.pts.length-1),last=V.pts[V
   for(let k=0;k<=seg;k++){const a=k/seg*Math.PI;P.push([-B+ar*Math.cos(a),cy+ar*Math.sin(a)])}
   const sh=new T.Shape(P.map(([z,y])=>new T.Vector2(-z,y)).reverse()),W=V.W;
   const body=new T.ExtrudeGeometry(sh,{depth:W-.14,bevelEnabled:true,bevelThickness:.07,bevelSize:.06,bevelSegments:2,curveSegments:3});
-  body.rotateY(Math.PI/2);body.translate(-(W-.14)/2,0,0);body.computeVertexNormals();
+  body.rotateY(Math.PI/2);body.translate(-(W-.14)/2,0,0);
+  // tvarování: zúžení prosklené části nahoru (tumblehome) a zaoblení rohů v půdorysu – auto už není hranol
+  let z0=1e9,z1=-1e9;for(const [z] of V.pts){z0=Math.min(z0,z);z1=Math.max(z1,z)}
+  const warp=(pa,from,to)=>{for(let k=from;k<to;k+=3){const y=pa[k+1],z=pa[k+2],t=Math.max(0,Math.min(1,(y-V.belt)/(V.top-V.belt))),e=Math.min(z-z0,z1-z)+.07,
+      r=e<.6?.8+.2*Math.sqrt(Math.max(0,e)/.6):1,lo=y<.5?1-.05*(.5-y)/.25:1;pa[k]*=(1-.15*Math.pow(t,1.3))*r*lo}};
+  warp(body.attributes.position.array,0,body.attributes.position.array.length);body.attributes.position.needsUpdate=true;body.computeVertexNormals();
   const p=[],n=[],c=[],q=(pts,col)=>{const [a,d,cc,b]=pts,e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[cc[0]-a[0],cc[1]-a[1],cc[2]-a[2]];
     const nn=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],l=Math.hypot(...nn)||1,C2=new T.Color(col);
     for(const v of [a,b,cc,a,cc,d]){p.push(...v);n.push(nn[0]/l,nn[1]/l,nn[2]/l);c.push(C2.r,C2.g,C2.b)}};
   const add=(g,col,M)=>{g=g.toNonIndexed();g.applyMatrix4(M);const C2=new T.Color(col),pa=g.attributes.position.array,na=g.attributes.normal.array;
     for(let k=0;k<pa.length;k++){p.push(pa[k]);n.push(na[k])}for(let k=0;k<pa.length/3;k++)c.push(C2.r,C2.g,C2.b)};
   const box=(w,h,l,x,y,z,col)=>add(new T.BoxGeometry(w,h,l),col,new T.Matrix4().makeTranslation(x,y,z));
-  const GL='#1b2530',xs=W/2+.005,DKP='#1e2022';
+  const GL='#1b2530',xs=W/2+.005,DKP='#1e2022',WS=[];
   // šikmá plocha profilu mezi body a,b posunutá ven (sklo na kapotě/zádi)
   const slope=(z0,y0,z1,y1,w0,w1,col,off=.05)=>{const dz=z1-z0,dy=y1-y0,L=Math.hypot(dz,dy),nz=-dy/L,ny=dz/L,s=(nz*(z0+z1)/2<0)?1:-1,oz=nz*off*s,oy=ny*off*s;
     const A=[[-w0,y0+oy,z0+oz],[w0,y0+oy,z0+oz],[w1,y1+oy,z1+oz],[-w1,y1+oy,z1+oz]];q(oz<0?A:[A[1],A[0],A[3],A[2]],col)};
@@ -1113,8 +1118,8 @@ const CARG=(()=>{const mk=V=>{const P=V.pts.slice(0,V.pts.length-1),last=V.pts[V
     q(o([[x+sx*.003,bt-.035,V.gf[0]],[x+sx*.003,bt-.035,V.gr[0]],[x+sx*.003,bt-.005,V.gr[0]],[x+sx*.003,bt-.005,V.gf[0]]]),'#2a2c2e');
     if(V.clad)q(o([[x+sx*.004,cy-.05,-B+ar],[x+sx*.004,cy-.05,B-ar],[x+sx*.004,cy+.2,B-ar],[x+sx*.004,cy+.2,-B+ar]]),'#2c2d2f');
     // kola: pneumatika, disk s paprsky (tmavé mezery), střed
-    for(const z of [-B,B]){const M=new T.Matrix4().makeRotationZ(Math.PI/2).setPosition(sx*(W/2-.16),V.wr,z);add(new T.CylinderGeometry(V.wr,V.wr,.24,14),'#121212',M);
-      add(new T.CylinderGeometry(V.wr*.64,V.wr*.64,.25,10),'#b9bdc1',M);add(new T.CylinderGeometry(V.wr*.5,V.wr*.5,.255,5),'#55595d',M);add(new T.CylinderGeometry(V.wr*.16,V.wr*.16,.26,6),'#c9ccd0',M)}}
+    warp(p,WS.length?WS[WS.length-1]:0,p.length);for(const z of [-B,B]){const M=new T.Matrix4().makeRotationZ(Math.PI/2).setPosition(sx*(W/2-.16),V.wr,z);add(new T.CylinderGeometry(V.wr,V.wr,.24,14),'#121212',M);
+      add(new T.CylinderGeometry(V.wr*.64,V.wr*.64,.25,10),'#b9bdc1',M);add(new T.CylinderGeometry(V.wr*.5,V.wr*.5,.255,5),'#55595d',M);add(new T.CylinderGeometry(V.wr*.16,V.wr*.16,.26,6),'#c9ccd0',M)}WS.push(p.length)}
   // čelní a zadní sklo, střešní ližiny
   const w2=W/2-.12;slope(V.ws[0],V.ws[1],V.ws[2],V.ws[3],w2,w2-.06,GL);
   if(V.n==='van')q([[w2,V.rw[3],V.rw[2]+.02],[-w2,V.rw[3],V.rw[2]+.02],[-w2,V.rw[1],V.rw[0]+.02],[w2,V.rw[1],V.rw[0]+.02]],GL);else slope(V.rw[0],V.rw[1],V.rw[2],V.rw[3],w2-.06,w2,GL);
@@ -1127,6 +1132,7 @@ const CARG=(()=>{const mk=V=>{const P=V.pts.slice(0,V.pts.length-1),last=V.pts[V
   q([[-.42,yh-.22,zf],[.42,yh-.22,zf],[.42,yh-.06,zf],[-.42,yh-.06,zf]],'#26282b');
   q([[-.26,.34,zf-.01],[.26,.34,zf-.01],[.26,.45,zf-.01],[-.26,.45,zf-.01]],'#f2f2ee');q([[.26,.5,zr+.01],[-.26,.5,zr+.01],[-.26,.61,zr+.01],[.26,.61,zr+.01]],'#f2f2ee');
   q([[-.9,.3,zf-.005],[.9,.3,zf-.005],[.9,.36,zf-.005],[-.9,.36,zf-.005]],'#2a2b2d');q([[.9,.3,zr+.005],[-.9,.3,zr+.005],[-.9,.36,zr+.005],[.9,.36,zr+.005]],'#2a2b2d');
+  warp(p,WS[WS.length-1],p.length);
   const det=new T.BufferGeometry();det.setAttribute('position',new T.Float32BufferAttribute(p,3));det.setAttribute('normal',new T.Float32BufferAttribute(n,3));det.setAttribute('color',new T.Float32BufferAttribute(c,3));
   return {body,det}};
   const V=CARV.map(mk);
