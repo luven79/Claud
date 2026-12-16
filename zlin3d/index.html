@@ -2428,7 +2428,7 @@ function shopSigns(){const by=new Map();for(const q of POI){const b=blds[q[4]];i
   // atlas: pruhy 512×64 px, 4 vedle sebe
   const SW=512,SH=64,cols=4,rows=Math.ceil(L.length/cols);let AH=1;while(AH<rows*SH)AH*=2;
   const cv=document.createElement('canvas');cv.width=SW*cols;cv.height=AH;const g=cv.getContext('2d');g.textBaseline='middle';
-  const o={p:[],n:[],u:[]},sb={p:[],n:[],c:[]},occ=new Map(),FR=C('#3a3c3f');let cnt=0;
+  const o={p:[],n:[],u:[]},sb={p:[],n:[],c:[]},occ=new Map(),FR=C('#3a3c3f');let cnt=0;const crossM=new T.MeshLambertMaterial({color:'#1fae4b',emissive:'#22c75a',emissiveIntensity:.85});
   L.forEach((s,i)=>{const sx=(i%cols)*SW,sy=Math.floor(i/cols)*SH;let fs=40;g.font=`700 ${fs}px 'Barlow Semi Condensed',sans-serif`;let tw=g.measureText(s.nm).width;
     if(tw>SW-36){fs=Math.floor(fs*(SW-36)/tw);g.font=`700 ${fs}px 'Barlow Semi Condensed',sans-serif`;tw=g.measureText(s.nm).width}
     const pw=Math.min(SW,Math.ceil(tw+36));g.fillStyle=BG[s.k]||BG.s;g.fillRect(sx,sy,pw,SH);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(sx,sy,pw,3);
@@ -2442,6 +2442,10 @@ function shopSigns(){const by=new Map();for(const q of POI){const b=blds[q[4]];i
     // tmavý rámeček / nosná lišta za štítem
     const bx=x-e.nx*.05,bz=z-e.nz*.05;for(const [nx,nz,w2,a,b] of [[e.nx,e.nz,ww+.1,y0-.05,y0+hh+.05]]){const tx=-nz,tz=nx,ax=bx-tx*w2/2,az=bz-tz*w2/2,cx2=bx+tx*w2/2,cz2=bz+tz*w2/2,sg=(-(cz2-az))*nx+(cx2-ax)*nz>0,A=sg?[ax,az]:[cx2,cz2],B=sg?[cx2,cz2]:[ax,az];
       sb.p.push(A[0],a,A[1],B[0],a,B[1],B[0],b,B[1],A[0],a,A[1],B[0],b,B[1],A[0],b,A[1]);for(let q=0;q<6;q++){sb.n.push(nx,0,nz);sb.c.push(FR.r,FR.g,FR.b)}}
+    // lékárna: svítící zelený kříž kolmo ke stěně (vystrčený na konzole, viditelný podél ulice)
+    if(s.k==='p'&&!/drog/i.test(s.nm)){const tt=Math.min(e.E-.5,t+ww/2+.45),cx3=e.ax+e.ux*tt,cz3=e.az+e.uz*tt,cy=y0+hh/2+.1,G=new T.Group();G.position.set(cx3,cy,cz3);G.rotation.y=Math.atan2(e.nx,e.nz);
+      for(const [w3,h3] of [[.26,.78],[.78,.26]]){const m3=new T.Mesh(new T.BoxGeometry(.1,h3,w3),crossM);m3.position.z=.58;G.add(m3)}
+      const arm=new T.Mesh(new T.BoxGeometry(.05,.05,.25),new T.MeshLambertMaterial({color:'#444'}));arm.position.z=.12;G.add(arm);scene.add(G)}
     cnt++});
   const tex=new T.CanvasTexture(cv);tex.anisotropy=ANI;
   const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(o.p,3));ge.setAttribute('normal',new T.Float32BufferAttribute(o.n,3));ge.setAttribute('uv',new T.Float32BufferAttribute(o.u,2));
