@@ -850,7 +850,7 @@ const FLATS=[{r:null,pts:()=>[...CEP_B,...CEP_PARK],y:-11.2,pad:4,fade:30},
   {r:null,pts:()=>{for(const w of D.w){const o=w[0];let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let j=0;j<o.length;j+=2){a=Math.min(a,o[j]);b=Math.max(b,o[j]);c=Math.min(c,o[j+1]);d=Math.max(d,o[j+1])}if(a<284&&b>284&&c<342&&d>342&&b-a<200)return o}return [0,0,1,0,1,1]},
    y:()=>{const o=FLATS[1].r,h=[];for(let j=0;j<o.length;j+=2)h.push(H(o[j],o[j+1]));h.sort((a,b)=>a-b);return h[Math.floor(h.length/2)]+.3},pad:12,fade:85,poly:true},
   // stadion Letná: hrací plocha a tribuny na jedné úrovni (Dřevnice za jižní tribunou)
-  {r:null,pts:()=>LETNA.area,y:()=>{const a=LETNA.area,h=[];for(let j=0;j<a.length;j+=2)h.push(H(a[j],a[j+1]));h.sort((x,y)=>x-y);return h[Math.floor(h.length/2)]},pad:2,fade:18}];  // promenáda kolem nádrže (pěšiny 10–14 m od břehu) rovně, pak pozvolné stoupání/klesání ~85 m (od křižovatky u Centroprojektu bez prudkého nájezdu)
+  {r:null,pts:()=>LETNA.area,y:()=>{const [x,z]=LETNA.P(60,0);return H(x,z)},pad:2,fade:45}];  // promenáda kolem nádrže (pěšiny 10–14 m od břehu) rovně, pak pozvolné stoupání/klesání ~85 m (od křižovatky u Centroprojektu bez prudkého nájezdu)
 function flatten(){const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
   for(const f of FLATS){const r=f.r||(f.r=f.poly?f.pts():hull(f.pts()));if(typeof f.y==='function')f.y=f.y();let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<r.length;j+=2){x0=Math.min(x0,r[j]);x1=Math.max(x1,r[j]);z0=Math.min(z0,r[j+1]);z1=Math.max(z1,r[j+1])}
     const R=f.pad+f.fade;
@@ -2278,7 +2278,7 @@ function build(){
   const inSq=l=>{for(let j=0;j<l.length;j+=2)if(l[j]<SQR.x0||l[j]>SQR.x1||l[j+1]<SQR.z0||l[j+1]>SQR.z1+4)return false;return true};
   D.r.forEach(([cl,w,name,l],ri)=>{if(cl==='rail')return;let [c,y]=RC[cl]||RC.unknown;if(/^(Rašínova|náměstí Míru)$/.test(name||''))c='#8d8984';if(!(/pedestrian|footway|steps|cycleway|path/.test(cl)&&inSq(l)))ribbon(ro,l,w,y+.18,C(c));
     if(name)for(let j=0;j+3<l.length;j+=2){const mx=(l[j]+l[j+2])/2,mz=(l[j+1]+l[j+3])/2;put(roadGrid,Math.floor(mx/60)*100000+Math.floor(mz/60),[l[j],l[j+1],l[j+2],l[j+3],name])}});
-  roadDetails(RC);roundabouts(RC);square();xmas();pigeons();riverBed();lakeFence();streams();railways();bridges();parking();stadium();letna();pitches();churchGarden();curbs(RC);tvTower();birds();shopSigns();streetFurniture();
+  roadDetails(RC);roundabouts(RC);square();xmas();pigeons();riverBed();lakeFence();streams();railways();bridges();parking();stadium();letna();pitches();wayCross();churchGarden();curbs(RC);tvTower();birds();shopSigns();streetFurniture();
   for(const [o,pol] of [[ro,[-4,-4]]]){const m=mesh(o.p,o.n,o.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:pol[0],polygonOffsetUnits:pol[1]}),'groad',.35));m.receiveShadow=true;scene.add(m)}
 
   // stromy
@@ -3017,6 +3017,12 @@ function pitches(){const o={p:[],n:[],c:[]},WH=C('#f4f4f0'),NETS=[],FEN=[];let n
     scene.add(new T.Mesh(g,new T.MeshLambertMaterial({color:'#28452f',transparent:true,opacity:.42,side:T.DoubleSide,depthWrite:false})))}
   console.log('štíty hřiště: fotbalová',nf,'malá',nm,'tenis',nt2)}
 const GOALS=[];
+// kamenný kříž na rohu u školy v Rackové (foto Commons „Racková, kříž u školy“): podstavec s reliéfem, sloup, kovový kříž s Kristem, záhonek s obrubou
+function wayCross(){const x=-3061,z=-5605,y=H(x,z),S=C('#cfcac0'),S2=C('#b9b3a8'),g=[],add=(w,h,d,yy,col,ry=0,tx=0)=>{const b=new T.BoxGeometry(w,h,d);if(ry)b.rotateY(ry);b.translate(x+tx,y+yy+h/2,z);const n=b.toNonIndexed();n.userData.col=col;g.push(n)};
+  add(2.2,.25,2.2,0,C('#8d887f'));add(1.9,.18,1.9,.1,C('#5a4a3a'));add(.9,.35,.9,.25,S2);add(.7,1.1,.7,.6,S);add(.8,.15,.8,1.7,S2);add(.5,.9,.5,1.85,S);add(.6,.12,.6,2.75,S2);
+  add(.07,1.2,.07,2.87,C('#6f6d6a'));const bx=new T.BoxGeometry(.6,.07,.07);bx.translate(x,y+3.7,z);const bn=bx.toNonIndexed();bn.userData.col=C('#6f6d6a');g.push(bn);add(.12,.5,.06,3.25,C('#d8d4cc'));
+  const P2=[],N2=[],C2=[];for(const q of g){const p=q.attributes.position.array,n=q.attributes.normal.array;for(let k=0;k<p.length;k+=3){P2.push(p[k],p[k+1],p[k+2]);N2.push(n[k],n[k+1],n[k+2]);C2.push(q.userData.col.r,q.userData.col.g,q.userData.col.b)}}
+  const m=mesh(P2,N2,C2,null,new T.MeshLambertMaterial({vertexColors:true}));m.castShadow=m.receiveShadow=true;scene.add(m)}
 function stadium(){const o={p:[],n:[],c:[]},RED=C('#a54a3f'),RED2=C('#9a443a'),WH=C('#f2f2ee'),GR=C('#5f9b45'),CON=C('#cfcbc3'),CON2=C('#b8b3ab');
   const {cx,cz}=STAD;
   const ring=(ra,rb,y,col)=>{const A=stadPts(ra),B=stadPts(rb),N=A.length;for(let k=0;k<N;k++){const k2=(k+1)%N;
