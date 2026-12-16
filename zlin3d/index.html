@@ -2569,7 +2569,7 @@ let TCAN=null,GRASS=null;
 function initGrass(){if(!TCAN)return;
   // silnice, cesty a parkoviště: tam tráva neroste
   const RG=new Map(),put2=(k,v)=>{let a=RG.get(k);if(!a)RG.set(k,a=[]);a.push(v)};
-  for(const [cl,w,,l] of D.r)for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],bx=l[j+2],bz=l[j+3],hw=(w||3)/2+1.2;
+  for(const [cl,w,,l] of D.r)for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],bx=l[j+2],bz=l[j+3],hw=(w||3)/2+(/^(primary|secondary|tertiary|residential|unclassified)$/.test(cl)?2.5:1.2);
     for(let gx=Math.floor((Math.min(ax,bx)-hw)/20);gx<=Math.floor((Math.max(ax,bx)+hw)/20);gx++)for(let gz=Math.floor((Math.min(az,bz)-hw)/20);gz<=Math.floor((Math.max(az,bz)+hw)/20);gz++)put2(gx*100000+gz,[ax,az,bx,bz,hw])}
   const PK=new Map();(D.pk||[]).forEach((r,pi)=>{let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let j=0;j<r.length;j+=2){x0=Math.min(x0,r[j]);x1=Math.max(x1,r[j]);z0=Math.min(z0,r[j+1]);z1=Math.max(z1,r[j+1])}
     for(let gx=Math.floor(x0/20);gx<=Math.floor(x1/20);gx++)for(let gz=Math.floor(z0/20);gz<=Math.floor(z1/20);gz++){const k=gx*100000+gz;let a=PK.get(k);if(!a)PK.set(k,a=[]);a.push(r)}});
@@ -2822,6 +2822,10 @@ function curbs(RC){const o={p:[],n:[],c:[]},CF=C('#b3b0a8'),CT=C('#c6c3bb'),CL=/
   const vq=(x0,z0,x1,z1,y0,y1,nx,nz,col)=>{const a=[x0,H(x0,z0)+y0,z0],b=[x1,H(x1,z1)+y0,z1],c=[x1,H(x1,z1)+y1,z1],d=[x0,H(x0,z0)+y1,z0];
     const cr=(b[2]-a[2])*(c[1]-a[1])-(b[1]-a[1])*(c[2]-a[2]),cz2=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);const fl=(cr*nx-cz2*nz)>0;
     const P=fl?[a,c,b,a,d,c]:[a,b,c,a,c,d];for(const v of P){o.p.push(...v);o.n.push(nx,0,nz);o.c.push(col.r,col.g,col.b)}};
+  // chodník za obrubníkem tam, kde v datech není souběžný chodník (zastavěné ulice ve Zlíně mají chodníky skoro všude)
+  const FW=new Map();D.r.forEach(([cl,,,l])=>{if(!/footway|path|pedestrian|steps|cycleway/.test(cl))return;for(let j=0;j+3<l.length;j+=2){const k=Math.floor(l[j]/20)*100000+Math.floor(l[j+1]/20);let a=FW.get(k);if(!a)FW.set(k,a=[]);a.push([l[j],l[j+1],l[j+2],l[j+3]])}});
+  const nearFW=(x,z,r)=>{const gx=Math.floor(x/20),gz=Math.floor(z/20);for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)for(const sg of FW.get((gx+a)*100000+gz+c)||[])if(segD(sg,x,z)<r)return true;return false};
+  const sw={p:[],n:[],c:[]},SWC=C('#a29c92');let nsw=0;
   let n=0;const LIM=touch?25000:70000;
   D.r.forEach(([cl,w,,l],ri)=>{if(!CL.test(cl)||n>=LIM)return;const e=(w||5)/2,ry=(RC[cl]||RC.unknown)[1]+.18,top=ry+.13;
     for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],bx=l[j+2],bz=l[j+3],L=Math.hypot(bx-ax,bz-az);if(L<1)continue;const ux=(bx-ax)/L,uz=(bz-az)/L,st=Math.max(1,Math.round(L/3));
@@ -2831,8 +2835,13 @@ function curbs(RC){const o={p:[],n:[],c:[]},CF=C('#b3b0a8'),CT=C('#c6c3bb'),CL=/
           let ee=e;if(strip(mx+px*(e+1.2),mz+pz*(e+1.2)))ee=e+2.45;
           const cx=mx+px*(ee+.09),cz=mz+pz*(ee+.09);if(other(cx,cz,ri)||other(mx+px*(ee+.6),mz+pz*(ee+.6),ri)||(RIB_SKIP&&RIB_SKIP(mx,mz,ux,uz))||!built(mx,mz)||insideB(cx,cz))continue;
           const x0=ax+ux*t0+px*ee,z0=az+uz*t0+pz*ee,x1=ax+ux*t1+px*ee,z1=az+uz*t1+pz*ee,X0=x0+px*.18,Z0=z0+pz*.18,X1=x1+px*.18,Z1=z1+pz*.18;
-          vq(x0,z0,x1,z1,ry-.08,top,-px,-pz,CF);dTri(o,x0,z0,x1,z1,X1,Z1,top,CT);dTri(o,x0,z0,X1,Z1,X0,Z0,top,CT);vq(X0,Z0,X1,Z1,-.1,top,px,pz,CF);n++}}}});
-  console.log('obrubníky',n);
+          vq(x0,z0,x1,z1,ry-.08,top,-px,-pz,CF);dTri(o,x0,z0,x1,z1,X1,Z1,top,CT);dTri(o,x0,z0,X1,Z1,X0,Z0,top,CT);vq(X0,Z0,X1,Z1,-.1,top,px,pz,CF);n++;
+          {const W2=1.9,sx=mx+px*(ee+.18+W2/2),sz=mz+pz*(ee+.18+W2/2);
+           if(!nearFW(sx,sz,3.2)&&!insideB(sx,sz,.4)&&!insideB(sx+px*W2/2,sz+pz*W2/2,.1)&&!other(sx,sz,ri)&&!other(sx+px*W2/2,sz+pz*W2/2,ri)){
+            const Y0=X0+px*W2,Y1=X1+px*W2,V0=Z0+pz*W2,V1=Z1+pz*W2;dTri(sw,X0,Z0,X1,Z1,Y1,V1,top-.005,SWC);dTri(sw,X0,Z0,Y1,V1,Y0,V0,top-.005,SWC);
+            vq(Y0,V0,Y1,V1,-.12,top-.005,px,pz,CF);nsw++}}}}}});
+  console.log('obrubníky',n,'doplněné chodníky',nsw);
+  if(sw.p.length){const ms=mesh(sw.p,sw.n,sw.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),'groad',.35));ms.receiveShadow=true;scene.add(ms)}
   const m=mesh(o.p,o.n,o.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true}),'gcurb',.3));m.receiveShadow=true;scene.add(m)}
 // vysílač Tlustá hora (Wikimedia Commons: 49,2086 N, 17,6471 E, výška 83 m) podle fotografie: tmavá ocelová příhradová konstrukce,
 // dole čtyři rozevřené nohy se dvěma plošinami s parabolami a kulovým radomem, nad nimi štíhlý příhradový dřík,
