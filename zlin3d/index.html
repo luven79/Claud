@@ -292,7 +292,13 @@ function grainify(mat,key,amt){mat.onBeforeCompile=sh=>{sh.uniforms.wn=GU.wn;
   float st=texture2D(wn,vQP.xz/9.).r,st2=texture2D(wn,vQP.xz/3.1+.37).r,gr=texture2D(wn,vQP.xz/.11).r;
   float sh=smoothstep(.06,.0,abs(fract((vQP.x+vQP.z*.13)/1.)-.5)-.44);
   vec3 rc=diffuseColor.rgb*(1.+.45*(gr-.5)*smoothstep(.2,.45,lum))*(1.-.25*smoothstep(.55,.78,st))*(1.+.18*sh*step(lum,.24));
-  diffuseColor.rgb=mix(rc,rc*vec3(.8,.92,.7),.3*smoothstep(.62,.82,st2));}`:''}}`)};mat.customProgramCacheKey=()=>key;return mat}
+  diffuseColor.rgb=mix(rc,rc*vec3(.8,.92,.7),.3*smoothstep(.62,.82,st2));}`:''}
+ ${key==='groad'?`// asfalt: opravené záplaty (tmavší i vybledlé obdélníky), síť jemných prasklin, místy zalité spáry
+ {float sat=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));float lum=dot(diffuseColor.rgb,vec3(.333));
+ if(vQN.y>.9&&sat<.06&&lum<.42){vec2 cq=floor(vQP.xz/vec2(3.7,2.3));float pr=fract(sin(dot(cq,vec2(12.99,78.23)))*43758.5),pm=texture2D(wn,vQP.xz/41.).r;
+  float ptc=step(.9,pr)*step(.55,pm);diffuseColor.rgb*=1.-ptc*(fract(pr*7.)>.5?.17:-.1);
+  float cr=texture2D(wn,vQP.xz/5.3).r,cr2=texture2D(wn,vQP.xz/2.1+.5).r,cm=smoothstep(.56,.68,texture2D(wn,vQP.xz/23.+.2).r);
+  float ln=(1.-smoothstep(.0,.012,abs(cr-.5)))+(1.-smoothstep(.0,.01,abs(cr2-.5)))*.6;diffuseColor.rgb*=1.-.33*min(1.,ln)*cm;}}`:''}}`)};mat.customProgramCacheKey=()=>key;return mat}
 
 /* ---------- textury fasád (kreslené do canvasu) ---------- */
 const ANI=R.capabilities.getMaxAnisotropy();
