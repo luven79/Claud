@@ -562,6 +562,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(KVT[i])st=KVT[i];
   else if(/Morýsův dům$/.test(nm))st='morys';
   else if(/^Vila Tomáše Bati$/.test(nm))st='batavila';
+  else if(A<160&&h>60&&/industr/.test(k))st='komin';
   else if(/^Komerční banka$/.test(nm)&&i===3215)st='kb';
   else if(i===1380)st='nadrazi';
   else if(i===1359)st='cepkov';
@@ -647,7 +648,6 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='divadlo'){floors=2;fh=5;h=12}
   else if(st==='ucen'){floors=6;fh=3.6;h=22.5}
   else if(st==='trznice'){floors=2;fh=4;h=8.6}
-  else if(st==='lazne'){floors=2;fh=4.3;h=9.2}
   else if(st==='kino'){floors=1;fh=12;h=12.5}
   else if(st==='zstad'){floors=3;fh=3.6;h=11.3}
   else if(st==='evk'){floors=1;fh=5.8;h=5.8}
@@ -1778,14 +1778,13 @@ function build(){
       // nápis na ocelové konstrukci nad střechou
       const sm=mrect([-385,427,-314,429,-314,429.4,-385,427.4]);if(sm){signs.push({m:sm,y:yt+.9,txt:'OBCHODNÍ DŮM',col:'#26292c'});ringWalls(t,i,[[-372,427.2,-327,428.5,-327,428.7,-372,427.4]],yt+.6,yt+1.2,C('#5a5f63'),'plain')}
       blds[i].h=yt+4-ga;
-    }else if(st==='lazne'){
-      // Městské lázně (Hradská) podle fotografií: dvoupodlažní baťovská stavba – bílý betonový skelet s režnými cihlami a pásy oken,
-      // nad jižním křídlem vyšší hala bazénu obložená tmavě hnědým plechem
-      ringWalls(t,i,rings,yb,ga+.5,C('#a9a49b'),'plain');ringWalls(t,i,rings,ga+.5,yt,WHITE,'bata',6.15,0,2,C('#eceae4'));
-      ringWalls(t,i,rings,yt,yt+.5,C('#f1efe9'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.5,DARK);
-      const hall=[[158,574,205,574,205,615,158,615]];ringWalls(t,i,hall,yt+.5,yt+1.6,C('#d9d6cf'),'glass',2,0,.4);ringWalls(t,i,hall,yt+1.6,yt+5.2,C('#6b4a37'),'plain');
-      ringWalls(t,i,hall,yt+5.2,yt+5.6,C('#5a3e2f'),'plain');roofPoly(buf(t,'plain'),i,hall,yt+5.6,C('#7a7570'));blds[i].h=yt+5.6-ga;
-      if(m)signs.push({m:mrect([176,497.6,200,497.6,200,497.8,176,497.8]),y:ga+5.2,txt:'MĚSTSKÉ LÁZNĚ',col:'#1d4ea6',wall:1});
+    }else if(st==='komin'){
+      // tovární komíny teplárny v areálu Svit (142 m a 119 m): betonový dřík v plné výšce, nahoře tmavší začouzený pás a ochoz
+      {const o=rings[0],n=o.length/2;let cx=0,cz=0;for(let j=0;j<n;j++){cx+=o[2*j];cz+=o[2*j+1]}cx/=n;cz/=n;let r=0;for(let j=0;j<n;j++)r+=Math.hypot(o[2*j]-cx,o[2*j+1]-cz);r/=n;
+       const hh=yt-yb,mC=new T.MeshLambertMaterial({color:'#bdb8ae'}),mD=new T.MeshLambertMaterial({color:'#5f5b56'});
+       const sh=new T.Mesh(new T.CylinderGeometry(r*.58,r,hh-6,24,1,true),mC);sh.position.set(cx,yb+(hh-6)/2,cz);sh.castShadow=true;scene.add(sh);
+       const tp=new T.Mesh(new T.CylinderGeometry(r*.56,r*.58,6,24,1,false),mD);tp.position.set(cx,yt-3,cz);scene.add(tp);
+       const gal=new T.Mesh(new T.CylinderGeometry(r*.58+.6,r*.58+.6,.35,24),mD);gal.position.set(cx,yt-6.6,cz);scene.add(gal)}
     }else if(st==='trznice'){
       // Tržnice (náměstí Práce) podle fotografie: přízemí s výlohami a oranžovým pásem s nápisy, patro s cihlovými poli v bílém betonovém skeletu, bílá římsa
       const G=ga+4.2;ringWalls(t,i,rings,yb,ga+3.2,WHITE,'shop2',6.15,0,1);ringWalls(t,i,rings,ga+3.2,G,C('#e2572e'),'plain');
