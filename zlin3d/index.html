@@ -859,6 +859,9 @@ function terrain(){
     if(Math.abs(A)/2>=150000&&zc<-2600){g.fillStyle='#3e6330';poly(r)}}
   g.fillStyle=g.strokeStyle='#5f93b5';for(const r of D.w)poly(r);g.lineCap=g.lineJoin='round';
   for(const [,w,l] of D.wl){g.lineWidth=w;g.beginPath();g.moveTo(l[0],l[1]);for(let j=2;j<l.length;j+=2)g.lineTo(l[j],l[j+1]);g.stroke()}
+  // koryta řek a nádrží: plocha označená purpurovou se v terénu vyřízne (místo ní zahloubené koryto), okraj = kamenná hrana břehu
+  for(const r of D.w)if(bedOK(r)){g.fillStyle='#ff00ff';poly(r)}
+  g.strokeStyle='#8c877c';g.lineWidth=2.6;for(const r of D.w)if(bedOK(r)){g.beginPath();for(const q of r){g.moveTo(q[0],q[1]);for(let j=2;j<q.length;j+=2)g.lineTo(q[j],q[j+1]);g.closePath()}g.stroke()}
   const tex=new T.CanvasTexture(c);tex.anisotropy=R.capabilities.getMaxAnisotropy();TCAN={g,ts,tex,W,Hh};
   const pos=new Float32Array(GN*GM*3),uv=new Float32Array(GN*GM*2);
   for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const a=j*GN+i;pos[a*3]=DEM.x0+i*GS;pos[a*3+1]=HG[a];pos[a*3+2]=DEM.z0+j*GS;uv[a*2]=i/(GN-1);uv[a*2+1]=1-j/(GM-1)}
@@ -877,6 +880,7 @@ function terrain(){
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvTP=(modelMatrix*vec4(transformed,1.)).xyz;vGW=vTP.xz;vGD=length((modelViewMatrix*vec4(transformed,1.)).xyz);');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vGW;varying float vGD;varying vec3 vTP;uniform sampler2D gD;uniform sampler2D gN;uniform float uT,uDay;uniform vec3 uCam;')
       .replace('#include <map_fragment>',`#include <map_fragment>
+{float mg=min(diffuseColor.r,diffuseColor.b)-diffuseColor.g;if(mg>.22)discard;if(mg>.03)diffuseColor.rgb=vec3(.55,.53,.49);}
 {vec3 bc=diffuseColor.rgb;float gr=smoothstep(.015,.08,bc.g-max(bc.r,bc.b));float fd=1.-smoothstep(35.,320.,vGD);
  vec3 d1=texture2D(gD,vGW/2.2).rgb,d2=texture2D(gD,vGW/9.).rgb;float mc=texture2D(gN,vGW/70.).r,mc2=texture2D(gN,vGW/13.).r;
  vec3 gc=bc*vec3(.86,.94,.78);gc=mix(gc,gc*vec3(1.22,1.08,.78),smoothstep(.5,.8,mc)*.8);gc*=.78+.44*mc2;
@@ -2201,7 +2205,7 @@ function build(){
   const inSq=l=>{for(let j=0;j<l.length;j+=2)if(l[j]<SQR.x0||l[j]>SQR.x1||l[j+1]<SQR.z0||l[j+1]>SQR.z1+4)return false;return true};
   D.r.forEach(([cl,w,name,l],ri)=>{if(cl==='rail')return;let [c,y]=RC[cl]||RC.unknown;if(/^(Rašínova|náměstí Míru)$/.test(name||''))c='#8d8984';if(!(/pedestrian|footway|steps|cycleway|path/.test(cl)&&inSq(l)))ribbon(ro,l,w,y+.18,C(c));
     if(name)for(let j=0;j+3<l.length;j+=2){const mx=(l[j]+l[j+2])/2,mz=(l[j+1]+l[j+3])/2;put(roadGrid,Math.floor(mx/60)*100000+Math.floor(mz/60),[l[j],l[j+1],l[j+2],l[j+3],name])}});
-  roadDetails(RC);roundabouts(RC);square();xmas();pigeons();railways();bridges();parking();stadium();churchGarden();curbs(RC);tvTower();birds();shopSigns();streetFurniture();
+  roadDetails(RC);roundabouts(RC);square();xmas();pigeons();riverBed();railways();bridges();parking();stadium();churchGarden();curbs(RC);tvTower();birds();shopSigns();streetFurniture();
   for(const [o,pol] of [[ro,[-4,-4]]]){const m=mesh(o.p,o.n,o.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:pol[0],polygonOffsetUnits:pol[1]}),'groad',.35));m.receiveShadow=true;scene.add(m)}
 
   // stromy
@@ -2989,6 +2993,83 @@ function pigeons(){const N=touch?14:30,BD=[];
       const fx=Math.sin(b.a),fz=Math.cos(b.a),hf=.14+bob-peck*.03;
       dm.position.set(b.x+fx*hf,y+.21-peck*.15,b.z+fz*hf);dm.rotation.set(0,0,0);dm.updateMatrix();mH.setMatrixAt(i,dm.matrix)});
     mB.instanceMatrix.needsUpdate=mH.instanceMatrix.needsUpdate=true}}
+/* ---------- koryto řeky (Dřevnice) a nádrží: terén nad vodní plochou je vyříznutý, břeh tvoří kamenný svah, hladina leží ~1,5 m pod okolím,
+   zrcadlí oblohu; dno pokračuje svisle dolů, aby nikde nebyla vidět mezera ---------- */
+function bedOK(r){const o=r[0];if(!o||o.length<8)return false;let A=0;for(let j=0;j<o.length;j+=2){const k=(j+2)%o.length;A+=o[j]*o[k+1]-o[k]*o[j+1]}return Math.abs(A)/2>250}
+const LAKES=[],BROOK=[];
+function riverBed(){const wp=[],wn=[],wc=[],wat=[],ST=C('#8c877c'),WET=C('#5a574f'),BED=C('#3b3a33');let nb=0;
+  const sub=q=>{const o=[];const n=q.length/2;for(let j=0;j<n;j++){const ax=q[2*j],az=q[2*j+1],bx=q[(2*j+2)%q.length],bz=q[(2*j+3)%q.length],L=Math.hypot(bx-ax,bz-az),m=Math.max(1,Math.ceil(L/5));
+    for(let k=0;k<m;k++)o.push([ax+(bx-ax)*k/m,az+(bz-az)*k/m])}return o};
+  const quad=(a,b,c,d,ca,cb)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+    for(const [v,cc] of [[a,ca],[b,ca],[c,cb],[a,ca],[c,cb],[d,cb]]){wp.push(...v);wn.push(nx,ny,nz);wc.push(cc.r,cc.g,cc.b)}};
+  for(const r of D.w){if(!bedOK(r))continue;nb++;
+    const rings=r.map((q,ri)=>{const P=sub(q);let A=0;for(let j=0;j<P.length;j++){const k=(j+1)%P.length;A+=P[j][0]*P[k][1]-P[k][0]*P[j][1]}const s=(A>0?1:-1)*(ri?-1:1);
+      // posun dovnitř vodní plochy o d (normála v rohu jako průměr sousedních hran)
+      const off=d=>P.map((p,j)=>{const a=P[(j-1+P.length)%P.length],b=P[(j+1)%P.length];let e1x=p[0]-a[0],e1z=p[1]-a[1],e2x=b[0]-p[0],e2z=b[1]-p[1];const l1=Math.hypot(e1x,e1z)||1,l2=Math.hypot(e2x,e2z)||1;
+        let nx=-(e1z/l1+e2z/l2)*s,nz=(e1x/l1+e2x/l2)*s;const ln=Math.hypot(nx,nz)||1;nx/=ln;nz/=ln;const cs=Math.max(.5,((-e1z/l1*s)*nx+(e1x/l1*s)*nz));return [p[0]+nx*d/cs,p[1]+nz*d/cs]});
+      const T1=off(1.25),T2=off(2.6),W=off(2.35),gy=T1.map(p=>H(p[0],p[1]));return {T1,T2,W,gy}});
+    for(const {T1,T2,gy} of rings)for(let j=0;j<T1.length;j++){const k=(j+1)%T1.length,ya=gy[j],yb=gy[k];
+      const a=[T1[j][0],ya+.03,T1[j][1]],b=[T1[k][0],yb+.03,T1[k][1]],c=[T2[k][0],yb-1.9,T2[k][1]],d=[T2[j][0],ya-1.9,T2[j][1]];
+      quad(a,b,c,d,ST,WET);quad(d,c,[c[0],c[1]-5,c[2]],[d[0],d[1]-5,d[2]],WET,BED)}
+    // hladina: mřížka 2,5 m uvnitř vodní plochy (ostrovy vynechá pravidlo sudé/liché); u nádrže vodorovná, u řeky ~1,45 m pod terénem
+    {let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<r[0].length;j+=2){x0=Math.min(x0,r[0][j]);x1=Math.max(x1,r[0][j]);z0=Math.min(z0,r[0][j+1]);z1=Math.max(z1,r[0][j+1])}
+     const inW=(x,z)=>{let c=false;for(const q of r)if(inRing(q,x,z))c=!c;return c},cs=2.5,lake=(x1-x0)<200&&(z1-z0)<200;
+     let ly=1e9;if(lake)for(const R2 of rings)for(const y of R2.gy)ly=Math.min(ly,y);
+     for(let x=Math.floor(x0/cs)*cs;x<x1;x+=cs)for(let z=Math.floor(z0/cs)*cs;z<z1;z+=cs){if(!inW(x+cs/2,z+cs/2))continue;
+       const Y=(px,pz)=>lake?ly-.35:H(px,pz)-1.45,a=Y(x,z),b=Y(x,z+cs),c=Y(x+cs,z+cs),d=Y(x+cs,z);wat.push(x,a,z,x,b,z+cs,x+cs,c,z+cs,x,a,z,x+cs,c,z+cs,x+cs,d,z)}
+     if(lake)LAKES.push({r,ly:ly-.35,x0,x1,z0,z1})}}
+  const g1=new T.BufferGeometry();g1.setAttribute('position',new T.Float32BufferAttribute(wp,3));g1.setAttribute('normal',new T.Float32BufferAttribute(wn,3));g1.setAttribute('color',new T.Float32BufferAttribute(wc,3));
+  const bank=new T.Mesh(g1,grainify(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'gfwall',.35));bank.receiveShadow=true;scene.add(bank);
+  const g2=new T.BufferGeometry();g2.setAttribute('position',new T.Float32BufferAttribute(wat,3));g2.computeVertexNormals();
+  const n2=g2.attributes.normal;for(let i=0;i<n2.count;i++)n2.setXYZ(i,0,1,0);
+  const wm=new T.MeshPhongMaterial({color:'#54563f',specular:'#9aa6ad',shininess:60,side:T.DoubleSide});
+  const wmesh=new T.Mesh(g2,wm);wmesh.receiveShadow=true;scene.add(wmesh);
+  // přeliv (splav) nádrží: kde z nádrže vytéká potok, betonová přelivná hrana a stupňovitý skluz s pěnou až do koryta potoka
+  // (Kudlovská přehrada 1931–32: boční přeliv na západní straně, potok pak teče na sever pod Divadelní)
+  {const cp=[],cn=[],cc=[],fp=[],CO=C('#b9b5ab'),CO2=C('#9d998f');
+   const box=(cx,cy,cz,ux,uz,L,W,h0,h1,col)=>{const vx=-uz,vz=ux,P=(a,b,y)=>[cx+ux*a+vx*b,y,cz+uz*a+vz*b],a0=-L/2,a1=L/2,b0=-W/2,b1=W/2;
+     const F=[[P(a0,b0,h0),P(a1,b0,h0),P(a1,b0,h1),P(a0,b0,h1),[-vx,0,-vz]],[P(a1,b1,h0),P(a0,b1,h0),P(a0,b1,h1),P(a1,b1,h1),[vx,0,vz]],
+       [P(a1,b0,h0),P(a1,b1,h0),P(a1,b1,h1),P(a1,b0,h1),[ux,0,uz]],[P(a0,b1,h0),P(a0,b0,h0),P(a0,b0,h1),P(a0,b1,h1),[-ux,0,-uz]],[P(a0,b0,h1),P(a1,b0,h1),P(a1,b1,h1),P(a0,b1,h1),[0,1,0]]];
+     for(const [p0,p1,p2,p3,nn] of F)for(const v of [p0,p1,p2,p0,p2,p3]){cp.push(...v);cn.push(...nn);cc.push(col.r,col.g,col.b)}};
+   for(const L of LAKES){if(!(L.x0<284&&L.x1>284&&L.z0<342&&L.z1>342))continue;let best=null;
+     for(const [cl,,l] of D.wl){if(cl!=='stream')continue;for(const e of [0,l.length-2]){const x=l[e],z=l[e+1];if(x<L.x0-25||x>L.x1+25||z<L.z0-25||z>L.z1+25)continue;
+       let d=1e9,ex=0,ez=0;for(const q of L.r)for(let j=0;j<q.length;j+=2){const ax=q[j],az=q[j+1],bx=q[(j+2)%q.length],bz=q[(j+3)%q.length],dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz||1;let t=((x-ax)*dx+(z-az)*dz)/l2;t=Math.max(0,Math.min(1,t));const dd=Math.hypot(ax+dx*t-x,az+dz*t-z);if(dd<d){d=dd;ex=ax+dx*t;ez=az+dz*t}}
+       const nx=e?l[e-2]:l[2],nz=e?l[e-1]:l[3];if(d<20&&(!best||d<best.d))best={d,ex,ez,sx:x,sz:z,nx,nz}}}
+     if(!best)continue;
+     // podle fotografií: boční přeliv – voda přepadá přes betonovou hranu břehu do souběžného koryta z lomového kamene,
+     // které vede podél nádrže k Štefánikově a pod ní propustkem (betonový most s trubkami); dno kamenité, voda pění jen pod přepadem
+     let cr=null;for(const [cl,,l] of D.wl){if(cl!=='stream')continue;for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],bx=l[j+2],bz=l[j+3];if(Math.hypot(ax-best.sx,az-best.sz)>90)continue;
+       for(const [rc,rw,,rl] of D.r){if(/footway|path|steps|cycleway|rail|track/.test(rc))continue;for(let k=0;k+3<rl.length;k+=2){const cx=rl[k],cz=rl[k+1],dx=rl[k+2],dz=rl[k+3];
+         const den=(bx-ax)*(dz-cz)-(bz-az)*(dx-cx);if(Math.abs(den)<1e-6)continue;const t=((cx-ax)*(dz-cz)-(cz-az)*(dx-cx))/den,u=((cx-ax)*(bz-az)-(cz-az)*(bx-ax))/den;if(t<0||t>1||u<0||u>1)continue;
+         const ix=ax+(bx-ax)*t,iz=az+(bz-az)*t,dd=Math.hypot(ix-best.ex,iz-best.ez);if(!cr||dd<cr.d){const sl=Math.hypot(bx-ax,bz-az)||1;cr={d:dd,x:ix,z:iz,sx:(bx-ax)/sl,sz:(bz-az)/sl,hw:(rw||6)/2+1.2}}}}}}
+     const ST2=C('#6f6a5f'),STB=C('#4f4b43'),W=3.2,yTop=L.ly;
+     let ux,uz,Ls;if(cr){ux=cr.x-best.ex;uz=cr.z-best.ez;const l2=Math.hypot(ux,uz)||1;ux/=l2;uz/=l2;Ls=Math.max(6,l2-cr.hw)}else{ux=best.sx-best.ex;uz=best.sz-best.ez;const l2=Math.hypot(ux,uz)||1;ux/=l2;uz/=l2;Ls=12}
+     // koryto začíná 2,5 m od přelivné hrany (souběžně s břehem), dno ~2 m pod hladinou
+     const vx=-uz,vz=ux,ex=best.ex-vx*0,ez=best.ez,yB=yTop-2.1,yEnd=yB-.5;
+     for(let a=0;a<Ls+(cr?cr.hw*2:4)+1;a+=1.5){const px=ex+ux*a,pz=ez+uz*a,yb=yB-(yB-yEnd)*Math.min(1,a/(Ls+(cr?cr.hw*2:4)));
+       box(px,0,pz,ux,uz,1.52,W,yb-1,yb,STB);                                                   // kamenité dno
+       for(const sg of [-1,1]){const g=Math.max(H(px+vx*sg*(W/2+.4),pz+vz*sg*(W/2+.4)),yTop+.3);box(px+vx*sg*(W/2+.3),0,pz+vz*sg*(W/2+.3),ux,uz,1.52,.6,yb-1,a<Ls?Math.min(g,yTop+.35):g-.05,ST2)}}  // zdi z lomového kamene
+     // betonová přelivná hrana na straně nádrže se zářezem, kudy voda přepadá
+     {const sg=1,px=ex+ux*2.5+vx*sg*(W/2+.3),pz=ez+uz*2.5+vz*sg*(W/2+.3);box(px,0,pz,ux,uz,5,.75,yTop-.1,yTop+.32,CO)}
+     // přepadávající voda (závoj) a pěna pod ním, dál tekoucí voda
+     {const a0=2.2,a1=2.9,sx2=ex+vx*(W/2-.05),sz2=ez+vz*(W/2-.05),P=(a,dv,y)=>[sx2+ux*a-vx*dv,y,sz2+uz*a-vz*dv];
+      const q=(A,B,Cc,Dd)=>fp.push(...A,...B,...Cc,...A,...Cc,...Dd);
+      q(P(a0,0,yTop-.02),P(a1,0,yTop-.02),P(a1,.5,yB+.1),P(a0,.5,yB+.1));
+      q(P(a0-.8,.3,yB+.08),P(a1+1.6,.3,yB+.08),P(a1+1.6,W-.3,yB+.08),P(a0-.8,W-.3,yB+.08))}
+     wat.length;{const wq=[];for(let a=0;a<Ls+(cr?cr.hw*2:4);a+=1.5){const y=yB+.06-(yB-yEnd)*Math.min(1,a/(Ls+(cr?cr.hw*2:4))),A=[ex+ux*a-vx*(W/2-.1),y,ez+uz*a-vz*(W/2-.1)],B=[ex+ux*(a+1.5)-vx*(W/2-.1),y,ez+uz*(a+1.5)-vz*(W/2-.1)],Cc=[B[0]+vx*(W-.2),y,B[2]+vz*(W-.2)],Dd=[A[0]+vx*(W-.2),y,A[2]+vz*(W-.2)];
+       BROOK.push(...A,...B,...Cc,...A,...Cc,...Dd)}}
+     // most Štefánikovy přes koryto: betonová čela s tmavým otvorem
+     if(cr)for(const sg of [-1,1]){const px=cr.x+ux*sg*cr.hw,pz=cr.z+uz*sg*cr.hw,gy=Math.max(H(px,pz),yTop+.3);box(px,0,pz,ux,uz,.5,W+1.6,yEnd-.5,gy+.05,CO);box(px+ux*sg*.26,0,pz+uz*sg*.26,ux,uz,.04,W-.2,yEnd,yEnd+1.7,C('#111111'))}
+     const yEndLog=yEnd;
+     console.log('štíty splav',best.ex.toFixed(1),best.ez.toFixed(1),ux.toFixed(2),uz.toFixed(2),Ls.toFixed(1),(yTop-yEndLog).toFixed(1))}
+   if(cp.length){const g3=new T.BufferGeometry();g3.setAttribute('position',new T.Float32BufferAttribute(cp,3));g3.setAttribute('normal',new T.Float32BufferAttribute(cn,3));g3.setAttribute('color',new T.Float32BufferAttribute(cc,3));
+     const m3=new T.Mesh(g3,grainify(new T.MeshLambertMaterial({vertexColors:true}),'gfwall',.35));m3.castShadow=m3.receiveShadow=true;scene.add(m3);
+     const g4=new T.BufferGeometry();g4.setAttribute('position',new T.Float32BufferAttribute(fp,3));g4.computeVertexNormals();
+     const fm=new T.MeshLambertMaterial({color:'#eef3f2',transparent:true,opacity:.82,side:T.DoubleSide,depthWrite:false});
+     fm.onBeforeCompile=sh=>{sh.uniforms.uT=GU.time;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vFP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFP=(modelMatrix*vec4(transformed,1.)).xyz;');
+       sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vFP;uniform float uT;').replace('#include <color_fragment>','#include <color_fragment>\nfloat fo=fract(sin(dot(floor(vFP*vec3(6.,9.,6.)+vec3(0.,uT*14.,0.)),vec3(12.9,78.2,37.7)))*43758.5);diffuseColor.a*=.55+.45*fo;diffuseColor.rgb*=.86+.14*fo;')};
+     fm.customProgramCacheKey=()=>'foam';scene.add(new T.Mesh(g4,fm))
+   if(BROOK.length){const g5=new T.BufferGeometry();g5.setAttribute('position',new T.Float32BufferAttribute(BROOK,3));g5.computeVertexNormals();scene.add(new T.Mesh(g5,new T.MeshPhongMaterial({color:'#5d5c46',specular:'#8a9097',shininess:50,transparent:true,opacity:.85})))}}}console.log('štíty koryta',nb,wat.length/9,wp.length/9)}
 function tvTower(){const x0=-1448.4,z0=1955.7,g=H0(x0,z0)-1,p=[],n=[],c=[],V=new T.Vector3(),UP=new T.Vector3(0,1,0);
   const add=(geo,col)=>{geo=geo.toNonIndexed();const pa=geo.attributes.position.array,na=geo.attributes.normal.array,C2=new T.Color(col);for(let k=0;k<pa.length;k+=3){p.push(pa[k]+x0,pa[k+1]+g,pa[k+2]+z0);n.push(na[k],na[k+1],na[k+2]);c.push(C2.r,C2.g,C2.b)}};
   const bar=(a,b,r,col)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),L=A.distanceTo(B),geo=new T.CylinderGeometry(r,r,L,5,1,true);
