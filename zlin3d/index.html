@@ -2214,7 +2214,7 @@ function build(){
   scene.add(trunk);
   // vzdálené stromy jednoduché (koule, kužel); do 150 m od chodce podrobné z větví a listí
   fillFar(TFARM=farSet(MAINT.length),MAINT);
-  initNearForest();initGrass();initLamps();initFences();initPeds();
+  initNearForest();initGrass();initLamps();initFences();initBushes();initPeds();
   status.textContent='Hotovo: '+D.b.length.toLocaleString('cs')+' budov (z toho '+BH.toLocaleString('cs')+' baťovských domků), '+n.toLocaleString('cs')+' stromů';
 }
 
@@ -2365,6 +2365,27 @@ function updatePeds(dt){const S=PEDS;if(!S||!MHD)return;dt=Math.min(dt,.1);const
     m.setMatrixAt(cnt[mi],PM);m.geometry.attributes.aPh.array[cnt[mi]]=p.ph;cnt[mi]++});
   S.meshes.forEach((m,i)=>{m.count=cnt[i];m.instanceMatrix.needsUpdate=true;m.geometry.attributes.aPh.needsUpdate=true})}
 
+/* ---------- keře u sídlištních domů: výsadby podél fasád (skupiny nízkých keřů), mimo silnice, chodníky a vchody ---------- */
+function initBushes(){const RG=new Map(),FG=new Map(),CW=30;
+  for(const [cl,w,,l] of D.r){const foot=/footway|path|pedestrian|steps|cycleway/.test(cl);if(!foot&&!ROADCL.test(cl))continue;
+    for(let j=0;j+3<l.length;j+=2){const k=Math.floor((l[j]+l[j+2])/2/CW)*100000+Math.floor((l[j+1]+l[j+3])/2/CW);const M=foot?FG:RG;let a=M.get(k);if(!a)M.set(k,a=[]);a.push([l[j],l[j+1],l[j+2],l[j+3],(w||5)/2])}}
+  const near=(M,x,z,r)=>{const cx=Math.floor(x/CW),cz=Math.floor(z/CW);for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)for(const sg of M.get((cx+a)*100000+cz+c)||[])if(segD(sg,x,z)<sg[4]*(M===RG?1:0)+r)return true;return false};
+  const pts=[],CAP=touch?5000:16000,ord=blds.map((b,i)=>i).filter(i=>blds[i]&&/^(panelak|panel|segment|cihl)$/.test(blds[i].st)).sort((p,q)=>rnd(p*.37)-rnd(q*.37));
+  ord.forEach(i=>{if(pts.length>=CAP)return;const o=D.b[i][4][0],nn=o.length/2,sg=Math.sign(area(o));
+    for(let j=0;j<nn;j++){const ax=o[2*j],az=o[2*j+1],bx=o[(2*j+2)%o.length],bz=o[(2*j+3)%o.length],L=Math.hypot(bx-ax,bz-az);if(L<9)continue;
+      const ux=(bx-ax)/L,uz=(bz-az)/L;let nx=uz,nz=-ux;if(inRing(o,(ax+bx)/2+nx*.5,(az+bz)/2+nz*.5)){nx=-nx;nz=-nz}
+      for(let t=2.5;t<L-2.5;t+=1.5){const x0=ax+ux*t,z0=az+uz*t,cl=rnd(Math.floor(t/8)*3.7+i*.71+j*1.3);if(cl>.42)continue;
+        const off=1.3+rnd(x0*.3+z0)*1.3,x=x0+nx*off,z=z0+nz*off;
+        if(insideB(x,z,.6)||near(RG,x,z,2.2)||near(FG,x,z,1.6)||noTree(x,z))continue;pts.push([x,z,.55+rnd(x*1.7+z)*.55,rnd(x+z*3.1)]);if(pts.length>=CAP)return}}});
+  if(!pts.length)return;
+  // keř: tři zploštělé chomáče, dole tmavší
+  const lump=(r,x,y,z)=>{const g=new T.IcosahedronGeometry(r,0).toNonIndexed();g.scale(1,.78,1);g.translate(x,y,z);return g},parts=[lump(.8,0,.62,0),lump(.62,.55,.48,.2),lump(.6,-.5,.46,-.25)];
+  const P2=[],N2=[],C2=[];for(const g of parts){const pa=g.attributes.position.array;for(let k=0;k<pa.length;k+=3){P2.push(pa[k],pa[k+1],pa[k+2]);const dx=pa[k],dy=pa[k+1]-.5,dz=pa[k+2],l=Math.hypot(dx,dy*1.3,dz)||1;N2.push(dx/l,dy*1.3/l,dz/l);const v=.55+.55*Math.min(1,pa[k+1]/1.1);C2.push(v,v*1.02,v*.9)}}
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(P2,3));geo.setAttribute('normal',new T.Float32BufferAttribute(N2,3));geo.setAttribute('color',new T.Float32BufferAttribute(C2,3));
+  const COLS=['#4d6f33','#5b7b3a','#3f6232','#6a8442'],ims=COLS.map(c=>{const m=new T.InstancedMesh(geo,lodify(grainify(new T.MeshLambertMaterial({color:c,vertexColors:true}),'gbush',.6),'bush',true,280),pts.length);m.count=0;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;scene.add(m);return m});
+  const M=new T.Matrix4(),Q=new T.Quaternion(),S=new T.Vector3(),V=new T.Vector3(),UP=new T.Vector3(0,1,0);
+  for(const [x,z,s2,r] of pts){const m=ims[Math.floor(r*4)%4];Q.setFromAxisAngle(UP,r*40);M.compose(V.set(x,H(x,z)-.05,z),Q,S.set(s2*1.2,s2,s2*1.2));m.setMatrixAt(m.count++,M)}
+  console.log('keře',pts.length)}
 /* ---------- ploty a živé ploty před rodinnými domy: zídka s kovovým plotem, dřevěné laťky nebo stříhaný habr/tuje ---------- */
 function initFences(){const RG=new Map(),FG=new Map();for(const [cl,,,l] of D.r){if(!/footway|path|pedestrian|steps|cycleway/.test(cl))continue;for(let j=0;j+3<l.length;j+=2){const k=Math.floor(l[j]/30)*100000+Math.floor(l[j+1]/30);let a=FG.get(k);if(!a)FG.set(k,a=[]);a.push([l[j],l[j+1],l[j+2],l[j+3]])}}
   const onFoot=(x,z)=>{const cx=Math.floor(x/30),cz=Math.floor(z/30);for(let a=-2;a<=1;a++)for(let c=-2;c<=1;c++)for(const sg of FG.get((cx+a)*100000+cz+c)||[])if(segD(sg,x,z)<2.2)return true;return false};
