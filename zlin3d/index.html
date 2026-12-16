@@ -2234,7 +2234,7 @@ function treeGeo(con){const p=[],n=[],u=[],c=[],V=(x,y,z)=>[x,y,z];
       push(V(x*d,y*d*.95+.1,z*d),[x/l,y/l,z/l],[.05+(.5+x/.42*.5)*.4,.05+(.5+y/.42*.5)*.4],.5+.2*(y/.42+1)/2)}
     // lístkové karty kolem jádra, natočené ven
     for(let k=0;k<22;k++){const a=k*2.399,yy=1-2*(k+.5)/22,r=Math.sqrt(1-yy*yy),rr=.5+.22*rnd(k*1.9),cx=Math.cos(a)*r*rr,cy=yy*.6+.12,cz=Math.sin(a)*r*rr;
-      const N=new T.Vector3(cx,cy*.6+.25,cz).normalize(),U=new T.Vector3(0,1,0).cross(N).normalize(),W=N.clone().cross(U).normalize(),sz=.42+rnd(k*3.3)*.2;
+      const N=new T.Vector3(cx,cy*.6+.25,cz).normalize();if(N.y>.72)N.set(Math.cos(a)*.75,.66,Math.sin(a)*.75).normalize();const U=new T.Vector3(0,1,0).cross(N).normalize(),W=N.clone().cross(U).normalize(),sz=.42+rnd(k*3.3)*.2;
       const pt=(a2,b2)=>[cx+U.x*a2*sz+W.x*b2*sz,cy+U.y*a2*sz+W.y*b2*sz,cz+U.z*a2*sz+W.z*b2*sz],sh=.75+.4*(cy+.6)/1.2;
       const q=[[pt(-1,-1),[.52,.02]],[pt(1,-1),[.98,.02]],[pt(1,1),[.98,.98]],[pt(-1,1),[.52,.98]]];
       for(const i of [0,1,2,0,2,3])push(q[i][0],[N.x,N.y,N.z],q[i][1],sh)}}
@@ -2254,10 +2254,10 @@ function limbGeo(){const p=[],n=[],seg=(a,b,r0,r1)=>{const d=new T.Vector3().sub
     const A=ring(a,r0),B=ring(b,r1);for(let k=0;k<5;k++){const k2=(k+1)%5,nm=A[k].clone().add(A[k2]).multiplyScalar(.5).sub(a).normalize();
       for(const q of [A[k],B[k],B[k2],A[k],B[k2],A[k2]]){p.push(q.x,q.y,q.z);n.push(nm.x,nm.y,nm.z)}}};
   const base=new T.Vector3(0,-1.05,0);
-  for(let k=0;k<6;k++){const a=k*1.047+rnd(k*2.1)*.6,el=-.35+rnd(k*4.4)*.5,m=new T.Vector3(Math.cos(a)*.32,el,Math.sin(a)*.32),tip=new T.Vector3(Math.cos(a)*.62,el+.35+rnd(k*.7)*.3,Math.sin(a)*.62);
+  for(let k=0;k<6;k++){const a=k*1.047+rnd(k*2.1)*.6,el=-.35+rnd(k*4.4)*.5,m=new T.Vector3(Math.cos(a)*.32,el,Math.sin(a)*.32),tip=new T.Vector3(Math.cos(a)*.48,el+.22+rnd(k*.7)*.18,Math.sin(a)*.48);
     seg(base,m,.02,.013);seg(m,tip,.013,.005);
-    for(const s2 of [-1,1]){const t2=new T.Vector3(Math.cos(a+s2*.6)*.55,el+.15+rnd(k*9.1+s2)*.35,Math.sin(a+s2*.6)*.55);seg(m,t2,.009,.004)}}
-  seg(base,new T.Vector3(0,.55,0),.026,.008);
+    for(const s2 of [-1,1]){const t2=new T.Vector3(Math.cos(a+s2*.6)*.42,el+.12+rnd(k*9.1+s2)*.2,Math.sin(a+s2*.6)*.42);seg(m,t2,.009,.004)}}
+  seg(base,new T.Vector3(0,.3,0),.026,.01);
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));return g}
 const TREEG={dec:treeGeo(0),con:treeGeo(1),limb:limbGeo()};
 // listí ve větru: posun vrcholů podle času a polohy stromu (vyšší body víc)
