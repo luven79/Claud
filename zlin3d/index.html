@@ -878,6 +878,8 @@ function terrain(){
  float M3=smoothstep(.49,.66,texture2D(gN,vGW/380.+.21).r),M4=smoothstep(.5,.7,texture2D(gN,vGW/150.+.63).r);
  gc=mix(gc*vec3(.74,.84,.72),gc*vec3(1.08,1.03,.8),M3)*(.86+.24*M4);
  gc=mix(gc,vec3(dot(gc,vec3(.36,.42,.22)))*vec3(1.,1.05,.86),.28*(1.-fd));
+ // celkově olivovější, méně křiklavá zeleň jako na leteckých fotkách Zlína; drobné tmavší chomáče a vyšlapané světlejší skvrny
+ gc=mix(gc,vec3(dot(gc,vec3(.33,.45,.22))),.24)*vec3(.93,.9,.72);float M5=texture2D(gN,vGW/31.+.47).r;gc*=1.-.12*smoothstep(.58,.75,M5)+.07*smoothstep(.42,.25,M5);
  vec3 oc=bc*(.86+.28*mc2)*mix(1.,d2.g*2.,.25*fd);
  diffuseColor.rgb=mix(oc,gc,gr);}
 // voda: zrcadlí oblohu, vlnky se pohybují po proudu
