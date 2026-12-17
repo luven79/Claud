@@ -2733,7 +2733,7 @@ function build(){
             F(0,3,18.9,Y(yl-.12),Y(yl),'#e3d9c4',.1);F(0,3,18.9,Y(yl-.2),Y(yl-.12),'#a1957f',.06)}
           // okna: na oblouku dvě v patře, do ulice tři čtyřdílná
           for(const [h0,h1] of [[5.05,6.5],[8.15,9.7],[11.25,12.9]]){
-            for(const [a0,a1] of [[.56,.89],[1.08,1.47]]){arcF(a0,a1,Y(h0),Y(h1),'#ecebe6',.04,2);arcF(a0+.025,a1-.025,Y(h0+.07),Y(h1-.07),'#4b535a',.06,2);arcF((a0+a1)/2-.008,(a0+a1)/2+.008,Y(h0),Y(h1),'#ecebe6',.07,1)}
+            for(const [a0,a1] of [[.06,.42],[.605,.965],[1.15,1.51]]){arcF(a0,a1,Y(h0),Y(h1),'#ecebe6',.04,2);arcF(a0+.025,a1-.025,Y(h0+.07),Y(h1-.07),'#4b535a',.06,2);arcF((a0+a1)/2-.008,(a0+a1)/2+.008,Y(h0),Y(h1),'#ecebe6',.07,1)}
             for(const [a,b] of [[6.85,9.3],[10.75,13.25],[14.75,17.3]])wn(R,0,a,b,Y(h0),Y(h1),'#ecebe6','#4b535a',4)}
           // přízemí: sokl z obkladu, výlohy, pásy s nápisy
           F(0,3,18.92,-3,Y(.7),'#c9c8c2',.04);arcF(0,Math.PI/2,Y(-1.5),Y(.7),'#c9c8c2',.04,6);
@@ -2751,6 +2751,13 @@ function build(){
           F(0,10.85,18.9,Y(2.72),Y(3.18),'#4c5053',.1);F(0,10.85,18.9,Y(3.18),Y(3.95),'#f0cf1c',.12);
           TXT(F,0,11.2,Y(3.3),'OPTIKA',.1,.1,'#c4281c',.14);TXT(F,0,16.0,Y(3.3),'OPTIKA',.1,.1,'#c4281c',.14);
           F(0,3.15,3.95,Y(4.15),Y(4.42),'#1d2a6e',.06);
+          // západní stěna do boční ulice (Commons „Zlín, Štefánikova (3)“, 2020): v každém patře dvě trojdílná okna nad parapetními římsami,
+          // v přízemí výlohy pod pokračujícím pásem OBUV a na severním konci tmavé dveře
+          {const RW=fr(-70.3,274.2,.2,14.8),FW2=RW.F;
+            for(const yl of [5.0,8.1,11.2]){FW2(0,0,11.8,Y(yl-.12),Y(yl),'#e3d9c4',.1);FW2(0,0,11.8,Y(yl-.2),Y(yl-.12),'#a1957f',.06)}
+            for(const [h0,h1] of [[5.05,6.5],[8.15,9.7],[11.25,12.9]])for(const [a,b] of [[1.2,3.8],[5.8,8.2]])wn(RW,0,a,b,Y(h0),Y(h1),'#ecebe6','#4b535a',3);
+            FW2(0,0,11.85,-3,Y(.7),'#c9c8c2',.04);FW2(0,2.0,11.6,Y(.7),Y(2.6),'#69727a',.05);FW2(0,.3,1.8,Y(0),Y(2.6),'#2b2f33',.06);
+            FW2(0,4.8,11.85,Y(2.75),Y(3.72),'#dde8f2',.12);FW2(0,0,11.85,Y(3.97),Y(4.05),'#9a5a40',.06)}
           // přechod přes Štefánikovu před nárožím a signalizace pro chodce na rohu
           {const Q=fr(-68.5,292.6,0,1),g=gyR(Q,0,0);blk(Q,-.05,.05,-.05,.05,g,g+3.1,'#3a3c3e');blk(Q,-.15,.15,-.3,-.05,g+2.4,g+3.05,'#1d1f21');Q.F(-.31,-.08,.08,g+2.75,g+2.95,'#d8342a',0)}
           // zákaz vjezdu do boční ulice na levém rohu (lícem k jihu)
