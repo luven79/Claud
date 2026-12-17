@@ -1236,14 +1236,16 @@ function roadDetails(RC){
   // přechody, stop čáry, sloupy a návěstidla
   const heads=[];
   // neřízené křižovatky hlavních silnic: přechody na ramenech, na vedlejších ramenech příčná čára „dej přednost“
+  // křižovatky, kde fotky ukazují vozovku bez přechodů a příčné čáry: Štefánikova × Díly VI × Příční (Commons „Díly VI z Příční ulice přes Štefánikovu“)
+  const NOZEB=[[1794,250]];
   const zc=[];for(const n of inter){const maj=n.arms.filter(a=>MAJOR[a.cl]);if(maj.length<2||n.arms.length<3)continue;
     if(sig.some(s2=>Math.hypot(s2.x-n.x,s2.z-n.z)<45)||zc.some(s2=>Math.hypot(s2.x-n.x,s2.z-n.z)<70)||RB.some(([cx,cz,R])=>Math.hypot(cx-n.x,cz-n.z)<R+25))continue;zc.push(n);
     const mw=Math.max(...n.arms.map(a=>a.w));
     for(const a of n.arms){if(a.w<5.5)continue;const y=(RC[a.cl]||RC.unknown)[1]+.23,sc=mw/2+2.4,px=-a.dz,pz=a.dx;
-      if((MAJOR[a.cl]||n.arms.length>=4)&&!inRK(n.x,n.z)){for(let o2=-a.w/2+.6;o2<=a.w/2-.5;o2+=1.1)rect(n.x+a.dx*sc+px*o2,n.z+a.dz*sc+pz*o2,a.dx,a.dz,1.4,.25,y);
+      if((MAJOR[a.cl]||n.arms.length>=4)&&!inRK(n.x,n.z)&&!NOZEB.some(([x,z])=>Math.hypot(x-n.x,z-n.z)<15)){for(let o2=-a.w/2+.6;o2<=a.w/2-.5;o2+=1.1)rect(n.x+a.dx*sc+px*o2,n.z+a.dz*sc+pz*o2,a.dx,a.dz,1.4,.25,y);
         // svislé značky „přechod pro chodce“ (IP6) po obou stranách přechodu
         for(const sd of [-1,1])SGN.ip6.push([n.x+a.dx*(sc+.9)+px*sd*(a.w/2+1.3),n.z+a.dz*(sc+.9)+pz*sd*(a.w/2+1.3),a.dx*-sd,a.dz*-sd])}
-      if(!MAJOR[a.cl]){for(let o2=.4;o2<a.w/2-.2;o2+=1)rect(n.x+a.dx*(sc+2.2)-px*o2,n.z+a.dz*(sc+2.2)-pz*o2,a.dx,a.dz,.15,.3,y);
+      if(!MAJOR[a.cl]){if(!NOZEB.some(([x,z])=>Math.hypot(x-n.x,z-n.z)<15))for(let o2=.4;o2<a.w/2-.2;o2+=1)rect(n.x+a.dx*(sc+2.2)-px*o2,n.z+a.dz*(sc+2.2)-pz*o2,a.dx,a.dz,.15,.3,y);
         // značka „dej přednost v jízdě“ (P4) vpravo před čarou
         SGN.p4.push([n.x+a.dx*(sc+2.6)-px*(a.w/2+1.2),n.z+a.dz*(sc+2.6)-pz*(a.w/2+1.2),a.dx,a.dz])}}}
   // přechod přes Štefánikovu u domu Štefánikova 1 (Commons „Zlín, Štefánikova 1“): zebra s vodicí linií pro nevidomé uprostřed
