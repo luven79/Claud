@@ -387,8 +387,8 @@ const TX={
   kino:cvTex(128,128,(g,w,h)=>{g.fillStyle='#eceeed';g.fillRect(0,0,w,h);g.strokeStyle='rgba(120,125,128,.35)';g.lineWidth=2;for(let k=0;k<=4;k++){g.beginPath();g.moveTo(0,h*k/4);g.lineTo(w,h*k/4);g.stroke()}
     for(let k=0;k<=2;k++){g.beginPath();g.moveTo(w*k/2,0);g.lineTo(w*k/2,h);g.stroke()}}),
   // Kongresové centrum: stříbrné děrované plechové panely ve svislém rastru
-  perf:cvTex(128,128,(g,w,h)=>{g.fillStyle='#c3c8cc';g.fillRect(0,0,w,h);for(let k=0;k<900;k++){const v=170+Math.random()*50|0;g.fillStyle=`rgb(${v},${v+3},${v+6})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}
-    g.fillStyle='#8e959b';for(const x of [0,.5])g.fillRect(w*x,0,3,h);g.fillRect(0,0,w,3);g.fillRect(0,h*.5,w,2)}),
+  perf:cvTex(128,128,(g,w,h)=>{g.fillStyle='#c9ced1';g.fillRect(0,0,w,h);for(let a=0;a<10;a++)for(let b=0;b<10;b++){const v=150+Math.random()*30|0;g.fillStyle=`rgb(${v},${v+4},${v+8})`;g.fillRect(8+a*11.6+1,b*12.8+1.5,9.6,9.8)}
+    g.fillStyle='#e3e6e8';g.fillRect(0,0,7,h);g.fillStyle='#9aa1a6';g.fillRect(7,0,1,h);g.fillStyle='#d6dadc';g.fillRect(0,0,w,3);g.fillRect(0,h*.5,w,2)}),
   // Univerzitní centrum: pásová okna v hliníkových sloupcích, šedohnědé parapety
   ucw:cvTex(128,128,(g,w,h)=>{g.fillStyle='#8a8079';g.fillRect(0,0,w,h);g.fillStyle='#46525c';g.fillRect(0,h*.08,w,h*.6);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(0,h*.08,w,h*.22);
     g.fillStyle='#c9cbcc';for(const x of [0,.25,.5,.75])g.fillRect(w*x,h*.08,3,h*.6);g.fillRect(0,h*.68,w,3)}),
@@ -1888,13 +1888,18 @@ function build(){
     }else if(st==='kongres'){
       // Kongresové centrum (2011, Eva Jiřičná) podle fotografií: ovál obložený stříbrnými děrovanými panely, prosklený pás foyer v přízemí,
       // nízká stříbrná kupole ze žeber a skla s přesahem
-      ringWalls(t,i,rings,yb,ga+3.2,C('#2f3840'),'glass',2,0,1);ringWalls(t,i,rings,ga+3.2,yt,WHITE,'perf',4,0,(yt-ga-3.2)/4);
+      ringWalls(t,i,rings,yb,ga+3.2,C('#c4c9cc'),'perf',4,0,.8);ringWalls(t,i,rings,ga+3.2,yt,WHITE,'perf',4,0,(yt-ga-3.2)/4);
       const o2=rings[0];let cx=0,cz=0;const n=o2.length/2;for(let j=0;j<o2.length;j+=2){cx+=o2[j];cz+=o2[j+1]}cx/=n;cz/=n;const ro=buf(t,'plain');
-      const ex=(j,f)=>[cx+(o2[j]-cx)*f,cz+(o2[j+1]-cz)*f];
-      for(let j=0;j<o2.length;j+=2){const j2=(j+2)%o2.length,[ax,az]=ex(j,1.04),[bx,bz]=ex(j2,1.04),[mx,mz]=ex(j,.55),[nx2,nz2]=ex(j2,.55),col=(j/2)%3?C('#d4d8db'):C('#aeb5ba');
-        tri(ro,i,[ax,yt,az],[bx,yt,bz],[nx2,yt+3.2,nz2],col,[ax-cx,3,az-cz]);tri(ro,i,[ax,yt,az],[nx2,yt+3.2,nz2],[mx,yt+3.2,mz],col,[ax-cx,3,az-cz]);
-        tri(ro,i,[mx,yt+3.2,mz],[nx2,yt+3.2,nz2],[cx,yt+4.6,cz],C('#c9ced2'),[0,1,0]);tri(ro,i,[ax,yt-.05,az],[bx,yt-.05,bz],[cx,yt-.05,cz],C('#9aa1a6'),[0,-1,0])}
-      blds[i].h=yt+4.6-ga;
+      // koruna: po obvodu ~28 šikmých skleněných „hrotů“ (fotka přes křižovatku)
+      const per=[0];for(let j=0;j<n;j++){const k=(j+1)%n;per.push(per[j]+Math.hypot(o2[2*k]-o2[2*j],o2[2*k+1]-o2[2*j+1]))}
+      const PT=u=>{u=((u%per[n])+per[n])%per[n];let j=0;while(per[j+1]<u)j++;const k=(j+1)%n,f=(u-per[j])/(per[j+1]-per[j]||1);return [o2[2*j]+(o2[2*k]-o2[2*j])*f,o2[2*j+1]+(o2[2*k+1]-o2[2*j+1])*f]};
+      const NS=28,yc=yt+1.0;
+      for(let k=0;k<NS;k++){const [ax,az]=PT(per[n]*k/NS),[bx,bz]=PT(per[n]*(k+1)/NS),[qx,qz]=PT(per[n]*(k+.5)/NS),mx=cx+(qx-cx)*1.06,mz=cz+(qz-cz)*1.06,ap=[mx,yt+2.9,mz];
+        const A=[ax,yt,az],B=[bx,yt,bz],Cn=[cx+(qx-cx)*.8,yc,cz+(qz-cz)*.8];
+        tri(ro,i,A,B,ap,C(k%2?'#e2e6e8':'#d5dadd'),[qx-cx,2,qz-cz]);tri(ro,i,B,Cn,ap,C('#cdd3d6'),[bz-az,3,ax-bx]);tri(ro,i,Cn,A,ap,C('#e6e9eb'),[az-bz,3,bx-ax]);
+        tri(ro,i,A,B,Cn,C('#8f979c'),[0,1,0]);tri(ro,i,A,B,[cx,yt-.05,cz],C('#9aa1a6'),[0,-1,0])}
+      {const ins=[o2.map((v,j)=>j%2?cz+(v-cz)*.8:cx+(v-cx)*.8)];roofPoly(ro,i,ins,yc,C('#8f979c'))}
+      blds[i].h=yt+2.9-ga;
     }else if(st==='ucen'){
       // Univerzitní centrum UTB (2009, Eva Jiřičná) podle fotografií: zaoblená budova s pásovými okny a šedohnědými parapety, ustoupené prosklené
       // nejvyšší patro pod plochou zaoblenou střechou ze světlého plechu
