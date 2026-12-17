@@ -440,6 +440,10 @@ const TX={
       g.fillStyle='#6d7f8d';g.fillRect(x+6,10,(w-16)/4-12,h*.12)}
     g.fillStyle='#dedad2';g.fillRect(0,0,5,h);g.fillRect(w-5,0,5,h);g.fillRect(0,h-6,w,6)}),
   // schodišťové jádro: mřížka čtvercových oken
+  // čela Kolektivního domu (fotka přes křižovatku): na patro tři okna (u obou okrajů a uprostřed), mezi nimi široká cihlová pole, bílé vodorovné pásy
+  kolend:cvTex(512,128,(g,w,h)=>{g.fillStyle='#ebe8e1';g.fillRect(0,0,w,h);bricks(g,0,h*.07,w,h*.86,5,11);
+    for(const [a,b] of [[.0,.1],[.45,.55],[.9,1]]){g.fillStyle='#f4f2ed';g.fillRect(w*a,h*.07,w*(b-a),h*.56);g.fillStyle='#4a5661';g.fillRect(w*a+5,h*.07+4,w*(b-a)/2-7,h*.48);g.fillRect(w*(a+b)/2+2,h*.07+4,w*(b-a)/2-7,h*.48);
+      g.fillStyle='#6d7f8d';g.fillRect(w*a+5,h*.07+4,w*(b-a)-10,h*.12);g.fillStyle='#f1efe9';g.fillRect(w*a-3,h*.07,3,h*.86);g.fillRect(w*b,h*.07,3,h*.86)}}),
   core:cvTex(128,128,(g,w,h)=>{g.fillStyle='#ebe8e1';g.fillRect(0,0,w,h);g.fillStyle='#dedad2';g.fillRect(0,0,6,h);g.fillRect(w-6,0,6,h);
     for(let a=0;a<3;a++)for(let b=0;b<3;b++){g.fillStyle='#f4f2ed';g.fillRect(14+a*35,8+b*38,32,34);g.fillStyle=b===0?'#7c8f9c':'#55626d';g.fillRect(17+a*35,11+b*38,26,28)}}),
   // zvýšený suterén: šedý sokl s malým sklepním okénkem
@@ -1141,7 +1145,7 @@ function kolektiv(t,i,m,ga,yb,yt){
   for(const s of [S0,S1]){wall(buf('plain'),s,W0,s,W1,yb,ga,CO,0,0,0,0);wall(buf('shop'),s,W0,s,W1,ga,yg,W,0,3,0,1)}
   // patra: dlouhé fasády 3 pole + jádro + 3 pole, čela 3 pole
   for(const w of [W0,W1]){wall(buf('kolektiv'),S0,w,cs0,w,yg,top,W,0,3,0,FL);wall(buf('core'),cs0,w,cs1,w,yg,top,W,0,1,0,FL);wall(buf('kolektiv'),cs1,w,S1,w,yg,top,W,0,3,0,FL)}
-  for(const s of [S0,S1])wall(buf('kolektiv'),s,W0,s,W1,yg,top,W,0,3,0,FL);
+  for(const s of [S0,S1])wall(buf('kolend'),s,W0,s,W1,yg,top,W,0,1,0,FL);
   // střecha posledního patra a otevřená střešní terasa s rámem
   const rf=[[S0,W0],[S1,W0],[S1,W1],[S0,W1]].flatMap(([s,w])=>XY(s,w));{const k=fillPoly(buf('plain'),[rf],top,C('#8d8a85'));for(let q=0;q<k;q++)buf('plain').f.push(i)}
   for(const w of [W0,W1])for(const s of [S0,S0+bay,S0+2*bay,cs0-.4,cs1,cs1+bay,cs1+2*bay,S1-.4])box(s,s+.4,w===W0?W0:W1-.4,w===W0?W0+.4:W1,top,top+3,CO);
