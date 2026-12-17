@@ -469,6 +469,7 @@ const TX={
   // nemocnice T. Bati: lososová omítka s bílými pásy (centrální objekt), cihla s pásovými okny a žaluziemi, světlé pásy s okny (budova 26)
   kntb:cvTex(128,128,(g,w,h)=>{g.fillStyle='#e9a57a';g.fillRect(0,0,w,h);g.fillStyle='#f4f2ed';g.fillRect(0,h*.82,w,h*.18);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,h*.8,w,h*.02);
     for(const x of [.1,.58]){g.fillStyle='#f4f2ed';g.fillRect(w*x-3,h*.2-3,w*.32+6,h*.5+6);g.fillStyle='#3f4a55';g.fillRect(w*x,h*.2,w*.32,h*.5);g.fillStyle='#6d7a86';g.fillRect(w*x,h*.2,w*.32,h*.12);g.fillStyle='#f4f2ed';g.fillRect(w*x+w*.155,h*.2,3,h*.5)}}),
+  rbrick:cvTex(128,128,(g,w,h)=>{bricks(g,0,0,w,h,4.2,13,1)}),   // režné zdivo bez oken (stodoly, štíty)
   kbrick:cvTex(128,128,(g,w,h)=>{bricks(g,0,0,w,h,3.2,8,1);
     for(const x of [.06,.56]){g.fillStyle='#e9e9e6';g.fillRect(w*x,h*.24,w*.38,h*.42);g.fillStyle='#8b9297';g.fillRect(w*x+3,h*.24+3,w*.38-6,h*.42-6);
       g.fillStyle='#bfc3c5';for(let y=0;y<9;y++)g.fillRect(w*x+3,h*.24+4+y*h*.042,w*.38-6,h*.02)}}),
@@ -2753,7 +2754,19 @@ function build(){
         // dům za hnědým plotem u pěšiny od čp. 8 k hospůdce (124155 sn. 8–14): přízemní, štít k pěšině (k ZJZ) z režných cihel
         // na kamenném soklu, tmavá tašková střecha, u štítu cihlový komín a plechový kouřovod, u V konce světlá větrací hlavice
         const R=fr(-3211.7,-5356.1,-.877,.481),{P,box}=R,BR='#9a5640',L=16.4,Dd=8.5,ye=2.4,yr=6.4;
-        box(0,L,0,Dd,null,ye,BR);sadl(R,L,Dd,ye,yr,.35,.3,'#3a3734',BR,null,null,'#2f2d2b');
+        sadl(R,L,Dd,ye,yr,.35,.3,'#3a3734',BR,null,null,'#2f2d2b');
+        // stěny z režných cihel (textura), štíty po vodorovných pásech pod střechou; na jižní podélné stěně (d=Dd, k pěšině vpravo na fotce
+        // z pěšiny k severu) okénka pod okapem, okno s mřížkou, dveře z prken a tmavá vrata u V konce
+        {const ob=buf(t,'rbrick'),BC=C('#e8956e'),[cx,cz]=R.W(L/2,Dd/2),dm=Dd/2;
+          const bw=(s0,d0,s1,d1,y0,y1,o2=ob,col=BC,tex=true)=>{let [ax,az]=R.W(s0,d0),[bx,bz]=R.W(s1,d1);if((-(bz-az))*((ax+bx)/2-cx)+(bx-ax)*((az+bz)/2-cz)<0){[ax,bx]=[bx,ax];[az,bz]=[bz,az]}
+            const len=Math.hypot(bx-ax,bz-az);wall(o2,i,ax,az,bx,bz,ga+y0,ga+y1,typeof col==='string'?C(col):col,0,tex?len/3.3:0,tex?y0/2.25:0,tex?y1/2.25:0)};
+          bw(0,0,L,0,-.6,ye);bw(L,0,L,Dd,-.6,ye);bw(L,Dd,0,Dd,-.6,ye);bw(0,Dd,0,0,-.6,ye);
+          for(let y=ye;y<yr-.05;y+=.25){const y1=Math.min(yr,y+.25),hw=dm*(1-(y1-ye)/(yr-ye));if(hw<.05)break;bw(-.03,dm-hw,-.03,dm+hw,y,y1);bw(L+.03,dm-hw,L+.03,dm+hw,y,y1)}
+          const BF=(s0,s1,y0,y1,col,of=.04)=>bw(s0,Dd+of,s1,Dd+of,y0,y1,o,col,false);
+          for(const sc of [L-3.0,L-6.5,L-8.2,L-9.9,L-11.6])BF(sc-.18,sc+.18,ye-.75,ye-.4,'#2a2420');
+          BF(L-10.6,L-9.7,.95,1.8,'#e8e6e0');BF(L-10.5,L-9.8,1.02,1.73,'#3a3d40',.06);for(let k=1;k<4;k++)BF(L-10.5+k*.175-.015,L-10.5+k*.175+.015,1.02,1.73,'#2a2a2a',.08);
+          BF(L-5.6,L-4.6,0,1.9,'#5f4a36');for(let k=1;k<6;k++)BF(L-5.6+k*.167-.01,L-5.6+k*.167+.01,0,1.9,'#3f3226',.06);
+          BF(.6,3.6,0,2.3,'#2e2a26')}
         
         box(7.85,8.35,2.75,3.25,yr-2.2,yr-.9,'#9c4a33');box(8.02,8.18,2.92,3.08,yr-1.0,yr+.9,'#8d9092');box(7.95,8.25,2.85,3.15,yr+.9,yr+1.25,'#e4e4e0')}
       if(i===14290){
@@ -3817,10 +3830,19 @@ function rkYards(){const so={p:[],n:[],c:[]},pv={p:[],n:[],c:[]},TFX=[];
           const WW=C('#eeedea'),BF=C('#6a3424'),BFd=C('#56291c');blk(-.4,.4,1.05,1.75,0,2.05,WW,C('#e0dfdb'),PF);blk(5.3,5.8,1.05,1.55,0,2.05,WW,C('#e0dfdb'),PF);
           seg(so,.4,5.3,1.2,1.2,.05,1.85,BF,PF);seg(so,5.3,.4,1.26,1.26,.05,1.85,BFd,PF);pad(so,.4,5.3,1.23,.08,1.85,BFd,PF);
           const TW=C('#4a3e34'),TWt=C('#53463b');{const ST=C('#a39886'),CP=C('#8f4f38');for(let t2=5.8;t2<18.5;t2+=1.5){const t3=Math.min(18.5,t2+1.52);blk(t2,t3,2.0,2.3,0,1.05,ST,ST,PF);blk(t2,t3,1.95,2.35,1.05,1.17,CP,CP,PF)}}for(let t2=6;t2<24;t2+=1)blk(t2,t2+1.02,1.0,1.9,0,1.15+rnd(t2*3.7)*.25,TW,TWt,PF);
-          const MR=C('#45241f'),MRt=C('#52302a');for(let t2=29;t2<40;t2+=1)blk(t2,t2+1.02,1.1,2.2,0,.85+rnd(t2*1.3)*.1,MR,MRt,PF);
-          for(let t2=9;t2<50;t2+=1)blk(t2,t2+1.02,-3.8,-2.7,0,1.2+rnd(t2*1.9)*.1,MR,MRt,PF);
-          {const GM=C('#3f5a2e'),GMt=C('#4a6935');for(let t2=49.5;t2<54.5;t2+=1){const hh=.55+Math.sin((t2-49.5)/5*3.14)*.45;blk(t2,t2+1.02,-4.6,-2.2,0,hh,GM,GMt,PF)}for(let t2=40;t2<47;t2+=1)blk(t2,t2+1.02,1.0,1.9,0,.85+rnd(t2*4.1)*.12,GM,GMt,PF);
-            {const ox=-.87,oz=.494,gx=.494,gz=.87,GF=(t2,d2)=>[-3226.1+ox*1.3+gx*t2+ox*d2,-5348.2+oz*1.3+gz*t2+oz*d2];for(let t2=0;t2<8.5;t2+=1)blk(t2,t2+1.02,-.45,.45,0,1.05+rnd(t2*6.1)*.15,TW,TWt,GF)}}
+          // stříhané živé ploty jako keře (textura větviček), ne hladké kvádry; podle fotky z pěšiny k severu: vpravo rudý dřišťál až k ohybu,
+          // vlevo za pásem trávy nízký široký rudý plot
+          const hbox=(t0,t1,d0,d1,h,col,F)=>{const Pp=(t,d,y)=>{const [x,z]=F(t,d);return [x,H(x,z)+y,z]},r=.18,cl=C(col);
+            const A=[Pp(t0,d0,0),Pp(t1,d0,0),Pp(t1,d1,0),Pp(t0,d1,0)],B=[Pp(t0,d0+r,h-r*.6),Pp(t1,d0+r,h-r*.6),Pp(t1,d1-r,h-r*.6),Pp(t0,d1-r,h-r*.6)],Tt=[Pp(t0,d0+r*2,h),Pp(t1,d0+r*2,h),Pp(t1,d1-r*2,h),Pp(t0,d1-r*2,h)];
+            const [mx,mz]=F((t0+t1)/2,(d0+d1)/2);
+            const q=(a,b,c,d,sh)=>{const e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];let n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];
+              const l=Math.hypot(...n)||1;n=n.map(v=>v/l);const cx=(a[0]+c[0])/2-mx,cz=(a[2]+c[2])/2-mz;if(n[0]*cx+n[2]*cz+n[1]*.3<0)n=n.map(v=>-v);
+              for(const v of [a,b,c,a,c,d]){hg.p.push(...v);hg.n.push(...n);hg.c.push(cl.r*sh,cl.g*sh,cl.b*sh)}};
+            for(let k=0;k<4;k++){const k2=(k+1)%4;q(A[k],A[k2],B[k2],B[k],.92);q(B[k],B[k2],Tt[k2],Tt[k],1.0)}q(Tt[0],Tt[1],Tt[2],Tt[3],1.08)};
+          for(let t2=29;t2<43;t2+=2)hbox(t2,t2+2.02,1.05,2.25,.88+rnd(t2*1.3)*.08,'#2c1813',PF);
+          for(let t2=9;t2<50;t2+=2)hbox(t2,t2+2.02,-4.7,-2.6,.78+rnd(t2*1.9)*.06,'#2c1813',PF);
+          {const GM=C('#3f5a2e'),GMt=C('#4a6935');for(let t2=49.5;t2<54.5;t2+=1){const hh=.55+Math.sin((t2-49.5)/5*3.14)*.45;blk(t2,t2+1.02,-4.6,-2.2,0,hh,GM,GMt,PF)}for(let t2=43;t2<47;t2+=1)blk(t2,t2+1.02,1.0,1.9,0,.85+rnd(t2*4.1)*.12,GM,GMt,PF);
+            {const ox=-.87,oz=.494,gx=.494,gz=.87,GF=(t2,d2)=>[-3226.1+ox*1.3+gx*t2+ox*d2,-5348.2+oz*1.3+gz*t2+oz*d2];for(let t2=0;t2<8.5;t2+=1.5)hbox(t2,t2+1.52,-.55,.55,1.35+rnd(t2*6.1)*.2,'#4a3a2c',GF)}}
           pad(pv,42.2,47.2,-2.0,2.4,.12,SWc,PF);
           {const GN=C('#2f6a4a'),WD=C('#6b4a30');blk(43,44.6,-1.75,-1.3,.42,.48,WD,WD,PF);blk(43,44.6,-1.8,-1.74,.5,.88,WD,WD,PF);for(const t2 of [43.1,44.5])blk(t2-.03,t2+.03,-1.8,-1.3,0,.9,GN,GN,PF);
             blk(45.3,45.4,-2.45,-2.35,0,.72,C('#7a7d80'),null,PF);const [cx,cz]=PF(45.35,-2.4),yy=H(cx,cz)+.74,TB=C('#c9cbcd');for(let q=0;q<12;q++){const a=q/12*6.283,b=(q+1)/12*6.283;so.p.push(cx,yy,cz,cx+Math.cos(b)*.45,yy,cz+Math.sin(b)*.45,cx+Math.cos(a)*.45,yy,cz+Math.sin(a)*.45);for(let k=0;k<3;k++){so.n.push(0,1,0);so.c.push(TB.r,TB.g,TB.b)}}
