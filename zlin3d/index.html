@@ -576,7 +576,7 @@ function mrect(r){let best=null;const n=r.length/2;
 // domy bez zděného komína (podle videa jen tenký kovový komínek): čp. 230 a dům naproti
 // barvy omítky a střechy podle fotek pro jinak obecné domy v Rackové
 const RKOV={14281:['#ebe6db','#2b2d31'],14280:['#d9c27c','#5c2329']};
-const NOCH=new Set([14471,14469,14476,14477,14485,14513,14512,14511,14510,14514,14515,14508,14509,14729,14529,14525,14518,14519,14530,14537,14539,14531,14534,14536,14535,14260,14266,14267,14279,14280,14281,14263,14269,14283,14227,14292,14298,14301,14291,14290,14289,14287,14285,14224,14286,14220,14236]);
+const NOCH=new Set([14471,14469,14476,14477,14485,14513,14512,14511,14510,14514,14515,14508,14509,14729,14529,14525,14518,14519,14530,14537,14539,14531,14534,14536,14535,14260,14266,14267,14279,14280,14281,14263,14269,14283,14227,14292,14298,14301,14291,14290,14289,14287,14285,14224,14286,14220,14236,14228]);
 const RK_CREAM=14729;   // krémový dům na rohu v Rackové (doplněn podle videa, poslední položka D.b)
 const rpt=(m,p,q)=>[p*m.ux-q*m.uz,p*m.uz+q*m.ux];
 // pravoúhlý půdorys (L, T, U) rozložený na nejvýše 4 obdélníky v osách opsaného obdélníku m – každý dostane vlastní střechu
@@ -707,7 +707,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(i===14487)st='rkgar';   // řadové garáže z bílých tvárnic s tmavou plochou střechou (video 1 sn. 35–40)
   else if(i===14470)st='rkflat';   // bílá přízemní stavba s plochou střechou za domem naproti čp. 230 (video)   // Racková, obecní úřad (foto Commons): bílá dvoupatrová budova s plochou střechou
   else if(i===14539)st='rkzs';   // Racková, ZŠ (foto): krémová dvoupatrová, tmavá valbová střecha
-  else if(i===14279||i===14280||i===14281||i===14263||i===14269||i===14283||i===14227||i===14292||i===14298||i===14301||i===14291||i===14290||i===14289||i===14287||i===14285||i===14224||i===14286||i===14220||i===14236)st='rk3';   // Racková, MŠ (video 124100): bílá patrová kostka s plochou střechou, vpředu terasa, vlevo žlutý přízemní přístavek   // Racková, MŠ (foto): žluté přízemní křídlo
+  else if(i===14279||i===14280||i===14281||i===14263||i===14269||i===14283||i===14227||i===14292||i===14298||i===14301||i===14291||i===14290||i===14289||i===14287||i===14285||i===14224||i===14286||i===14220||i===14236||i===14228)st='rk3';   // Racková, MŠ (video 124100): bílá patrová kostka s plochou střechou, vpředu terasa, vlevo žlutý přízemní přístavek   // Racková, MŠ (foto): žluté přízemní křídlo
   else if(i===1183)st='svit34';   // 34. budova Svitu (vyhořela 9. 7. 2026), podle fotek uživatele
   else if(i===13892)st='roko';   // ROKO-MOTOR, Sokolská 5613 (autosalon Land Rover/Jaguar)
   else if(i===2636)st='radk';
@@ -2793,6 +2793,15 @@ function build(){
         const R=fr(-3156.48,-5296.23,.966,.26),{box,F}=R,L=11.9,Dd=6.0,ye=6.0;
         box(0,L,0,Dd,null,ye,'#9a9c9a');sadl(R,L,Dd,ye,8.8,.4,.35,'#3b3d40','#9a9c9a',null,null,'#2d2f33');
         F(0,0,2.6,0,ye-.1,'#d9b48c',.03);F(0,.7,1.7,0,2.1,'#6b4430',.05)}
+      if(i===14228){
+        // patrový dům u chodníku JZ od nové zbrojnice (foto od silnice, pohled k SV na zbrojnici): k chodníku krémová patrová část s hnědými okny,
+        // tmavý okap s hnědým podbitím; za ní ustoupená růžovobéžová patrová část; nízké valbové střechy
+        const WF='#6b4a32',RC='#3a3938',FC='#4a3426';
+        {const R=fr(-3149.27,-5429.41,-.7016,.7126),L=17,Dd=8.7,ye=6.3,WC='#ece5d3';R.box(0,L,0,Dd,null,ye,WC);R.box(0,L,-.02,Dd+.02,null,.4,'#a9a49a');sadl(R,L,Dd,ye,8.2,.6,.4,RC,WC,ye,ye,FC);
+          for(const sc of [15.4,12.4]){R.win(0,sc,1.15,1.0,2.45,WF,2);R.win(0,sc,1.15,3.9,5.35,WF,2)}}
+        {const R=fr(-3139.78,-5426.66,-.7016,.7126),L=10.7,Dd=13.3,ye=6.0,WC='#dcc0ae';R.box(0,L,0,Dd,null,ye,WC);R.box(0,L,-.02,Dd+.02,null,.4,'#a9a49a');sadl(R,L,Dd,ye,8.0,.6,.4,RC,WC,ye,ye,FC);
+          for(const sc of [1.2,3.3]){R.win(0,sc,.9,1.0,2.3,WF,1);R.win(0,sc,.9,3.8,5.0,WF,1)}}
+        {const R=fr(-3135.02,-5415.38,-.7016,.7126),L=10.2,Dd=5,ye=6.0,WC='#dcc0ae';R.box(0,L,0,Dd,null,ye,WC);sadl(R,L,Dd,ye,7.6,.5,.4,RC,WC,ye,ye,FC)}}
       if(i===14236){
         // Hospůdka U Karla, Racková 40 (video 124357 sn. 1–4): lososová omítka, růžový sokl, okna s béžovou šambránou, hnědý lomený nápis,
         // široká tmavá střecha; na JZ rohu dřevěná přístavba z prken na kamenné podezdívce, okénko, u ní kolo od vozu
@@ -3882,6 +3891,13 @@ function rkYards(){const so={p:[],n:[],c:[]},pv={p:[],n:[],c:[]},TFX=[];
         pad(pv,-20.2,-19.0,-3.35,6.6,.06,PV,Q);pad(pv,-24.9,-16.8,-.5,1.0,.06,PV,Q);
       }
     }
+    // záhon před domem 14228 u chodníku: mulč, keře, lem z betonových skruží (foto od silnice k nové zbrojnici)
+    {const HA=(t2,d2)=>[-3149.27-.7016*t2+.7126*d2,-5429.41+.7126*t2+.7016*d2],RG=C('#b9b6ae');pad(pv,-1,27,-1.45,2.6,.06,C('#3d2c24'),HA);
+      for(let t2=-1;t2<27;t2+=.34)blk(t2,t2+.28,-2.78,-2.5,0,.42,RG,C('#7d7a72'),HA);
+      const bush=(t2,d2,r,h,col)=>{const [cx,cz]=HA(t2,d2),y=H(cx,cz),TC=C(col),N=10,pr=[[r*.7,0],[r,h*.35],[r*.85,h*.7],[r*.4,h*.95],[0,h]];
+        for(let q=0;q<N;q++){const a=q/N*6.283,b2=(q+1)/N*6.283;for(let k=0;k<4;k++){const [r0,y0]=pr[k],[r1,y1]=pr[k+1],Q=[[cx+Math.cos(a)*r0,y+y0,cz+Math.sin(a)*r0],[cx+Math.cos(b2)*r0,y+y0,cz+Math.sin(b2)*r0],[cx+Math.cos(b2)*r1,y+y1,cz+Math.sin(b2)*r1],[cx+Math.cos(a)*r1,y+y1,cz+Math.sin(a)*r1]];
+          const sh=.8+k*.08+rnd(q*7+k)*.12;for(const v of [Q[0],Q[2],Q[1],Q[0],Q[3],Q[2]]){hg.p.push(...v);hg.n.push(Math.cos((a+b2)/2)*.8,.5,Math.sin((a+b2)/2)*.8);hg.c.push(TC.r*sh,TC.g*sh,TC.b*sh)}}}};
+      bush(17.0,-1.5,1.0,1.7,'#3f5a2e');bush(20.0,-1.8,.5,.55,'#5a3b34');bush(22.2,-2.0,.4,.45,'#6b7a3a');bush(13.0,-1.8,.45,.5,'#4f6b3a');bush(24.5,-2.1,.35,.4,'#8a8a3a')}
     if(hg.p.length){const m=mesh(hg.p,hg.n,hg.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'gbush',.7));m.castShadow=true;scene.add(m)}
   }
   // Hospůdka U Karla (Racková 40, poslední video): mezi fasádou a silnicí dlážděná plocha se zahrádkou – dřevěné stoly s lavicemi, žádný plot
