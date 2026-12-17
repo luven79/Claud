@@ -580,7 +580,7 @@ const RKOV={14281:['#ebe6db','#2b2d31'],14280:['#d9c27c','#5c2329']};
 // domy se valbovou taškovou střechou na severní straně Štefánikovy u evangelického kostela (Commons „evangelický kostel, od křižovatky“): dvoupodlažní, ne pětipatrové bloky
 const ZHIP=new Map([[3310,['#b89c8f','#7a2d22']],[3360,['#b29a5c','#7a2d22']],[3359,['#b29a5c','#7a2d22']]]);
 const DILY=new Set([11299,10867,10868,11300,11303]);
-const NOCH=new Set([14471,14469,14476,14477,14485,14513,14512,14511,14510,14514,14515,14508,14509,14729,14529,14525,14518,14519,14530,14537,14539,14531,14534,14536,14535,14260,14266,14267,14279,14280,14281,14263,14269,14283,14227,14292,14298,14301,14291,14290,14289,14287,14285,14224,14286,14220,14236,14228,14524,3291,3285,3286,3287,3289]);
+const NOCH=new Set([14471,14469,14476,14477,14485,14513,14512,14511,14510,14514,14515,14508,14509,14729,14529,14525,14518,14519,14530,14537,14539,14531,14534,14536,14535,14260,14266,14267,14279,14280,14281,14263,14269,14283,14227,14292,14298,14301,14291,14290,14289,14287,14285,14224,14286,14220,14236,14228,14524,3291,3285,3286,3287,3289,10893]);
 const RK_CREAM=14729;   // krémový dům na rohu v Rackové (doplněn podle videa, poslední položka D.b)
 const rpt=(m,p,q)=>[p*m.ux-q*m.uz,p*m.uz+q*m.ux];
 // pravoúhlý půdorys (L, T, U) rozložený na nejvýše 4 obdélníky v osách opsaného obdélníku m – každý dostane vlastní střechu
@@ -713,7 +713,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(i===14487)st='rkgar';   // řadové garáže z bílých tvárnic s tmavou plochou střechou (video 1 sn. 35–40)
   else if(i===14470)st='rkflat';   // bílá přízemní stavba s plochou střechou za domem naproti čp. 230 (video)   // Racková, obecní úřad (foto Commons): bílá dvoupatrová budova s plochou střechou
   else if(i===14539)st='rkzs';   // Racková, ZŠ (foto): krémová dvoupatrová, tmavá valbová střecha
-  else if(i===14279||i===14280||i===14281||i===14263||i===14269||i===14283||i===14227||i===14292||i===14298||i===14301||i===14291||i===14290||i===14289||i===14287||i===14285||i===14224||i===14286||i===14220||i===14236||i===14228||i===14524||i===3291||i===3285||i===3286||i===3287||i===3289)st='rk3';   // Racková, MŠ (video 124100): bílá patrová kostka s plochou střechou, vpředu terasa, vlevo žlutý přízemní přístavek   // Racková, MŠ (foto): žluté přízemní křídlo
+  else if(i===14279||i===14280||i===14281||i===14263||i===14269||i===14283||i===14227||i===14292||i===14298||i===14301||i===14291||i===14290||i===14289||i===14287||i===14285||i===14224||i===14286||i===14220||i===14236||i===14228||i===14524||i===3291||i===3285||i===3286||i===3287||i===3289||i===10893)st='rk3';   // Racková, MŠ (video 124100): bílá patrová kostka s plochou střechou, vpředu terasa, vlevo žlutý přízemní přístavek   // Racková, MŠ (foto): žluté přízemní křídlo
   else if(i===1183)st='svit34';   // 34. budova Svitu (vyhořela 9. 7. 2026), podle fotek uživatele
   else if(i===13892)st='roko';   // ROKO-MOTOR, Sokolská 5613 (autosalon Land Rover/Jaguar)
   else if(i===2636)st='radk';
@@ -794,7 +794,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='rkbung'){floors=1;fh=2.8;h=2.8}
   else if(st==='rkflat'){floors=1;fh=2.9;h=2.9}
   else if(st==='rkrow'){floors=2;fh=2.95;h=5.9}
-  else if(st==='rk3'){floors=2;fh=3;h=i===3291?8:6}
+  else if(st==='rk3'){floors=i===10893?3:2;fh=3;h=i===3291?8:i===10893?9.9:6}
   else if(st==='rk476'){floors=1;fh=3.4;h=3.4}
   else if(st==='rk477'){floors=1;fh=5;h=5}
   else if(st==='rk485'){floors=1;fh=3.8;h=3.8}
@@ -2930,6 +2930,59 @@ function build(){
          blk(.4,.5,11,12.2,ya,ya+.6,'#e6e6e6');G(.4,11.05,12.15,ya+.05,ya+.55,'#d9dde2',.02);
          // plechová brána za přístavkem
          G(0,13.5,16.7,y0,y0+1.9,'#6d4334',.04);for(let d=13.7;d<16.7;d+=.35)G(0,d,d+.05,y0,y0+1.9,'#5a3628',.06)}
+      }
+      if(i===10893){
+        // lékárna Revmavita, Štefánikova 477 (Commons „Zlín, lékárna Revmavita“): bílá třípodlažní kostka s plochou střechou, šedý sokl,
+        // na průčelí 2 okna v každém podlaží, logo a nápis REVMAVITA, číslo 477, zelený kříž lékárny na nároží; vlevo před domem PPL Parcelbox se stříškou,
+        // vpravo před domem zelená cedule „LÉKÁRNA PARKOVIŠTĚ“ na hnědé desce; před domem dlažba, travnatý pás, vlevo žulové kostky a živý plot
+        const R=fr(1664.1,216.4,9.8,1.3),{F,G,GE,box,quad,P,W,win}=R,L=9.89,Dd=11.5,UPh=[0,1,0],FWh=R.FW;
+        const gy=(s,d)=>{const [x,z]=W(s,d);return H(x,z)-ga},yS=gy(L*.7,-.3),Y=h=>yS+h,T=9.9,WH='#e9e8e4',FR='#f4f4f1';
+        const cap=(s0,s1,d0,d1,y,col,hn=UPh)=>quad(P(s0,d0,y),P(s1,d0,y),P(s1,d1,y),P(s0,d1,y),C(col),hn);
+        const blk=(s0,s1,d0,d1,y0,y1,col)=>{box(s0,s1,d0,d1,y0,y1,col);cap(s0,s1,d0,d1,y1,col)};
+        const flat=(s0,s1,d0,d1,col,e=.05)=>quad(P(s0,d0,gy(s0,d0)+e),P(s1,d0,gy(s1,d0)+e),P(s1,d1,gy(s1,d1)+e),P(s0,d1,gy(s0,d1)+e),C(col),UPh);
+        box(0,L,0,Dd,null,Y(T),WH);cap(0,L,0,Dd,Y(T)-.08,'#8f8d88');blk(-.04,L+.04,-.04,.18,Y(T)-.12,Y(T)+.05,'#d9d8d3');
+        F(0,-.01,L+.01,-3,Y(.8),'#a7a6a2',.03);G(0,0,Dd,-3,Y(.8),'#a7a6a2',.03);
+        // okna (bílé rámy, dvoukřídlá)
+        const wn=(tc,w,y0,y1)=>{F(0,tc-w/2-.04,tc+w/2+.04,y0-.04,y1+.04,'#b9bab6',.02);F(0,tc-w/2,tc+w/2,y0,y1,FR,.035);const m=tc-w*.08;
+          F(0,tc-w/2+.09,m-.05,y0+.09,y1-.09,'#7c8789',.06);F(0,m+.05,tc+w/2-.09,y0+.09,y1-.09,'#87918f',.06);F(0,m+.05,tc+w/2-.09,y1-.38,y1-.32,FR,.07);F(0,tc-w/2-.06,tc+w/2+.06,y0-.08,y0,'#d2d2ce',.1)};
+        for(const [y0,y1] of [[1.75,3.2],[4.7,6.05],[7.6,8.85]]){wn(3.1,2.25,Y(y0),Y(y1));wn(7.55,2.2,Y(y0),Y(y1))}
+        // písmo 3×5 (bitmapa po řádcích shora)
+        const FT={R:['110','101','110','101','101'],E:['111','100','110','100','111'],V:['101','101','101','101','010'],M:['10001','11011','10101','10001','10001'],A:['010','101','111','101','101'],
+          I:['1','1','1','1','1'],T:['111','010','010','010','010'],L:['100','100','100','100','111'],K:['101','110','100','110','101'],P:['110','101','110','100','100'],O:['010','101','101','101','010'],
+          S:['011','100','010','001','110'],N:['1001','1101','1011','1001','1001'],'4':['101','101','111','001','001'],'7':['111','001','010','010','010']};
+        const txt=(d0,s0,y0,str,pw,ph,cl,of=.05)=>{let x=s0;for(const ch of str){const g=FT[ch];if(!g){x+=pw*2;continue}g.forEach((row,r)=>{for(let c=0;c<row.length;c++)if(row[c]==='1')F(d0,x+c*pw,x+(c+1)*pw,y0+(4-r)*ph,y0+(5-r)*ph,cl,of)});x+=(g[0].length+1)*pw}};
+        // logo: oranžová a modrá postava, míčky, oranžová „loďka“
+        F(0,4.55,6.15,Y(4.75),Y(4.95),'#e2572e',.05);F(0,4.7,6.0,Y(4.95),Y(5.1),'#e2572e',.05);
+        F(0,4.55,4.75,Y(5.1),Y(5.75),'#e2572e',.05);F(0,4.75,5.0,Y(5.05),Y(5.4),'#e2572e',.05);F(0,5.0,5.2,Y(5.1),Y(5.75),'#e2572e',.05);
+        F(0,5.35,5.6,Y(5.1),Y(5.7),'#253463',.05);F(0,5.6,6.05,Y(5.1),Y(5.35),'#253463',.05);
+        F(0,4.75,4.98,Y(5.85),Y(6.08),'#253463',.05);F(0,5.4,5.62,Y(5.8),Y(6.02),'#e2572e',.05);
+        // nápis REVMAVITA (9 písmen) a číslo 477
+        txt(0,3.78,Y(3.65),'REVMAVITA',.099,.1,'#22304f');txt(0,8.7,Y(3.62),'477',.055,.055,'#2b2b2b');
+        F(0,5.55,5.85,Y(3.3),Y(3.5),'#cfd0cc',.12);
+        // zelený kříž lékárny na nároží
+        {const s=L+.35;F(-.3,s-.1,s+.1,Y(4.05),Y(5.0),'#0e1712',.0);F(-.3,s-.32,s+.32,Y(4.42),Y(4.63),'#0e1712',.0);F(-.05,L-.02,s-.1,Y(4.48),Y(4.57),'#555',.0)}
+        // PPL Parcelbox se stříškou
+        {const g0=gy(3,-.5);blk(.65,5.3,-.75,-.08,g0-.3,g0+2.35,'#eceeef');F(-.75,.65,5.3,g0-.05,g0+.12,'#2c4fb0',.02);
+          for(const s of [1.45,2.25,3.05,3.6,4.25,4.85])F(-.75,s-.015,s+.015,g0+.12,g0+2.3,'#c3c7cb',.02);
+          for(let h=.5;h<2.3;h+=.45)F(-.75,.65,3.05,g0+h,g0+h+.02,'#c3c7cb',.02);
+          F(-.75,3.05,3.6,g0+.12,g0+2.3,'#2f56b0',.03);F(-.75,3.15,3.5,g0+1.35,g0+1.65,'#3a3f46',.05);
+          F(-.75,1.25,2.3,g0+2.0,g0+2.13,'#2b4aa0',.04);txt(-.75,3.8,g0+1.62,'PARCELBOX',.022,.04,'#2b4aa0',.04);F(-.75,3.8,4.95,g0+1.45,g0+1.53,'#5a6f9e',.04);
+          blk(.5,5.45,-1.0,0,g0+2.35,g0+2.55,'#e4e5e3');F(-1.0,.5,5.45,g0+2.35,g0+2.55,'#bfc2c4',.02)}
+        // zelená cedule LÉKÁRNA PARKOVIŠTĚ na hnědé desce
+        {const dS=-1.7,g0=gy(9.2,dS);blk(7.2,11.25,dS,dS+.12,g0-.2,g0+1.65,'#4a2e22');
+          const FS=(s0,s1,y0,y1,cl,of)=>F(dS,s0,s1,g0+y0,g0+y1,cl,of);FS(7.35,11.1,.15,1.5,'#1f8a4a',.03);
+          txt(dS,8.2,g0+1.0,'LEKARNA',.075,.06,'#f3f3ef',.05);txt(dS,8.25,g0+.55,'PARKOVISTE',.052,.04,'#d8342a',.05);FS(7.55,7.68,.35,1.25,'#d8342a',.05);FS(7.45,7.78,1.1,1.25,'#d8342a',.05);
+          FS(10.45,10.95,.95,1.4,'#f3f3ef',.05);FS(10.5,10.9,1.0,1.35,'#1f8a4a',.06);FS(10.64,10.76,1.04,1.31,'#f3f3ef',.07);FS(10.54,10.86,1.12,1.23,'#f3f3ef',.07)}
+        // povrchy před domem: dlažba před boxem, žulové kostky vlevo, živý plot
+        flat(-.6,5.6,-1.6,0,'#a9a59c',.06);for(let s=-.6;s<5.6;s+=.3)flat(s,s+.02,-1.6,0,'#8e8a82',.075);
+        flat(-.6,2.9,-7.2,-1.6,'#a9a59c',.06);for(let s=-.6;s<2.9;s+=.3)flat(s,s+.02,-7.2,-1.6,'#8e8a82',.075);flat(2.9,3.05,-7.2,0,'#bdbab3',.1);
+        {const g0=gy(-.8,-.5);blk(-1.4,-.15,-1.2,-.2,g0-.3,g0+1.05,'#2c4a1f')}
+        // výjezd služební cesty přes chodník: žulové kostky
+        {const inv=(x,z)=>{const [a,b]=W(0,0),[c,e]=W(1,0),ux=c-a,uz=e-b;return [(x-a)*ux+(z-b)*uz,-((x-a)*(-uz)+(z-b)*ux)]};
+          const [sa,da]=inv(1657.4,225.0),[sb]=inv(1661.8,225.5),[,db]=inv(1662,223.0),Pg=(s1,d1,e)=>P(s1,d1,gy(s1,d1)+e);
+          quad(Pg(sa,da,.4),Pg(sb,da,.4),Pg(sb,db,.4),Pg(sa,db,.4),C('#6f6b64'),UPh);
+          for(let s1=sa;s1<sb;s1+=.22)quad(Pg(s1,da,.41),Pg(s1+.03,da,.41),Pg(s1+.03,db,.41),Pg(s1,db,.41),C('#57534d'),UPh);
+          for(let d1=da;d1<db;d1+=.22)quad(Pg(sa,d1,.41),Pg(sb,d1,.41),Pg(sb,d1+.03,.41),Pg(sa,d1+.03,.41),C('#57534d'),UPh)}
       }
       if(i===14524){
         // statek pod odbočkou (foto ab6df372, 1ae1919f, 03d27107, e1de656f; pohled od silnice do kopce): přízemní, štít k silnici bez oken
