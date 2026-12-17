@@ -577,6 +577,8 @@ function mrect(r){let best=null;const n=r.length/2;
 // domy bez zděného komína (podle videa jen tenký kovový komínek): čp. 230 a dům naproti
 // barvy omítky a střechy podle fotek pro jinak obecné domy v Rackové
 const RKOV={14281:['#ebe6db','#2b2d31'],14280:['#d9c27c','#5c2329']};
+// domy se valbovou taškovou střechou na severní straně Štefánikovy u evangelického kostela (Commons „evangelický kostel, od křižovatky“): dvoupodlažní, ne pětipatrové bloky
+const ZHIP=new Map([[3310,['#b89c8f','#7a2d22']],[3360,['#b29a5c','#7a2d22']],[3359,['#b29a5c','#7a2d22']]]);
 const DILY=new Set([11299,10867,10868,11300,11303]);
 const NOCH=new Set([14471,14469,14476,14477,14485,14513,14512,14511,14510,14514,14515,14508,14509,14729,14529,14525,14518,14519,14530,14537,14539,14531,14534,14536,14535,14260,14266,14267,14279,14280,14281,14263,14269,14283,14227,14292,14298,14301,14291,14290,14289,14287,14285,14224,14286,14220,14236,14228,14524,3291,3285,3286,3287,3289]);
 const RK_CREAM=14729;   // krémový dům na rohu v Rackové (doplněn podle videa, poslední položka D.b)
@@ -696,6 +698,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(HS.has(i)&&/parkovací/.test(nm))st='plain';
   else if(HS.has(i)&&/Záchranná/.test(nm))st='panel';
   else if(HS.has(i)&&!/garage|shelter|roof|parking|cabin|carport/.test(k))st='hbrick';
+  else if(ZHIP.has(i))st='zhip';
   else if(DILY.has(i))st='hbrick';   // Díly VI u Štefánikovy (Commons „Díly VI z Příční ulice přes Štefánikovu“): třípodlažní bloky z režných cihel, plochá střecha s tmavou římsou
   else if(QB.has(i))st='brick';
   else if(LETNA.B.has(i))st='letna';
@@ -802,6 +805,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='rkzs'){floors=2;fh=3.9;h=8.4}
   else if(st==='rkms'){floors=1;fh=3.4;h=4}
   else if(st==='nam'){floors=fl||Math.max(2,Math.round(h/3.3));fh=3.2;if(!real)h=4+(floors-1)*fh+.4}
+  else if(st==='zhip'){floors=2;fh=3.1;h=6.7}
   else if(st==='hbrick'){if(DILY.has(i)){floors=3;h=10.4}if(!floors)floors=real?Math.max(1,Math.round(h/3.4)):(h>14?Math.round(h/3.4):h<5?1:Math.abs(area(b[4][0]))<150?2:3);fh=3.3;if(!real)h=floors*fh+.5}
   else if(st==='kntb'){floors=4;fh=3.4;h=4*3.4+.4}
   else if(st==='kbrick'){floors=/^(25|První)/.test(nm)?3:2;fh=3.6;h=floors*fh+.5}
@@ -1994,7 +1998,7 @@ function build(){
     }else if(st==='evk'){
       // evangelický kostel (1937) podle fotografií: funkcionalistická béžová omítka; podél ulice nízké křídlo s řadou vysokých úzkých oken,
       // za ním vyšší hlavní loď s vysokými okny, na severovýchodním nároží hranolová zvonice se štěrbinami žaluzií nahoře; rovné střechy
-      const CR=C('#e6dcc8'),GR=C('#d3cdc1'),PL=C('#b9b4ab'),RF=C('#8c8a86'),ro=buf(t,'plain');
+      const CR=C('#bcab8a'),GR=C('#ada28c'),PL=C('#9c968b'),RF=C('#8c8a86'),ro=buf(t,'plain');   // béžová omítka (Commons „evangelický kostel, od křižovatky“)
       const box=(r,y0,y1,col,mat,mw,top,v1)=>{ringWalls(t,i,[r],yb,ga+.5,PL,'plain');ringWalls(t,i,[r],Math.max(y0,ga+.5),y1,col,mat,mw,0,v1||1);ringWalls(t,i,[r],y1,y1+.35,C('#ece7dc'),'plain');roofPoly(ro,i,[r],y1+.35,top)};
       box([626.3,225.7,660.1,220.0,661.2,226.4,627.5,232.3],ga+.5,ga+5.6,GR,'evk',1.9,RF);
       box([645.4,229.0,661.3,226.3,662.1,247.9,649.2,250.3],ga+5.6,ga+13.6,CR,'evk',3.1,RF);
@@ -3308,6 +3312,8 @@ function build(){
       ringWalls(t,i,rings,yb,ga+.4,C('#b9b4ab'),'plain');
       ringWalls(t,i,rings,ga+.4,yt,WHITE,'win',3.4,0,1);
       ringWalls(t,i,rings,yt,yt+.55,C('#f4f3ef'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.35,C('#a8a49c'));
+    }else if(st==='zhip'&&m){
+      const [wc,rcc]=ZHIP.get(i),col=C(wc);ringWalls(t,i,rings,yb,ga+.5,col.clone().multiplyScalar(.68),'plain');ringWalls(t,i,rings,ga+.5,yt,col,'win',3.3,.5/3.1,h/3.1);hip(t,i,m,yt,C(rcc),.5,.6);
     }else if(st==='house'&&m&&((m.fill>.84&&n<=10)||RK)&&m.A<450){
       // rodinný dům se sedlovou střechou nad opsaným obdélníkem (v Rackové vždy, i u členitých půdorysů – na videích mají všechny domy sedlové střechy)
       // Hospůdka U Karla, Racková 40 (video uživatele): lososová omítka, tmavší růžový sokl, tmavá střecha, hnědý malovaný nápis na fasádě
