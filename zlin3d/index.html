@@ -577,6 +577,7 @@ function mrect(r){let best=null;const n=r.length/2;
 // domy bez zděného komína (podle videa jen tenký kovový komínek): čp. 230 a dům naproti
 // barvy omítky a střechy podle fotek pro jinak obecné domy v Rackové
 const RKOV={14281:['#ebe6db','#2b2d31'],14280:['#d9c27c','#5c2329']};
+const DILY=new Set([11299,10867,10868,11300,11303]);
 const NOCH=new Set([14471,14469,14476,14477,14485,14513,14512,14511,14510,14514,14515,14508,14509,14729,14529,14525,14518,14519,14530,14537,14539,14531,14534,14536,14535,14260,14266,14267,14279,14280,14281,14263,14269,14283,14227,14292,14298,14301,14291,14290,14289,14287,14285,14224,14286,14220,14236,14228,14524,3291,3285,3286,3287,3289]);
 const RK_CREAM=14729;   // krémový dům na rohu v Rackové (doplněn podle videa, poslední položka D.b)
 const rpt=(m,p,q)=>[p*m.ux-q*m.uz,p*m.uz+q*m.ux];
@@ -695,6 +696,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(HS.has(i)&&/parkovací/.test(nm))st='plain';
   else if(HS.has(i)&&/Záchranná/.test(nm))st='panel';
   else if(HS.has(i)&&!/garage|shelter|roof|parking|cabin|carport/.test(k))st='hbrick';
+  else if(DILY.has(i))st='hbrick';   // Díly VI u Štefánikovy (Commons „Díly VI z Příční ulice přes Štefánikovu“): třípodlažní bloky z režných cihel, plochá střecha s tmavou římsou
   else if(QB.has(i))st='brick';
   else if(LETNA.B.has(i))st='letna';
   else if(i===14264)st='rkou';
@@ -800,7 +802,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='rkzs'){floors=2;fh=3.9;h=8.4}
   else if(st==='rkms'){floors=1;fh=3.4;h=4}
   else if(st==='nam'){floors=fl||Math.max(2,Math.round(h/3.3));fh=3.2;if(!real)h=4+(floors-1)*fh+.4}
-  else if(st==='hbrick'){if(!floors)floors=real?Math.max(1,Math.round(h/3.4)):(h>14?Math.round(h/3.4):h<5?1:Math.abs(area(b[4][0]))<150?2:3);fh=3.3;if(!real)h=floors*fh+.5}
+  else if(st==='hbrick'){if(DILY.has(i)){floors=3;h=10.4}if(!floors)floors=real?Math.max(1,Math.round(h/3.4)):(h>14?Math.round(h/3.4):h<5?1:Math.abs(area(b[4][0]))<150?2:3);fh=3.3;if(!real)h=floors*fh+.5}
   else if(st==='kntb'){floors=4;fh=3.4;h=4*3.4+.4}
   else if(st==='kbrick'){floors=/^(25|První)/.test(nm)?3:2;fh=3.6;h=floors*fh+.5}
   else if(st==='kgrey'){floors=7;fh=3.25;h=7*3.25+.6}
@@ -2206,11 +2208,24 @@ function build(){
       if(mh>.5)roofPoly(buf(t,'plain'),i,rings,yb,CON,-1);
     }else if(st==='hbrick'){
       // starší pavilony nemocnice: režné cihly jako baťovské domky, betonový sokl a římsa, rovná střecha
-      const yp=ga+.45,tint=C('#ffffff').multiplyScalar(.92+rnd(i+3)*.1);
+      const yp=ga+.45,tint=DILY.has(i)?C('#c4907a').multiplyScalar(.95+rnd(i+3)*.08):C('#ffffff').multiplyScalar(.92+rnd(i+3)*.1);
       ringWalls(t,i,rings,yb,yp,C('#b9b4ab'),'plain');
       const one=S.floors<2;ringWalls(t,i,rings,yp,yt,tint,one?'hwide':'brick',one?6:4,0,(yt-yp)/S.fh);
       // tenká přesahující betonová římsa jako na fotografii (Havlíčkovo nábřeží)
-      if(m&&m.fill>.8){const er=rring(m,.45);ringWalls(t,i,[er],yt,yt+.35,C('#d8d4cb'),'plain');roofPoly(buf(t,'plain'),i,[er],yt+.35,DARK);roofPoly(buf(t,'plain'),i,[er],yt,C('#bdb8ae'),-1)}
+      if(DILY.has(i)){const er=m&&m.fill>.8?[rring(m,.3)]:rings;ringWalls(t,i,er,yt,yt+.3,C('#3e2a22'),'plain');roofPoly(buf(t,'plain'),i,er,yt+.3,DARK);roofPoly(buf(t,'plain'),i,er,yt,C('#3e2a22'),-1)}
+      // jižní čelo bloku 11299 (fotka): jen velké dvoukřídlé okno a úzké okno v každém patře, jinak hladké zdivo
+      if(i===11299){const A=[1774.2,225.3],B=[1786.6,227.3],L=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/L,uz=(B[1]-A[1])/L,nx=-uz,nz=ux,p=(q,d)=>[A[0]+ux*q+nx*d,A[1]+uz*q+nz*d];
+        {const [x0,z0]=p(0,.03),[x1,z1]=p(L,.03);wall(buf(t,'rbrick'),i,x0,z0,x1,z1,yp,yt,tint,0,Math.round(L/4.2),0,(yt-yp)/S.fh)}
+        const q=(s0,s1,y0,y1,d,col)=>{const [x0,z0]=p(s0,d),[x1,z1]=p(s1,d);wall(buf(t,'plain'),i,x0,z0,x1,z1,ga+y0,ga+y1,C(col),0,0,0,0)};
+        for(const y of [.9,4.2,7.7])for(const [s0,s1,np] of [[4.95,6.95,2],[9.35,10.2,1]]){q(s0,s1,y,y+1.75,.05,'#e8e6e0');q(s0+.08,s1-.08,y+.08,y+1.67,.07,'#2f3439');
+          for(let k=1;k<np;k++){const x=s0+(s1-s0)*k/np;q(x-.04,x+.04,y,y+1.75,.09,'#e8e6e0')}q(s0-.05,s1+.05,y-.08,y,.12,'#bdb8ae')}}
+      // okrové betonové balkony na západní straně bloků za nárožním (tři patra, dva sloupce)
+      if(i===10868||i===11300||i===11303){const r=rings[0];let best=null;for(let j=0;j<r.length;j+=2){const ax=r[j],az=r[j+1],bx=r[(j+2)%r.length],bz=r[(j+3)%r.length],L=Math.hypot(bx-ax,bz-az);if(L>10&&(!best||ax+bx<best[4]))best=[ax,az,bx,bz,ax+bx,L]}
+        if(best){const [ax,az,bx,bz,,L]=best,ux=(bx-ax)/L,uz=(bz-az)/L;let nx=uz,nz=-ux;if(nx>0){nx=-nx;nz=-nz}const o=buf(t,'plain'),OC=C('#a98447'),SL=C('#8f8a82'),p=(q,d)=>[ax+ux*q+nx*d,az+uz*q+nz*d];
+          for(const f of [.3,.68])for(const y of [1.0,4.3,7.6]){const c=f*L,A=p(c-1.3,0),B=p(c+1.3,0),Cc=p(c+1.3,1.25),Dd=p(c-1.3,1.25),Y=yp-.45+y;
+            roofPoly(o,i,[[...A,...B,...Cc,...Dd]],Y,SL);roofPoly(o,i,[[...A,...B,...Cc,...Dd]],Y-.15,SL,-1);
+            for(const [P,Q] of [[A,Dd],[Dd,Cc],[Cc,B]]){wall(o,i,P[0],P[1],Q[0],Q[1],Y-.15,Y+1.0,OC,0,0,0,0);wall(o,i,Q[0],Q[1],P[0],P[1],Y-.15,Y+1.0,OC,0,0,0,0)}}}}
+      else if(m&&m.fill>.8){const er=rring(m,.45);ringWalls(t,i,[er],yt,yt+.35,C('#d8d4cb'),'plain');roofPoly(buf(t,'plain'),i,[er],yt+.35,DARK);roofPoly(buf(t,'plain'),i,[er],yt,C('#bdb8ae'),-1)}
       else{ringWalls(t,i,rings,yt,yt+.35,C('#d8d4cb'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.35,DARK)}
       if(mh>.5)roofPoly(buf(t,'plain'),i,rings,yb,CON,-1);
       const num=(name||'').match(/(\d+[A-Z]?(?:\/\d+)?)$/);if(num&&m)nums.push({m,y:yt-.5,n:num[1],size:.8});
@@ -2833,9 +2848,9 @@ function build(){
         // Hluboká, východní strana od Štefánikovy (Commons „Hluboká ze Štefánikovy“): přízemní domy s vysokou sedlovou střechou
         // podél ulice, kamenný sokl (ulice klesá k severu), velká dvoukřídlá okna; 3285 hnědé tašky se 3 střešními okny,
         // 3286 krémový s oranžovohnědou taškou, 3287 bílý s červenou plechovou střechou, 3289 žlutý s tmavou taškou a dveřmi
-        const S={3285:{o:[424.5,203.7,425.3,213.8],Dd:9.4,E:3.55,w0:.8,w1:2.4,ws:[[2.55,1.7],[5.35,1.7],[8.1,1.7]],WC:'#e3ded2',RC:'#352722',pk:39,pl:.35,sky:[2.7,5.2,7.7],dp:1,rw:[-1.3,3.5,9.0,19.4]},
-          3286:{o:[423.9,193.7,424.5,203.7],Dd:9.1,E:3.4,w0:.45,w1:2.25,ws:[[2.25,1.6],[4.7,1.6],[8.2,1.6]],WC:'#dcd2bb',RC:'#4e2a20',pk:40,pl:.5,rw:[5.6,10,9.1,16.3]},
-          3287:{o:[422.8,176.7,423.4,186.8],Dd:9.5,E:3.3,w0:1.05,w1:2.25,ws:[[2.05,1.4],[4.8,1.4],[7.5,1.4]],WC:'#e7e5df',RC:'#5e1d18',pk:40,pl:.25,metal:1,sky:[6.5],dp:1,rw:[-1.1,3,9.3,14.6]},
+        const S={3285:{o:[424.5,203.7,425.3,213.8],Dd:9.4,E:3.45,w0:.85,w1:2.4,ws:[[2.55,1.7],[5.35,1.7],[8.1,1.7]],WC:'#e3ded2',RC:'#352722',pk:39,pl:.35,sky:[2.7,5.2,7.7],dp:1,rw:[-1.3,3.5,9.0,19.4]},
+          3286:{o:[423.9,193.7,424.5,203.7],Dd:9.1,E:3.15,w0:.45,w1:2.05,ws:[[2.25,1.6],[4.7,1.6],[8.2,1.6]],WC:'#dcd2bb',RC:'#4e2a20',pk:40,pl:.5,rw:[5.6,10,9.1,16.3]},
+          3287:{o:[422.8,176.7,423.4,186.8],Dd:9.5,E:3.1,w0:1.0,w1:2.0,ws:[[2.05,1.4],[4.8,1.4],[7.5,1.4]],WC:'#e7e5df',RC:'#5e1d18',pk:40,pl:.25,metal:1,sky:[6.5],dp:1,rw:[-1.1,3,9.3,14.6]},
           3289:{o:[422.1,166.4,422.8,176.7],Dd:9,E:3.2,w0:.95,w1:2.45,ws:[[1.7,1.1],[4.8,1.4]],WC:'#d3c080',RC:'#33251f',pk:40,pl:0,door:[8.3,9.7],rw:[2.9,9.7,9,21.9]}}[i];
         const [ax,az,bx,bz]=S.o,R=fr(ax,az,bx-ax,bz-az),{F,G,GE,box,quad,P,W,FW}=R,L=Math.hypot(bx-ax,bz-az),Dd=S.Dd,RH=[FW[0],2,FW[2]];
         const gy=(s,d)=>{const [x,z]=W(s,d);return H(x,z)-ga};let gm=-1e9;for(let s=0;s<=L+.01;s+=L/4)gm=Math.max(gm,gy(s,0),gy(s,Dd));
@@ -5168,8 +5183,9 @@ function square(){
   // kostky až k radnici a domu vedle (podle fotografií bez trávníku), i pod podloubím
   for(let x=-53.5;x<SQR.x0;x+=cs)for(let z=-41;z<5;z+=cs){const mx=x+cs/2,mz=z+cs/2;if(!(mx>-53.6&&mx<-48.4&&mz>-26.8&&mz<-9.7)&&insideB(mx,mz))continue;q(P2,x,z,cs,(a,b)=>[a/3,b/3])}
   // Hluboká severně od Štefánikovy: celá vozovka z žulových kostek (Commons „Hluboká ze Štefánikovy“)
-  {const L=D.r[4107][3],dS=(x,z)=>{let m=1e9;for(let j=0;j+3<L.length;j+=2){const ax=L[j],az=L[j+1],dx=L[j+2]-ax,dz=L[j+3]-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));m=Math.min(m,Math.hypot(x-ax-t*dx,z-az-t*dz))}return m};
-   for(let x=404;x<430;x+=cs)for(let z=78;z<240.5;z+=cs)if(dS(x+cs/2,z+cs/2)<3)q(P2,x,z,cs,(a,b)=>[a/3,b/3],false,.66)}
+  // a Příční jižně od Štefánikovy (Commons „Díly VI z Příční ulice přes Štefánikovu“)
+  for(const [ri,x0,x1,z0,z1] of [[4107,404,430,78,240.5],[5056,1782,1800,253.6,295]]){const L=D.r[ri][3],dS=(x,z)=>{let m=1e9;for(let j=0;j+3<L.length;j+=2){const ax=L[j],az=L[j+1],dx=L[j+2]-ax,dz=L[j+3]-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));m=Math.min(m,Math.hypot(x-ax-t*dx,z-az-t*dz))}return m};
+   for(let x=x0;x<x1;x+=cs)for(let z=z0;z<z1;z+=cs)if(dS(x+cs/2,z+cs/2)<3)q(P2,x,z,cs,(a,b)=>[a/3,b/3],false,.66)}
   // ostré spáry a odstíny jednotlivých desek (náměstí, diagonální síť ~0,94 m) a kostek (~0,19 m, na vazbu) počítané v shaderu, ne z rozmazané textury
   const pavSh=(mat,mode)=>{mat.onBeforeCompile=sh=>{sh.uniforms.uCam=GU.cam;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPW=(modelMatrix*vec4(transformed,1.)).xyz;');
