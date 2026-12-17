@@ -2686,9 +2686,9 @@ function build(){
         // MŠ Racková (v. 124100 sn. 2–3): bílá dvoupatrová kostka s plochou střechou a tenkou tmavou atikou; do silnice dvoupodlažní terasa
         // s ocelovým rámem a šedými průsvitnými deskami (za nimi oranžovožlutá stěna), vpravo okna s bílými roletami; vlevo žlutý přízemní přístavek
         const R=fr(-3182.0,-5430.9,.753,-.658),{P,quad,box,F}=R,L=14.74,Dd=19.7,WH='#f1efe9',YE='#f0c31e';
-        box(3.2,L,0,Dd,null,6.2,WH);box(0,3.2,6,Dd,null,6.2,WH);box(0,3.2,-2.2,6,null,3.2,YE);box(0,3.2,-2.2,6,null,.35,'#9a958c');box(3.2,L,-.01,Dd+.01,null,.45,'#a8a49b');
-        quad(P(-.05,-2.25,3.3),P(3.2,-2.25,3.3),P(3.2,6,3.3),P(-.05,6,3.3),C('#6d6a66'),[0,1,0]);box(-.08,3.25,-2.28,6,3.2,3.35,'#5b5955');
-        quad(P(3.2,0,6.3),P(L,0,6.3),P(L,Dd,6.3),P(3.2,Dd,6.3),C('#8e8a83'),[0,1,0]);quad(P(0,6,6.3),P(3.2,6,6.3),P(3.2,Dd,6.3),P(0,Dd,6.3),C('#8e8a83'),[0,1,0]);box(3.2,L,0,Dd,6.15,6.35,'#55575b');box(0,3.2,6,Dd,6.15,6.35,'#55575b');
+        box(3.2,L,0,Dd,null,6.2,WH);box(0,3.2,-2.2,Dd,null,3.2,YE);box(0,3.2,-2.2,Dd,null,.35,'#9a958c');box(3.2,L,-.01,Dd+.01,null,.45,'#a8a49b');
+        quad(P(-.05,-2.25,3.3),P(3.2,-2.25,3.3),P(3.2,Dd,3.3),P(-.05,Dd,3.3),C('#6d6a66'),[0,1,0]);box(-.08,3.25,-2.28,Dd+.08,3.2,3.35,'#5b5955');
+        quad(P(3.2,0,6.3),P(L,0,6.3),P(L,Dd,6.3),P(3.2,Dd,6.3),C('#8e8a83'),[0,1,0]);box(3.2,L,0,Dd,6.15,6.35,'#55575b');
         F(0,3.3,10.6,.45,2.95,'#d9a24a',.02);
         // terasa: rám, podlaha patra, výplně
         const TF='#6f7378';for(const x of [3.3,6.9,10.5])box(x,x+.12,-2.2,-2.08,null,4.3,TF);box(3.3,10.62,-2.2,0,2.95,3.1,'#9b9790');
