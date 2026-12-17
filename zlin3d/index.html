@@ -576,7 +576,7 @@ function mrect(r){let best=null;const n=r.length/2;
 // domy bez zděného komína (podle videa jen tenký kovový komínek): čp. 230 a dům naproti
 // barvy omítky a střechy podle fotek pro jinak obecné domy v Rackové
 const RKOV={14281:['#ebe6db','#45484d']};
-const NOCH=new Set([14471,14469,14476,14477,14485,14513,14512,14511,14510,14514,14515,14508,14509,14729,14529,14525,14518,14519,14530,14537,14539,14531,14534,14536,14535,14260,14266,14267]);
+const NOCH=new Set([14471,14469,14476,14477,14485,14513,14512,14511,14510,14514,14515,14508,14509,14729,14529,14525,14518,14519,14530,14537,14539,14531,14534,14536,14535,14260,14266,14267,14279]);
 const RK_CREAM=14729;   // krémový dům na rohu v Rackové (doplněn podle videa, poslední položka D.b)
 const rpt=(m,p,q)=>[p*m.ux-q*m.uz,p*m.uz+q*m.ux];
 // pravoúhlý půdorys (L, T, U) rozložený na nejvýše 4 obdélníky v osách opsaného obdélníku m – každý dostane vlastní střechu
@@ -707,7 +707,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(i===14487)st='rkgar';   // řadové garáže z bílých tvárnic s tmavou plochou střechou (video 1 sn. 35–40)
   else if(i===14470)st='rkflat';   // bílá přízemní stavba s plochou střechou za domem naproti čp. 230 (video)   // Racková, obecní úřad (foto Commons): bílá dvoupatrová budova s plochou střechou
   else if(i===14539)st='rkzs';   // Racková, ZŠ (foto): krémová dvoupatrová, tmavá valbová střecha
-  else if(i===14279)st='rkms';   // Racková, MŠ (foto): žluté přízemní křídlo
+  else if(i===14279)st='rk3';   // Racková, MŠ (video 124100): bílá patrová kostka s plochou střechou, vpředu terasa, vlevo žlutý přízemní přístavek   // Racková, MŠ (foto): žluté přízemní křídlo
   else if(i===1183)st='svit34';   // 34. budova Svitu (vyhořela 9. 7. 2026), podle fotek uživatele
   else if(i===13892)st='roko';   // ROKO-MOTOR, Sokolská 5613 (autosalon Land Rover/Jaguar)
   else if(i===2636)st='radk';
@@ -2682,6 +2682,22 @@ function build(){
         for(const sc of [10.2,7.4,4.6,1.8])bwin(18.4,sc,1.15,3.95,5.5,BW);for(const sc of [8.8,6.0,3.2])B(18.4,sc-.7,sc+.7,3.85,5.6,TN,.02);
         bwin(18.4,10.2,1.15,1.0,2.6,BW);for(const sc of [7.4,4.6,1.8])B(18.4,sc-.6,sc+.6,1.0,2.6,'#ece8df',.03);for(const sc of [8.8,6.0,3.2])B(18.4,sc-.7,sc+.7,.9,2.7,TN,.02);
         for(const sc of [13.0,15.4])bwin(12.8,sc,1.1,3.95,5.5,BW);B(12.8,13.75,14.65,3.85,5.6,TN,.02);bwin(12.8,14.2,1.1,1.0,2.6,BW)}
+      if(i===14279){
+        // MŠ Racková (v. 124100 sn. 2–3): bílá dvoupatrová kostka s plochou střechou a tenkou tmavou atikou; do silnice dvoupodlažní terasa
+        // s ocelovým rámem a šedými průsvitnými deskami (za nimi oranžovožlutá stěna), vpravo okna s bílými roletami; vlevo žlutý přízemní přístavek
+        const R=fr(-3182.0,-5430.9,.753,-.658),{P,quad,box,F}=R,L=14.74,Dd=19.7,WH='#f1efe9',YE='#f0c31e';
+        box(3.2,L,0,Dd,null,6.2,WH);box(0,3.2,6,Dd,null,6.2,WH);box(0,3.2,-2.2,6,null,3.2,YE);box(0,3.2,-2.2,6,null,.35,'#9a958c');box(3.2,L,-.01,Dd+.01,null,.45,'#a8a49b');
+        quad(P(-.05,-2.25,3.3),P(3.2,-2.25,3.3),P(3.2,6,3.3),P(-.05,6,3.3),C('#6d6a66'),[0,1,0]);box(-.08,3.25,-2.28,6,3.2,3.35,'#5b5955');
+        quad(P(3.2,0,6.3),P(L,0,6.3),P(L,Dd,6.3),P(3.2,Dd,6.3),C('#8e8a83'),[0,1,0]);quad(P(0,6,6.3),P(3.2,6,6.3),P(3.2,Dd,6.3),P(0,Dd,6.3),C('#8e8a83'),[0,1,0]);box(3.2,L,0,Dd,6.15,6.35,'#55575b');box(0,3.2,6,Dd,6.15,6.35,'#55575b');
+        F(0,3.3,10.6,.45,2.95,'#d9a24a',.02);
+        // terasa: rám, podlaha patra, výplně
+        const TF='#6f7378';for(const x of [3.3,6.9,10.5])box(x,x+.12,-2.2,-2.08,null,4.3,TF);box(3.3,10.62,-2.2,0,2.95,3.1,'#9b9790');
+        for(const [y0,y1] of [[.3,2.9],[3.15,4.2]]){for(let x=3.42;x<10.55;x+=.16)F(-2.2,x,x+.035,y0,y1,'#8d8f92',.0);for(let y=y0;y<y1;y+=.3)F(-2.2,3.3,10.6,y,y+.025,'#8d8f92',.01);box(3.3,10.62,-2.2,-2.1,y1,y1+.06,TF)}
+        for(let k=0;k<10;k++){const a=4.0+k*.55,y=.3+k*.28;box(a,a+.55,-1.6,-.6,y,y+.08,'#7b7d80')}box(3.3,10.62,-2.2,-2.1,4.25,4.35,TF);
+        // okna s bílými roletami vpravo, malé okno vlevo nahoře, balkonové dveře
+        for(const y of [[.95,2.3],[3.7,5.05]]){F(0,11.5,13.5,y[0]-.08,y[1]+.08,'#6f7275',.035);F(0,11.6,13.4,y[0],y[1],'#d8d8d4',.045);for(let yy=y[0]+.08;yy<y[1];yy+=.12)F(0,11.65,13.35,yy,yy+.025,'#aeaeaa',.06)}
+        F(0,3.6,4.4,4.9,5.5,'#3b4249',.05);F(0,7.9,8.9,3.15,5.4,'#3b4249',.05);F(0,7.9,8.9,1.0,2.5,'#3b4249',.05);F(0,5.2,6.2,1.0,2.5,'#3b4249',.05);
+        box(10,10.06,8,8.06,6.4,7.6,'#6b6f73');box(9.6,10.5,8,8.06,7.3,7.36,'#6b6f73')}
       if(i===14266||i===14267){
         // čp. 55 u zastávky (video 123955, 124037 sn. 3): vysoká okrová budova, do silnice hnědá dřevěná vrata se cedulí sběru pneumatik a malé dveře,
         // nahoře malá okna; vedle (14267) nižší patrová okrová stavba s rovnou střechou, žebříkem, zabedněným zeleným oknem a hnědými dveřmi
