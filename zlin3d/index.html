@@ -3769,7 +3769,7 @@ function build(){
   let [c,y]=RC[cl]||RC.unknown;if(/^(Rašínova|náměstí Míru)$/.test(name||''))c='#8d8984';if(ri===5742||ri===5974)c='#504e4b';if(ri===5757){ribbon(ro,[-3103.3,-5508.9,-3123.7,-5482.5,-3127.9,-5477.4],w,y+.18,C(c));ribbon(ro,[-3127.9,-5477.4,-3151.8,-5447.8,-3157.7,-5447.5],w,y+.18,C('#85817b'))}   // ulička u OÚ: první úsek ze zámkové dlažby (foto)
     else if(!(/pedestrian|footway|steps|cycleway|path/.test(cl)&&inSq(l)))ribbon(ro,l,w,y+.18,C(c));
     if(name)for(let j=0;j+3<l.length;j+=2){const mx=(l[j]+l[j+2])/2,mz=(l[j+1]+l[j+3])/2;put(roadGrid,Math.floor(mx/60)*100000+Math.floor(mz/60),[l[j],l[j+1],l[j+2],l[j+3],name])}});
-  roadDetails(RC);roundabouts(RC);square();xmas();pigeons();riverBed();lakeFence();streams();railways();bridges();parking();stadium();letna();pitches();wayCross();churchGarden();curbs(RC);tvTower();birds();shopSigns();streetFurniture();rkPoles();rkYards();
+  roadDetails(RC);roundabouts(RC);square();xmas();pigeons();riverBed();lakeFence();streams();railways();bridges();parking();stadium();letna();pitches();wayCross();churchGarden();stefCross();curbs(RC);tvTower();birds();shopSigns();streetFurniture();rkPoles();rkYards();
   for(const [o,pol] of [[ro,[-4,-4]]]){const m=mesh(o.p,o.n,o.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:pol[0],polygonOffsetUnits:pol[1]}),'groad',.35));m.receiveShadow=true;scene.add(m)}
 
   // stromy
@@ -4845,6 +4845,52 @@ function churchGarden(){const o={p:[],n:[],c:[]},PV=C('#c9c1b3'),CO=C('#8d8c88')
   box(92.2,95.4,95,97.6,2.5,C('#ecebe6'),C('#d9d7d0'));box(92,95.2,95.2,97.8,2.95,C('#2f8a4a'),C('#e6e4de'),2.55);
   addSigns([{m:mrect([92.3,95.12,94.9,95.12,94.9,95.14,92.3,95.14]),y:H(93.6,95.2)+2.38,txt:'PARKOVIŠTĚ',col:'#f2f2ee',wall:1}]);
   const me=mesh(o.p,o.n,o.c,null,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));me.receiveShadow=me.castShadow=true;scene.add(me)}
+// přechod přes Štefánikovu u Obchodního domu (Commons „Zlín, Štefánikova, přechod, přejezd a obchodní dům“, 2016):
+// od severu přichází tmavá dlážděná obousměrná cyklostezka (bílé symboly kol a šipky, středová čára u přejezdu),
+// vlevo od ní pás žulových kostek rozšířený v klín a šedá velkoformátová dlažba rozšiřující se k východu; podél okraje dlažby pás kostek,
+// za obrubníkem tráva; přes vozovku zebra a vedle ní přejezd pro cyklisty s přerušovanými okraji; rozcestník s červenými a modrými tabulemi
+function stefCross(){const o={p:[],n:[],c:[]};
+  const fan=(P,y,col)=>{for(let k=1;k+1<P.length;k++)dTri(o,P[0][0],P[0][1],P[k][0],P[k][1],P[k+1][0],P[k+1][1],y,col)},
+    inP=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c},
+    chk=(P,y,col,s)=>{const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]);for(let x=Math.floor(Math.min(...xs)/s)*s;x<Math.max(...xs);x+=s)for(let z=Math.floor(Math.min(...zs)/s)*s;z<Math.max(...zs);z+=s){
+      if((Math.round(x/s)+Math.round(z/s))%2)continue;if(!(inP(P,x,z)&&inP(P,x+s,z)&&inP(P,x,z+s)&&inP(P,x+s,z+s)))continue;dTri(o,x,z,x+s,z,x+s,z+s,y,col);dTri(o,x,z,x+s,z+s,x,z+s,y,col)}},
+    rc=(x0,z0,x1,z1,y,col)=>{dTri(o,x0,z0,x1,z0,x1,z1,y,col);dTri(o,x0,z0,x1,z1,x0,z1,y,col)};
+  const PA=C('#4c4c4f'),PB=C('#545457'),CY=C('#333437'),CY2=C('#3a3b3e'),ST=C('#69696c'),ST2=C('#59595c'),GR=C('#3d5a24'),W=C('#d9d8d2');
+  const zE=304.3,cyL=-286.2,cyR=-288.8;
+  // cyklostezka
+  const CYP=[[cyR,286],[cyL,286],[cyL,zE],[cyR,zE]];fan(CYP,.42,CY);chk(CYP,.43,CY2,.5);
+  // kostky: klín u kamery a úzký pás podél cyklostezky
+  const STP=[[cyL,288.5],[-282.5,288.5],[-285.85,296.7],[-285.85,zE],[cyL,zE]];fan(STP,.42,ST);chk(STP,.43,ST2,.12);
+  // šedá dlažba
+  const PV1=[[-282.5,288.5],[-277.4,288.5],[-281.7,299.4],[-285.85,303.8],[-285.85,296.7]];fan(PV1,.42,PA);chk(PV1,.43,PB,.5);
+  // pás kostek podél okraje dlažby a dlážděný trojúhelník u zebry
+  fan([[-285.85,303.8],[-281.7,299.4],[-281.35,299.75],[-285.85,304.3]],.425,ST);
+  fan([[-285.85,zE],[-281.35,299.75],[-283.2,zE]],.42,PA);
+  // obrubník kolem dlažby
+  for(const [ax,az,bx,bz] of [[-277.4,288.5,-281.7,299.4],[-281.7,299.4,-283.2,zE]]){const L=Math.hypot(bx-ax,bz-az),nx=(bz-az)/L*.12,nz=-(bx-ax)/L*.12;fan([[ax,az],[bx,bz],[bx+nx,bz+nz],[ax+nx,az+nz]],.45,C('#6d6d6f'))}
+  // vodorovné značení na cyklostezce
+  rc(-287.36,299.4,-287.24,zE-.15,.44,W);
+  const arrow=(x,z0,z1)=>{const s=Math.sign(z1-z0),zm=z1-s*.7;rc(x-.07,Math.min(z0,zm),x+.07,Math.max(z0,zm),.44,W);dTri(o,x-.3,zm,x+.3,zm,x,z1,.44,W)};
+  arrow(-286.75,299.0,296.8);arrow(-287.85,296.6,298.8);
+  // symbol kola napříč stezkou (kola vlevo a vpravo), čtený od přijíždějícího cyklisty
+  const bike=(x,z,dir)=>{const el=(cx,cz,ra,rb,t)=>{for(let k=0;k<14;k++){const a=k/14*2*Math.PI,b=(k+1)/14*2*Math.PI;
+      fan([[cx+ra*Math.cos(a),cz+rb*Math.sin(a)],[cx+(ra+t)*Math.cos(a),cz+(rb+t)*Math.sin(a)],[cx+(ra+t)*Math.cos(b),cz+(rb+t)*Math.sin(b)],[cx+ra*Math.cos(b),cz+rb*Math.sin(b)]],.44,W)}};
+    // symbol podélně protažený (čte se z kola), kola vlevo a vpravo napříč stezkou
+    el(x-.3,z,.2,.4,.06);el(x+.3,z,.2,.4,.06);
+    fan([[x-.3,z-.03],[x+.3,z-.03],[x+.3,z+.03],[x-.3,z+.03]],.44,W);fan([[x-.3,z],[x-.02,z-.6*dir],[x+.04,z-.6*dir],[x-.22,z]],.44,W);fan([[x+.3,z],[x-.02,z-.6*dir],[x+.04,z-.6*dir],[x+.24,z]],.44,W);
+    rc(Math.min(x-.12,x+.12),z-.68*dir-.04,Math.max(x-.12,x+.12),z-.68*dir+.04,.44,W)};
+  bike(-286.75,300.4,1);bike(-287.85,295.4,-1);
+  // zebra a přejezd pro cyklisty přes Štefánikovu
+  for(let z=zE+.35;z<316;z+=1)rc(-286.2,z,-283.3,z+.5,.44,W);
+  for(let z=zE+.2;z<316;z+=1){rc(cyL-.12,z,cyL,z+.5,.44,W);rc(cyR,z,cyR+.12,z+.5,.44,W)}
+  const me=mesh(o.p,o.n,o.c,null,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}));me.receiveShadow=true;scene.add(me);
+  // rozcestník v trávě vpravo od cyklostezky: šedý sloupek, tabule červené a modré, šipkové konce
+  const g=new T.Group(),bx=(w,h,d,x,y,z,col,ry=0)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshLambertMaterial({color:col}));m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=true;g.add(m)};
+  {const x=-290.6,z=303.6,y=H(x,z)+.4;bx(.08,3.1,.08,x,y+1.55,z,'#8a8d90');
+   // sloupek se značkou na kraji trávy u zebry (ze severu vidět šedý rub kulaté značky)
+   {const x2=-281.3,z2=302.6,y2=H(x2,z2)+.4;bx(.07,2.8,.07,x2,y2+1.4,z2,"#8a8d90");const d=new T.Mesh(new T.CylinderGeometry(.32,.32,.03,20),new T.MeshLambertMaterial({color:'#9a9c9e'}));d.rotation.x=Math.PI/2;d.position.set(x2,y2+2.6,z2+.05);g.add(d)}
+   [['#b3262a',2.75,.35],['#b3262a',2.55,-.3],['#2a4fa0',2.35,.35],['#e8e8e8',2.15,-.25],['#2a4fa0',1.95,.3]].forEach(([c,h,ry])=>bx(.9,.17,.03,x+.45*Math.cos(ry),y+h,z-.45*Math.sin(ry),c,ry))}
+  scene.add(g)}
 // Stadion mládeže (Hradská) podle fotografií: atletický ovál s vínově červenou dráhou (8 drah), půlkruhy na koncích celé z tartanu
 // (technické disciplíny), travnatý obdélník s ragbyovými brankami; krytá tribuna RUGBY ZLÍN na jižní rovince naproti Hradské, bílé zábradlí
 const STAD={cx:77.5,cz:516,a:42.2,r0:36.8,r1:46.6};
@@ -5133,7 +5179,7 @@ function curbs(RC){const o={p:[],n:[],c:[]},CF=C('#b3b0a8'),CT=C('#c6c3bb'),CL=/
           const x0=ax+ux*t0+px*ee,z0=az+uz*t0+pz*ee,x1=ax+ux*t1+px*ee,z1=az+uz*t1+pz*ee,X0=x0+px*.18,Z0=z0+pz*.18,X1=x1+px*.18,Z1=z1+pz*.18;
           vq(x0,z0,x1,z1,ry-.08,top,-px,-pz,CF);dTri(o,x0,z0,x1,z1,X1,Z1,top,CT);dTri(o,x0,z0,X1,Z1,X0,Z0,top,CT);vq(X0,Z0,X1,Z1,-.1,top,px,pz,CF);n++;
           {const W2=1.9,sx=mx+px*(ee+.18+W2/2),sz=mz+pz*(ee+.18+W2/2);
-           if(!(sx>-400&&sx<-354&&sz>321&&sz<333)&&!nearFW(sx,sz,3.2)&&!insideB(sx,sz,.4)&&!insideB(sx+px*W2/2,sz+pz*W2/2,.1)&&!other(sx,sz,ri)&&!other(sx+px*W2/2,sz+pz*W2/2,ri)){
+           if(!(sx>-400&&sx<-354&&sz>321&&sz<333)&&!(sx>-284&&sx<-268&&sz>297&&sz<306)&&!nearFW(sx,sz,3.2)&&!insideB(sx,sz,.4)&&!insideB(sx+px*W2/2,sz+pz*W2/2,.1)&&!other(sx,sz,ri)&&!other(sx+px*W2/2,sz+pz*W2/2,ri)){
             const Y0=X0+px*W2,Y1=X1+px*W2,V0=Z0+pz*W2,V1=Z1+pz*W2;dTri(sw,X0,Z0,X1,Z1,Y1,V1,top-.005,SWC);dTri(sw,X0,Z0,Y1,V1,Y0,V0,top-.005,SWC);
             vq(Y0,V0,Y1,V1,-.12,top-.005,px,pz,CF);nsw++}}}}}});
   console.log('obrubníky',n,'doplněné chodníky',nsw);
