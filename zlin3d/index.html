@@ -584,7 +584,7 @@ const RKOV={14281:['#ebe6db','#2b2d31'],14280:['#d9c27c','#5c2329']};
 // domy se valbovou taškovou střechou na severní straně Štefánikovy u evangelického kostela (Commons „evangelický kostel, od křižovatky“): dvoupodlažní, ne pětipatrové bloky
 const ZHIP=new Map([[3298,['#cfc7b2','#9a3a26']],[3305,['#cbc0a8','#5e3c2e']],[3310,['#b89c8f','#7a2d22']],[3360,['#b29a5c','#7a2d22']],[3359,['#b29a5c','#7a2d22']]]);
 const DILY=new Set([11299,10867,10868,11300,11303]);
-const NOCH=new Set([1403,3357,3314,3315,3358,2535,2536,2537,2539,2538,2540,2541,2550,2551,14471,14469,14476,14477,14485,14513,14512,14511,14510,14514,14515,14508,14509,14729,14529,14525,14518,14519,14530,14537,14539,14531,14534,14536,14535,14260,14266,14267,14279,14280,14281,14263,14269,14283,14227,14292,14298,14301,14291,14290,14289,14287,14285,14224,14286,14220,14236,14228,14524,3291,3285,3286,3287,3289,10893,2544,2545,2546,2561,2560,2548,2549,2562,4763,4762,2534]);
+const NOCH=new Set([11332,11329,11331,11330,11333,11328,1403,3357,3314,3315,3358,2535,2536,2537,2539,2538,2540,2541,2550,2551,14471,14469,14476,14477,14485,14513,14512,14511,14510,14514,14515,14508,14509,14729,14529,14525,14518,14519,14530,14537,14539,14531,14534,14536,14535,14260,14266,14267,14279,14280,14281,14263,14269,14283,14227,14292,14298,14301,14291,14290,14289,14287,14285,14224,14286,14220,14236,14228,14524,3291,3285,3286,3287,3289,10893,2544,2545,2546,2561,2560,2548,2549,2562,4763,4762,2534]);
 const RK_CREAM=14729;   // krémový dům na rohu v Rackové (doplněn podle videa, poslední položka D.b)
 const rpt=(m,p,q)=>[p*m.ux-q*m.uz,p*m.uz+q*m.ux];
 // pravoúhlý půdorys (L, T, U) rozložený na nejvýše 4 obdélníky v osách opsaného obdélníku m – každý dostane vlastní střechu
@@ -697,7 +697,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(/^Kolektivní dům/.test(nm))st='kolektiv';
   else if(/Segment$/.test(nm))st='segment';
   else if(nm==='ZŠ'&&k==='school')st='zs';
-  else if(i===2535||i===2536||i===2537||i===2539||i===2538||i===2540||i===2541||i===2550||i===2551)st='rk3';   // Štefánikova naproti UTB podle fotky (Student Agency)
+  else if(i===2535||i===2536||i===2537||i===2539||i===2538||i===2540||i===2541||i===2550||i===2551||i===11332||i===11329||i===11331||i===11330||i===11333||i===11328)st='rk3';   // Štefánikova naproti UTB podle fotky (Student Agency)
   else if(CIHL.has(i))st='cihl';
   else if(/^Interhotel|^Hotel Zlín/.test(nm))st='hotel';
   else if(HS.has(i)&&nm==='23')st='kntb';
@@ -804,7 +804,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='rkbung'){floors=1;fh=2.8;h=2.8}
   else if(st==='rkflat'){floors=1;fh=2.9;h=2.9}
   else if(st==='rkrow'){floors=2;fh=2.95;h=5.9}
-  else if(st==='rk3'){floors=i===10893||i===2544||i===2545||i===2546||i===2561?3:2;fh=3;h=i===3291?8:i===10893?9.9:i===2545?12.2:i===2561?13.8:i===2560?15.5:i===2548?11:i===2562?10.35:i===4763?8.35:i===4762?6.85:i===2534?14.2:i===1403?4.5:i===3357?9.3:i===3314?12.6:i===3315?8.6:i===3358?8.9:i===2535?10.1:i===2536?13.3:i===2537?9.3:i===2539?11.7:i===2538||i===2540||i===2541||i===2550||i===2551?10.1:i===2544||i===2546||i===2549?10.3:6}
+  else if(st==='rk3'){floors=i===10893||i===2544||i===2545||i===2546||i===2561?3:2;fh=3;h=i===3291?8:i===10893?9.9:i===2545?12.2:i===2561?13.8:i===2560?15.5:i===2548?11:i===2562?10.35:i===4763?8.35:i===4762?6.85:i===2534?14.2:i===1403?4.5:i===3357?9.3:i===3314?12.6:i===3315?8.6:i===3358?8.9:i===2535?10.1:i===2536?13.3:i===2537?9.3:i===2539?11.7:i===2538||i===2540||i===2541||i===2550||i===2551?10.1:i===11332?4.6:i===11330||i===11331?11:i===11329?5.4:i===11333?10.1:i===11328?16.3:i===2544||i===2546||i===2549?10.3:6}
   else if(st==='rk476'){floors=1;fh=3.4;h=3.4}
   else if(st==='rk477'){floors=1;fh=5;h=5}
   else if(st==='rk485'){floors=1;fh=3.8;h=3.8}
@@ -2659,12 +2659,12 @@ function build(){
             quad(P(sx,-ov,yo-.02),P(sx,Dd+ov,yo-.02),P(s,Dd,ye-.02),P(s,0,ye-.02),C('#d6d3cc'),[0,-1,0])}
           else tri(ro,i,P(sx,e.dh,ye+e.dh*k),P(sx,Dd-e.dh,ye+e.dh*k),ap,rc,H2)}};
       // písmo 3×5 pro nápisy na fasádách (bitmapa po řádcích shora)
-      const FT={R:['110','101','110','101','101'],E:['111','100','110','100','111'],V:['101','101','101','101','010'],M:['10001','11011','10101','10001','10001'],A:['010','101','111','101','101'],
+      const FT={Y:['101','101','010','010','010'],R:['110','101','110','101','101'],E:['111','100','110','100','111'],V:['101','101','101','101','010'],M:['10001','11011','10101','10001','10001'],A:['010','101','111','101','101'],
         I:['1','1','1','1','1'],T:['111','010','010','010','010'],L:['100','100','100','100','111'],K:['101','110','100','110','101'],P:['110','101','110','100','100'],O:['010','101','101','101','010'],
         S:['011','100','010','001','110'],N:['1001','1101','1011','1001','1001'],Z:['111','001','010','100','111'],U:['101','101','101','101','111'],C:['011','100','100','100','011'],B:['110','101','110','101','110'],X:['101','101','010','101','101'],
         '4':['101','101','111','001','001'],'7':['111','001','010','010','010']};
       const TXT=(F,d0,s0,y0,str,pw,ph,cl,of=.05)=>{let x=s0;for(const ch of str){const g=FT[ch];if(!g){x+=pw*2;continue}g.forEach((row,r)=>{for(let c=0;c<row.length;c++)if(row[c]==='1')F(d0,x+c*pw,x+(c+1)*pw,y0+(4-r)*ph,y0+(5-r)*ph,cl,of)});x+=(g[0].length+1)*pw}};
-      if(i===2545||i===2544||i===2546||i===2561||i===2560||i===2548||i===2549||i===2562||i===4763||i===4762||i===2534||i===1403||i===3357||i===3314||i===3315||i===3358||i===2535||i===2536||i===2537||i===2539||i===2538||i===2540||i===2541||i===2550||i===2551){
+      if(i===2545||i===2544||i===2546||i===2561||i===2560||i===2548||i===2549||i===2562||i===4763||i===4762||i===2534||i===1403||i===3357||i===3314||i===3315||i===3358||i===2535||i===2536||i===2537||i===2539||i===2538||i===2540||i===2541||i===2550||i===2551||i===11332||i===11329||i===11331||i===11330||i===11333||i===11328){
         // nároží Štefánikova × Osvoboditelů (Commons „křižovatka Štefánikova-Osvoboditelů“, kamera dopočtená z rohů domů): růžový nárožní dům s pizzerií
         // a bílou zaoblenou nástavbou na střeše, vlevo bílý a krémový třípodlažní dům s obchody, vpravo hnědošedý dům se štítem do Osvoboditelů
         const UPh=[0,1,0],cap=(R,s0,s1,d0,d1,y,col)=>R.quad(R.P(s0,d0,y),R.P(s1,d0,y),R.P(s1,d1,y),R.P(s0,d1,y),C(col),UPh);
@@ -2847,6 +2847,49 @@ function build(){
         // žlutý dům mezi rohovým domem a šedým domem s lamelami (Commons „Zlín, Štefánikova, zastávka Školní, svoz odpadků“, 2024)
         // řada domů východně od papírnictví (Commons „Štefánikova ulice“, 2026, pohled od přístřešku zastávky Školní na východ; 2024 „…zastávka Školní“):
         // přízemí s obchody a pásy nad výlohami, dvě patra po třech oknech, plochá střecha, omítky šedobéžová / bílé / béžová
+        // Dřevnická u zastávky Dukelská (Commons „Zlín, Dřevnická čp. 4009“ a „…zastávka Dukelská, potraviny v čp. 4009“): přízemní pavilon
+        // obchodů s plochou střechou, stříškou nad výlohami a řadou malých oken nad ní (POTRAVINY, vinotéka, Moravská vína), za ním
+        // cihlový dům se dvěma patry po pěti oknech (uprostřed balkon), vlevo růžový třípodlažní dům s červeným pruhem schodiště
+        // a slepým západním štítem, vzadu zelenošedý pětipodlažní dům
+        if(i===11332){
+          const R=fr(2351.2,-118.2,-23.8,-7.2),{F}=R,L=24.86,y0=gyR(R,L/2,.3),Y=h=>y0+h,WC='#c9bfa3';
+          ringWalls(t,i,rings,yb,ga+Y(4.6),C(WC),'plain');roofPoly(buf(t,'plain'),i,rings,ga+Y(4.6),C('#6a6862'));blk(R,-.2,L+.2,-.25,.1,Y(4.45),Y(4.65),'#8e8a82');
+          blk(R,-.3,L+.3,-1.6,0,Y(2.85),Y(3.0),'#9a9488');
+          for(let x=.4;x<L-.8;x+=1.55)if(x<1.0||x>7.6){F(0,x,x+.9,Y(3.3),Y(3.85),'#7a3a2a',.04);F(0,x+.06,x+.84,Y(3.36),Y(3.79),'#3a3f44',.06)}
+          F(0,1.4,7.4,Y(3.15),Y(4.15),'#c5202a',.07);TXT(F,0,1.75,Y(3.33),'POTRAVINY',.075,.09,'#ffffff',.09);
+          F(0,.2,8.2,Y(0),Y(2.8),'#b3262a',.05);for(const [a,b] of [[.4,3.0],[3.4,5.2],[5.6,8.0]])F(0,a,b,Y(.4),Y(2.4),'#3a4046',.07);
+          F(0,9.3,10.6,Y(0),Y(2.6),'#8a4a2a',.05);F(0,11,13.2,Y(.5),Y(2.4),'#3a4046',.05);
+          F(0,13.5,17.6,Y(2.35),Y(2.8),'#e8e4d6',.06);F(0,13.7,17.4,Y(.3),Y(2.3),'#33393e',.05);
+          F(0,18.5,23,Y(2.35),Y(2.8),'#e8e4d6',.06);F(0,18.6,22.9,Y(.4),Y(2.3),'#c07a3a',.05);F(0,18.7,22.8,Y(.5),Y(2.2),'#3c5a42',.065);
+          F(0,23.4,24.5,Y(0),Y(2.6),'#33393e',.05);
+          // západní stěna do ulice (fotka 00 vpravo): stříška a malá okna pokračují, okno a dvoje prosklené dveře s nadsvětlíkem,
+          // dál šedá omítka s řadou šesti úzkých oken
+          {const W=fr(2327.4,-125.4,-4.9,15.6),G=W.F,LW=16.35;blk(W,-.3,7.2,-1.6,0,Y(2.85),Y(3.0),'#9a9488');
+            for(let x=.5;x<6.5;x+=1.0){G(0,x,x+.45,Y(3.3),Y(3.85),'#7a3a2a',.04);G(0,x+.05,x+.4,Y(3.36),Y(3.79),'#3a3f44',.06)}
+            G(0,1.2,2.2,Y(.6),Y(2.6),'#6a4a32',.05);G(0,1.3,2.1,Y(.7),Y(2.5),'#3a4046',.06);
+            for(const a of [3.3,4.4]){G(0,a,a+1.0,Y(0),Y(2.75),'#5a4630',.05);G(0,a+.1,a+.9,Y(.1),Y(2.1),'#4a5056',.06);G(0,a+.1,a+.9,Y(2.2),Y(2.65),'#c8c6bd',.06)}
+            G(0,7.2,LW,Y(0),Y(4.4),'#8f8f8b',.03);for(let k=0;k<6;k++){const a=8.2+k*1.25;G(0,a,a+.55,Y(1.0),Y(2.5),'#e4e4df',.05);G(0,a+.06,a+.49,Y(1.06),Y(2.44),'#3a4046',.06)}
+            G(0,13.6,14.4,Y(2.9),Y(3.5),'#2a5aa8',.05)}}
+        // podle fotek 00 a 01 tvoří cihlový dům (18 m čela) půdorysy 11330 a 11331, západní 11329 je nízká šedá přístavba za pavilonem
+        if(i===11330||i===11331){
+          ringWalls(t,i,rings,yb,ga+H(2337,-97)-ga+11.0,C('#a4553c'),'plain');roofPoly(buf(t,'plain'),i,rings,ga+H(2337,-97)-ga+11.2,C('#62605b'));
+          if(i===11331){const R=fr(2346.4,-102.5,-17.2,-5.2),{F}=R,L=17.97,y0=gyR(R,L/2,.3),Y=h=>y0+h;
+            blk(R,-.4,L+.4,-.6,.1,Y(10.9),Y(11.15),'#55534f');F(0,0,L,Y(10.4),Y(10.9),'#c4b79c',.04);
+            for(const [a,b] of [[1.3,2.5],[4.3,5.6],[10.2,11.7],[14.3,15.9]]){wn(R,0,a,b,Y(4.6),Y(6.1),'#efefea','#4a5056',2);wn(R,0,a,b,Y(7.6),Y(9.1),'#efefea','#4a5056',2)}
+            {const a=7.2,b=8.5;wn(R,0,a,b,Y(4.3),Y(6.3),'#efefea','#4a5056',2);blk(R,a-.2,b+.2,-.6,0,Y(4.2),Y(4.32),'#8a8a86');for(let x=a-.2;x<=b+.2;x+=.15)F(-.58,x,x+.03,Y(4.32),Y(5.2),'#3a3c3f',.01);wn(R,0,a,b,Y(8.5),Y(9.1),'#efefea','#4a5056',2)}
+            {const W=fr(2329.2,-107.7,-4.5,14.4);for(const y of [4.6,7.6])wn(W,0,1.9,2.6,Y(y),Y(y+1.5),'#efefea','#4a5056',1)}}}
+        if(i===11329){ringWalls(t,i,rings,yb,ga+H(2323,-102)-ga+5.4,C('#8f8f8b'),'plain');roofPoly(buf(t,'plain'),i,rings,ga+H(2323,-102)-ga+5.4,C('#5e5d5a'))}
+        if(i===11333){
+          const R=fr(2404.2,-101.6,-45.1,-13.8),{F}=R,L=47.16,y0=gyR(R,L/2,.3),Y=h=>y0+h,WC='#e0b2a2';
+          ringWalls(t,i,rings,yb,ga+Y(10.1),C(WC),'plain');roofPoly(buf(t,'plain'),i,rings,ga+Y(10.1),C('#66645f'));blk(R,-.3,L+.3,-.35,.1,Y(9.95),Y(10.2),'#9d9a95');
+          F(0,0,L,Y(-1),Y(.9),'#b3262a',.04);F(0,L-4.6,L-2.4,Y(-1),Y(10.0),'#b3262a',.05);F(0,L-19.4,L-17.2,Y(-1),Y(10.0),'#b3262a',.05);for(const y of [3.4,6.4])wn(R,0,L-18.8,L-17.8,Y(y),Y(y+1.6),'#f2f2ee','#4a5056',1);
+          for(const y of [3.4,6.4])wn(R,0,L-4.0,L-3.0,Y(y),Y(y+1.6),'#f2f2ee','#4a5056',1);F(0,L-4.1,L-2.9,Y(.9),Y(2.6),'#5a3a2a',.06);blk(R,L-4.8,L-2.2,-1.1,0,Y(2.7),Y(2.85),'#8a8a86');
+          for(let x=L-6.0;x>1;x-=3.25)if(Math.abs(x-(L-18.3))>1.6)for(const y of [1.4,4.4,7.4])wn(R,0,x-.6,x+.6,Y(y),Y(y+1.45),'#f2f2ee','#4a5056',2);
+          for(const y of [1.4,4.4,7.4])wn(R,0,L-1.9,L-.8,Y(y),Y(y+1.45),'#f2f2ee','#4a5056',2)}
+        if(i===11328){
+          const R=fr(2352.1,-75.5,-52.1,-15.9),{F}=R,L=54.47,y0=gyR(R,L/2,.3),Y=h=>y0+h,WC='#c6cfbf';
+          ringWalls(t,i,rings,yb,ga+Y(16.3),C(WC),'plain');roofPoly(buf(t,'plain'),i,rings,ga+Y(16.3),C('#66645f'));blk(R,-.3,L+.3,-.3,.1,Y(16.15),Y(16.4),'#a3a89e');
+          for(let x=1.8;x<L-1;x+=3.1)for(let f=0;f<5;f++)wn(R,0,x-.65,x+.65,Y(1.2+f*3),Y(2.65+f*3),'#f2f2ee','#4a5056',2)}
         if(i===2538||i===2540||i===2541||i===2550||i===2551){
           const FR={2538:[-3.4,285.1,11.8,-.7,'#bdb9b1','#a9a59d'],2540:[8.4,284.4,12.2,-.7,'#e6e4de','#dddbd5'],2541:[20.6,283.7,11.9,-.7,'#e2dfd5','#d8d5cc'],
             2550:[32.5,283,12.1,-.7,'#c9c3bb','#bdb5ab'],2551:[44.6,282.3,12.7,-.7,'#e5e3de','#dcdad5']}[i];
@@ -4623,6 +4666,10 @@ function streetFurniture(){const p=[],n=[],c=[];
     for(let k=0;k<3;k++)box(1.7,.035,.12,0,.44,-.17+k*.15,WD,B);for(let k=0;k<2;k++)box(1.7,.1,.03,0,.62+k*.17,.25,WD,B);nb++}
   // kontejnery: žlutý plast, modrý papír, zelené sklo (případně bílé sklo), víka tmavší
   for(let i=0;i<FUR.recycling.length;i+=2){const x=FUR.recycling[i],z=FUR.recycling[i+1];if(insideB(x,z,.5))continue;const nr0=nearest(x,z),B=base(x,z,nr0.d<20?nr0.yaw:rnd(z)*6.28);
+    // Dřevnická / Dukelská (fotky 00, 01): u západního cípu trávníku žlutý a modrý 1100l kontejner, zelený a bílý zvon v řadě podél pavilonu
+    if(Math.abs(x-2331.5)<.2&&Math.abs(z+136.2)<.2){const B2=base(x,z,2.847);
+      [['#f2c318',-1.5],['#2b62b5',-.1]].forEach(([col,ox])=>{box(1.3,1.0,1.05,ox,.62,0,col,B2);box(1.36,.18,1.12,ox,1.2,-.03,col,B2);for(const sx of [-.5,.5])for(const sz of [-.38,.38])cyl(.08,.08,.14,ox+sx,.07,sz,'#151515',B2)});
+      [['#2f8a3a',1.35],['#e9e9e4',2.8]].forEach(([col,ox])=>{cyl(.68,.74,1.15,ox,.6,0,col,B2,14);cyl(.3,.68,.4,ox,1.38,0,col,B2,14);cyl(.06,.06,.25,ox,1.7,0,'#6a6a66',B2,6)});nr++;continue}
     const cols=rnd(x*.3+z)<.5?['#f2c318','#2b62b5','#2f8a3a']:['#f2c318','#2b62b5','#2f8a3a','#e8e8e4'];
     cols.forEach((col,k)=>{const ox=(k-(cols.length-1)/2)*1.35;box(1.22,1.18,1.0,ox,.68,0,col,B);box(1.26,.1,1.06,ox,1.32,-.02,col,B);box(1.1,.08,.12,ox,1.0,.52,'#1d1e20',B);
       for(const sx of [-.45,.45])for(const sz of [-.35,.35])cyl(.07,.07,.12,ox+sx,.07,sz,'#151515',B)});nr++}
@@ -4697,6 +4744,8 @@ function initBushes(){const RG=new Map(),FG=new Map(),CW=30;
       for(let t=2.5;t<L-2.5;t+=1.5){const x0=ax+ux*t,z0=az+uz*t,cl=rnd(Math.floor(t/8)*3.7+i*.71+j*1.3);if(cl>.42)continue;
         const off=1.3+rnd(x0*.3+z0)*1.3,x=x0+nx*off,z=z0+nz*off;
         if(insideB(x,z,.6)||near(RG,x,z,2.2)||near(FG,x,z,1.6)||noTree(x,z))continue;pts.push([x,z,.55+rnd(x*1.7+z)*.55,rnd(x+z*3.1)]);if(pts.length>=CAP)return}}});
+  // Dřevnická u Dukelské (fotky 00, 01): vysoké husté keře mezi ulicí k pavilonu a východním čelem domu 12699
+  for(const [x,z,s2] of [[2322.5,-142,2.0],[2320.5,-138.5,1.9],[2318.8,-134.8,1.7],[2316,-140.5,1.7],[2312,-139,1.5]])pts.push([x,z,s2,rnd(x*.9+z)]);
   if(!pts.length)return;
   // keř: tři zploštělé chomáče, dole tmavší
   const lump=(r,x,y,z)=>{const g=new T.IcosahedronGeometry(r,0).toNonIndexed();g.scale(1,.78,1);g.translate(x,y,z);return g},parts=[lump(.8,0,.62,0),lump(.62,.55,.48,.2),lump(.6,-.5,.46,-.25)];
@@ -6085,7 +6134,7 @@ function initMHD(M){MHD=M;
   // nástupiště podle OpenStreetMap (přesná poloha pro každý směr); zastávky bez nástupiště po obou stranách silnice
   const spots=[],hasP=new Set((M.plat||[]).map(q=>q[2]));
   // Školní (jižní nástupiště): nový dlouhý přístřešek je postavený zvlášť ve stefCross() podle fotek 2026
-  for(const [x,z,si,shl,bn,dx,dz] of M.plat||[])spots.push([x,z,si,Math.hypot(x,z-306.5)<1?0:shl,-dz,dx]);
+  for(const [x,z,si,shl,bn,dx,dz] of M.plat||[])spots.push([x,z,si,Math.hypot(x,z-306.5)<1?0:Math.hypot(x-2353,z+137.2)<1?1:shl,-dz,dx]);
   M.stops.forEach(([nm,x,z,dx,dz,w],si)=>{if(hasP.has(si))return;for(const sd of [1,-1]){const off=Math.max(3.4,(w||6)/2+1.2);spots.push([x-dz*sd*off,z+dx*sd*off,si,1,-dz*sd,dx*sd])}});
   for(const [px,pz,si,shl,rx,rz] of spots){const y=H(px,pz),fy=Math.atan2(rx,rz);
     O.position.set(px,y,pz);O.rotation.set(0,fy,0);O.updateMatrix();pole.setMatrixAt(k,O.matrix);sign.setMatrixAt(k,O.matrix);
