@@ -2051,7 +2051,10 @@ function build(){
       {const o=rings[0],n=o.length/2;let cx=0,cz=0;for(let j=0;j<n;j++){cx+=o[2*j];cz+=o[2*j+1]}cx/=n;cz/=n;let r=0;for(let j=0;j<n;j++)r+=Math.hypot(o[2*j]-cx,o[2*j+1]-cz);r/=n;
        const hh=yt-yb,mC=new T.MeshLambertMaterial({color:'#bdb8ae'}),mD=new T.MeshLambertMaterial({color:'#5f5b56'});
        const sh=new T.Mesh(new T.CylinderGeometry(r*.58,r,hh-6,24,1,true),mC);sh.position.set(cx,yb+(hh-6)/2,cz);sh.castShadow=true;scene.add(sh);
-       const tp=new T.Mesh(new T.CylinderGeometry(r*.56,r*.58,6,24,1,false),mD);tp.position.set(cx,yt-3,cz);scene.add(tp);
+       // 142m komín (Commons 2025 „Hlavničkovo nábřeží (4)“, ze Šedesáté): pod vrcholem červený pás, bílý pás a druhý červený pás
+       const R1=i===1190,mR=new T.MeshLambertMaterial({color:'#c2474a'}),mW=new T.MeshLambertMaterial({color:'#e9e7e2'});
+       const tp=new T.Mesh(new T.CylinderGeometry(r*.56,r*.58,6,24,1,false),R1?mR:mD);tp.position.set(cx,yt-3,cz);scene.add(tp);
+       if(R1){const k=x=>r*.58+(r-r*.58)*x/(hh-6);for(const [y0,y1,mm] of [[yt-12.5,yt-6,mW],[yt-18,yt-12.5,mR]]){const b=new T.Mesh(new T.CylinderGeometry(k(yt-6-y1)+.04,k(yt-6-y0)+.04,y1-y0,24,1,true),mm);b.position.set(cx,(y0+y1)/2,cz);scene.add(b)}}
        const gal=new T.Mesh(new T.CylinderGeometry(r*.58+.6,r*.58+.6,.35,24),mD);gal.position.set(cx,yt-6.6,cz);scene.add(gal)}
     }else if(st==='trznice'){
       // Tržnice (náměstí Práce) podle fotografie: přízemí s výlohami a oranžovým pásem s nápisy, patro s cihlovými poli v bílém betonovém skeletu, bílá římsa
