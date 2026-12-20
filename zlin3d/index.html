@@ -2048,18 +2048,20 @@ function build(){
       const sm=mrect([-385,427,-314,429,-314,429.4,-385,427.4]);if(sm){signs.push({m:sm,y:yt+.9,txt:'OBCHODNÍ DŮM',col:'#26292c'});ringWalls(t,i,[[-372,427.2,-327,428.5,-327,428.7,-372,427.4]],yt+.6,yt+1.2,C('#5a5f63'),'plain')}
       blds[i].h=yt+4-ga;
     }else if(st==='chlad'){
-      // teplárna Svit (Commons 2025 „Hlavničkovo nábřeží (4)“): široký hladký bílý betonový válec asi 24 m v průměru, nahoře mírně vystouplá obruba, svislý žebřík
-      {const o=rings[0],n=o.length/2;let cx=0,cz=0;for(let j=0;j<n;j++){cx+=o[2*j];cz+=o[2*j+1]}cx/=n;cz/=n;const r=12,hh=yt-yb,mW=new T.MeshLambertMaterial({color:'#e6e5e1'});
-       const sh=new T.Mesh(new T.CylinderGeometry(r,r,hh,40,1,false),mW);sh.position.set(cx,yb+hh/2,cz);sh.castShadow=true;sh.receiveShadow=true;scene.add(sh);
-       const cap=new T.Mesh(new T.CylinderGeometry(r+.35,r+.35,1.4,40,1,true),mW);cap.position.set(cx,yt-.7,cz);scene.add(cap);
-       const ld=new T.Mesh(new T.BoxGeometry(.5,hh-2,.3),new T.MeshLambertMaterial({color:'#6d6c68'}));ld.position.set(cx+r+.12,yb+hh/2,cz);scene.add(ld)}
+      // chladicí věž teplárny Svit (Commons: ze Šedesáté 2025, od nádraží Zlín střed, z Baťova mrakodrapu): hyperboloid, dole široký,
+      // v horní čtvrtině zúžený pas a mírně rozšířený okraj, světle šedý beton, nahoře tmavší začouzený pás
+      {const o=rings[0],n=o.length/2;let cx=0,cz=0;for(let j=0;j<n;j++){cx+=o[2*j];cz+=o[2*j+1]}cx/=n;cz/=n;let Rb=0;for(let j=0;j<n;j++)Rb+=Math.hypot(o[2*j]-cx,o[2*j+1]-cz);Rb/=n;
+       const hh=yt-yb,Rw=Rb*.6,Rt=Rb*.66,rr=t=>t<.78?Rw+(Rb-Rw)*((.78-t)/.78)**2:Rw+(Rt-Rw)*((t-.78)/.22)**2;
+       const part=(t0,t1,col)=>{const pts=[];for(let k=0;k<=16;k++){const t=t0+(t1-t0)*k/16;pts.push(new T.Vector2(rr(t),yb+hh*t))}
+         const me=new T.Mesh(new T.LatheGeometry(pts,48),new T.MeshLambertMaterial({color:col,side:T.DoubleSide}));me.position.set(cx,0,cz);me.castShadow=true;me.receiveShadow=true;scene.add(me)};
+       part(0,.86,'#dcdbd7');part(.86,1,'#8f8d89')}
     }else if(st==='komin'){
       // tovární komíny teplárny v areálu Svit (142 m a 119 m): betonový dřík v plné výšce, nahoře tmavší začouzený pás a ochoz
       {const o=rings[0],n=o.length/2;let cx=0,cz=0;for(let j=0;j<n;j++){cx+=o[2*j];cz+=o[2*j+1]}cx/=n;cz/=n;let r=0;for(let j=0;j<n;j++)r+=Math.hypot(o[2*j]-cx,o[2*j+1]-cz);r/=n;if(i===1199)r=2.8;   // štíhlý komín u válce teplárny: na fotce asi 5 m široký, světle šedý
        const hh=yt-yb,mC=new T.MeshLambertMaterial({color:'#bdb8ae'}),mD=new T.MeshLambertMaterial({color:'#5f5b56'});
        const sh=new T.Mesh(new T.CylinderGeometry(r*.58,r,hh-6,24,1,true),mC);sh.position.set(cx,yb+(hh-6)/2,cz);sh.castShadow=true;scene.add(sh);
-       // 142m komín (Commons 2025 „Hlavničkovo nábřeží (4)“, ze Šedesáté): pod vrcholem červený pás, bílý pás a druhý červený pás
-       const R1=i===1190,mR=new T.MeshLambertMaterial({color:'#c2474a'}),mW=new T.MeshLambertMaterial({color:'#e9e7e2'});
+       // komíny 142 m a 119 m (Commons 2025 „Hlavničkovo nábřeží (4)“, „Two chimneys factory buildings Zlín“, od nádraží Zlín střed): pod vrcholem červený pás, bílý pás a druhý červený pás
+       const R1=i===1190||i===1229,mR=new T.MeshLambertMaterial({color:'#c2474a'}),mW=new T.MeshLambertMaterial({color:'#e9e7e2'});
        const tp=new T.Mesh(new T.CylinderGeometry(r*.56,r*.58,6,24,1,false),R1?mR:i===1199?mC:mD);tp.position.set(cx,yt-3,cz);scene.add(tp);
        if(R1){const k=x=>r*.58+(r-r*.58)*x/(hh-6);for(const [y0,y1,mm] of [[yt-12.5,yt-6,mW],[yt-18,yt-12.5,mR]]){const b=new T.Mesh(new T.CylinderGeometry(k(yt-6-y1)+.04,k(yt-6-y0)+.04,y1-y0,24,1,true),mm);b.position.set(cx,(y0+y1)/2,cz);scene.add(b)}}
        const gal=new T.Mesh(new T.CylinderGeometry(r*.58+.6,r*.58+.6,.35,24),mD);gal.position.set(cx,yt-6.6,cz);scene.add(gal)}
@@ -6683,8 +6685,8 @@ $('go').addEventListener('click',()=>{$('start').classList.add('hide');['bar','i
 Promise.all([load(),fetch('zlin_dem.png').then(r=>{if(!r.ok)throw new Error('výškopis '+r.status);return r.blob()}).then(b=>createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}))]).then(([d,dem])=>{D=d;if(D.b[2878]&&!D.b[2878][3])D.b[2878][3]='Čedok';if(D.r[4640])D.r[4640][1]=1.5;if(D.b[11816]&&D.b[11816][3]==='Záchranná služba'){const b=D.b[11816];b[0]=6.8;b[5]=2;b[6]=1;b[4]=[[2659.4,-59.6,2665.9,-58.2,2673.2,-86.8,2660.5,-90,2656.4,-73.7,2616.7,-83.6,2621.1,-100.9,2618.3,-101.6,2621.1,-113.2,2605.6,-117.1,2595.1,-75.7,2612.9,-71.3,2609.8,-59.1,2616.1,-57.6,2619.1,-69.7]];ZZSI=D.b.length;D.b.push([6.4,0,'civic','Záchranná služba – garáže',[[2607,-47.9,2603.2,-32.9,2667.7,-16.7,2677.5,-55.3,2665.9,-58.2,2659.4,-59.6,2653.5,-36.2]],1,1])}   // ZZS: oranžová garážová hala zvlášť (Commons 2017)
 // Hlavničkovo nábřeží u Devadesáté (Commons 2025 „Hlavničkovo nábřeží (1)“): u vlečky nízké přízemní haly autoservisu, ne třípodlažní budovy
 for(const [i,h] of [[1133,5.5],[1132,4]])if(D.b[i]&&!D.b[i][3]){D.b[i][0]=h;D.b[i][5]=1;D.b[i][6]=1}
-// válec teplárny: na fotce ze Šedesáté nižší než sousední komín (61 m), ne 75 m
-if(D.b[1198]&&D.b[1198][0]===75)D.b[1198][0]=62;
+// štíhlý komín u chladicí věže: na fotkách ze Šedesáté i z Baťova mrakodrapu vyčnívá nad věž (75 m), ne 61 m
+if(D.b[1199]&&D.b[1199][0]===61)D.b[1199][0]=80;
 if(D.b[12716]){const b=D.b[12716];b[0]=8.2;b[5]=2;b[6]=1;b[4]=[[1957.1,-246.4,1955.7,-240.4,1959.9,-239.3,1963.5,-238.2,1970,-236.2,1971.8,-235.6,1970.8,-232.6,1970.6,-232.1,1995.9,-225.2,1994.6,-248.4,1994.5,-248,1991.4,-248.9,1990.9,-247.4,1986.8,-248.4,1985.8,-245.2,1975.7,-248,1974,-242.1]];D.b.push([11,0,'civic','42',[[1995.9,-225.2,1994.5,-220.1,2008.2,-216.4,2014.1,-237.8,2016.3,-245.6,2017.1,-248.8,2021.8,-247.5,2025.8,-261.9,2021.1,-263.2,2000.2,-269,1995.6,-252.2,1999.6,-251.2,1998.5,-247.4,1994.6,-248.4]],3,1])}   // vstupní budova nemocnice: přední část dvoupodlažní, východní křídlo třípodlažní (Commons 2017)
   // Havlíčkovo nábřeží: cyklostezka hned za obrubníkem silnice (Commons 2024), ne o metr dál v trávě
   if(D.r[4616]&&Math.abs(D.r[4616][3][4]-1854.6)<.1){const l=D.r[4616][3];for(const [k,dx,dz] of [[4,.17,-.52],[6,.17,-.52],[8,.08,-.55],[10,0,-.55]]){l[k]+=dx;l[k+1]+=dz}}D.r.push(['footway',1.6,null,[957,-331,914.1,-344]]);   // asfaltový chodník podél severního průčelí domu 3782 (Commons 2024)
