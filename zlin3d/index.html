@@ -4152,7 +4152,10 @@ function build(){
   const n=tr.length,TC=['#4f7d36','#5d8a3c','#6b9446','#47702f','#7a9a48'],tci=tr.map(t=>Math.floor(t[2]*997)%TC.length);
   // každý odstín má vlastní mesh a materiál (barvy instancí na některých grafikách nefungují → bílé stromy)
   // smrky: v lese asi dvě pětiny, jinde občas; každý strom náhodně pootočený
-  const isc=tr.map(([x,z,r,f])=>rnd(r*91.7+x*.01)<(f?.42:.1)),trunk=new T.InstancedMesh(new T.CylinderGeometry(.065,.15,1,7,1,true),lodify(new T.MeshLambertMaterial({color:'#4e3b2c'}),'trk',true,LODL+40),n);trunk.frustumCulled=false;
+  // Dřevnice mezi mostem u vozovny a lávkou u Podvesné XIII: na obou březích jen listnáče (Commons 2016 a 2024), žádné smrky
+  const RIVL=[1905.8,-229.8,1886.6,-242.4,1865.3,-255.1,1839.9,-267.5,1805.2,-277.3,1773.7,-281,1739,-280.3,1671,-274.3],
+    noCon=(x,z)=>{if(x<1620||x>1960||z<-360||z>-150)return false;for(let j=0;j+3<RIVL.length;j+=2)if(segD([RIVL[j],RIVL[j+1],RIVL[j+2],RIVL[j+3]],x,z)<75)return true;return false};
+  const isc=tr.map(([x,z,r,f])=>!noCon(x,z)&&rnd(r*91.7+x*.01)<(f?.42:.1)),trunk=new T.InstancedMesh(new T.CylinderGeometry(.065,.15,1,7,1,true),lodify(new T.MeshLambertMaterial({color:'#4e3b2c'}),'trk',true,LODL+40),n);trunk.frustumCulled=false;
   const M=new T.Matrix4(),q0=new T.Quaternion();
   MAINT=tr.map(([x,z,r,f],k)=>{const big=f?Math.min(1.8,f):1,s=((f?3.2:2.4)+r*2.2)*big,th=((f?3:2)+r*1.5)*Math.sqrt(big),g=H(x,z);let it;
     if(isc[k]){const hs=s*(f?1.1:1.05);it={x,y:g+th*.5+hs*1.25,z,sx:s*(f?.78:.6),sy:hs,con:1,ci:tci[k]%TCON.length};M.compose(new T.Vector3(x,g+th*.5+hs*.6,z),q0,new T.Vector3(big,th+hs*1.6,big))}
@@ -5772,13 +5775,13 @@ function riverBed(){const wp=[],wn=[],wc=[],wat=[],watL=[],ST=C('#8c877c'),WET=C
       // posun dovnitř vodní plochy o d (normála v rohu jako průměr sousedních hran)
       const off=d=>P.map((p,j)=>{const a=P[(j-1+P.length)%P.length],b=P[(j+1)%P.length];let e1x=p[0]-a[0],e1z=p[1]-a[1],e2x=b[0]-p[0],e2z=b[1]-p[1];const l1=Math.hypot(e1x,e1z)||1,l2=Math.hypot(e2x,e2z)||1;
         let nx=-(e1z/l1+e2z/l2)*s,nz=(e1x/l1+e2x/l2)*s;const ln=Math.hypot(nx,nz)||1;nx/=ln;nz/=ln;const cs=Math.max(.5,((-e1z/l1*s)*nx+(e1x/l1*s)*nz));return [p[0]+nx*d/cs,p[1]+nz*d/cs]});
-      const T1=off(isLake?1.25:.7),T2=off(isLake?1.4:3.4),W=off(isLake?1.3:3.1),gy=T1.map(p=>H(p[0],p[1]));return {T1,T2,W,gy,T0:off(.7)}});
+      const T1=off(isLake?1.25:.7),T2=off(isLake?1.4:4.1),W=off(isLake?1.3:3.8),gy=T1.map(p=>H(p[0],p[1]));return {T1,T2,W,gy,T0:off(.7)}});
     // nádrž (podle fotografií Kudlovské přehrady): betonová obruba břehu, svislá stěna, hladina těsně pod obrubou; řeka: kamenný svah
     for(const {T0,T1,T2,gy} of rings)for(let j=0;j<T1.length;j++){const k=(j+1)%T1.length,ya=gy[j],yb=gy[k];
       if(isLake){const CB=C('#bdb9ae'),a0=[T0[j][0],ya+.22,T0[j][1]],b0=[T0[k][0],yb+.22,T0[k][1]],a=[T1[j][0],ya+.22,T1[j][1]],b=[T1[k][0],yb+.22,T1[k][1]];
         quad(a0,b0,b,a,CB,CB);quad([a0[0],ya-.1,a0[2]],[b0[0],yb-.1,b0[2]],b0,a0,CB,CB);
         const c=[T2[k][0],yb-2.4,T2[k][1]],d=[T2[j][0],ya-2.4,T2[j][1]];quad(a,b,c,d,CB,WET);quad(d,c,[c[0],c[1]-5,c[2]],[d[0],d[1]-5,d[2]],WET,BED);continue}
-      const a=[T1[j][0],ya+.03,T1[j][1]],b=[T1[k][0],yb+.03,T1[k][1]],c=[T2[k][0],yb-2.1,T2[k][1]],d=[T2[j][0],ya-2.1,T2[j][1]];
+      const a=[T1[j][0],ya+.03,T1[j][1]],b=[T1[k][0],yb+.03,T1[k][1]],c=[T2[k][0],yb-2.45,T2[k][1]],d=[T2[j][0],ya-2.45,T2[j][1]];
       // Dřevnice (fotografie z nábřeží 2024): travnatý svah břehu, u hladiny pás kamení
       const m=(p,r,f)=>[p[0]+(r[0]-p[0])*f,p[1]+(r[1]-p[1])*f,p[2]+(r[2]-p[2])*f],bm=m(b,c,.72),am=m(a,d,.72);
       quad(a,b,bm,am,GRB,GRB2);quad(am,bm,c,d,ST,WET);quad(d,c,[c[0],c[1]-5,c[2]],[d[0],d[1]-5,d[2]],WET,BED)}
@@ -5789,13 +5792,13 @@ function riverBed(){const wp=[],wn=[],wc=[],wat=[],watL=[],ST=C('#8c877c'),WET=C
      // řádkové vyplňování (průsečíky řádku s hranami, sudé/liché) – rychlé i pro dlouhý polygon Dřevnice
      for(let z=Math.floor(z0/cs)*cs;z<z1;z+=cs){const zc=z+cs/2,X=[];for(const q of r)for(let j=0;j<q.length;j+=2){const ax=q[j],az=q[j+1],bx=q[(j+2)%q.length],bz=q[(j+3)%q.length];if((az>zc)!=(bz>zc))X.push(ax+(zc-az)*(bx-ax)/(bz-az))}
        X.sort((a,b)=>a-b);for(let p=0;p+1<X.length;p+=2)for(let x=Math.floor(X[p]/cs)*cs;x<X[p+1];x+=cs){if(x+cs/2<X[p]||x+cs/2>X[p+1])continue;
-       const Y=(px,pz)=>lake?ly-.3:H(px,pz)-1.7,a=Y(x,z),b=Y(x,z+cs),c=Y(x+cs,z+cs),d=Y(x+cs,z);(lake?watL:wat).push(x,a,z,x,b,z+cs,x+cs,c,z+cs,x,a,z,x+cs,c,z+cs,x+cs,d,z)}}
+       const Y=(px,pz)=>lake?ly-.3:H(px,pz)-2.05,a=Y(x,z),b=Y(x,z+cs),c=Y(x+cs,z+cs),d=Y(x+cs,z);(lake?watL:wat).push(x,a,z,x,b,z+cs,x+cs,c,z+cs,x,a,z,x+cs,c,z+cs,x+cs,d,z)}}
      if(lake)LAKES.push({r,ly:ly-.3,x0,x1,z0,z1})}}
   const g1=new T.BufferGeometry();g1.setAttribute('position',new T.Float32BufferAttribute(wp,3));g1.setAttribute('normal',new T.Float32BufferAttribute(wn,3));g1.setAttribute('color',new T.Float32BufferAttribute(wc,3));
   const bank=new T.Mesh(g1,grainify(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'gfwall',.35));bank.receiveShadow=true;scene.add(bank);
   const g2=new T.BufferGeometry();g2.setAttribute('position',new T.Float32BufferAttribute(wat,3));g2.computeVertexNormals();
   const n2=g2.attributes.normal;for(let i=0;i<n2.count;i++)n2.setXYZ(i,0,1,0);
-  const wm=new T.MeshPhongMaterial({color:'#54563f',specular:'#9aa6ad',shininess:60,side:T.DoubleSide});
+  const wm=new T.MeshPhongMaterial({color:'#4c4d45',specular:'#9aa6ad',shininess:60,side:T.DoubleSide});
   const wmesh=new T.Mesh(g2,wm);wmesh.receiveShadow=true;scene.add(wmesh);
   if(watL.length){const gL=new T.BufferGeometry();gL.setAttribute('position',new T.Float32BufferAttribute(watL,3));gL.computeVertexNormals();const nL=gL.attributes.normal;for(let i=0;i<nL.count;i++)nL.setXYZ(i,0,1,0);
     const mL=new T.Mesh(gL,new T.MeshPhongMaterial({color:'#5f5a3e',specular:'#a7b0b5',shininess:80,side:T.DoubleSide}));mL.receiveShadow=true;scene.add(mL)}
