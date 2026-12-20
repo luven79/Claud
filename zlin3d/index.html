@@ -5861,7 +5861,7 @@ function railways(){
     quad(P(-l,-w,y1),P(l,-w,y1),P(l,w,y1),P(-l,w,y1),col,[0,1,0]);quad(P(-l,-w,y0),P(l,-w,y0),P(l,w,y0),P(-l,w,y0),col,[0,-1,0]);
     quad(P(-l,-w,y0),P(l,-w,y0),P(l,-w,y1),P(-l,-w,y1),col,[-px,0,-pz]);quad(P(-l,w,y0),P(l,w,y0),P(l,w,y1),P(-l,w,y1),col,[px,0,pz]);
     quad(P(-l,-w,y0),P(-l,w,y0),P(-l,w,y1),P(-l,-w,y1),col,[-ux,0,-uz]);quad(P(l,-w,y0),P(l,w,y0),P(l,w,y1),P(l,-w,y1),col,[ux,0,uz])};
-  const BAL=C('#8f877d'),BALS=C('#7d746a'),STEEL=C('#8e9196'),RUST=C('#6f5a4a'),CON=C('#b9b5ad'),GIR=C('#4f5a66');
+  const BAL=C('#5e574f'),BALS=C('#5a534b'),STEEL=C('#8e9196'),RUST=C('#6f5a4a'),CON=C('#b9b5ad'),GIR=C('#4f5a66');
   // viadukt: hlavní trať nad Dlouhou (Dlouhá vede pod tratí, Vodní ústí těsně vedle)
   const VIA={ri:4334,x:229.5,z:-356,half:11,ramp:40,clear:.35};
   let viaY=0;{viaY=Math.max(H0(VIA.x-11,VIA.z),H0(VIA.x+11,VIA.z),H0(VIA.x,VIA.z))+VIA.clear}
@@ -5959,7 +5959,7 @@ function railways(){
   addSigns(nums);
   const me=mesh(o.p,o.n,o.c,null,new T.MeshLambertMaterial({vertexColors:true}));me.castShadow=me.receiveShadow=true;scene.add(me);
   // pražce (beton)
-  const im=new T.InstancedMesh(new T.BoxGeometry(2.5,.16,.26),new T.MeshLambertMaterial({color:'#9b968d'}),SL.length),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler();
+  const im=new T.InstancedMesh(new T.BoxGeometry(2.5,.16,.26),new T.MeshLambertMaterial({color:'#625c55'}),SL.length),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler();
   SL.forEach(([x,y,z,a],k)=>{Q.setFromEuler(E.set(0,a,0));M.compose(new T.Vector3(x,y,z),Q,new T.Vector3(1,1,1));im.setMatrixAt(k,M)});im.receiveShadow=true;scene.add(im);
 }
 function square(){
