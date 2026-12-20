@@ -745,6 +745,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(i===14540){st='rkshop';h=4.2}   // Racková, Smíšené zboží (foto Commons „Racková, prodejna“)
   else if(/garage|shelter|roof|parking|cabin|carport/.test(k))st='plain';
   else if(i===2948)st='saloon';
+  else if(i===1365)st='v680';   // vila Hlavničkovo nábřeží 680 (Commons 2024)
   else if(!SVRE.test(nm)&&!/mrakodrap|Univerzit|Obchodní akademie/.test(nm)&&/civic|school|educat|college|kinder|fire/.test(k)&&(()=>{const o=b[4][0];let cx=0,cz=0;for(let j=0;j<o.length;j+=2){cx+=o[j];cz+=o[j+1]}cx/=o.length/2;cz/=o.length/2;return !(cx>-1100&&cx<1100&&cz>-330&&cz<800)})())st='obec';
   else if(SVRE.test(nm)||svitNear(i)||/mrakodrap|Univerzit|Obchodní akademie/.test(nm)||/industr|warehouse|civic|school|universit|educat|college|kinder|train|fire/.test(k))st='bata';
   else if(bh.has(i)||stefBata(b,i))st='brick';
@@ -777,6 +778,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='pruchod'){floors=1;fh=3.9;h=3.9}
   else if(st==='batavila'){floors=2;fh=3.4;h=7.4}
   else if(st==='saloon'){floors=4;fh=3.4;h=13.8}
+  else if(st==='v680'){floors=1;fh=4.7;h=5.8}
   else if(st==='obec'){floors=fl||Math.max(1,Math.round((h-.8)/3.4));if(!real)h=floors*3.4+.8;fh=3.4}
   else if(st==='kb'){floors=5;fh=3.3;h=17.4}
   else if(st==='nadrazi'){floors=2;fh=4;h=8.8}
@@ -2431,6 +2433,25 @@ function build(){
         R(L0-1.2,L1+1.2,wp-.18,wp+.18,ga+2.9,ga+3.15,WB);
         for(let s2=L0-1;s2<=L1+1.01;s2+=1.1)R(s2-.07,s2+.07,wf,wp+.5,ga+3.15,ga+3.3,WB)}
       else roofPoly(buf(t,'plain'),i,rings,yt,C('#a5482f'));
+    }else if(st==='v680'){
+      // vila Hlavničkovo nábřeží 680 (Commons 2024, ze severovýchodu): bílá omítka, lososově růžový sokl, vysoké přízemí s bílými okny,
+      // vysoká červená plechová valbová střecha s vikýři (na nároží mnohoboký se zelenomodrými okénky), dva komíny; před domem nízký zelený plot
+      ringWalls(t,i,rings,yb,ga+1.1,C('#e39b7f'),'plain');ringWalls(t,i,rings,ga+1.1,yt,C('#f3f1ec'),'win',3,0,1);ringWalls(t,i,rings,yt-.3,yt,C('#e8e5de'),'plain');
+      if(m){const RF=C('#ad4a45');hip(t,i,m,yt,RF,.7,1.05);
+        const rb=(p0,p1,q0,q1,y0,y1,col)=>{const r=[[p0,q0],[p1,q0],[p1,q1],[p0,q1]].flatMap(([p,q])=>rpt(m,p,q));ringWalls(t,i,[r],y0,y1,col,'plain');roofPoly(buf(t,'plain'),i,[r],y1,col)};
+        // body v souřadnicích domu: nároží SV (-493,-121), střed severní stěny, komíny
+        const loc=(x,z)=>[x*m.ux+z*m.uz,-x*m.uz+z*m.ux];
+        const box=(x,z,hw,y0,y1,col)=>{const [p,q]=loc(x,z);rb(p-hw,p+hw,q-hw,q+hw,y0,y1,col)};
+        box(-495.8,-120.4,1.2,yt+.2,yt+3.3,C('#f3f1ec'));box(-495.8,-120.4,1.45,yt+3.3,yt+3.55,RF);box(-495.8,-120.4,1.25,yt+2.15,yt+3.1,C('#5f8f86'));
+        box(-505,-119.9,.7,yt+.2,yt+2.8,C('#f3f1ec'));box(-505,-119.9,.88,yt+2.8,yt+2.95,RF);box(-505,-119.95,.73,yt+2.05,yt+2.6,C('#5f8f86'));
+        // nízký plot z tmavě zeleného pletiva na sloupcích podél silnice
+        {const ro=buf(t,'plain'),FC=C('#2f4a37'),zf=x=>-141+(x+550)*.135+5.6,gy=(x,z)=>H(x,z);
+         const pq=(x0,z0,x1,z1,y0,y1,w)=>{const L=Math.hypot(x1-x0,z1-z0)||1,nx=-(z1-z0)/L*w,nz=(x1-x0)/L*w;for(const sg of [1,-1]){const a=[x0+nx*sg,gy(x0,z0)+y0,z0+nz*sg],b=[x1+nx*sg,gy(x1,z1)+y0,z1+nz*sg],c=[x1+nx*sg,gy(x1,z1)+y1,z1+nz*sg],d=[x0+nx*sg,gy(x0,z0)+y1,z0+nz*sg];tri(ro,i,a,b,c,FC,[nx*sg,0,nz*sg]);tri(ro,i,a,c,d,FC,[nx*sg,0,nz*sg])}};
+         for(let x=-517;x<-487.9;x+=2.5){const z=zf(x);pq(x-.03,z,x+.03,z,0,1.25,.03)}
+         pq(-517,zf(-517),-487.5,zf(-487.5),1.18,1.24,.015);pq(-517,zf(-517),-487.5,zf(-487.5),.08,.14,.015);
+         for(let x=-517;x<-487.5;x+=.22){const z=zf(x);pq(x-.008,z,x+.008,z,.1,1.2,.004)}}
+        box(-500.5,-116.5,.42,yt+2,yt+5.6,C('#e6e2da'));box(-508.5,-113.5,.42,yt+1.6,yt+4.6,C('#e6e2da'))}
+      else roofPoly(buf(t,'plain'),i,rings,yt,C('#b5544f'));
     }else if(st==='saloon'){
       // Hotel Saloon (Tyršovo nábřeží 487, u mostu Dlouhé ulice) podle fotografií: růžová historizující omítka, čtyři podlaží,
       // tmavě červená mansardová střecha s vikýři, na nároží k mostu hranolová věžička s bílou lucernou
