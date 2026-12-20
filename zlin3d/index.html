@@ -4032,7 +4032,13 @@ function build(){
   prepBridges();const ro=flat();
   const inSq=l=>{for(let j=0;j<l.length;j+=2)if(l[j]<SQR.x0||l[j]>SQR.x1||l[j+1]<SQR.z0||l[j+1]>SQR.z1+4)return false;return true};
   D.r.forEach(([cl,w,name,l],ri)=>{if(cl==='rail'||ri===4106)return;   // 4106: u domů v Hluboké podle fotek tráva, ne chodník
-  let [c,y]=RC[cl]||RC.unknown;if(/^(Rašínova|náměstí Míru)$/.test(name||''))c='#8d8984';if(ri===5742||ri===5974)c='#504e4b';if(ri===5757){ribbon(ro,[-3103.3,-5508.9,-3123.7,-5482.5,-3127.9,-5477.4],w,y+.18,C(c));ribbon(ro,[-3127.9,-5477.4,-3151.8,-5447.8,-3157.7,-5447.5],w,y+.18,C('#85817b'))}   // ulička u OÚ: první úsek ze zámkové dlažby (foto)
+  let [c,y]=RC[cl]||RC.unknown;if(/^(Rašínova|náměstí Míru)$/.test(name||''))c='#8d8984';if(ri===5742||ri===5974)c='#504e4b';if(ri===4616){   // cyklostezka podél Havlíčkova nábřeží: od Zálešné XI na západ šedý asfalt, přerušovaná osa a plná čára u obruby (Commons 2024)
+    const g=l.slice(4,14);ribbon(ro,l.slice(0,6),w,y+.18,C(c));ribbon(ro,g,w,y+.18,C('#56585b'));ribbon(ro,l.slice(12),w,y+.18,C(c));
+    for(let j=0;j+3<g.length;j+=2){const ax=g[j],az=g[j+1],bx=g[j+2],bz=g[j+3],L=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/L,uz=(bz-az)/L,px=-uz,pz=ux;
+      // směr k silnici (sever): normála se zápornou složkou z
+      const sg=pz<0?1:-1,eo=sg*(w/2-.25);ribbon(ro,[ax+px*eo,az+pz*eo,bx+px*eo,bz+pz*eo],.12,y+.2,C('#e4e4e0'));
+      for(let d=1;d+1.5<L;d+=4.5)ribbon(ro,[ax+ux*d,az+uz*d,ax+ux*(d+1.5),az+uz*(d+1.5)],.12,y+.2,C('#e4e4e0'))}
+    return}if(ri===5757){ribbon(ro,[-3103.3,-5508.9,-3123.7,-5482.5,-3127.9,-5477.4],w,y+.18,C(c));ribbon(ro,[-3127.9,-5477.4,-3151.8,-5447.8,-3157.7,-5447.5],w,y+.18,C('#85817b'))}   // ulička u OÚ: první úsek ze zámkové dlažby (foto)
     else if(!(/pedestrian|footway|steps|cycleway|path/.test(cl)&&inSq(l)))ribbon(ro,l,w,y+.18,C(c));
     if(name)for(let j=0;j+3<l.length;j+=2){const mx=(l[j]+l[j+2])/2,mz=(l[j+1]+l[j+3])/2;put(roadGrid,Math.floor(mx/60)*100000+Math.floor(mz/60),[l[j],l[j+1],l[j+2],l[j+3],name])}});
   roadDetails(RC);roundabouts(RC);square();xmas();pigeons();riverBed();lakeFence();streams();railways();bridges();footBridges();parking();stadium();letna();pitches();wayCross();churchGarden();stefCross();curbs(RC);tvTower();birds();shopSigns();streetFurniture();rkPoles();rkYards();
@@ -4090,7 +4096,15 @@ function build(){
    // Podvesná IV: velký ořezávaný strom na chodníku před severním koncem domu 3764 (Commons 2024)
    tr.push([868.6,-321.3,.9,0]);
    // Benešovo nábřeží čp. 1747: vysoká tuje před SV rohem (Commons 2024)
-   tr.push([818.5,-346.5,.51,0]);tr.push([832.6,-327.2,.6,0])}
+   tr.push([818.5,-346.5,.51,0]);tr.push([832.6,-327.2,.6,0]);
+   // Havlíčkovo nábřeží od Zálešné XI na západ (Commons 2024): mezi cyklostezkou a Dřevnicí jen řada vzrostlých listnáčů po ~9 m
+   {const CY=[1854.6,-280.3,1823.1,-290.5,1793.2,-296.4,1760.9,-298.2],off=2.9,P=[];
+    const side=(x,z)=>{let b=1e9,sg=0;for(let j=0;j+3<CY.length;j+=2){const ax=CY[j],az=CY[j+1],ex=CY[j+2]-ax,ez=CY[j+3]-az,L2=ex*ex+ez*ez;let t=((x-ax)*ex+(z-az)*ez)/L2;t=Math.max(0,Math.min(1,t));
+      const d=Math.hypot(x-ax-ex*t,z-az-ez*t);if(d<b){b=d;sg=Math.sign(ex*(z-az)-ez*(x-ax))}}return [b,sg]};
+    for(let i=tr.length-1;i>=0;i--){const [x,z]=tr[i];if(x<1758||x>1858)continue;const [d,sg]=side(x,z);if(d<20&&sg<0)tr.splice(i,1)}
+    let acc=0;for(let j=0;j+3<CY.length;j+=2){const ax=CY[j],az=CY[j+1],L=Math.hypot(CY[j+2]-ax,CY[j+3]-az),ux=(CY[j+2]-ax)/L,uz=(CY[j+3]-az)/L;
+      for(let d=(19-acc)%9<0?((19-acc)%9+9):(19-acc)%9;d<L;d+=9){if(acc+d<18)continue;const x=ax+ux*d+uz*off,z=az+uz*d-ux*off;let r=.85;while(rnd(r*91.7+x*.01)<.1)r+=.013;P.push([x,z]);tr.push([x,z,r,0])}acc+=L}
+    console.log('stromořadí Havlíčkovo',P.map(v=>v.map(q=>q.toFixed(1)).join(',')).join(' '))}}
   const n=tr.length,TC=['#4f7d36','#5d8a3c','#6b9446','#47702f','#7a9a48'],tci=tr.map(t=>Math.floor(t[2]*997)%TC.length);
   // každý odstín má vlastní mesh a materiál (barvy instancí na některých grafikách nefungují → bílé stromy)
   // smrky: v lese asi dvě pětiny, jinde občas; každý strom náhodně pootočený
@@ -4900,6 +4914,9 @@ function initBushes(){const RG=new Map(),FG=new Map(),CW=30;
   for(const [x,z,s2] of [[2322.5,-142,2.0],[2320.5,-138.5,1.9],[2318.8,-134.8,1.7],[2316,-140.5,1.7],[2312,-139,1.5],[878,-313.5,1.5],[877.6,-311,1.3]])pts.push([x,z,s2,rnd(x*.9+z)]);
   // Benešovo nábřeží čp. 1747 (Commons 2024): kvetoucí zlaté zvonky u JV rohu a před severním koncem průčelí, živý plot na trávníku u severního konce parkoviště
   for(const [x,z,s2] of [[814.5,-317.5,1.9],[813,-319.5,1.6],[822.6,-347.2,1.4],[821.4,-346.6,1.3]])pts.push([x,z,s2,-.001-rnd(x*.9+z)*.9]);
+  // Havlíčkovo nábřeží: hustý živý plot ze smrčků podél severního okraje silnice od Zálešné XI na západ (Commons 2024)
+  {const A=[1855.6,-285.1],B=[1824.1,-295.3],L=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/L,uz=(B[1]-A[1])/L,nx=-uz,nz=ux,sg=nz<0?1:-1;
+   for(let d=3.5;d<44;d+=.9){const x=A[0]+ux*d+nx*sg*4.7,z=A[1]+uz*d+nz*sg*4.7;pts.push([x,z,1.2+rnd(x*3.1)*.2,.5+rnd(x*1.7+z)*.24])}}
   for(const [x,z,s2] of [[824.6,-348.3,1.1],[825.6,-348.9,1.0],[933.6,-335.6,.6]])pts.push([x,z,s2,rnd(x*.9+z)]);
   if(!pts.length)return;
   // keř: tři zploštělé chomáče, dole tmavší
@@ -5538,7 +5555,7 @@ function curbs(RC){const o={p:[],n:[],c:[]},CF=C('#b3b0a8'),CT=C('#c6c3bb'),CL=/
           const x0=ax+ux*t0+px*ee,z0=az+uz*t0+pz*ee,x1=ax+ux*t1+px*ee,z1=az+uz*t1+pz*ee,X0=x0+px*.18,Z0=z0+pz*.18,X1=x1+px*.18,Z1=z1+pz*.18;
           vq(x0,z0,x1,z1,ry-.08,top,-px,-pz,CF);dTri(o,x0,z0,x1,z1,X1,Z1,top,CT);dTri(o,x0,z0,X1,Z1,X0,Z0,top,CT);vq(X0,Z0,X1,Z1,-.1,top,px,pz,CF);n++;
           {const W2=1.9,sx=mx+px*(ee+.18+W2/2),sz=mz+pz*(ee+.18+W2/2);
-           if(!(sx>-400&&sx<-354&&sz>321&&sz<333)&&!(sx>-284&&sx<-268&&sz>297&&sz<306)&&!(sx>430&&sx<505&&sz>236&&sz<252)&&!(sx>-66&&sx<8&&sz>300&&sz<311)&&!nearFW(sx,sz,3.2)&&!insideB(sx,sz,.4)&&!insideB(sx+px*W2/2,sz+pz*W2/2,.1)&&!other(sx,sz,ri)&&!other(sx+px*W2/2,sz+pz*W2/2,ri)){
+           if(!(sx>-400&&sx<-354&&sz>321&&sz<333)&&!(sx>-284&&sx<-268&&sz>297&&sz<306)&&!(sx>430&&sx<505&&sz>236&&sz<252)&&!(sx>-66&&sx<8&&sz>300&&sz<311)&&!(sx>1812&&sx<1858&&sz>-304&&sz<-286)&&!nearFW(sx,sz,3.2)&&!insideB(sx,sz,.4)&&!insideB(sx+px*W2/2,sz+pz*W2/2,.1)&&!other(sx,sz,ri)&&!other(sx+px*W2/2,sz+pz*W2/2,ri)){
             const Y0=X0+px*W2,Y1=X1+px*W2,V0=Z0+pz*W2,V1=Z1+pz*W2;dTri(sw,X0,Z0,X1,Z1,Y1,V1,top-.005,SWC);dTri(sw,X0,Z0,Y1,V1,Y0,V0,top-.005,SWC);
             vq(Y0,V0,Y1,V1,-.12,top-.005,px,pz,CF);nsw++}}}}}});
   console.log('obrubníky',n,'doplněné chodníky',nsw);
@@ -6446,7 +6463,9 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
 $('go').addEventListener('click',()=>{$('start').classList.add('hide');['bar','info'].forEach(id=>$(id).classList.remove('hide'));started=true;
   if(!touch){try{const r=cv.requestPointerLock();r&&r.catch&&r.catch(()=>{})}catch(_){}}});
 
-Promise.all([load(),fetch('zlin_dem.png').then(r=>{if(!r.ok)throw new Error('výškopis '+r.status);return r.blob()}).then(b=>createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}))]).then(([d,dem])=>{D=d;if(D.b[2878]&&!D.b[2878][3])D.b[2878][3]='Čedok';if(D.r[4640])D.r[4640][1]=1.5;D.r.push(['footway',1.6,null,[957,-331,914.1,-344]]);   // asfaltový chodník podél severního průčelí domu 3782 (Commons 2024)
+Promise.all([load(),fetch('zlin_dem.png').then(r=>{if(!r.ok)throw new Error('výškopis '+r.status);return r.blob()}).then(b=>createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}))]).then(([d,dem])=>{D=d;if(D.b[2878]&&!D.b[2878][3])D.b[2878][3]='Čedok';if(D.r[4640])D.r[4640][1]=1.5;
+  // Havlíčkovo nábřeží: cyklostezka hned za obrubníkem silnice (Commons 2024), ne o metr dál v trávě
+  if(D.r[4616]&&Math.abs(D.r[4616][3][4]-1854.6)<.1){const l=D.r[4616][3];for(const [k,dx,dz] of [[4,.17,-.52],[6,.17,-.52],[8,.08,-.55],[10,0,-.55]]){l[k]+=dx;l[k+1]+=dz}}D.r.push(['footway',1.6,null,[957,-331,914.1,-344]]);   // asfaltový chodník podél severního průčelí domu 3782 (Commons 2024)
        // ulička mezi baťovskými domky u východní Štefánikovy: dlaždice 1,5 m (foto 2026)
 fitRoads();initDem(dem);status.textContent='Stavím 3D model…';bar.style.width='94%';
   setTimeout(()=>{try{build();drawMap();initPlaces();bar.style.width='100%';
