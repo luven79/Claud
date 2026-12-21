@@ -675,7 +675,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(PDL[i])st='pdl';
   else if(i===2829)st='pruchod';
   else if(i===2879)st='pzj';
-  else if(i===3202||i===3203)st='carport';   // za parkovacím domem (fotky Zlatého jablka): ne dům se sedlovou střechou, ale kryté stání s tmavou šikmou střechou na sloupcích
+  else if(i===3202||i===3203)st='zjshop';   // za parkovacím domem (k Baťovi): přízemní obchody s plochou střechou, ne dům se sedlovou střechou (uživatel, fotky garáže)
   else if(KVT[i])st=KVT[i];
   else if(/Morýsův dům$/.test(nm))st='morys';
   else if(/^Vila Tomáše Bati$/.test(nm))st='batavila';
@@ -779,7 +779,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='church'){floors=1;fh=13;h=13}
   else if(st==='zj'){floors=4;fh=3.4;h=17.5}
   else if(st==='pzj'){floors=2;fh=3.2;h=7.4}
-  else if(st==='carport'){floors=1;fh=3;h=3.3}
+  else if(st==='zjshop'){floors=1;fh=4.4;h=5.1}
   else if(st==='kvroh'){floors=3;fh=3.3;h=10.8}
   else if(st==='kvb'){floors=5;fh=2.85;h=3.6+4*2.85+.6}
   else if(st==='kvp'){floors=3;fh=3;h=8.6}
@@ -1786,7 +1786,7 @@ function build(){
       for(let q=0;q<4;q++){const [ax,az]=c4[q],[bx2,bz]=c4[(q+1)%4];tri(ro,i,[ax,s0,az],[bx2,s0,bz],sp,gc,[(ax+bx2)/2-cx,1.5,(az+bz)/2-cz])}
       bx(cx-.3,cx+.3,cz-.3,cz+.3,top-.6,top+.2,GO);bx(cx-.07,cx+.07,cz-.07,cz+.07,top+.2,top+2.6,GO);bx(cx-.6,cx+.6,cz-.07,cz+.07,top+1.7,top+1.86,GO);
       blds[i].h=top+2.6-ga;
-    }else if(st==='zj'||st==='yfunc'||st==='yfunc2'||st==='dlpink'||st==='dlcream'||st==='dlgrey'||st==='dlcorner'||st==='dldark'||st==='csob'||st==='batod'||st==='invia'){
+    }else if(st==='zj'||st==='yfunc'||st==='yfunc2'||st==='dlpink'||st==='dlcream'||st==='dlgrey'||st==='dlcorner'||st==='dldark'||st==='csob'||st==='batod'||st==='invia'||st==='zjshop'){
       // východní strana náměstí podle fotografie od radnice: OC Zlaté jablko a žlutá funkcionalistická budova
       const rr=(x0,x1,z0,z1)=>[[x0,z0,x1,z0,x1,z1,x0,z1]],G4=ga+4.4;
       const blk=(rg,top,col,tex,mw,fh2)=>{ringWalls(t,i,rg,yb,G4,WHITE,SHOPV(i+rg[0][0]),6.15,0,1);ringWalls(t,i,rg,G4,top,col,tex,mw,0,(top-G4)/fh2);
@@ -1795,6 +1795,8 @@ function build(){
       if(st==='dlcream')blk(rings,yt,C('#e0d4bb'),'win',3.4,3.2);
       else if(st==='dlpink'){blk(rings,yt,C('#d2a196'),'win',4.5,3.2);   // přízemí s výlohami + 3 řady bílých trojdílných oken (výřez z fotky)
         if(i===2625)for(let k=0;k<4;k++){const cx2=111.6+k*.55,cz2=12.6;ringWalls(t,i,[[cx2-.16,cz2-.16,cx2+.16,cz2-.16,cx2+.16,cz2+.16,cx2-.16,cz2+.16]],yt+.35,yt+2.4,C('#c9cccf'),'plain')}}   // 4 nerezové komínové roury u kina
+      else if(st==='zjshop'){ringWalls(t,i,rings,yb,G4,WHITE,SHOPV(i+rings[0][0]),6.15,0,1);ringWalls(t,i,rings,G4,yt,C('#e4e3df'),'plain');
+        ringWalls(t,i,rings,yt,yt+.25,C('#cfcdc8'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.25,C('#8f8d88'))}
       else if(st==='csob'||st==='batod'){
         // přízemí: prosklené výlohy za bílými sloupy, nad ním bronzový skleněný plášť s mřížkou panelů
         const GL=st==='csob'?C('#5c4a38'):C('#8c7559');ringWalls(t,i,rings,yb,G4,C('#47494c'),'glass',3,0,1);
@@ -1875,7 +1877,7 @@ function build(){
       roofPoly(buf(t,'plain'),i,rings,Y1,C('#7b7c7e'));roofPoly(buf(t,'plain'),i,rings,DK-.05,C('#55575a'),-1);
       // severní strana podle fotek od kruháče (vjezd PARKING, noční snímek): v úrovni kruháče jízdní pruh pod převisem síťového patra,
       // převis nesou oranžové sloupy, venku betonová zídka a za ní ulice klesající k Dlouhé; vnější rampa do patra na fotkách není
-      {const RZ0=-107.4,RZ1=-101.4,XA=174,XB=237,yl=H(XB,-104.4)+.05,AS2=C('#8f8d88'),CO=C('#c4c0b8'),ro=buf(t,'plain');
+      {const RZ0=-107.4,RZ1=-101.4,XA=174,XB=237,yl=H(XB,-104.4)+.33,AS2=C('#55575b'),CO=C('#c4c0b8'),ro=buf(t,'plain');
        roofPoly(ro,i,[[XA,RZ0,XB+2,RZ0,XB+2,RZ1,XA,RZ1]],yl,AS2);
        const wl=[[XA,RZ0-.3,XB-3,RZ0-.3,XB-3,RZ0,XA,RZ0]];ringWalls(t,i,wl,Math.min(H(XA,RZ0-1),H(XB,RZ0-1))-.4,yl+.9,CO,'plain');roofPoly(ro,i,wl,yl+.9,CO);
        const ov=[[XA,RZ0+.2,XB,RZ0+.2,XB,RZ1,XA,RZ1]];ringWalls(t,i,ov,Y1,MT,ME,'perf',3,0,1);roofPoly(ro,i,ov,DK,C('#a9a8a3'));roofPoly(ro,i,ov,Y1,C('#5d5f62'),-1);
@@ -1897,15 +1899,6 @@ function build(){
        for(let zr=z0+3.4;zr<z1-2.5;zr+=16.5)for(const zz of [zr,zr+10.6])for(let x=x0+2.2;x<x1-1.5;x+=2.6){
          if(!free(x,zz)||rnd(x*.37+zz*.71+3)>.62)continue;DECK_CARS.push([x,zz,rnd(x+zz)<.5?0:Math.PI,Math.floor(rnd(x*1.9+zz*.3)*8),DK])}}
       blds[i].h=MT-ga;
-    }else if(st==='carport'){
-      // kryté parkovací stání: tenká tmavá střecha (panely) skloněná k jihu na štíhlých ocelových sloupcích, pod ní auta
-      let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<o.length;j+=2){x0=Math.min(x0,o[j]);x1=Math.max(x1,o[j]);z0=Math.min(z0,o[j+1]);z1=Math.max(z1,o[j+1])}
-      const yN=ga+3.3,yS=ga+2.5,RF=C('#2f3338'),PO=C('#8e9196'),ro=buf(t,'plain');
-      for(const [a,b,c] of [[[x0,yN,z0],[x1,yN,z0],[x1,yS,z1]],[[x0,yN,z0],[x1,yS,z1],[x0,yS,z1]]]){tri(ro,i,a,b,c,RF,[0,1,0]);tri(ro,i,a,b,c,C('#55585c'),[0,-1,0])}
-      for(let x=x0+.4;x<=x1-.3;x+=Math.max(3,(x1-x0-.7)/Math.max(1,Math.round((x1-x0)/5.2))))for(const [z,y] of [[z0+.4,yN],[z1-.4,yS]])ringWalls(t,i,[[x-.08,z-.08,x+.08,z-.08,x+.08,z+.08,x-.08,z+.08]],yb,y-.05,PO,'plain');
-      for(let x=x0+1.4;x<x1-1;x+=2.6)if(rnd(x*.53+z0)<.7)CH_CARS.push([x,(z0+z1)/2,rnd(x)<.5?0:Math.PI,Math.floor(rnd(x*2.1)*8)]);
-      roofPoly(ro,i,rings,Math.max(ga,H(o[0],o[1]),H(o[4],o[5]))+.1,C('#56585b'));   // asfalt pod stáním
-      blds[i].h=yN-ga;
     }else if(st==='morys'){
       // Morýsovy domy podle fotografií: režné cihelné zdivo s bílými okny, štíhlé bílé betonové lizény přes celou výšku,
       // šedý betonový sokl, šedé konzolové balkony s plechovým zábradlím; střední část má navíc ustupující podlaží za sloupovím
@@ -6748,6 +6741,8 @@ if(D.b[1199]&&D.b[1199][0]===61)D.b[1199][0]=80;
 if(D.b[2622]&&Math.abs(D.b[2622][4][0][0]-67.1)<.1){D.b[2622][4]=[[67.1,-6.5,45.8,-6.7,46.6,7.7,65.5,8.1,80.7,10.1,92.8,10.4,103,10.75,103,-2.4]];D.b.push([14,0,'','',[[103,-2.4,119.6,-0.5,117.8,11.2,104.8,10.8,103,10.75]],4,0]);IPK=D.b.length-1}   // Dlouhá: konec bloku 2622 u Dlouhé je růžový dům (fotky Zlatého jablka od uživatele a Commons „Dlouhá, od třídy T. Bati“), část u náměstí zůstává
 if(D.b[1183]&&D.b[1183][0]===28.7){D.b.push([35,0,'industrial','34. budova',[[-818.1,256.5,-772.1,239.1,-800.5,164.3,-846.5,181.7]],10,0]);I34=D.b.length-1}   // 34. budova Svitu (vyhořela 9. 7. 2026, v mapových datech už chybí): severně od Vavrečkovy, delší osou kolmo k ulici (od ulice ke kolejím), 13 × 8 polí (80 × 49 m, pohled z mrakodrapu), fasáda se schodištěm a portrétem k východu, zřícený jižní konec u ulice – fotky uživatele (komín vpravo za budovou) a pohled z Baťova mrakodrapu 2016
 if(D.pk&&I34>=0){const bp=[-770.1,247.9,-733.6,234.1,-749.3,189.8,-776.4,146.6,-804.4,157.3];bp.bare=1;D.pk.push(bp)}   // východně od 34. budovy až k účelové komunikaci zpevněná plocha (2016 nakládací dvůr a parkoviště, 2026 oplocené staveniště) – bez aut asfaltové parkoviště (pohled z Baťova mrakodrapu)
+// vjezd do parkovacího domu Zlaté jablko napojený na kruháč na Kvítkové (uživatel, fotky vjezdu PARKING): pruh do pravého vjezdu a širší příjezd k levému
+if(D.r[3994]&&D.r[3994][0]==='service'&&Math.abs(D.r[3994][3][0]-251.8)<.1){D.r[3994][1]=7;D.r.push(['service',6,null,[250.7,-105.6,243,-104.9,236,-104.4]])}
 if(D.b[12716]){const b=D.b[12716];b[0]=8.2;b[5]=2;b[6]=1;b[4]=[[1957.1,-246.4,1955.7,-240.4,1959.9,-239.3,1963.5,-238.2,1970,-236.2,1971.8,-235.6,1970.8,-232.6,1970.6,-232.1,1995.9,-225.2,1994.6,-248.4,1994.5,-248,1991.4,-248.9,1990.9,-247.4,1986.8,-248.4,1985.8,-245.2,1975.7,-248,1974,-242.1]];D.b.push([11,0,'civic','42',[[1995.9,-225.2,1994.5,-220.1,2008.2,-216.4,2014.1,-237.8,2016.3,-245.6,2017.1,-248.8,2021.8,-247.5,2025.8,-261.9,2021.1,-263.2,2000.2,-269,1995.6,-252.2,1999.6,-251.2,1998.5,-247.4,1994.6,-248.4]],3,1])}   // vstupní budova nemocnice: přední část dvoupodlažní, východní křídlo třípodlažní (Commons 2017)
   // Havlíčkovo nábřeží: cyklostezka hned za obrubníkem silnice (Commons 2024), ne o metr dál v trávě
   if(D.r[4616]&&Math.abs(D.r[4616][3][4]-1854.6)<.1){const l=D.r[4616][3];for(const [k,dx,dz] of [[4,.17,-.52],[6,.17,-.52],[8,.08,-.55],[10,0,-.55]]){l[k]+=dx;l[k+1]+=dz}}D.r.push(['footway',1.6,null,[957,-331,914.1,-344]]);   // asfaltový chodník podél severního průčelí domu 3782 (Commons 2024)
