@@ -5635,6 +5635,11 @@ function stefCross(){const o={p:[],n:[],c:[]};let HEDGE=[],BED=[],SHEL=[];const 
    // záhon s nízkými keři hned za chodníkem, lemovaný betonovým obrubníkem; východní konec podle fotek 2024 a 2026 asi 32 m západně od Univerzitní (dál k přístřešku dlažba)
    strip(-42,-32,10.6,10.82,.5,C('#9d9d9a'),1);
    for(let x=-42;x<-32;x+=3.33){const [ax,az]=at(x,13.25),[bx2,bz]=at(x+3.33,13.25);BED.push([(ax+bx2)/2,H((ax+bx2)/2,(az+bz)/2),(az+bz)/2,Math.hypot(bx2-ax,bz-az),-Math.atan2(bz-az,bx2-ax)])}}
+  // zastávka Dlouhá, nástupiště u Zlatého jablka (směr k jihu, OSM; Commons „Zlín, Dlouhá, zastávka“): ve vnějším pruhu žlutá klikatá čára
+  {const A=[133,1],B=[137,-34],L=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/L,uz=(B[1]-A[1])/L,wx=uz,wz=-ux,   // w = západ
+    at=(t,off)=>[A[0]+ux*t+wx*off,A[1]+uz*t+wz*off],YL=C('#d9b52a'),
+    leg=(ta,oa,tb,ob)=>{const [ax,az]=at(ta,oa),[bx2,bz]=at(tb,ob),l=Math.hypot(bx2-ax,bz-az),nx=-(bz-az)/l*.07,nz=(bx2-ax)/l*.07;fan([[ax-nx,az-nz],[bx2-nx,bz-nz],[bx2+nx,bz+nz],[ax+nx,az+nz]],.44,YL)};
+   for(let t=0;t<22.4;t+=2.5){leg(t,5.6,t+1.25,3.65);leg(t+1.25,3.65,t+2.5,5.6)}}
   const me=mesh(o.p,o.n,o.c,null,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}));me.receiveShadow=true;scene.add(me);
   // kostkové plochy: shader kreslí kameny v řadách na vazbu podle světové polohy, do dálky vzor slábne (zůstane jen tmavší průměr)
   for(const q of SETT){if(!q.p.length)continue;const mt=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
@@ -6819,6 +6824,7 @@ function initMHD(M){MHD=M;
     g.fillStyle='#1f5fb4';g.font="700 40px 'Barlow Semi Condensed',sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillText('Z',32,35)}
   const st=new T.CanvasTexture(sc);
   const sh=geo([[3.6,.12,1.6,0,2.55,0,'#4a4f55'],[3.6,2.3,.06,0,1.3,.75,'#bcd2de'],[.06,2.3,1.5,-1.77,1.3,0,'#bcd2de'],[.08,2.45,.08,1.75,1.22,.75,'#4a4f55'],[.08,2.45,.08,-1.75,1.22,.75,'#4a4f55'],[2.4,.12,.4,0,.48,.45,'#8b6a4e']]);
+  {const si=M.stops.findIndex(q=>q[0]==='Zlín, Dlouhá'),q=(M.plat||[]).find(q=>q[2]===si&&q[0]<130);if(q){q[0]=126.9;q[1]=-6.1}}   // nástupiště směr jih u Zlatého jablka: sloupek stojí u obrubníku, ne u fasády (Commons „Zlín, Dlouhá, zastávka“)
   const N=M.stops.length*2+(M.plat||[]).length,pole=new T.InstancedMesh(sp,new T.MeshLambertMaterial({color:'#8d9296'}),N),sign=new T.InstancedMesh(sg,new T.MeshBasicMaterial({map:st}),N),
     shel=new T.InstancedMesh(sh,new T.MeshLambertMaterial({vertexColors:true}),N),O=new T.Object3D();let k=0;M.stopPos=[];
   // nástupiště podle OpenStreetMap (přesná poloha pro každý směr); zastávky bez nástupiště po obou stranách silnice
@@ -6831,7 +6837,7 @@ function initMHD(M){MHD=M;
     if(shl){O.position.set(px+rx*1.6+rz*3,y,pz+rz*1.6-rx*3);O.updateMatrix();shel.setMatrixAt(k,O.matrix)}else{O.scale.set(0,0,0);O.updateMatrix();shel.setMatrixAt(k,O.matrix);O.scale.set(1,1,1)}
     k++;M.stopPos.push([px,pz,si])}
   pole.count=sign.count=shel.count=k;
-  for(const m of [pole,sign,shel]){m.castShadow=true;scene.add(m)}
+  for(const m of [pole,sign,shel]){m.castShadow=true;m.frustumCulled=false;scene.add(m)}   // instance jsou po celém městě: ořez podle koule geometrie v počátku by je schovával
   // trolejové vedení: dva páry vodičů nad silnicí, stožáry s převěsy
   const wv=[],poles=[],sub=8;const W=M.wire;
   for(let j=0;j<W.length;j+=4){const ax=W[j],az=W[j+1],bx=W[j+2],bz=W[j+3],L=Math.hypot(bx-ax,bz-az);if(L<.1)continue;const nx=-(bz-az)/L,nz=(bx-ax)/L,n=Math.ceil(L/sub);
