@@ -6205,7 +6205,7 @@ function cycleTrench(){if(!TRENCH)return;const p=[],n=[],c=[],RD=C('#a0675a'),CO
         if(k%2===0){const x=ax+px*r,z=az+pz*r;q([x-ux*.03,ta,z-uz*.03],[x+ux*.03,ta,z+uz*.03],[x+ux*.03,ta+1.02,z+uz*.03],[x-ux*.03,ta+1.02,z-uz*.03],RLc,px,0,pz)}}}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));
   const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));m.receiveShadow=true;m.castShadow=true;scene.add(m)}
-function riverBed(){const wp=[],wn=[],wc=[],wat=[],watL=[],ST=C('#8c877c'),WET=C('#5a574f'),BED=C('#3b3a33'),GRB=C('#5e7d34'),GRB2=C('#506c2d');let nb=0;
+function riverBed(){const wp=[],wn=[],wc=[],wat=[],watL=[],ST=C('#6f6b62'),WET=C('#5a574f'),BED=C('#3b3a33'),GRB=C('#5e7d34'),GRB2=C('#506c2d');let nb=0;
   const sub=q=>{const o=[];const n=q.length/2;for(let j=0;j<n;j++){const ax=q[2*j],az=q[2*j+1],bx=q[(2*j+2)%q.length],bz=q[(2*j+3)%q.length],L=Math.hypot(bx-ax,bz-az),m=Math.max(1,Math.ceil(L/5));
     for(let k=0;k<m;k++)o.push([ax+(bx-ax)*k/m,az+(bz-az)*k/m])}return o};
   const quad=(a,b,c,d,ca,cb)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
@@ -6225,7 +6225,7 @@ function riverBed(){const wp=[],wn=[],wc=[],wat=[],watL=[],ST=C('#8c877c'),WET=C
         const c=[T2[k][0],yb-2.4,T2[k][1]],d=[T2[j][0],ya-2.4,T2[j][1]];quad(a,b,c,d,CB,WET);quad(d,c,[c[0],c[1]-5,c[2]],[d[0],d[1]-5,d[2]],WET,BED);continue}
       const a=[T1[j][0],ya+.03,T1[j][1]],b=[T1[k][0],yb+.03,T1[k][1]],c=[T2[k][0],yb-2.45-DEEP(T2[k][0],T2[k][1]),T2[k][1]],d=[T2[j][0],ya-2.45-DEEP(T2[j][0],T2[j][1]),T2[j][1]];
       // Dřevnice (fotografie z nábřeží 2024): travnatý svah břehu, u hladiny pás kamení
-      const m=(p,r,f)=>[p[0]+(r[0]-p[0])*f,p[1]+(r[1]-p[1])*f,p[2]+(r[2]-p[2])*f],bm=m(b,c,.72),am=m(a,d,.72);
+      const m=(p,r,f)=>[p[0]+(r[0]-p[0])*f,p[1]+(r[1]-p[1])*f,p[2]+(r[2]-p[2])*f],bm=m(b,c,.86),am=m(a,d,.86);   // Commons „most Dlouhé… (01)“: tráva skoro k hladině, kamení jen úzký pás
       quad(a,b,bm,am,GRB,GRB2);quad(am,bm,c,d,ST,WET);quad(d,c,[c[0],c[1]-5,c[2]],[d[0],d[1]-5,d[2]],WET,BED)}
     // hladina: mřížka 2,5 m uvnitř vodní plochy (ostrovy vynechá pravidlo sudé/liché); u nádrže vodorovná, u řeky ~1,45 m pod terénem
     {let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<r[0].length;j+=2){x0=Math.min(x0,r[0][j]);x1=Math.max(x1,r[0][j]);z0=Math.min(z0,r[0][j+1]);z1=Math.max(z1,r[0][j+1])}
@@ -6240,7 +6240,7 @@ function riverBed(){const wp=[],wn=[],wc=[],wat=[],watL=[],ST=C('#8c877c'),WET=C
   const bank=new T.Mesh(g1,grainify(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'gfwall',.35));bank.receiveShadow=true;scene.add(bank);
   const g2=new T.BufferGeometry();g2.setAttribute('position',new T.Float32BufferAttribute(wat,3));g2.computeVertexNormals();
   const n2=g2.attributes.normal;for(let i=0;i<n2.count;i++)n2.setXYZ(i,0,1,0);
-  const wm=new T.MeshPhongMaterial({color:'#31322d',specular:'#4a5258',shininess:60,side:T.DoubleSide});
+  const wm=new T.MeshPhongMaterial({color:'#1d1e1a',specular:'#58626a',shininess:70,side:T.DoubleSide});
   // odraz oblohy na hladině podle úhlu pohledu (Fresnel): shora tmavá voda, při pohledu podél řeky světlá jako obloha (Commons 2025 Hlavničkovo nábřeží)
   wm.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <envmap_fragment>','#include <envmap_fragment>\n#ifdef USE_FOG\n{float fr=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),5.);outgoingLight=mix(outgoingLight,fogColor*.6,fr*.45);}\n#endif')};
   const wmesh=new T.Mesh(g2,wm);wmesh.receiveShadow=true;scene.add(wmesh);
