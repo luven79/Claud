@@ -17,6 +17,8 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
   na každé viditelné stěně (štít vs. bok), střechu, komín, panely, plot, povrchy – a stejně tak výřez z renderu ze stejného místa.
 - Porovnávej **prvek po prvku** (okno po okně, dveře, plocha po ploše), ne jen celkový dojem. Nic nepřidávej, co na fotce není.
 - Než řekneš, že je hotovo, projdi výřez ještě jednou a odškrtej každý prvek.
+- **Počet podlaží VŽDY spočítej na zvětšeném výřezu fotky** (řady oken nad přízemím + přízemí) a zapiš si ho, než nastavíš výšku.
+  Nikdy neodhaduj podle celkového dojmu ani podle sousední budovy (chyba: růžový dům na Dlouhé = přízemí + 3 řady oken, ne 5 podlaží).
 
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
