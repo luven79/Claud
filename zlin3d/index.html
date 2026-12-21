@@ -2645,7 +2645,7 @@ function build(){
       // Hotel Saloon (Tyršovo nábřeží 487, u mostu Dlouhé ulice) podle fotografií: růžová historizující omítka, čtyři podlaží,
       // tmavě červená mansardová střecha s vikýři, na nároží k mostu hranolová věžička s bílou lucernou
       // foto: přízemí + 2 patra omítky (3 řady oken), nad římsou mansarda s vikýři; levé křídlo (7909) světle růžové, nárožní a Sokolská (7911) tmavší lososová
-      const PK=C(i===7909?'#e6a59b':'#c68d7f'),RR=C('#40201b'),o=buf(t,'plain');ringWalls(t,i,rings,yb,ga+.5,C('#b5484a'),'plain');ringWalls(t,i,rings,ga+.5,yt,PK,'win',3,0,3);
+      const PK=C(i===7909?'#e6a59b':'#c68d7f'),RR=C('#2c1a16'),o=buf(t,'plain');ringWalls(t,i,rings,yb,ga+.5,C('#b5484a'),'plain');ringWalls(t,i,rings,ga+.5,yt,PK,'win',3,0,3);
       ringWalls(t,i,rings,yt,yt+.45,C('#f0e4da'),'plain');
       // šikmá mansarda: obvod se nahoru zužuje o 1,7 m, nahoře plochá část
       for(const r of rings){const m2=r.length/2,P=[];for(let j=0;j<m2;j++)P.push([r[2*j],r[2*j+1]]);
@@ -2666,14 +2666,23 @@ function build(){
           tri(o,i,[g1[0],y1,g1[1]],[gt[0],yg,gt[1]],[kt[0],yg,kt[1]],RR,[ux,1,uz]);tri(o,i,[g1[0],y1,g1[1]],[kt[0],yg,kt[1]],[k1[0],y1,k1[1]],RR,[ux,1,uz])}}
       if(i===7911){
         // nárožní risalit s věžičkou (hranol s cimbuřím a lucernou) na nároží k mostu
-        const tx=296.6,tz=-512.6,sq=(r,y0,y1,col,mat='plain')=>{const q=[tx-r,tz-r,tx+r,tz-r,tx+r,tz+r,tx-r,tz+r];ringWalls(t,i,[q],y0,y1,col,mat);roofPoly(o,i,[q],y1,col)};
+        // věžička je válcová (Commons „Zlín, hotel Saloon“ – pohled přes Dřevnici, a „Hotel Saloon“ z mostu)
+        const tx=296.6,tz=-512.6,sq=(r,y0,y1,col,mat='plain')=>{const q=[];for(let k=0;k<16;k++){const a=k/16*Math.PI*2;q.push(tx+Math.cos(a)*r,tz-Math.sin(a)*r)}ringWalls(t,i,[q],y0,y1,col,mat);roofPoly(o,i,[q],y1,col)};
         sq(2.4,yt,yt+3.4,PK,'win');sq(2.6,yt+3.4,yt+3.7,C('#f0e4da'));sq(1.8,yt+3.7,yt+5.6,C('#e3b3a2'),'win');sq(2.05,yt+5.6,yt+5.9,C('#f0e4da'));
-        for(const [dx,dz] of [[-1,-1],[1,-1],[1,1],[-1,1],[0,-1],[1,0],[0,1],[-1,0]]){const cx2=tx+dx*1.75,cz2=tz+dz*1.75,q=[cx2-.28,cz2-.28,cx2+.28,cz2-.28,cx2+.28,cz2+.28,cx2-.28,cz2+.28];ringWalls(t,i,[q],yt+5.9,yt+6.5,C('#e3b3a2'),'plain');roofPoly(o,i,[q],yt+6.5,C('#f0e4da'))}
-        // nápisy HOTEL a SALOON na čele do Sokolské u nároží
-        const ax=298.2,az=-512.2,bx=307,bz=-527,L=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/L,uz=(bz-az)/L,nx=-uz,nz=ux,P=(s0,s1,d)=>[ax+ux*s0+nx*d,az+uz*s0+nz*d,ax+ux*s1+nx*d,az+uz*s1+nz*d];
+        for(let k=0;k<8;k++){const cx2=tx+Math.cos(k*Math.PI/4)*1.8,cz2=tz+Math.sin(k*Math.PI/4)*1.8,q=[cx2-.28,cz2-.28,cx2+.28,cz2-.28,cx2+.28,cz2+.28,cx2-.28,cz2+.28];ringWalls(t,i,[q],yt+5.9,yt+6.5,C('#e3b3a2'),'plain');roofPoly(o,i,[q],yt+6.5,C('#f0e4da'))}
+        // nápisy HOTEL a SALOON na průčelí do Tyršova nábřeží těsně před nárožím (obě fotky: pod levým štítem vedle věžičky)
+        const ax=286.4,az=-506.7,bx=297.9,bz=-512.5,L=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/L,uz=(bz-az)/L,nx=-uz,nz=ux,P=(s0,s1,d)=>[ax+ux*s0+nx*d,az+uz*s0+nz*d,ax+ux*s1+nx*d,az+uz*s1+nz*d];
         const sg=(s0,s1,y,txt)=>{const A=P(s0,s1,.25),B=P(s0,s1,.15);signs.push({m:mrect([A[0],A[1],A[2],A[3],B[2],B[3],B[0],B[1]]),y,txt,col:'#d8262a',wall:1})};
-        sg(2.2,6.6,ga+6.9,'HOTEL');sg(2,7.2,ga+3.5,'SALOON');
-        wall(o,i,...P(1.6,7.6,.6),ga+2.9,ga+3.3,C('#4a4744'),0,0,0,0)}
+        sg(6.6,11.2,ga+6.9,'HOTEL');sg(6,11.4,ga+3.5,'SALOON');
+        wall(o,i,...P(5.4,11.8,.6),ga+2.9,ga+3.3,C('#4a4744'),0,0,0,0);
+        // dva růžové štíty se strmou stříškou a kulatým okénkem: nad nápisem HOTEL a na čele k Dlouhé za nárožím
+        const gab=(gx,gz,hx,hz,s0,s1)=>{const L2=Math.hypot(hx-gx,hz-gz),vx=(hx-gx)/L2,vz=(hz-gz)/L2,qx=-vz,qz=vx,Q=(s2,d)=>[gx+vx*s2+qx*d,gz+vz*s2+qz*d],y0=yt+.45,yp=yt+3.9,sm=(s0+s1)/2;
+          const a=Q(s0,.06),b=Q(s1,.06),c=Q(sm,.06),a2=Q(s0,-2.6),b2=Q(s1,-2.6),c2=Q(sm,-2.6);tri(o,i,[a[0],y0,a[1]],[b[0],y0,b[1]],[c[0],yp,c[1]],PK,[qx,0,qz]);
+          tri(o,i,[a[0],y0,a[1]],[c[0],yp,c[1]],[c2[0],yp,c2[1]],RR,[-vx,1,-vz]);tri(o,i,[a[0],y0,a[1]],[c2[0],yp,c2[1]],[a2[0],y0,a2[1]],RR,[-vx,1,-vz]);
+          tri(o,i,[b[0],y0,b[1]],[c[0],yp,c[1]],[c2[0],yp,c2[1]],RR,[vx,1,vz]);tri(o,i,[b[0],y0,b[1]],[c2[0],yp,c2[1]],[b2[0],y0,b2[1]],RR,[vx,1,vz]);
+          const w0=Q(sm-.45,.1),w1=Q(sm+.45,.1);wall(o,i,w0[0],w0[1],w1[0],w1[1],yp-1.7,yp-1.0,C('#3c3a38'),0,0,0,0);
+          const r0=Q(sm-1.2,.12),r1=Q(sm+1.2,.12);wall(o,i,r0[0],r0[1],r1[0],r1[1],y0+.3,y0+1.6,C('#3c3a38'),0,0,0,0)};
+        gab(286.4,-506.7,297.9,-512.5,6.1,11.6);gab(297.9,-512.5,307.1,-526.7,4,8.8)}
     }else if(st==='busst'&&m){
       // přístřešek zastávky: otevřený ke silnici, ze tří stran sklo v kovovém rámu, sloupky v rozích, tenká plochá stříška
       const cr=[[m.a0,m.b0],[m.a1,m.b0],[m.a1,m.b1],[m.a0,m.b1]].map(([a,b])=>rpt(m,a,b));let fr=0,bd=1e9;
