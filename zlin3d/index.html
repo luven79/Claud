@@ -742,6 +742,8 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(i===IPK)st='dldark';   // mezi kinem a růžovým domem: tmavě šedá budova s logem Zlatého jablka (Commons „Dlouhá, Zlaté jablko“)
   else if(i===2625)st='dlpink';   // růžový dům: obchody (AVANTI) + 3 řady po 3 oknech (výřez z fotky), komínové roury u tmavé budovy
   else if(i===2626)st='dlgrey';   // úzký šedobéžový dům: obchod + 3 patra, nahoře pás oken
+  else if(i===2617)st='dlsam';    // nároží Dlouhá × T. Bati (Commons „křižovatka u divadla“): krémový dům, obchody (AVEX) + 3 patra + dvoupodlažní prosklená nástavba
+  else if(i===2629)st='dlcorner'; // lososově růžový dům mezi nárožím a Fio bankou: obchody + 3 řady oken (tamtéž)
   else if(i===2627||i===2628)st='dlcorner';   // hnědobéžový nárožní blok (Fio banka): obchody + 3 patra, ustoupené podkroví s terasou a bílým zábradlím   // Dlouhá jižně od kina Zlatého jablka: růžový dům, obchody + 3 patra, plochá střecha s komíny (fotky)
   else if(i===I34)st='svit34';   // 34. budova Svitu (vyhořela 9. 7. 2026), podle fotek uživatele; půdorys doplněn u Vavrečkovy
   else if(i===13892)st='roko';   // ROKO-MOTOR, Sokolská 5613 (autosalon Land Rover/Jaguar)
@@ -831,6 +833,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='dldark'){floors=4;fh=3.4;h=17.5}   // na fotce o ~3 m vyšší než růžový, stejná výška jako OC
   else if(st==='dlgrey'){floors=4;fh=3.3;h=4.4+3*3.3+.6}   // výřez: přízemí + 3 řady (horní pás oken), římsa o kus výš než růžový
   else if(st==='dlcorner'){floors=4;fh=3.3;h=4.4+3*3.3}
+  else if(st==='dlsam'){floors=4;fh=3.3;h=4.4+3*3.3}
   else if(st==='yfunc2'){floors=5;fh=3.2;h=4.4+4*3.2}
   else if(st==='radnice'){floors=4;fh=3.4;h=15}
   else if(st==='radk'){floors=3;fh=3.4;h=11.2}
@@ -1825,7 +1828,7 @@ function build(){
           // poutač BAHEN ZLÍN na dvou sloupcích nad střechou
           board(-341.6,-347.6,topS+1.1,topS+2.7,'#25358a','BAHEN ZLÍN','#f4f1e6',-1.6);
           for(const z of [-342.4,-346.8]){const sv=sz(z),[x,zz]=rpt(m2,sv,front-fo*1.7);ringWalls(t,i,[[x-.06,zz-.06,x+.06,zz-.06,x+.06,zz+.06,x-.06,zz+.06]],topS,topS+1.1,C('#5d6064'),'plain')}}}
-    }else if(st==='zj'||st==='yfunc'||st==='yfunc2'||st==='dlpink'||st==='dlcream'||st==='dlgrey'||st==='dlcorner'||st==='dldark'||st==='csob'||st==='batod'||st==='invia'||st==='zjshop'||st==='sopa'||st==='dl111a'||st==='dl111b'||st==='dlwim'||st==='dlred'||st==='tescoma'){
+    }else if(st==='zj'||st==='yfunc'||st==='yfunc2'||st==='dlpink'||st==='dlcream'||st==='dlgrey'||st==='dlcorner'||st==='dldark'||st==='csob'||st==='batod'||st==='invia'||st==='zjshop'||st==='sopa'||st==='dl111a'||st==='dl111b'||st==='dlwim'||st==='dlred'||st==='tescoma'||st==='dlsam'){
       // východní strana náměstí podle fotografie od radnice: OC Zlaté jablko a žlutá funkcionalistická budova
       const rr=(x0,x1,z0,z1)=>[[x0,z0,x1,z0,x1,z1,x0,z1]],G4=ga+4.4;
       const blk=(rg,top,col,tex,mw,fh2)=>{ringWalls(t,i,rg,yb,G4,WHITE,SHOPV(i+rg[0][0]),6.15,0,1);ringWalls(t,i,rg,G4,top,col,tex,mw,0,(top-G4)/fh2);
@@ -1849,7 +1852,16 @@ function build(){
       else if(st==='dl111b'){const m2=mrect(o);ringWalls(t,i,rings,yb,ga+3.4,WHITE,'shop2',5,0,1);ringWalls(t,i,rings,ga+3.4,yt,C('#a2a39f'),'win',3.2,0,(yt-ga-3.4)/3.2);
         if(m2)gable(t,i,m2,yt,C('#a2a39f'),C('#2c2d30'),.55,4.5)}
       else if(st==='dlwim'){const GR=C('#a8a9a7');ringWalls(t,i,rings,yb,G4,WHITE,SHOPV(i+rings[0][0]),6.15,0,1);ringWalls(t,i,rings,G4,yt-3.1,C('#e9e6de'),'win',3.0,0,2);
-        ringWalls(t,i,rings,yt-3.1,yt,GR,'win',3.0,0,1);ringWalls(t,i,rings,yt,yt+.35,GR,'plain');roofPoly(buf(t,'plain'),i,rings,yt+.35,DARK)}
+        ringWalls(t,i,rings,yt-3.1,yt,GR,'win',3.0,0,1);ringWalls(t,i,rings,yt,yt+.35,GR,'plain');roofPoly(buf(t,'plain'),i,rings,yt+.35,DARK)
+        // severní čelo k Vodní obložené hnědým cihelným obkladem až po šedé horní patro (výřez z fotky)
+        {const ax=203.1,az=-244,bx=196.3,bz=-246.6,L=Math.hypot(bx-ax,bz-az),nx=(bz-az)/L,nz=-(bx-ax)/L,sg=nz<0?1:-1,rg=[[ax,az,bx,bz,bx+nx*sg*.08,bz+nz*sg*.08,ax+nx*sg*.08,az+nz*sg*.08]];
+         ringWalls(t,i,rg,yb,yt-3.1,C('#7a5440'),'plain')}}
+      else if(st==='dlsam'){ringWalls(t,i,rings,yb,G4,WHITE,SHOPV(i+rings[0][0]),6.15,0,1);ringWalls(t,i,rings,G4,yt,C('#ece5d3'),'win',3.1,0,3);
+        ringWalls(t,i,rings,yt,yt+.3,C('#f2efe8'),'plain');
+        // prosklená dvoupodlažní nástavba, nahoře zaoblená (dva ustupující stupně skla), bílá konstrukce
+        const GL=C('#5f93b5');ringWalls(t,i,rings,yt+.3,yt+3.1,GL,'glass',1.6,0,1);roofPoly(buf(t,'plain'),i,rings,yt+3.1,C('#e8eaec'));
+        const m2=mrect(o);if(m2){const R=[[...rpt(m2,m2.a0+1.2,m2.b0+1.2),...rpt(m2,m2.a1-1.2,m2.b0+1.2),...rpt(m2,m2.a1-1.2,m2.b1-1.2),...rpt(m2,m2.a0+1.2,m2.b1-1.2)]];
+          ringWalls(t,i,R,yt+3.1,yt+4.8,GL,'glass',1.6,0,1);roofPoly(buf(t,'plain'),i,R,yt+4.8,C('#e8eaec'))}}
       else if(st==='dlred')blk(rings,yt,C('#e6e1d6'),'win',3.2,3.0);
       else if(st==='tescoma'){const W2=C('#d9d9d5');ringWalls(t,i,rings,yb,yt,W2,'plain');ringWalls(t,i,rings,yt,yt+.3,W2,'plain');roofPoly(buf(t,'plain'),i,rings,yt+.3,DARK);
         // červená tabule s bílým nápisem na severním čele (k Vodní)
