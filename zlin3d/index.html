@@ -681,6 +681,9 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(i===1198)st='chlad';   // teplárna Svit: široký bílý válec (Commons 2025 ze Šedesáté)
   else if(A<160&&h>60&&/industr/.test(k))st='komin';
   else if(/^Komerční banka$/.test(nm)&&i===3215)st='kb';
+  else if(i===3205)st='csob';   // ČSOB na Dlouhé: bronzová skleněná fasáda, ustoupené přízemí s bílými sloupy a schody (Commons „Dlouhá, obchodní domy“)
+  else if(i===3204)st='batod';   // obchodní dům Baťa: světlejší bronzové sklo, přízemí + ~3 patra (tamtéž)
+  else if(i===3207)st='invia';  // úzký šedý dům jižně od ČSOB: přízemí (pekárna) + 4 řady oken, modře pruhovaný oblý arkýř, prosklená nástavba s bílou střechou
   else if(i===1380)st='nadrazi';
   else if(i===1359)st='cepkov';
   else if(/^zámek Zlín/.test(nm))st='zamek';
@@ -806,6 +809,9 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='yfunc'){floors=4;fh=3.2;h=4.4+3*3.2}
   else if(st==='dlpink'){floors=4;fh=3.2;h=4.4+3*3.2}   // přízemí + 3 řady oken (uživatel)
   else if(st==='dlcream'){floors=4;fh=3.2;h=4.4+3*3.2}
+  else if(st==='csob'){floors=5;fh=3.4;h=17}   // vršek ve výšce 4. řady oken sousedního domu (výřez z fotky)
+  else if(st==='batod'){floors=4;fh=3.2;h=13.5}
+  else if(st==='invia'){floors=5;fh=3.2;h=4.4+4*3.2}
   else if(st==='dldark'){floors=4;fh=3.4;h=17.5}   // na fotce o ~3 m vyšší než růžový, stejná výška jako OC
   else if(st==='dlgrey'){floors=4;fh=3.3;h=4.4+3*3.3+.6}   // výřez: přízemí + 3 řady (horní pás oken), římsa o kus výš než růžový
   else if(st==='dlcorner'){floors=4;fh=3.3;h=4.4+3*3.3}
@@ -1778,7 +1784,7 @@ function build(){
       for(let q=0;q<4;q++){const [ax,az]=c4[q],[bx2,bz]=c4[(q+1)%4];tri(ro,i,[ax,s0,az],[bx2,s0,bz],sp,gc,[(ax+bx2)/2-cx,1.5,(az+bz)/2-cz])}
       bx(cx-.3,cx+.3,cz-.3,cz+.3,top-.6,top+.2,GO);bx(cx-.07,cx+.07,cz-.07,cz+.07,top+.2,top+2.6,GO);bx(cx-.6,cx+.6,cz-.07,cz+.07,top+1.7,top+1.86,GO);
       blds[i].h=top+2.6-ga;
-    }else if(st==='zj'||st==='yfunc'||st==='yfunc2'||st==='dlpink'||st==='dlcream'||st==='dlgrey'||st==='dlcorner'||st==='dldark'){
+    }else if(st==='zj'||st==='yfunc'||st==='yfunc2'||st==='dlpink'||st==='dlcream'||st==='dlgrey'||st==='dlcorner'||st==='dldark'||st==='csob'||st==='batod'||st==='invia'){
       // východní strana náměstí podle fotografie od radnice: OC Zlaté jablko a žlutá funkcionalistická budova
       const rr=(x0,x1,z0,z1)=>[[x0,z0,x1,z0,x1,z1,x0,z1]],G4=ga+4.4;
       const blk=(rg,top,col,tex,mw,fh2)=>{ringWalls(t,i,rg,yb,G4,WHITE,SHOPV(i+rg[0][0]),6.15,0,1);ringWalls(t,i,rg,G4,top,col,tex,mw,0,(top-G4)/fh2);
@@ -1787,6 +1793,17 @@ function build(){
       if(st==='dlcream')blk(rings,yt,C('#e0d4bb'),'win',3.4,3.2);
       else if(st==='dlpink'){blk(rings,yt,C('#d2a196'),'win',4.5,3.2);   // přízemí s výlohami + 3 řady bílých trojdílných oken (výřez z fotky)
         if(i===2625)for(let k=0;k<4;k++){const cx2=111.6+k*.55,cz2=12.6;ringWalls(t,i,[[cx2-.16,cz2-.16,cx2+.16,cz2-.16,cx2+.16,cz2+.16,cx2-.16,cz2+.16]],yt+.35,yt+2.4,C('#c9cccf'),'plain')}}   // 4 nerezové komínové roury u kina
+      else if(st==='csob'||st==='batod'){
+        // přízemí: prosklené výlohy za bílými sloupy, nad ním bronzový skleněný plášť s mřížkou panelů
+        const GL=st==='csob'?C('#5c4a38'):C('#8c7559');ringWalls(t,i,rings,yb,G4,C('#47494c'),'glass',3,0,1);
+        ringWalls(t,i,rings,G4-.45,G4,C('#e6e6e2'),'plain');ringWalls(t,i,rings,G4,yt,GL,'glass',1.9,0,(yt-G4)/1.7);
+        ringWalls(t,i,rings,yt,yt+.25,GL.clone().multiplyScalar(.8),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.25,DARK);
+        if(st==='csob')for(let z=-5;z<=20;z+=4.2){const x=(z<.9?157.1+(.9-z)*.111:157.1-(z-.9)*.141)-.6;ringWalls(t,i,[[x-.25,z-.25,x+.25,z-.25,x+.25,z+.25,x-.25,z+.25]],yb,G4,C('#f0f0ec'),'plain')}}
+      else if(st==='invia'){blk(rings,yt,C('#b8babc'),'win',3,3.2);
+        // modře pruhovaný oblý arkýř na severozápadním rohu, žlutý stožár s červeným praporkem, prosklená nástavba s bílou obloukovou střechou
+        const by=[[148.2,23.3,151.2,23.3,151.2,26.4,148.2,26.4]];ringWalls(t,i,by,G4,yt,C('#3c5fae'),'glass',1,0,(yt-G4)/1.1);roofPoly(buf(t,'plain'),i,by,yt,C('#3c5fae'));
+        ringWalls(t,i,[[148.25,23.05,148.5,23.05,148.5,23.3,148.25,23.3]],yb,yt+1.5,C('#f2d230'),'plain');
+        const nr=[[149.2,23.6,169.6,25.9,169.4,27.7,149.2,27.4]];ringWalls(t,i,nr,yt+.35,yt+3,C('#bfd0dc'),'glass',1.5,0,1);roofPoly(buf(t,'plain'),i,nr,yt+3,WHITE)}
       else if(st==='dldark'){blk(rings,yt,C('#5e6064'),'plain',0,3.4);
         // světlý ustoupený panel přes většinu průčelí do Dlouhé (fotka od T. Bati)
         const pr=[[118.1,9.6,118.4,9.6,119.83,.6,119.53,.6]];ringWalls(t,i,pr,ga+9,ga+14.6,C('#c9cccc'),'plain');roofPoly(buf(t,'plain'),i,pr,ga+14.6,C('#c9cccc'))}
@@ -5350,7 +5367,13 @@ function churchGarden(){const o={p:[],n:[],c:[]},PV=C('#c9c1b3'),CO=C('#8d8c88')
   // dlážděné předprostranství divadla (Osvoboditelů) a široký chodník podél třídy T. Bati
   const PD=C('#bdb6aa');rect(124,80,141,140,.05,PD);rect(124,82,226,96,.05,PD);
   // východní strana Dlouhé od třídy T. Bati k obchodnímu domu: široký chodník ze zámkové dlažby až k výlohám, bez trávy (Commons „Dlouhá, od třídy T. Bati“)
-  {const [x0,z0,x1,z1]=[135.6,0,149,60];rect(x0,z0,x1,z1,.05,C('#8e8880'));const r=[x0,z0,x1,z0,x1,z1,x0,z1];for(let gx=Math.floor(x0/20);gx<=Math.floor(x1/20);gx++)for(let gz=Math.floor(z0/20);gz<=Math.floor(z1/20);gz++){const k=gx*100000+gz;let a=NOGR.get(k);if(!a)NOGR.set(k,a=[]);a.push(r)}}
+  // východní strana Dlouhé (Commons „od třídy T. Bati“, „obchodní domy“): souvislá šedá zámková dlažba v úrovni chodníku od obrubníku
+  // až k fasádám KB, ČSOB a Baťi, bez trávníku a bez stupně
+  {const ce=z=>z>.7?123.9+(60-z)*.1484:132.7+(.7-z)*.128,xb=z=>z>28?146:z>23?151:z>-7.5?159:168,PC=C('#66635f');
+    for(let z=-46;z<60;z+=2){const za=z,zb=z+2,xa=ce(za)+8,xc=ce(zb)+8,xe=Math.max(xb(za),xb(Math.min(zb,59.9)));
+      for(let x=0;x<xe-Math.min(xa,xc)-1e-6;x+=2){const a0=xa+x,a1=Math.min(xa+x+2,xe),c0=xc+x,c1=Math.min(xc+x+2,xe);if(a1<=a0||c1<=c0)continue;
+        dTri(o,a0,za,a1,za,c1,zb,.51,PC);dTri(o,a0,za,c1,zb,c0,zb,.51,PC)}}
+    const r=[ce(60)+8,60,ce(-46)+8,-46,170,-46,170,60];for(let gx=6;gx<=8;gx++)for(let gz=-3;gz<=3;gz++){const k=gx*100000+gz;let a=NOGR.get(k);if(!a)NOGR.set(k,a=[]);a.push(r)}}
   // severní strana třídy T. Bati od Dlouhé ke Komerční bance a dál (podle fotografií): celá šířka dlážděná, cyklopruh na dlažbě
   // vyznačený bílými čarami a symboly kola (místo trávy a červeného pásu), u přechodu malý záhon
   {const edge=x=>(x<140?75:x<188?75+(x-140)*2/48:x<224?77:77+(x-224)/40)-5.6,inBed=(x,z)=>x>170&&x<201&&z>66&&z<70;
