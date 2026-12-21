@@ -509,6 +509,8 @@ const TX={
     g.fillStyle='#5f6b74';for(let k=0;k<4;k++)g.fillRect(w*.06+4+k*w*.22,h*.22+4,w*.22-8,h*.48-8);g.fillStyle='rgba(0,0,0,.1)';g.fillRect(0,h*.7,w,3)}),
   wlam:cvTex(128,128,(g,w,h)=>{g.fillStyle='#4a2c1e';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=8){g.fillStyle=x%16?'#9a5f40':'#a8694a';g.fillRect(x+1,0,5,h)}
     g.fillStyle='#3a2a22';g.fillRect(0,h-6,w,6)}),
+  // vodorovné hnědé lamely (Terasa na Dlouhé – Commons „výhled na Jižní Svahy“, „Dům obuvi a návěst“)
+  wlamh:cvTex(128,128,(g,w,h)=>{g.fillStyle='#3e2a20';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8){g.fillStyle=y%16?'#8e5a3e':'#9c6548';g.fillRect(0,y+1,w,5)}}),
   // dveře rodinného domu: dřevo, horní prosklení, klika
   door:cvTex(64,128,(g,w,h)=>{g.fillStyle='#d9d4c9';g.fillRect(0,0,w,h);g.fillStyle='#5a3a24';g.fillRect(6,6,w-12,h-6);
     g.fillStyle='#6d4729';g.fillRect(10,58,w-20,28);g.fillRect(10,92,w-20,30);g.fillStyle='#46607a';g.fillRect(12,12,w-24,38);
@@ -2052,7 +2054,7 @@ function build(){
         const n=o.length/2;for(let k=0;k<n;k++){let ax=o[k*2],az=o[k*2+1],bx=o[((k+1)%n)*2],bz=o[((k+1)%n)*2+1];
           const parts=[];if((az-ZS)*(bz-ZS)<0){const f=(ZS-az)/(bz-az),sx=ax+(bx-ax)*f;parts.push([ax,az,sx,ZS],[sx,ZS,bx,bz])}else parts.push([ax,az,bx,bz]);
           for(const q of parts){const [a1,a2,b1,b2]=ow(...q),L=Math.hypot(b1-a1,b2-a2);if(L<.05)continue;const gl=(a2+b2)/2<ZS;
-            wall(buf(t,gl?'glass':'wlam'),i,a1,a2,b1,b2,G,yt,gl?GL:WHITE,0,L/(gl?2.2:3.2),0,gl?2:(yt-G)/3.2)}}
+            wall(buf(t,gl?'glass':'wlamh'),i,a1,a2,b1,b2,G,yt,gl?GL:WHITE,0,L/(gl?2.2:3.2),0,gl?2:(yt-G)/3.2)}}
         ringWalls(t,i,rings,yt,yt+.4,C('#5d6266'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.4,DARK);blds[i].h=yt+.4-ga;
         // červený nápis TERASSA nahoře na jižním čele (Commons „výhled na Jižní Svahy“)
         {const q=ow(155.6,-64.35,167.4,-64.75);wall(buf(t,'plain'),i,...q,yt-3.2,yt-.3,C('#33373c'),0,0,0,0);   // horní patro: tmavé, ustoupené
