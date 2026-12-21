@@ -1089,11 +1089,11 @@ function flatten(){const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
         let t=((x-ax)*ex+(z-az)*ez)/L2;t=Math.max(0,Math.min(1,t));d=Math.min(d,Math.hypot(x-ax-ex*t,z-az-ez*t))}}
       const w=sm((d-f.pad)/f.fade);HG[j*GN+i]=f.y+(HG[j*GN+i]-f.y)*w}}}
 // podjezd: ulice od Vodní klesá pod železniční trať a za ní zase stoupá k mostu přes Dřevnici (úsek -1 z OSM/Overture)
-const UP={pts:[200.8, -294.6, 212.8, -321.2, 225.8, -347.3, 252.4, -401.5, 260.3, -417.9],rail:[229.5,-356],depth:5.3,full:11,fade:17,wall:7.4};
+const UP={pts:[200.8, -294.6, 212.8, -321.2, 225.8, -347.3, 252.4, -401.5, 260.3, -417.9],rail:[229.5,-356],depth:5.0,full:11,fade:17,wall:7.4};
 function upInfo(x,z){// vzdálenost podél osy s, boční vzdálenost lat
   const p=UP.pts;let best=1e9,bs=0,acc=0;for(let j=0;j+3<p.length;j+=2){const ax=p[j],az=p[j+1],bx=p[j+2],bz=p[j+3],dx=bx-ax,dz=bz-az,L=Math.hypot(dx,dz);if(L<.01)continue;
     let t=((x-ax)*dx+(z-az)*dz)/(L*L);t=Math.max(0,Math.min(1,t));const d=Math.hypot(x-ax-dx*t,z-az-dz*t);if(d<best){best=d;bs=acc+L*t}acc+=L}return [bs,best,acc]}
-function upDepth(s,L){if(!UP.sc){const [sc]=upInfo(UP.rail[0],UP.rail[1]);UP.sc=sc}const a=UP.sc-14,b=UP.sc+14,sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+function upDepth(s,L){if(!UP.sc){const [sc]=upInfo(UP.rail[0],UP.rail[1]);UP.sc=sc}const a=UP.sc-5,b=UP.sc+5,sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
   return UP.depth*(s<a?sm((s-16)/(a-16)):s>b?sm((L-s)/(L-b)):1)}   // u křižovatky s Vodní ještě v rovině, před Šopou zeď jen ~0,7 m (Commons 2016)
 function carveUnderpass(){for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const x=DEM.x0+i*GS,z=DEM.z0+j*GS;if(x<150||x>320||z<-470||z>-240)continue;
   const [sp,lat,L]=upInfo(x,z);if(lat>UP.fade)continue;const f=lat<=UP.full?1:1-(lat-UP.full)/(UP.fade-UP.full);HG[j*GN+i]-=upDepth(sp,L)*f}}
