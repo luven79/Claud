@@ -743,6 +743,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(i===2625)st='dlpink';   // růžový dům: obchody (AVANTI) + 3 řady po 3 oknech (výřez z fotky), komínové roury u tmavé budovy
   else if(i===2626)st='dlgrey';   // úzký šedobéžový dům: obchod + 3 patra, nahoře pás oken
   else if(i===2617)st='dlsam';
+  else if(i===2868||i===2869)st='dlbilla';   // Dlouhá severně od OC Zlaté jablko (Commons „Dům obuvi a návěst…“, „Zlaté jablko“): moderní dům s plochou střechou, prosklený parter (BILLA), ne sedlová střecha (uživatel)
   else if(i===2619)st='tbpink';   // T. Bati západně od nároží (Commons „třída T. Bati, Dlouhá, domy“): růžový, obchody + 4 patra, 2 osy
   else if(i===2618)st='tbglass';  // tamtéž: šedý rám a zelené sklo (CMSS, Čajovna), obchody + 4 patra + ustoupené patro s nápisem FOTOGRAFIA
   else if(i===2623)st='tbyel';    // tamtéž: krémově žlutý funkcionalistický dům s červenohnědými pásy u oken, obchody + 4 patra    // nároží Dlouhá × T. Bati (Commons „křižovatka u divadla“): krémový dům, obchody (AVEX) + 3 patra + dvoupodlažní prosklená nástavba
@@ -838,6 +839,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='dlcorner'){floors=4;fh=3.3;h=4.4+3*3.3}
   else if(st==='dlsam'){floors=4;fh=3.3;h=4.4+3*3.3}
   else if(st==='tbpink'){floors=5;fh=3.2;h=4.4+4*3.2}
+  else if(st==='dlbilla'){floors=3;fh=3.3;h=4.4+2*3.3}
   else if(st==='tbglass'){floors=5;fh=3.2;h=4.4+4*3.2}
   else if(st==='tbyel'){floors=5;fh=3.1;h=4.2+4*3.1}
   else if(st==='yfunc2'){floors=5;fh=3.2;h=4.4+4*3.2}
@@ -1834,7 +1836,7 @@ function build(){
           // poutač BAHEN ZLÍN na dvou sloupcích nad střechou
           board(-341.6,-347.6,topS+1.1,topS+2.7,'#25358a','BAHEN ZLÍN','#f4f1e6',-1.6);
           for(const z of [-342.4,-346.8]){const sv=sz(z),[x,zz]=rpt(m2,sv,front-fo*1.7);ringWalls(t,i,[[x-.06,zz-.06,x+.06,zz-.06,x+.06,zz+.06,x-.06,zz+.06]],topS,topS+1.1,C('#5d6064'),'plain')}}}
-    }else if(st==='zj'||st==='yfunc'||st==='yfunc2'||st==='dlpink'||st==='dlcream'||st==='dlgrey'||st==='dlcorner'||st==='dldark'||st==='csob'||st==='batod'||st==='invia'||st==='zjshop'||st==='sopa'||st==='dl111a'||st==='dl111b'||st==='dlwim'||st==='dlred'||st==='tescoma'||st==='dlsam'||st==='tbpink'||st==='tbglass'||st==='tbyel'){
+    }else if(st==='zj'||st==='yfunc'||st==='yfunc2'||st==='dlpink'||st==='dlcream'||st==='dlgrey'||st==='dlcorner'||st==='dldark'||st==='csob'||st==='batod'||st==='invia'||st==='zjshop'||st==='sopa'||st==='dl111a'||st==='dl111b'||st==='dlwim'||st==='dlred'||st==='tescoma'||st==='dlsam'||st==='tbpink'||st==='dlbilla'||st==='tbglass'||st==='tbyel'){
       // východní strana náměstí podle fotografie od radnice: OC Zlaté jablko a žlutá funkcionalistická budova
       const rr=(x0,x1,z0,z1)=>[[x0,z0,x1,z0,x1,z1,x0,z1]],G4=ga+4.4;
       const blk=(rg,top,col,tex,mw,fh2)=>{ringWalls(t,i,rg,yb,G4,WHITE,SHOPV(i+rg[0][0]),6.15,0,1);ringWalls(t,i,rg,G4,top,col,tex,mw,0,(top-G4)/fh2);
@@ -1866,6 +1868,7 @@ function build(){
         // severní čelo k Vodní obložené hnědým cihelným obkladem až po šedé horní patro (výřez z fotky)
         {const ax=203.1,az=-244,bx=196.3,bz=-246.6,L=Math.hypot(bx-ax,bz-az),nx=(bz-az)/L,nz=-(bx-ax)/L,sg=nz<0?1:-1,rg=[[ax,az,bx,bz,bx+nx*sg*.08,bz+nz*sg*.08,ax+nx*sg*.08,az+nz*sg*.08]];
          ringWalls(t,i,rg,yb,yt-3.1,C('#7a5440'),'plain')}}
+      else if(st==='dlbilla')blk(rings,yt,C('#b9bcbe'),'win',3,3.3);
       else if(st==='tbpink')blk(rings,yt,C('#d9a090'),'win',3.6,3.2);
       else if(st==='tbglass'){blk(rings,yt,C('#6d7072'),'plain',0,3.2);const m2=mrect(rings[0]);
         // zelené sklo ve 4 podlažích (o 5 cm před šedým rámem), nahoře ustoupené podlaží s nápisem FOTOGRAFIA
@@ -1918,7 +1921,12 @@ function build(){
       else if(st==='dldark'){blk(rings,yt,C('#5e6064'),'plain',0,3.4);
         // světlý ustoupený panel přes většinu průčelí do Dlouhé (fotka od T. Bati)
         const pr=[[118.1,9.6,118.4,9.6,119.83,.6,119.53,.6]];ringWalls(t,i,pr,ga+9,ga+14.6,C('#c9cccc'),'plain');roofPoly(buf(t,'plain'),i,pr,ga+14.6,C('#c9cccc'))}
-      else if(st==='dlgrey')blk(rings,yt,C('#c4baa4'),'win',2.3,3.3);
+      else if(st==='dlgrey'){blk(rings,yt,C('#c4baa4'),'win',2.3,3.3);
+        // velkoplošný billboard přes tři patra průčelí do Dlouhé (Commons „Dlouhá, od třídy T. Bati (01)“ – pohled od KB): letecký snímek města, dole bílý pruh s nápisem
+        const o2=buf(t,'plain'),Q=(f,d)=>[115.1+.7*f+.995*d,31.4-6.5*f+.107*d];
+        for(const [f0,f1,y0,y1,cl,d] of [[.08,.92,G4+.4,G4+8.6,'#e9ecef',.08],[.12,.88,G4+5.6,G4+8.3,'#8fb5d8',.12],[.12,.88,G4+2.4,G4+5.6,'#a7784f',.12],[.12,.6,G4+3.4,G4+4.6,'#6c8a4a',.14],[.12,.88,G4+.7,G4+2.2,'#f4f4f2',.12]]){
+          const a=Q(f0,d),b=Q(f1,d);wall(o2,i,a[0],a[1],b[0],b[1],y0,y1,C(cl),0,0,0,0)}
+        const a=Q(.15,.2),b=Q(.6,.2),c=Q(.6,.1),dd=Q(.15,.1),sm=mrect([...a,...b,...c,...dd]);if(sm)signs.push({m:sm,y:G4+1,txt:'SPO',col:'#1f5fb4',wall:1})}
       else if(st==='dlcorner'){blk(rings,yt,C('#c6a386'),'win',3.4,3.3);
         if(i===2627){const R=[[104,31.6,112,31.6,112,38.4,104,38.4]],y1=yt+.35,y2=y1+3;   // ustoupené podkroví hned za úzkým šedým domem
           ringWalls(t,i,R,y1,y2,C('#dccfb2'),'win',2.6,0,1);ringWalls(t,i,R,y2,y2+.3,C('#cfc2a5'),'plain');roofPoly(buf(t,'plain'),i,R,y2+.3,DARK);
@@ -6376,7 +6384,7 @@ function railways(){
    // Dlouhá, východní strana před parkovacím domem a Terasou (Commons „Dům obuvi a návěst před křižovatkou“): souvislý stříhaný živý plot hned za obrubníkem
    {const l=[138.6,-48,141,-65,145.5,-98],HG=C('#3d5a2b');
     for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],bx=l[j+2],bz=l[j+3],L=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/L,uz=(bz-az)/L,px=-uz,pz=ux;   // p = východ
-      for(let t=0;t<L-.1;t+=4){const t1=Math.min(L,t+4),m=(t+t1)/2,x=ax+ux*m+px*7.6,z=az+uz*m+pz*7.6,g=H(x,z);box(x,z,ux,uz,t1-t+.05,2.6,g-.3,g+1.3,HG)}}}
+      for(let t=0;t<L-.1;t+=4){const t1=Math.min(L,t+4),m=(t+t1)/2,x=ax+ux*m+px*7.6,z=az+uz*m+pz*7.6,g=H(x,z);box(x,z,ux,uz,t1-t+.05,2.4,g-.3,g+1.1,HG)}}}
    // pilíře mostu mezi vozovkou a chodníkem / terasou
    {const [sv]=upInfo(229.5,-355.4),ry=R(sv),vY=Math.max(H0(218.5,-356),H0(240.5,-356),H0(229.5,-356))+.35;
     for(const w of [-6.45,6.6]){const [x,z]=P(sv,w);box(x,z,.439,-.898,5.1,.7,ry-.4,vY-1.7,CON)}}}
