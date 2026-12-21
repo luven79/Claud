@@ -1032,7 +1032,8 @@ function bridges(){
     let S0=1e9,S1=-1e9;for(let k=0;k+1<P.length;k++)if(P[k][3]&&P[k+1][3]){S0=Math.min(S0,cum[k]);S1=Math.max(S1,cum[k+1])}
     // most místní komunikace přes Dřevnici u OC Čepkov (Commons 2024): tenká deska na dvou řadách štíhlých válcových sloupů v korytě
     const CEPB=Math.abs(br[3][0]+395.9)<.2&&Math.abs(br[3][1]+153.9)<.2;
-    const dep=k=>{if(CEPB)return .9;if(!ARCH||S1<=S0)return 1.5;const t=Math.min(1,Math.max(0,(cum[k]-S0)/(S1-S0)));return .85+3*(2*t-1)**2},RST=ARCH?.14:.9;
+    const DLB=P.some(p=>Math.hypot(p[0]-284,p[1]+467)<12);   // most Dlouhé u Saloonu: tenká deska (Commons), pod ní průjezd cyklostezky
+    const dep=k=>{if(CEPB||DLB)return CEPB?.9:.7;if(!ARCH||S1<=S0)return 1.5;const t=Math.min(1,Math.max(0,(cum[k]-S0)/(S1-S0)));return .85+3*(2*t-1)**2},RST=ARCH?.14:.9;
     for(let k=0;k+1<P.length;k++){const [ax,az,ya,ia,ea]=P[k],[bx,bz,yb,ib2,eb]=P[k+1];const onB=ia&&ib2;if(!onB&&Math.max(ea,eb)<.25)continue;
       const dA=dep(k),dB=dep(k+1),L=Math.hypot(bx-ax,bz-az)||1,ux=(bx-ax)/L,uz=(bz-az)/L,px=-uz,pz=ux,A=(o2,dy)=>[ax+px*o2,ya+dy,az+pz*o2],B=(o2,dy)=>[bx+px*o2,yb+dy,bz+pz*o2];
       const Ag=o2=>[ax+px*o2,H(ax+px*o2,az+pz*o2)-.4,az+pz*o2],Bg=o2=>[bx+px*o2,H(bx+px*o2,bz+pz*o2)-.4,bz+pz*o2];
@@ -1052,6 +1053,13 @@ function bridges(){
       // spodní líc nosné konstrukce (železobetonová komorová mostovka 1,5 m)
       if(onB){quad(A(-ew,-dA),B(-ew,-dB),B(ew,-dB),A(ew,-dA),COND,[0,-1,0]);
         for(const sg of [-1,1])quad(A(sg*(ew-.9),-1.5),B(sg*(ew-.9),-1.5),B(sg*(ew-.9),-1.5),A(sg*(ew-.9),-1.5),COND,[0,-1,0])}}
+    // most Dlouhé přes Dřevnici u hotelu Saloon (Commons „most Dlouhé ulice přes Dřevnici a hotel Saloon“): dva široké stěnové pilíře v korytě, mostovka tenká deska
+    if(S1>S0&&P.some(p=>Math.hypot(p[0]-284,p[1]+467)<12)){for(const f of [.36,.68]){const sc=S0+(S1-S0)*f;let k=0;while(k+2<P.length&&cum[k+1]<sc)k++;
+        const t=Math.min(1,Math.max(0,(sc-cum[k])/((cum[k+1]-cum[k])||1))),x0=P[k][0]+(P[k+1][0]-P[k][0])*t,z0=P[k][1]+(P[k+1][1]-P[k][1])*t,y0=P[k][2]+(P[k+1][2]-P[k][2])*t;
+        const L=Math.hypot(P[k+1][0]-P[k][0],P[k+1][1]-P[k][1])||1,ux=(P[k+1][0]-P[k][0])/L,uz=(P[k+1][1]-P[k][1])/L,px=-uz,pz=ux,hl=ew-.4,ht=.6,g=H(x0,z0)-6,top=y0-.7;
+        const V=(a2,b2,y)=>[x0+ux*a2+px*b2,y,z0+uz*a2+pz*b2];
+        quad(V(-ht,-hl,g),V(-ht,hl,g),V(-ht,hl,top),V(-ht,-hl,top),CON,[-ux,0,-uz]);quad(V(ht,-hl,g),V(ht,hl,g),V(ht,hl,top),V(ht,-hl,top),CON,[ux,0,uz]);
+        quad(V(-ht,-hl,g),V(ht,-hl,g),V(ht,-hl,top),V(-ht,-hl,top),CON,[-px,0,-pz]);quad(V(-ht,hl,g),V(ht,hl,g),V(ht,hl,top),V(-ht,hl,top),CON,[px,0,pz])}}
     if(CEPB&&S1>S0){const NS=Math.round((S1-S0-3)/3.6);for(let q=0;q<=NS;q++){const sc=S0+1.5+(S1-S0-3)*q/NS;let k=0;while(k+2<P.length&&cum[k+1]<sc)k++;
         const t=Math.min(1,Math.max(0,(sc-cum[k])/((cum[k+1]-cum[k])||1))),x0=P[k][0]+(P[k+1][0]-P[k][0])*t,z0=P[k][1]+(P[k+1][1]-P[k][1])*t,y0=P[k][2]+(P[k+1][2]-P[k][2])*t;
         const L=Math.hypot(P[k+1][0]-P[k][0],P[k+1][1]-P[k][1])||1,ux=(P[k+1][0]-P[k][0])/L,uz=(P[k+1][1]-P[k][1])/L,px=-uz,pz=ux;
@@ -1160,6 +1168,7 @@ function terrain(){
   const SW=Math.max(3.4,2.3/ts),cc=document.createElement('canvas');cc.width=c.width;cc.height=c.height;const gc=cc.getContext('2d');gc.fillStyle='#000';gc.fillRect(0,0,cc.width,cc.height);
   gc.setTransform(ts,0,0,ts,-DEM.x0*ts,-DEM.z0*ts);gc.strokeStyle='#fff';gc.lineCap=gc.lineJoin='round';g.strokeStyle='#6a6248';
   for(const [cl,w,l,tu] of D.wl){if(tu||cl==='river')continue;for(const q of [g,gc]){q.lineWidth=SW;q.beginPath();q.moveTo(l[0],l[1]);for(let j=2;j<l.length;j+=2)q.lineTo(l[j],l[j+1]);q.stroke()}}
+  if(TRENCH){gc.lineWidth=3.6;gc.beginPath();TRENCH.forEach(([x,z],k)=>k?gc.lineTo(x,z):gc.moveTo(x,z));gc.stroke()}
   const cutT=new T.CanvasTexture(cc);cutT.generateMipmaps=false;cutT.minFilter=T.LinearFilter;
   g.strokeStyle='#5f93b5';
   // koryta řek a nádrží: plocha označená purpurovou se v terénu vyřízne (místo ní zahloubené koryto), okraj = kamenná hrana břehu
@@ -4425,7 +4434,7 @@ function build(){
     return}if(ri===5757){ribbon(ro,[-3103.3,-5508.9,-3123.7,-5482.5,-3127.9,-5477.4],w,y+.18,C(c));ribbon(ro,[-3127.9,-5477.4,-3151.8,-5447.8,-3157.7,-5447.5],w,y+.18,C('#85817b'))}   // ulička u OÚ: první úsek ze zámkové dlažby (foto)
     else if(!(/pedestrian|footway|steps|cycleway|path/.test(cl)&&inSq(l)))ribbon(ro,l,w,y+.18,C(c));
     if(name)for(let j=0;j+3<l.length;j+=2){const mx=(l[j]+l[j+2])/2,mz=(l[j+1]+l[j+3])/2;put(roadGrid,Math.floor(mx/60)*100000+Math.floor(mz/60),[l[j],l[j+1],l[j+2],l[j+3],name])}});
-  roadDetails(RC);roundabouts(RC);square();xmas();pigeons();riverBed();lakeFence();streams();railways();bridges();footBridges();hospGate();parking();stadium();letna();pitches();wayCross();churchGarden();stefCross();curbs(RC);tvTower();birds();shopSigns();streetFurniture();rkPoles();rkYards();
+  roadDetails(RC);roundabouts(RC);square();xmas();pigeons();riverBed();cycleTrench();lakeFence();streams();railways();bridges();footBridges();hospGate();parking();stadium();letna();pitches();wayCross();churchGarden();stefCross();curbs(RC);tvTower();birds();shopSigns();streetFurniture();rkPoles();rkYards();
   for(const [o,pol] of [[ro,[-4,-4]]]){const m=mesh(o.p,o.n,o.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:pol[0],polygonOffsetUnits:pol[1]}),'groad',.35));m.receiveShadow=true;scene.add(m)}
 
   // stromy
@@ -6171,6 +6180,25 @@ function streams(){const WB=D.w.filter(bedOK).map(r=>{let x0=1e9,x1=-1e9,z0=1e9,
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vFl;varying vec3 vSP;uniform float uT;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n{float s=dot(vSP.xz,vFl)-uT*1.1,c=dot(vSP.xz,vec2(-vFl.y,vFl.x));float r=sin(s*5.1+sin(c*3.7)*1.3)*.5+sin(s*9.3-c*2.1)*.3;normal=normalize(normal+vec3(r*.12,0.,r*.1));diffuseColor.rgb*=1.+.18*smoothstep(.55,.8,r);}')};
   wm.customProgramCacheKey=()=>'stream';const wmesh=new T.Mesh(gw,wm);wmesh.receiveShadow=true;wmesh.name='potokVoda';scene.add(wmesh);
   console.log('štíty potoky',nseg,P.length/9)}
+// u mostu Dlouhé (hotel Saloon) je koryto hlubší: mostovka je ~4,5 m nad vodou na dvou pilířích (Commons „most Dlouhé ulice přes Dřevnici…“)
+let TRENCH=null;
+const DEEP=(x,z)=>{const d=Math.hypot(x-298,z+476);return d<45?1.8:d<110?1.8*(110-d)/65:0};
+// zahloubený průjezd cyklostezky pod mostem Dlouhé: rampy z obou stran, pod mostovkou ~3 m pod ulicí, betonové opěrné zdi s krycí deskou a zábradlím
+function cycleTrench(){if(!TRENCH)return;const p=[],n=[],c=[],RD=C('#a0675a'),CO=C('#b9b5ad'),RLc=C('#5b6066'),cum=[0];
+  for(let k=1;k<TRENCH.length;k++)cum.push(cum[k-1]+Math.hypot(TRENCH[k][0]-TRENCH[k-1][0],TRENCH[k][1]-TRENCH[k-1][1]));
+  const Lt=cum[cum.length-1],sb=cum[3],D0=3.1,dep=s2=>{const d=Math.abs(s2-sb);if(d<6)return D0;const r=s2<sb?sb-6:Lt-sb-6;return Math.max(0,D0*(1-(d-6)/r))};
+  const q=(a,b,cc,dd,col,nx,ny,nz)=>{for(const v of [a,b,cc,a,cc,dd]){p.push(...v);n.push(nx,ny,nz);c.push(col.r,col.g,col.b)}};
+  const pts=[];for(let k=0;k+1<TRENCH.length;k++){const [ax,az]=TRENCH[k],[bx,bz]=TRENCH[k+1],L=cum[k+1]-cum[k],m=Math.max(1,Math.ceil(L/1.5));for(let i=0;i<m;i++){const t=i/m;pts.push([ax+(bx-ax)*t,az+(bz-az)*t,cum[k]+L*t])}}
+  pts.push([...TRENCH[TRENCH.length-1],Lt]);
+  for(let k=0;k+1<pts.length;k++){const [ax,az,sa]=pts[k],[bx,bz,sb2]=pts[k+1],L=Math.hypot(bx-ax,bz-az)||1,ux=(bx-ax)/L,uz=(bz-az)/L,px=-uz,pz=ux;
+    const ga=H0(ax,az),gb=H0(bx,bz),fa=ga-dep(sa),fb=gb-dep(sb2),A=(o,y)=>[ax+px*o,y,az+pz*o],B=(o,y)=>[bx+px*o,y,bz+pz*o];
+    q(A(-1.25,fa+.02),B(-1.25,fb+.02),B(1.25,fb+.02),A(1.25,fa+.02),RD,0,1,0);
+    for(const sg of [-1,1]){const o=sg*1.75,ta=ga+.15,tb=gb+.15;q(A(o,fa-.3),B(o,fb-.3),B(o,tb),A(o,ta),CO,-px*sg,0,-pz*sg);q(A(o+sg*.3,fa-.3),B(o+sg*.3,fb-.3),B(o+sg*.3,tb),A(o+sg*.3,ta),CO,px*sg,0,pz*sg);
+      q(A(o,ta),B(o,tb),B(o+sg*.3,tb),A(o+sg*.3,ta),CO,0,1,0);q(A(sg*1.25,fa+.02),B(sg*1.25,fb+.02),B(o,fb+.02),A(o,fa+.02),CO,0,1,0);
+      if(dep(sa)>.8&&dep(sb2)>.8){const r=o+sg*.15;q(A(r,ta+.95),B(r,tb+.95),B(r,tb+1.02),A(r,ta+1.02),RLc,px*sg,0,pz*sg);q(A(r,ta+.95),B(r,tb+.95),B(r,tb+1.02),A(r,ta+1.02),RLc,-px*sg,0,-pz*sg);
+        if(k%2===0){const x=ax+px*r,z=az+pz*r;q([x-ux*.03,ta,z-uz*.03],[x+ux*.03,ta,z+uz*.03],[x+ux*.03,ta+1.02,z+uz*.03],[x-ux*.03,ta+1.02,z-uz*.03],RLc,px,0,pz)}}}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));
+  const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));m.receiveShadow=true;m.castShadow=true;scene.add(m)}
 function riverBed(){const wp=[],wn=[],wc=[],wat=[],watL=[],ST=C('#8c877c'),WET=C('#5a574f'),BED=C('#3b3a33'),GRB=C('#5e7d34'),GRB2=C('#506c2d');let nb=0;
   const sub=q=>{const o=[];const n=q.length/2;for(let j=0;j<n;j++){const ax=q[2*j],az=q[2*j+1],bx=q[(2*j+2)%q.length],bz=q[(2*j+3)%q.length],L=Math.hypot(bx-ax,bz-az),m=Math.max(1,Math.ceil(L/5));
     for(let k=0;k<m;k++)o.push([ax+(bx-ax)*k/m,az+(bz-az)*k/m])}return o};
@@ -6189,7 +6217,7 @@ function riverBed(){const wp=[],wn=[],wc=[],wat=[],watL=[],ST=C('#8c877c'),WET=C
       if(isLake){const CB=C('#bdb9ae'),a0=[T0[j][0],ya+.22,T0[j][1]],b0=[T0[k][0],yb+.22,T0[k][1]],a=[T1[j][0],ya+.22,T1[j][1]],b=[T1[k][0],yb+.22,T1[k][1]];
         quad(a0,b0,b,a,CB,CB);quad([a0[0],ya-.1,a0[2]],[b0[0],yb-.1,b0[2]],b0,a0,CB,CB);
         const c=[T2[k][0],yb-2.4,T2[k][1]],d=[T2[j][0],ya-2.4,T2[j][1]];quad(a,b,c,d,CB,WET);quad(d,c,[c[0],c[1]-5,c[2]],[d[0],d[1]-5,d[2]],WET,BED);continue}
-      const a=[T1[j][0],ya+.03,T1[j][1]],b=[T1[k][0],yb+.03,T1[k][1]],c=[T2[k][0],yb-2.45,T2[k][1]],d=[T2[j][0],ya-2.45,T2[j][1]];
+      const a=[T1[j][0],ya+.03,T1[j][1]],b=[T1[k][0],yb+.03,T1[k][1]],c=[T2[k][0],yb-2.45-DEEP(T2[k][0],T2[k][1]),T2[k][1]],d=[T2[j][0],ya-2.45-DEEP(T2[j][0],T2[j][1]),T2[j][1]];
       // Dřevnice (fotografie z nábřeží 2024): travnatý svah břehu, u hladiny pás kamení
       const m=(p,r,f)=>[p[0]+(r[0]-p[0])*f,p[1]+(r[1]-p[1])*f,p[2]+(r[2]-p[2])*f],bm=m(b,c,.72),am=m(a,d,.72);
       quad(a,b,bm,am,GRB,GRB2);quad(am,bm,c,d,ST,WET);quad(d,c,[c[0],c[1]-5,c[2]],[d[0],d[1]-5,d[2]],WET,BED)}
@@ -6200,7 +6228,7 @@ function riverBed(){const wp=[],wn=[],wc=[],wat=[],watL=[],ST=C('#8c877c'),WET=C
      // řádkové vyplňování (průsečíky řádku s hranami, sudé/liché) – rychlé i pro dlouhý polygon Dřevnice
      for(let z=Math.floor(z0/cs)*cs;z<z1;z+=cs){const zc=z+cs/2,X=[];for(const q of r)for(let j=0;j<q.length;j+=2){const ax=q[j],az=q[j+1],bx=q[(j+2)%q.length],bz=q[(j+3)%q.length];if((az>zc)!=(bz>zc))X.push(ax+(zc-az)*(bx-ax)/(bz-az))}
        X.sort((a,b)=>a-b);for(let p=0;p+1<X.length;p+=2)for(let x=Math.floor(X[p]/cs)*cs;x<X[p+1];x+=cs){if(x+cs/2<X[p]||x+cs/2>X[p+1])continue;
-       const Y=(px,pz)=>lake?ly-.3:H(px,pz)-2.05,a=Y(x,z),b=Y(x,z+cs),c=Y(x+cs,z+cs),d=Y(x+cs,z);(lake?watL:wat).push(x,a,z,x,b,z+cs,x+cs,c,z+cs,x,a,z,x+cs,c,z+cs,x+cs,d,z)}}
+       const Y=(px,pz)=>lake?ly-.3:H(px,pz)-2.05-DEEP(px,pz),a=Y(x,z),b=Y(x,z+cs),c=Y(x+cs,z+cs),d=Y(x+cs,z);(lake?watL:wat).push(x,a,z,x,b,z+cs,x+cs,c,z+cs,x,a,z,x+cs,c,z+cs,x+cs,d,z)}}
      if(lake)LAKES.push({r,ly:ly-.3,x0,x1,z0,z1})}}
   const g1=new T.BufferGeometry();g1.setAttribute('position',new T.Float32BufferAttribute(wp,3));g1.setAttribute('normal',new T.Float32BufferAttribute(wn,3));g1.setAttribute('color',new T.Float32BufferAttribute(wc,3));
   const bank=new T.Mesh(g1,grainify(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'gfwall',.35));bank.receiveShadow=true;scene.add(bank);
@@ -6208,7 +6236,7 @@ function riverBed(){const wp=[],wn=[],wc=[],wat=[],watL=[],ST=C('#8c877c'),WET=C
   const n2=g2.attributes.normal;for(let i=0;i<n2.count;i++)n2.setXYZ(i,0,1,0);
   const wm=new T.MeshPhongMaterial({color:'#31322d',specular:'#4a5258',shininess:60,side:T.DoubleSide});
   // odraz oblohy na hladině podle úhlu pohledu (Fresnel): shora tmavá voda, při pohledu podél řeky světlá jako obloha (Commons 2025 Hlavničkovo nábřeží)
-  wm.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <envmap_fragment>','#include <envmap_fragment>\n#ifdef USE_FOG\n{float fr=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),5.);outgoingLight=mix(outgoingLight,fogColor*.92,fr*.9);}\n#endif')};
+  wm.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <envmap_fragment>','#include <envmap_fragment>\n#ifdef USE_FOG\n{float fr=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),5.);outgoingLight=mix(outgoingLight,fogColor*.6,fr*.45);}\n#endif')};
   const wmesh=new T.Mesh(g2,wm);wmesh.receiveShadow=true;scene.add(wmesh);
   if(watL.length){const gL=new T.BufferGeometry();gL.setAttribute('position',new T.Float32BufferAttribute(watL,3));gL.computeVertexNormals();const nL=gL.attributes.normal;for(let i=0;i<nL.count;i++)nL.setXYZ(i,0,1,0);
     const mL=new T.Mesh(gL,new T.MeshPhongMaterial({color:'#5f5a3e',specular:'#a7b0b5',shininess:80,side:T.DoubleSide}));mL.receiveShadow=true;scene.add(mL)}
@@ -7016,6 +7044,8 @@ if(D.b[12716]){const b=D.b[12716];b[0]=8.2;b[5]=2;b[6]=1;b[4]=[[1957.1,-246.4,19
   // Havlíčkovo nábřeží: cyklostezka hned za obrubníkem silnice (Commons 2024), ne o metr dál v trávě
   if(D.r[4616]&&Math.abs(D.r[4616][3][4]-1854.6)<.1){const l=D.r[4616][3];for(const [k,dx,dz] of [[4,.17,-.52],[6,.17,-.52],[8,.08,-.55],[10,0,-.55]]){l[k]+=dx;l[k+1]+=dz}}D.r.push(['footway',1.6,null,[957,-331,914.1,-344]]);   // asfaltový chodník podél severního průčelí domu 3782 (Commons 2024)
        // ulička mezi baťovskými domky u východní Štefánikovy: dlaždice 1,5 m (foto 2026)
+// cyklostezka na severním břehu Dřevnice vede pod mostem Dlouhé (uživatel; Commons „most Dlouhé ulice přes Dřevnici…“): úsek u mostu je zahloubený průjezd, kreslí ho cycleTrench()
+if(D.r[1014]&&D.r[1014][0]==='cycleway'&&Math.abs(D.r[1014][3][0]-225)<1){D.r[1014][3]=[225,-468,227,-469,243,-472,258,-478];D.r.push(['cycleway',2.2,null,[318,-501.4,325,-504,350,-511]]);TRENCH=[[258,-478],[263,-480],[283,-485],[294,-488.6],[304,-492],[315,-500],[318,-501.4]]}
 fitRoads();initDem(dem);status.textContent='Stavím 3D model…';bar.style.width='94%';
   setTimeout(()=>{try{build();drawMap();initPlaces();bar.style.width='100%';
     const [x,z]=freeSpot(P.x,P.z);P.x=x;P.z=z;P.y=H(x,z)+EYE;P.yaw=1.45;
