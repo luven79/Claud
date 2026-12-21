@@ -1358,8 +1358,12 @@ function roadDetails(RC){
       if(!near(mx,mz)&&!(Math.abs(off)>1&&LSKIP.some(([a,b,c,d])=>mx>a&&mx<c&&mz>b&&mz<d)))rect(mx,mz,ux,uz,len/2+.01,hw,y);s+=len;acc+=len}}};
   // bez plné krajní čáry: zastávkový záliv Školní (jen přerušovaná dělicí čára záliv/jízdní pruh, foto 2024)
   const LSKIP=[[-64,300.5,6,305.5]];
-  D.r.forEach(([cl,w,,l])=>{const y=(RC[cl]||RC.unknown)[1]+.23;
-    if(cl==='primary'){line(l,.14,.07,3,0,y);line(l,-.14,.07,3,0,y);line(l,w/2-.45,.1,3,0,y);line(l,-(w/2-.45),.1,3,0,y)}
+  D.r.forEach(([cl,w,nm,l],ri)=>{const y=(RC[cl]||RC.unknown)[1]+.23;
+    // jednosměrka: místo dvojité plné osy přerušovaná čára mezi dvěma pruhy v jednom směru
+    if(cl==='primary'&&onewayDir(ri)){line(l,0,.07,3,6,y);line(l,w/2-.45,.1,3,0,y);line(l,-(w/2-.45),.1,3,0,y)}
+    else if(cl==='primary'){line(l,.14,.07,3,0,y);line(l,-.14,.07,3,0,y);line(l,w/2-.45,.1,3,0,y);line(l,-(w/2-.45),.1,3,0,y);
+      // Dlouhá od KB (třída T. Bati) po křižovatku s Vodní: 2 + 2 pruhy, mezi nimi přerušované čáry (Commons „od třídy T. Bati (01)“, „obchodní domy“, „Dům obuvi…“, „zastávka Dlouhá“)
+      if(nm==='Dlouhá'){const sub=[];for(let j=0;j<l.length;j+=2)if(l[j+1]>-262)sub.push(l[j],l[j+1]);if(sub.length>=4){line(sub,w/4,.07,3,6,y);line(sub,-w/4,.07,3,6,y)}}}
     else if(cl==='secondary'){line(l,0,.07,3,6,y);line(l,w/2-.4,.09,3,0,y);line(l,-(w/2-.4),.09,3,0,y)}
     else if(cl==='tertiary')line(l,0,.07,3,6,y)});
   // přechody, stop čáry, sloupy a návěstidla
@@ -1433,7 +1437,7 @@ function intensity(ymd,dow,sod){const P=TPROF[dow<5?0:dow===5?1:2],h=((sod/3600)
 function congestion(ymd,dow,sod){return Math.max(0,Math.min(1,(intensity(ymd,dow,sod)-.5)/.45))}
 let TQ=null;
 // jednosměrky (v datech nejsou): třída T. Bati u nám. T. G. Masaryka jen ven z města, Štefánikova jen zpět (stejně jako build_mhd.py)
-const ONEWAY=[['třída Tomáše Bati',-304,214,-530,368],['Štefánikova',-530,368,-260,310]];
+const ONEWAY=[['třída Tomáše Bati',124,75,-304,214],['třída Tomáše Bati',-304,214,-530,368],['Štefánikova',-530,368,-260,310]];   // + T. Bati od Dlouhé podél Zlatého jablka jen od Dlouhé k centru (uživatel)
 function onewayDir(ri){const [,,nm,l]=D.r[ri],n=l.length,d=(x,z,X,Z)=>Math.hypot(x-X,z-Z)<4;
   for(const [m,sx,sz,ex,ez] of ONEWAY){if(nm!==m)continue;if(d(l[0],l[1],sx,sz)&&d(l[n-2],l[n-1],ex,ez))return 1;if(d(l[0],l[1],ex,ez)&&d(l[n-2],l[n-1],sx,sz))return -1}return 0}
 function initTraffic(){if(!SIG||!SIG.sig)return;const arms=[],MAXN={3:26,2:18,1:10};
@@ -1442,7 +1446,7 @@ function initTraffic(){if(!SIG||!SIG.sig)return;const arms=[],MAXN={3:26,2:18,1:
     for(const lane of ow?[1,-1]:[1]){
     const l=D.r[a.ri][3],pts=[],sc=s.mw/2+7.4,lim=MAXN[mx]*7;let acc=0,need=sc,px=l[2*a.j],pz=l[2*a.j+1];
     for(let jj=a.j+a.st;jj>=0&&jj<l.length/2&&need<=sc+lim;jj+=a.st){const qx=l[2*jj],qz=l[2*jj+1],L=Math.hypot(qx-px,qz-pz);if(L<.01)continue;
-      const ux=(qx-px)/L,uz=(qz-pz)/L,o=(a.w>=6?a.w/4:0)*lane;
+      const ux=(qx-px)/L,uz=(qz-pz)/L,o=(D.r[a.ri][2]==='Dlouhá'&&!ow?a.w*.13:ow?a.w/4:a.w>=6?a.w/4:0)*lane;
       while(need<=acc+L&&need<=sc+lim){const t=need-acc;pts.push([px+ux*t+uz*o,pz+uz*t-ux*o,Math.atan2(-ux,-uz)]);need+=3.5}
       acc+=L;px=qx;pz=qz}
     if(pts.length>=3)arms.push({pts,h:a.head,rw:(.45+rnd(si*3.1+arms.length*.71)*.55)*(mx===3?1:mx===2?.8:.55),col:Math.floor(rnd(si+arms.length*1.7)*97)})}}});
@@ -1568,7 +1572,8 @@ function initMoving(){if(!TQ)return;const RG=new Map(),NODE=new Map(),CW=60,nk=(
   const tmat=new T.MeshLambertMaterial({vertexColors:true}),TRV=[['#f2f2f0','#f4f4f2','#c8232b'],['#c8232b','#eeeeec','#c8232b'],['#2f4f86','#e9e9e6','#2f4f86'],['#f2f2f0','#d9d9d4','#2f8a46'],['#e8b41a','#f1f1ee','#e8b41a']];
   const trucks=TRV.map(([c,b2,st])=>{const m=new T.InstancedMesh(tk(c,b2,st),tmat,Math.ceil(N/6)+2);m.count=0;m.castShadow=true;m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(m);return m});
   MV={RG,NODE,nk,CW,SP,N,CC,body,det,OW,trucks,list:[],lp:lightPoints(N*4,1.1),id:0}}
-function mvSpawn(c,far){const M=MV;for(let tr=0;tr<16;tr++){const a=Math.random()*6.283,r=far?220+Math.random()*90:40+Math.random()*260,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;
+function mvSpawn(c,far){const M=MV;c.ln=Math.random()<.5?1:0;   // jízdní pruh na vícepruhových silnicích
+for(let tr=0;tr<16;tr++){const a=Math.random()*6.283,r=far?220+Math.random()*90:40+Math.random()*260,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;
     const ids=M.RG.get(Math.floor(x/M.CW)*100000+Math.floor(z/M.CW));if(!ids)continue;const [ri,j]=ids[Math.floor(Math.random()*ids.length)],ow=M.OW.get(ri)||0;
     const dir=ow||(Math.random()<.5?1:-1),l=D.r[ri][3],L=Math.hypot(l[2*j+2]-l[2*j],l[2*j+3]-l[2*j+1]);if(L<2)continue;
     Object.assign(c,{ri,j,dir,t:Math.random()*L,L,v:M.SP[D.r[ri][0]]*(.8+Math.random()*.3),vt:carType(Math.random()*97),col:Math.floor(Math.random()*M.CC),cur:0,id:M.id++,tr:/primary|secondary|tertiary/.test(D.r[ri][0])&&Math.random()<.09?Math.floor(Math.random()*M.trucks.length):-1});if(c.tr>=0)c.v*=.85;c.cur=c.v*.8;return true}return false}
@@ -1580,7 +1585,7 @@ function mvNext(c){const M=MV,l=D.r[c.ri][3],n=l.length/2;let vj=c.dir>0?c.j+1:c
   let ch=fwd;if(opts.length&&(!fwd||Math.random()<.35))ch=opts[Math.floor(Math.random()*opts.length)];
   if(!ch)return false;const [ri,j0,d]=ch,l2=D.r[ri][3],j=d>0?j0:j0-1,L=Math.hypot(l2[2*j+2]-l2[2*j],l2[2*j+3]-l2[2*j+1]);
   if(ri!==c.ri)c.v=M.SP[D.r[ri][0]]*(.8+Math.random()*.3);Object.assign(c,{ri,j,dir:d,t:d>0?0:L,L});return true}
-const mvPos=c=>{const l=D.r[c.ri][3],ax=l[2*c.j],az=l[2*c.j+1],bx=l[2*c.j+2],bz=l[2*c.j+3],L=c.L||1,ux=(bx-ax)/L,uz=(bz-az)/L,dx=ux*c.dir,dz=uz*c.dir,w=D.r[c.ri][1]||6,ow=MV.OW.has(c.ri),o=ow?w*.18:Math.max(1.4,w/4);
+const mvPos=c=>{const l=D.r[c.ri][3],ax=l[2*c.j],az=l[2*c.j+1],bx=l[2*c.j+2],bz=l[2*c.j+3],L=c.L||1,ux=(bx-ax)/L,uz=(bz-az)/L,dx=ux*c.dir,dz=uz*c.dir,w=D.r[c.ri][1]||6,ow=MV.OW.has(c.ri),o=ow?w*(c.ln?.25:-.25):D.r[c.ri][2]==='Dlouhá'?(c.ln?w*.37:w*.13):Math.max(1.4,w/4);
   return [ax+ux*c.t-dz*o,az+uz*c.t+dx*o,dx,dz]};
 function updateMoving(dt){const M=MV;if(!M||!MHD)return;dt=Math.min(dt,.1);const want=Math.round(M.N*Math.min(1,.2+.8*(TQ.i||0)+.3*(TQ.g||0))*(touch?1:1));
   while(M.list.length<want){const c={};if(!mvSpawn(c,false))break;M.list.push(c)}if(M.list.length>want)M.list.length=want;
