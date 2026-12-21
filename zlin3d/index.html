@@ -728,7 +728,10 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(i===14539)st='rkzs';   // Racková, ZŠ (foto): krémová dvoupatrová, tmavá valbová střecha
   else if(i===14279||i===14280||i===14281||i===14263||i===14269||i===14283||i===14227||i===14292||i===14298||i===14301||i===14291||i===14290||i===14289||i===14287||i===14285||i===14224||i===14286||i===14220||i===14236||i===14228||i===14524||i===3291||i===3285||i===3286||i===3287||i===3289||i===10893||i===2544||i===2545||i===2546||i===2561||i===2560||i===2548||i===2549||i===2562||i===4763||i===4762||i===2534||i===1403||i===3357||i===3314||i===3315||i===3358)st='rk3';   // Racková, MŠ (video 124100): bílá patrová kostka s plochou střechou, vpředu terasa, vlevo žlutý přízemní přístavek   // Racková, MŠ (foto): žluté přízemní křídlo
   else if(i===3208)st='dlcream';   // Dlouhá, východní strana severně od KB: béžová omítka, obchody v přízemí + 3 patra (Commons „Dlouhá, od třídy T. Bati“), ne baťovský skelet
-  else if(i===IPK||i===2625||i===2626||i===2627||i===2628)st='dlpink';   // Dlouhá jižně od kina Zlatého jablka: růžový dům, obchody + 3 patra, plochá střecha s komíny (fotky)
+  else if(i===IPK)st='dldark';   // mezi kinem a růžovým domem: tmavě šedá budova s logem Zlatého jablka (Commons „Dlouhá, Zlaté jablko“)
+  else if(i===2625)st='dlpink';   // růžový dům: obchody (AVANTI) + 3 řady po 3 oknech (výřez z fotky), komínové roury u tmavé budovy
+  else if(i===2626)st='dlgrey';   // úzký šedobéžový dům: obchod + 3 patra, nahoře pás oken
+  else if(i===2627||i===2628)st='dlcorner';   // hnědobéžový nárožní blok (Fio banka): obchody + 3 patra, ustoupené podkroví s terasou a bílým zábradlím   // Dlouhá jižně od kina Zlatého jablka: růžový dům, obchody + 3 patra, plochá střecha s komíny (fotky)
   else if(i===I34)st='svit34';   // 34. budova Svitu (vyhořela 9. 7. 2026), podle fotek uživatele; půdorys doplněn u Vavrečkovy
   else if(i===13892)st='roko';   // ROKO-MOTOR, Sokolská 5613 (autosalon Land Rover/Jaguar)
   else if(i===2636)st='radk';
@@ -803,6 +806,9 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='yfunc'){floors=4;fh=3.2;h=4.4+3*3.2}
   else if(st==='dlpink'){floors=4;fh=3.2;h=4.4+3*3.2}   // přízemí + 3 řady oken (uživatel)
   else if(st==='dlcream'){floors=4;fh=3.2;h=4.4+3*3.2}
+  else if(st==='dldark'){floors=4;fh=3.4;h=17.5}   // na fotce o ~3 m vyšší než růžový, stejná výška jako OC
+  else if(st==='dlgrey'){floors=4;fh=3.3;h=4.4+3*3.3+.6}   // výřez: přízemí + 3 řady (horní pás oken), římsa o kus výš než růžový
+  else if(st==='dlcorner'){floors=4;fh=3.3;h=4.4+3*3.3}
   else if(st==='yfunc2'){floors=5;fh=3.2;h=4.4+4*3.2}
   else if(st==='radnice'){floors=4;fh=3.4;h=15}
   else if(st==='radk'){floors=3;fh=3.4;h=11.2}
@@ -1772,15 +1778,26 @@ function build(){
       for(let q=0;q<4;q++){const [ax,az]=c4[q],[bx2,bz]=c4[(q+1)%4];tri(ro,i,[ax,s0,az],[bx2,s0,bz],sp,gc,[(ax+bx2)/2-cx,1.5,(az+bz)/2-cz])}
       bx(cx-.3,cx+.3,cz-.3,cz+.3,top-.6,top+.2,GO);bx(cx-.07,cx+.07,cz-.07,cz+.07,top+.2,top+2.6,GO);bx(cx-.6,cx+.6,cz-.07,cz+.07,top+1.7,top+1.86,GO);
       blds[i].h=top+2.6-ga;
-    }else if(st==='zj'||st==='yfunc'||st==='yfunc2'||st==='dlpink'||st==='dlcream'){
+    }else if(st==='zj'||st==='yfunc'||st==='yfunc2'||st==='dlpink'||st==='dlcream'||st==='dlgrey'||st==='dlcorner'||st==='dldark'){
       // východní strana náměstí podle fotografie od radnice: OC Zlaté jablko a žlutá funkcionalistická budova
       const rr=(x0,x1,z0,z1)=>[[x0,z0,x1,z0,x1,z1,x0,z1]],G4=ga+4.4;
       const blk=(rg,top,col,tex,mw,fh2)=>{ringWalls(t,i,rg,yb,G4,WHITE,SHOPV(i+rg[0][0]),6.15,0,1);ringWalls(t,i,rg,G4,top,col,tex,mw,0,(top-G4)/fh2);
         ringWalls(t,i,rg,top,top+.35,col.clone().multiplyScalar(.9),'plain');roofPoly(buf(t,'plain'),i,rg,top+.35,DARK)};
       // nižší světlý dům (obchody + 3 patra) a za ním vyšší žlutý funkcionalistický dům s oranžovými parapetními pásy (obchody + 4 patra)
       if(st==='dlcream')blk(rings,yt,C('#e0d4bb'),'win',3.4,3.2);
-      else if(st==='dlpink'){blk(rings,yt,C('#d2a196'),'win',3.4,3.2);   // přízemí s výlohami + 3 řady bílých trojdílných oken (výřez z fotky)
-        if(i===IPK)for(let k=0;k<4;k++){const cx2=113.2+k*.55,cz2=1.4;ringWalls(t,i,[[cx2-.16,cz2-.16,cx2+.16,cz2-.16,cx2+.16,cz2+.16,cx2-.16,cz2+.16]],yt+.35,yt+2.4,C('#c9cccf'),'plain')}}   // 4 nerezové komínové roury u kina
+      else if(st==='dlpink'){blk(rings,yt,C('#d2a196'),'win',4.5,3.2);   // přízemí s výlohami + 3 řady bílých trojdílných oken (výřez z fotky)
+        if(i===2625)for(let k=0;k<4;k++){const cx2=111.6+k*.55,cz2=12.6;ringWalls(t,i,[[cx2-.16,cz2-.16,cx2+.16,cz2-.16,cx2+.16,cz2+.16,cx2-.16,cz2+.16]],yt+.35,yt+2.4,C('#c9cccf'),'plain')}}   // 4 nerezové komínové roury u kina
+      else if(st==='dldark'){blk(rings,yt,C('#5e6064'),'plain',0,3.4);
+        // světlý ustoupený panel přes většinu průčelí do Dlouhé (fotka od T. Bati)
+        const pr=[[118.1,9.6,118.4,9.6,119.83,.6,119.53,.6]];ringWalls(t,i,pr,ga+9,ga+14.6,C('#c9cccc'),'plain');roofPoly(buf(t,'plain'),i,pr,ga+14.6,C('#c9cccc'))}
+      else if(st==='dlgrey')blk(rings,yt,C('#c4baa4'),'win',2.3,3.3);
+      else if(st==='dlcorner'){blk(rings,yt,C('#c6a386'),'win',3.4,3.3);
+        if(i===2627){const R=[[104,31.6,112,31.6,112,38.4,104,38.4]],y1=yt+.35,y2=y1+3;   // ustoupené podkroví hned za úzkým šedým domem
+          ringWalls(t,i,R,y1,y2,C('#dccfb2'),'win',2.6,0,1);ringWalls(t,i,R,y2,y2+.3,C('#cfc2a5'),'plain');roofPoly(buf(t,'plain'),i,R,y2+.3,DARK);
+          // bílé zábradlí terasy podél ulice (sloupky + madlo)
+          const RL=[[114.4,31.6,114.6,31.6,114.6,38.4,114.4,38.4]];ringWalls(t,i,RL,y1+1.0,y1+1.1,WHITE,'plain');
+          for(let z=31.7;z<=38.4;z+=1.6)ringWalls(t,i,[[114.43,z-.04,114.55,z-.04,114.55,z+.04,114.43,z+.04]],y1,y1+1.05,WHITE,'plain');
+          ringWalls(t,i,[[112,31.65,114.5,31.65,114.5,31.75,112,31.75]],y1+1.0,y1+1.1,WHITE,'plain')}}
       else if(st==='yfunc')blk(rings,yt,C('#f4ecd4'),'win',3.4,3.2);
       else if(st==='yfunc2')blk(rings,yt,WHITE,'yfun',3.6,3.2);
       else{
