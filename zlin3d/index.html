@@ -6285,11 +6285,26 @@ function railways(){
       const [x0,z0]=S[k0],[x1,z1]=S[k1],L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,mx=(x0+x1)/2,mz=(z0+z1)/2;
       // nízký betonový most (podjezdná výška 3,1 m), čela nosníku se žlutočernými pruhy
       box(mx,mz,ux,uz,L+1,4.6,viaY-1.7,viaY+.32,CON);
-      for(const sg of [-1,1])box(mx-uz*sg*2.15,mz+ux*sg*2.15,ux,uz,L+1,.3,viaY+.32,viaY+1.25,C('#a9a59d'));
+      // zábradlí mostu: na fotkách jen tenké ocelové trubky (madlo, středová tyč, sloupky), žádná plná zídka
+      for(const sg of [-1,1]){const cx=mx-uz*sg*2.2,cz=mz+ux*sg*2.2,RLB=C('#5b6066');box(cx,cz,ux,uz,L+1,.06,viaY+1.1,viaY+1.18,RLB);box(cx,cz,ux,uz,L+1,.04,viaY+.68,viaY+.73,RLB);
+        for(let q=-L/2;q<=L/2;q+=2)box(cx+ux*q,cz+uz*q,ux,uz,.06,.06,viaY+.32,viaY+1.18,RLB)}
       {const ht=cvTex(256,32,(g,w,h)=>{g.fillStyle='#f2c418';g.fillRect(0,0,w,h);g.fillStyle='#1d1d1d';for(let x=-h;x<w+h;x+=32){g.beginPath();g.moveTo(x,h);g.lineTo(x+16,h);g.lineTo(x+16+h,0);g.lineTo(x+h,0);g.fill()}});
         ht.wrapS=T.RepeatWrapping;const pq={p:[],n:[],u:[]};for(const sg of [-1,1]){plate(pq,mx-uz*sg*2.32,mz+ux*sg*2.32,-uz*sg,ux*sg,L-1,viaY-1.7,viaY-.5,[0,0,L/6,1])}
         const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(pq.p,3));ge.setAttribute('normal',new T.Float32BufferAttribute(pq.n,3));ge.setAttribute('uv',new T.Float32BufferAttribute(pq.u,2));
         scene.add(new T.Mesh(ge,new T.MeshLambertMaterial({map:ht})))}
+      // billboardy na obou čelech mostu nad žlutočernými pruhy (Commons „podjezd pod železnicí“ 01–04): červený Zlaté jablko a zelený M&M reality,
+      // severní čelo (03, 02 – pohled k jihu): zelený nad západním a červený nad východním pruhem; jižní čelo (04 – pohled k severu): modrý Parlamentní listy nad západním chodníkem a zelený u západního okraje
+      {const ap=upAt(67.7,0),E=[.914,.414],wm=(mx-ap[0])*E[0]+(mz-ap[1])*E[1],du=ux*E[0]+uz*E[1];
+        const RED=cvTex(256,80,(g,w,h)=>{g.fillStyle='#d3192c';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';g.fillText('ZLATÉ JABLKO',w/2-18,36);g.font='bold 17px sans-serif';g.fillText('VÍCE NEŽ 77 OBCHODŮ',w/2-18,64);
+          g.fillStyle='#fff';g.fillRect(w-44,10,36,60);g.fillStyle='#1d4fb0';g.font='bold 34px sans-serif';g.fillText('P',w-26,52)});
+        const GRN=cvTex(256,80,(g,w,h)=>{g.fillStyle='#22a04a';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(0,h-22,w,22);g.fillStyle='#d3192c';g.font='bold 40px sans-serif';g.textAlign='center';g.fillText('M&M',w/2,44);
+          g.fillStyle='#1d4fb0';g.font='bold 17px sans-serif';g.fillText('REALITY',w/2,h-5)});
+        const BLU=cvTex(512,64,(g,w,h)=>{g.fillStyle='#1f5fb4';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 44px sans-serif';g.textAlign='center';g.fillText('PARLAMENTNILISTY.CZ',w/2,48)});
+        for(const [side,wa,wb,tx] of [[1,6.6,.6,RED],[1,.4,-4.8,GRN],[-1,-12,-7.2,BLU],[-1,-7.1,-4.9,GRN]]){
+          let nx=-uz,nz=ux;if((nz<0)!==(side>0)){nx=-nx;nz=-nz}   // side 1 = severní čelo
+          const ta=(wa-wm)/du,tb=(wb-wm)/du,tc=(ta+tb)/2,pq={p:[],n:[],u:[]};plate(pq,mx+ux*tc+nx*2.42,mz+uz*tc+nz*2.42,nx,nz,Math.abs(tb-ta),viaY-.5,viaY+.85,[0,0,1,1]);
+          const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(pq.p,3));ge.setAttribute('normal',new T.Float32BufferAttribute(pq.n,3));ge.setAttribute('uv',new T.Float32BufferAttribute(pq.u,2));
+          scene.add(new T.Mesh(ge,new T.MeshLambertMaterial({map:tx})))}}
       // opěry z betonu po obou stranách vozovky
       for(const sg of [-1,1]){const cx=mx+ux*sg*(L/2-1.2),cz=mz+uz*sg*(L/2-1.2),gy=Math.min(H(cx,cz),H(cx-uz*3,cz+ux*3),H(cx+uz*3,cz-ux*3))-.5;
         box(cx,cz,ux,uz,2.6,6.4,gy,viaY-1.1,CON)}}
