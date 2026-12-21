@@ -1088,7 +1088,7 @@ function upInfo(x,z){// vzdálenost podél osy s, boční vzdálenost lat
   const p=UP.pts;let best=1e9,bs=0,acc=0;for(let j=0;j+3<p.length;j+=2){const ax=p[j],az=p[j+1],bx=p[j+2],bz=p[j+3],dx=bx-ax,dz=bz-az,L=Math.hypot(dx,dz);if(L<.01)continue;
     let t=((x-ax)*dx+(z-az)*dz)/(L*L);t=Math.max(0,Math.min(1,t));const d=Math.hypot(x-ax-dx*t,z-az-dz*t);if(d<best){best=d;bs=acc+L*t}acc+=L}return [bs,best,acc]}
 function upDepth(s,L){if(!UP.sc){const [sc]=upInfo(UP.rail[0],UP.rail[1]);UP.sc=sc}const a=UP.sc-14,b=UP.sc+14,sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
-  return UP.depth*(s<a?sm(s/a):s>b?sm((L-s)/(L-b)):1)}
+  return UP.depth*(s<a?sm((s-6)/(a-6)):s>b?sm((L-s)/(L-b)):1)}   // u křižovatky s Vodní ještě v rovině (Commons „křižovatka s Vodní“)
 function carveUnderpass(){for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const x=DEM.x0+i*GS,z=DEM.z0+j*GS;if(x<150||x>320||z<-470||z>-240)continue;
   const [sp,lat,L]=upInfo(x,z);if(lat>UP.fade)continue;const f=lat<=UP.full?1:1-(lat-UP.full)/(UP.fade-UP.full);HG[j*GN+i]-=upDepth(sp,L)*f}}
 function H0(x,z){let fx=(x-DEM.x0)/GS,fz=(z-DEM.z0)/GS;fx=fx<0?0:fx>GN-1.001?GN-1.001:fx;fz=fz<0?0:fz>GM-1.001?GM-1.001:fz;
@@ -5357,7 +5357,7 @@ let PIT=null;const inPitch=(x,z)=>{if(!PIT)PIT=D.g.filter(([cl])=>cl==='pitch').
   for(const [a,b,c,d,o] of PIT.G.get(Math.floor(x/100)*100000+Math.floor(z/100))||[])if(x>a&&x<b&&z>c&&z<d&&(inRing(o,x,z)||segDR(o,x,z)<2))return true;return false};
 const segDR=(o,x,z)=>{let m=1e9;for(let j=0;j<o.length;j+=2){const k=(j+2)%o.length;m=Math.min(m,segD([o[j],o[j+1],o[k],o[k+1]],x,z))}return m};
 // [-40,308,-12,316]: tři stromy u zastávky Školní, které na fotce 2024 (pohled na východ) nejsou – před novou budovou UTB je jen záhon
-const NOTREE=[[-955,436,-925,452],[2576,-66,2606,-28],[2529,-47,2541,-36],[-915,415,-895,435],[-3262,-5822,-3238,-5797],[-3244,-5370,-3225.5,-5312],[-3226,-5352,-3212,-5328],[-3172,-5516,-3148,-5494],[-3120,-5640,-3092,-5606],[-3152,-5648,-3118,-5612],[100,-635,245,-460],[1584,-1472,1602,-1432],[118,78,141,140],[118,78,226,96],[76,88,115,139],[168,532,208,570],[-562,-48,-438,64],[-400,321,-354,336],[-40,308,-12,316],[-848,150,-742,258]],noTree=(x,z)=>inWide(x,z)||!(Math.abs(x+3256.3)<.3&&Math.abs(z+5805.8)<.3)&&NOTREE.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d)||inPitch(x,z)||RB.some(([cx,cz,R,w])=>Math.hypot(x-cx,z-cz)<R+w/2+3);
+const NOTREE=[[168,-332,201,-280],[-955,436,-925,452],[2576,-66,2606,-28],[2529,-47,2541,-36],[-915,415,-895,435],[-3262,-5822,-3238,-5797],[-3244,-5370,-3225.5,-5312],[-3226,-5352,-3212,-5328],[-3172,-5516,-3148,-5494],[-3120,-5640,-3092,-5606],[-3152,-5648,-3118,-5612],[100,-635,245,-460],[1584,-1472,1602,-1432],[118,78,141,140],[118,78,226,96],[76,88,115,139],[168,532,208,570],[-562,-48,-438,64],[-400,321,-354,336],[-40,308,-12,316],[-848,150,-742,258]],noTree=(x,z)=>inWide(x,z)||!(Math.abs(x+3256.3)<.3&&Math.abs(z+5805.8)<.3)&&NOTREE.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d)||inPitch(x,z)||RB.some(([cx,cz,R,w])=>Math.hypot(x-cx,z-cz)<R+w/2+3);
 const CH_TREES=[[-3256.3,-5805.8]],CH_ROWS=[[78.6,83.6],[91.6,96.6],[102.6,107.6],[107.6,112.6]],CH_CARS=[],DECK_CARS=[];
 for(const [x0,x1] of CH_ROWS)for(let z=100.5;z+2.6<=137.5;z+=2.6)if(rnd(x0*1.3+z*.71)<.72)CH_CARS.push([(x0+x1)/2,z+1.3,Math.PI/2,Math.floor(rnd(x0+z*3.3)*8)]);
 function churchGarden(){const o={p:[],n:[],c:[]},PV=C('#c9c1b3'),CO=C('#8d8c88'),WS=C('#e9e9e4'),HG=C('#4e7a35'),HT=C('#5e8a40');
@@ -5372,6 +5372,12 @@ function churchGarden(){const o={p:[],n:[],c:[]},PV=C('#c9c1b3'),CO=C('#8d8c88')
       for(let x=0;x<xe-Math.min(xa,xc)-1e-6;x+=2){const a0=xa+x,a1=Math.min(xa+x+2,xe),c0=xc+x,c1=Math.min(xc+x+2,xe);if(a1<=a0||c1<=c0)continue;
         dTri(o,a0,za,a1,za,c1,zb,.51,PC);dTri(o,a0,za,c1,zb,c0,zb,.51,PC)}}
     const r=[ce(60)+8,60,ce(-46)+8,-46,170,-46,170,60];for(let gx=6;gx<=8;gx++)for(let gz=-3;gz<=3;gz++){const k=gx*100000+gz;let a=NOGR.get(k);if(!a)NOGR.set(k,a=[]);a.push(r)}}
+  // Dlouhá u křižovatky s Vodní, západní strana (Commons „křižovatka s Vodní“): dlážděný chodník hned za obrubníkem, ne pás trávy
+  {const PL=[[189.8,-270.4],[194.5,-281.4],[200.8,-294.6],[206,-305.5]],PC2=C('#66635f');
+    for(let k=0;k+1<PL.length;k++){const [ax,az]=PL[k],[bx,bz]=PL[k+1],L=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/L,uz=(bz-az)/L,px=uz,pz=-ux,n=Math.ceil(L/2);   // p = západ
+      for(let q=0;q<n;q++){const t0=L*q/n,t1=L*(q+1)/n,A=(t,w)=>[ax+ux*t+px*w,az+uz*t+pz*w],a=A(t0,6.25),b=A(t1,6.25),c=A(t1,9.8),d=A(t0,9.8);
+        dTri(o,a[0],a[1],b[0],b[1],c[0],c[1],.505,PC2);dTri(o,a[0],a[1],c[0],c[1],d[0],d[1],.505,PC2)}}
+    const r=[186,-268,190,-268,207,-306,199,-310];for(const k of [9*100000-14,9*100000-15,9*100000-16,10*100000-15,10*100000-16]){let a=NOGR.get(k);if(!a)NOGR.set(k,a=[]);a.push(r)}}
   // severní strana třídy T. Bati od Dlouhé ke Komerční bance a dál (podle fotografií): celá šířka dlážděná, cyklopruh na dlažbě
   // vyznačený bílými čarami a symboly kola (místo trávy a červeného pásu), u přechodu malý záhon
   {const edge=x=>(x<140?75:x<188?75+(x-140)*2/48:x<224?77:77+(x-224)/40)-5.6,inBed=(x,z)=>x>170&&x<201&&z>66&&z<70;
@@ -6743,6 +6749,8 @@ if(D.b[1183]&&D.b[1183][0]===28.7){D.b.push([35,0,'industrial','34. budova',[[-8
 if(D.pk&&I34>=0){const bp=[-770.1,247.9,-733.6,234.1,-749.3,189.8,-776.4,146.6,-804.4,157.3];bp.bare=1;D.pk.push(bp)}   // východně od 34. budovy až k účelové komunikaci zpevněná plocha (2016 nakládací dvůr a parkoviště, 2026 oplocené staveniště) – bez aut asfaltové parkoviště (pohled z Baťova mrakodrapu)
 // vjezd do parkovacího domu Zlaté jablko napojený na kruháč na Kvítkové (uživatel, fotky vjezdu PARKING): pruh do pravého vjezdu a širší příjezd k levému
 if(D.r[3994]&&D.r[3994][0]==='service'&&Math.abs(D.r[3994][3][0]-251.8)<.1){D.r[3994][1]=7;D.r.push(['service',6,null,[250.7,-105.6,243,-104.9,236,-104.4]])}
+// dům na rohu Dlouhé a Santražiny (Commons „křižovatka s Vodní“, výřez): suterén s malými okny + 4 patra, ne 5
+if(D.b[2915]&&D.b[2915][0]===16.3){D.b[2915][0]=13.6;D.b[2915][5]=4}
 if(D.b[12716]){const b=D.b[12716];b[0]=8.2;b[5]=2;b[6]=1;b[4]=[[1957.1,-246.4,1955.7,-240.4,1959.9,-239.3,1963.5,-238.2,1970,-236.2,1971.8,-235.6,1970.8,-232.6,1970.6,-232.1,1995.9,-225.2,1994.6,-248.4,1994.5,-248,1991.4,-248.9,1990.9,-247.4,1986.8,-248.4,1985.8,-245.2,1975.7,-248,1974,-242.1]];D.b.push([11,0,'civic','42',[[1995.9,-225.2,1994.5,-220.1,2008.2,-216.4,2014.1,-237.8,2016.3,-245.6,2017.1,-248.8,2021.8,-247.5,2025.8,-261.9,2021.1,-263.2,2000.2,-269,1995.6,-252.2,1999.6,-251.2,1998.5,-247.4,1994.6,-248.4]],3,1])}   // vstupní budova nemocnice: přední část dvoupodlažní, východní křídlo třípodlažní (Commons 2017)
   // Havlíčkovo nábřeží: cyklostezka hned za obrubníkem silnice (Commons 2024), ne o metr dál v trávě
   if(D.r[4616]&&Math.abs(D.r[4616][3][4]-1854.6)<.1){const l=D.r[4616][3];for(const [k,dx,dz] of [[4,.17,-.52],[6,.17,-.52],[8,.08,-.55],[10,0,-.55]]){l[k]+=dx;l[k+1]+=dz}}D.r.push(['footway',1.6,null,[957,-331,914.1,-344]]);   // asfaltový chodník podél severního průčelí domu 3782 (Commons 2024)
