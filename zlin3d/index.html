@@ -5510,7 +5510,7 @@ let PIT=null;const inPitch=(x,z)=>{if(!PIT)PIT=D.g.filter(([cl])=>cl==='pitch').
   for(const [a,b,c,d,o] of PIT.G.get(Math.floor(x/100)*100000+Math.floor(z/100))||[])if(x>a&&x<b&&z>c&&z<d&&(inRing(o,x,z)||segDR(o,x,z)<2))return true;return false};
 const segDR=(o,x,z)=>{let m=1e9;for(let j=0;j<o.length;j+=2){const k=(j+2)%o.length;m=Math.min(m,segD([o[j],o[j+1],o[k],o[k+1]],x,z))}return m};
 // [-40,308,-12,316]: tři stromy u zastávky Školní, které na fotce 2024 (pohled na východ) nejsou – před novou budovou UTB je jen záhon
-const NOTREE=[[168,-332,201,-280],[145,-82,154,-64],[-955,436,-925,452],[2576,-66,2606,-28],[2529,-47,2541,-36],[-915,415,-895,435],[-3262,-5822,-3238,-5797],[-3244,-5370,-3225.5,-5312],[-3226,-5352,-3212,-5328],[-3172,-5516,-3148,-5494],[-3120,-5640,-3092,-5606],[-3152,-5648,-3118,-5612],[100,-635,245,-460],[1584,-1472,1602,-1432],[118,78,141,140],[118,78,226,96],[76,88,115,139],[168,532,208,570],[-562,-48,-438,64],[-400,321,-354,336],[-40,308,-12,316],[-848,150,-742,258]],noTree=(x,z)=>inWide(x,z)||!(Math.abs(x+3256.3)<.3&&Math.abs(z+5805.8)<.3)&&NOTREE.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d)||inPitch(x,z)||RB.some(([cx,cz,R,w])=>Math.hypot(x-cx,z-cz)<R+w/2+3);
+const NOTREE=[[168,-332,201,-280],[145,-82,154,-64],[170,-119,200,-104],[-955,436,-925,452],[2576,-66,2606,-28],[2529,-47,2541,-36],[-915,415,-895,435],[-3262,-5822,-3238,-5797],[-3244,-5370,-3225.5,-5312],[-3226,-5352,-3212,-5328],[-3172,-5516,-3148,-5494],[-3120,-5640,-3092,-5606],[-3152,-5648,-3118,-5612],[100,-635,245,-460],[1584,-1472,1602,-1432],[118,78,141,140],[118,78,226,96],[76,88,115,139],[168,532,208,570],[-562,-48,-438,64],[-400,321,-354,336],[-40,308,-12,316],[-848,150,-742,258]],noTree=(x,z)=>inWide(x,z)||!(Math.abs(x+3256.3)<.3&&Math.abs(z+5805.8)<.3)&&NOTREE.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d)||inPitch(x,z)||RB.some(([cx,cz,R,w])=>Math.hypot(x-cx,z-cz)<R+w/2+3);
 const CH_TREES=[[-3256.3,-5805.8]],CH_ROWS=[[78.6,83.6],[91.6,96.6],[102.6,107.6],[107.6,112.6]],CH_CARS=[],DECK_CARS=[];
 for(const [x0,x1] of CH_ROWS)for(let z=100.5;z+2.6<=137.5;z+=2.6)if(rnd(x0*1.3+z*.71)<.72)CH_CARS.push([(x0+x1)/2,z+1.3,Math.PI/2,Math.floor(rnd(x0+z*3.3)*8)]);
 function churchGarden(){const o={p:[],n:[],c:[]},PV=C('#c9c1b3'),CO=C('#8d8c88'),WS=C('#e9e9e4'),HG=C('#4e7a35'),HT=C('#5e8a40');
@@ -6402,6 +6402,9 @@ function railways(){
    {const l=[137,-34,138.6,-48,141,-65,145.5,-98],HG=C('#3d5a2b');
     for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],bx=l[j+2],bz=l[j+3],L=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/L,uz=(bz-az)/L,px=-uz,pz=ux;   // p = východ
       for(let t=0;t<L-.1;t+=4){const t1=Math.min(L,t+4),m=(t+t1)/2,x=ax+ux*m+px*7.6,z=az+uz*m+pz*7.6,g=H(x,z);box(x,z,ux,uz,t1-t+.05,2.4,g-.3,g+1.1,HG)}}}
+   // Kvítková, jižní strana před proskleným rohem Terasy (Commons „Zlín, Kvítková, z Dlouhé“): u obrubníku nízký záhon keřů místo trávy, žádné jehličnany
+   {for(let x=175.5;x<190;x+=3.9){const g=H(x+1.9,-115.3);box(x+1.9,-115.3,1,0,3.9,3,g-.3,g+.65,C('#2f4a22'))}
+    for(const [x,z] of [[178,-114.2],[184.5,-116],[189,-114.6]]){const g=H(x,z);box(x,z,1,0,1.1,1,g+.5,g+.8,C('#a3343a'))}}
    // vstup do podchodu pod Dlouhou na východním chodníku (Commons „výhled na Jižní Svahy“, pohled od Zlatého jablka k severu): tmavý zastřešený pavilon
    // nad schodištěm dolů (OSM steps 152,−38 → 153,−51), vstup otevřený k jihu, nad ním billboard; vpravo nízké kamenné truhlíky, žlutý automat
    {const ux=.077,uz=-.997,px=-uz,pz=ux,x0=152.27,z0=-41.5,g=H(152,-38),DK=C('#3a3d40'),L=7,W=4.2,Q=(s,w)=>[x0+ux*s+px*w,z0+uz*s+pz*w];
