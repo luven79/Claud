@@ -675,6 +675,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(PDL[i])st='pdl';
   else if(i===2829)st='pruchod';
   else if(i===2879)st='pzj';
+  else if(i===3202||i===3203)st='carport';   // za parkovacím domem (fotky Zlatého jablka): ne dům se sedlovou střechou, ale kryté stání s tmavou šikmou střechou na sloupcích
   else if(KVT[i])st=KVT[i];
   else if(/Morýsův dům$/.test(nm))st='morys';
   else if(/^Vila Tomáše Bati$/.test(nm))st='batavila';
@@ -778,6 +779,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(st==='church'){floors=1;fh=13;h=13}
   else if(st==='zj'){floors=4;fh=3.4;h=17.5}
   else if(st==='pzj'){floors=2;fh=3.2;h=7.4}
+  else if(st==='carport'){floors=1;fh=3;h=3.3}
   else if(st==='kvroh'){floors=3;fh=3.3;h=10.8}
   else if(st==='kvb'){floors=5;fh=2.85;h=3.6+4*2.85+.6}
   else if(st==='kvp'){floors=3;fh=3;h=8.6}
@@ -1895,6 +1897,15 @@ function build(){
        for(let zr=z0+3.4;zr<z1-2.5;zr+=16.5)for(const zz of [zr,zr+10.6])for(let x=x0+2.2;x<x1-1.5;x+=2.6){
          if(!free(x,zz)||rnd(x*.37+zz*.71+3)>.62)continue;DECK_CARS.push([x,zz,rnd(x+zz)<.5?0:Math.PI,Math.floor(rnd(x*1.9+zz*.3)*8),DK])}}
       blds[i].h=MT-ga;
+    }else if(st==='carport'){
+      // kryté parkovací stání: tenká tmavá střecha (panely) skloněná k jihu na štíhlých ocelových sloupcích, pod ní auta
+      let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<o.length;j+=2){x0=Math.min(x0,o[j]);x1=Math.max(x1,o[j]);z0=Math.min(z0,o[j+1]);z1=Math.max(z1,o[j+1])}
+      const yN=ga+3.3,yS=ga+2.5,RF=C('#2f3338'),PO=C('#8e9196'),ro=buf(t,'plain');
+      for(const [a,b,c] of [[[x0,yN,z0],[x1,yN,z0],[x1,yS,z1]],[[x0,yN,z0],[x1,yS,z1],[x0,yS,z1]]]){tri(ro,i,a,b,c,RF,[0,1,0]);tri(ro,i,a,b,c,C('#55585c'),[0,-1,0])}
+      for(let x=x0+.4;x<=x1-.3;x+=Math.max(3,(x1-x0-.7)/Math.max(1,Math.round((x1-x0)/5.2))))for(const [z,y] of [[z0+.4,yN],[z1-.4,yS]])ringWalls(t,i,[[x-.08,z-.08,x+.08,z-.08,x+.08,z+.08,x-.08,z+.08]],yb,y-.05,PO,'plain');
+      for(let x=x0+1.4;x<x1-1;x+=2.6)if(rnd(x*.53+z0)<.7)CH_CARS.push([x,(z0+z1)/2,rnd(x)<.5?0:Math.PI,Math.floor(rnd(x*2.1)*8)]);
+      roofPoly(ro,i,rings,Math.max(ga,H(o[0],o[1]),H(o[4],o[5]))+.1,C('#56585b'));   // asfalt pod stáním
+      blds[i].h=yN-ga;
     }else if(st==='morys'){
       // Morýsovy domy podle fotografií: režné cihelné zdivo s bílými okny, štíhlé bílé betonové lizény přes celou výšku,
       // šedý betonový sokl, šedé konzolové balkony s plechovým zábradlím; střední část má navíc ustupující podlaží za sloupovím
