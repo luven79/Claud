@@ -541,6 +541,14 @@ const TX={
     g.fillStyle='#c9c5bd';for(let r=0;r<4;r++)g.fillRect(0,r*f,w,12)}),
   // prosklené patro odbavovací haly: vysoké béžové tabule v modrošedých rámech
   anpan:cvTex(256,256,(g,w,h)=>{g.fillStyle='#3d5468';g.fillRect(0,0,w,h);for(let k=0;k<4;k++)for(let r=0;r<2;r++){g.fillStyle=['#a99f90','#b5ab9b','#9d9486','#aea493'][(k+r*2)%4];g.fillRect(k*64+4,r*128+(r?5:7),56,r?115:116)}}),
+  // Tržnice (náměstí Práce), 1 dlaždice = 1 pole: nahoře světlý překlad, dvě okna 2×3 tabule s bledě zelenými rámy, mezi nimi a pod nimi cihla, krajní bílé pilíře;
+  // dole červený pás s nápisy, výloha 4 tabule s nadsvětlíkem a světlý sokl; trznp = totéž přes celou výšku
+  trzn:cvTex(512,608,(g,w,h)=>{const P='#e6e4de',GR='#a9bd9a';g.fillStyle=P;g.fillRect(0,0,w,h);
+    bricks(g,34,54,w-68,226,8,22,0);g.fillStyle=P;g.fillRect(34,0,w-68,52);g.fillStyle='rgba(60,60,55,.35)';g.fillRect(34,34,w-68,3);g.fillStyle=P;g.fillRect(w/2-24,0,48,58);
+    for(const x of [40,w-40-188]){g.fillStyle=GR;g.fillRect(x,46,188,196);const F=['#87908f','#9aa09c','#737d80','#8f9896','#68747a','#a3a8a2'];for(let r=0;r<3;r++)for(let k=0;k<2;k++){g.fillStyle=F[(r*2+k+(x>100?3:0))%6];g.fillRect(x+6+k*91,52+r*64,85,57)}}
+    g.fillStyle='#d2472c';g.fillRect(32,280,w-64,72);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(32,352,w-64,6);
+    g.fillStyle=GR;g.fillRect(36,360,w-72,196);for(let k=0;k<4;k++){g.fillStyle=['#39444a','#465257','#323c42','#4c575b'][k];g.fillRect(42+k*108,366,102,40);g.fillRect(42+k*108,412,102,138)}
+    g.fillStyle='#d9d7d0';g.fillRect(34,556,w-68,h-556);g.fillStyle='rgba(60,60,55,.25)';g.fillRect(32,0,2,h);g.fillRect(w-34,0,2,h)}),
   // Městské divadlo, foyer: tabule přes celou výšku, tenké příčle, po poli dvojice bílých svislých žeber; 1 dlaždice = 6 m
   foyer:cvTex(512,512,(g,w,h)=>{const F=['#4f6a76','#5b7782','#46606c','#547079'];for(let k=0;k<4;k++){g.fillStyle=F[k];g.fillRect(k*w/4,0,w/4,h);g.fillStyle='rgba(30,40,46,.35)';g.fillRect(k*w/4+10,h*.5,w/4-24,h*.5)}g.fillStyle='#6f7577';for(let k=0;k<4;k++)g.fillRect(k*w/4-2,0,4,h);g.fillRect(0,h*.72,w,4);g.fillStyle='#ecebe6';g.fillRect(0,0,13,h);g.fillRect(30,0,13,h);g.fillRect(0,h-10,w,10)}),
   // Městské divadlo, provozní křídlo: okno mezi pilíři – 3 sloupce tabulí, 6 řad, část matných modrých; 1 dlaždice = 1 pole
@@ -587,7 +595,7 @@ const WNOI=cvTex(128,128,(g,w,h)=>{const d=g.createImageData(w,h),v=new Float32A
     a+=amp*((q(ix,iy)*(1-sx)+q(ix+1,iy)*sx)*(1-sy)+(q(ix,iy+1)*(1-sx)+q(ix+1,iy+1)*sx)*sy);amp*=.5;f*=2}
     const c=Math.max(0,Math.min(255,a/1.03*255))|0,i=(y*w+x)*4;d.data[i]=d.data[i+1]=d.data[i+2]=c;d.data[i+3]=255}g.putImageData(d,0,0)});
 GU.wn={value:WNOI};
-for(const k of Object.keys(TX)){if(/checker|door|lam|bronz|bmoz|teras|lcft|anpan|foyer|divok|divsok|^glass$|svit34|cream|plech/.test(k))continue;const src=TX[k].image,S=src.width<256?4:2,w=src.width*S,h=src.height*S;
+for(const k of Object.keys(TX)){if(/checker|door|lam|bronz|bmoz|teras|lcft|anpan|foyer|divok|divsok|trzn|^glass$|svit34|cream|plech/.test(k))continue;const src=TX[k].image,S=src.width<256?4:2,w=src.width*S,h=src.height*S;
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,0,0,w,h);
   const im=g.getImageData(0,0,w,h),d=im.data,win=new Uint8Array(w*h);
   for(let q=0;q<w*h;q++){const r=d[q*4],gg=d[q*4+1],b=d[q*4+2],l=.299*r+.587*gg+.114*b;win[q]=(l<128&&b>=r-12)||(b-r>16&&l<225)?1:0}
@@ -1173,7 +1181,9 @@ const FLATS=[{r:null,pts:()=>[...CEP_B,...CEP_PARK],y:-11.2,pad:4,fade:30},
   // stadion Letná: hrací plocha a tribuny na jedné úrovni (Dřevnice za jižní tribunou)
   {r:null,pts:()=>LETNA.area,y:()=>{const [x,z]=LETNA.P(60,0);return H(x,z)},pad:2,fade:45},
   // Svit, 34. budova a zpevněná plocha mezi Vavrečkovou a kolejemi: rovina (fotky 2016 a 2026), výškopis tu dělá nerovné boule
-  {r:null,pts:()=>[-850,180,-762,146,-740,196,-733,252,-818,266],poly:true,y:()=>{const h=[[-790,215],[-760,230],[-820,230],[-770,180],[-810,190]].map(([x,z])=>H(x,z)).sort((a,b)=>a-b);return h[2]},pad:3,fade:35}];  // promenáda kolem nádrže (pěšiny 10–14 m od břehu) rovně, pak pozvolné stoupání/klesání ~85 m (od křižovatky u Centroprojektu bez prudkého nájezdu)
+  {r:null,pts:()=>[-850,180,-762,146,-740,196,-733,252,-818,266],poly:true,y:()=>{const h=[[-790,215],[-760,230],[-820,230],[-770,180],[-810,190]].map(([x,z])=>H(x,z)).sort((a,b)=>a-b);return h[2]},pad:3,fade:35},
+  // Tržnice: předprostor před západním průčelím je na fotce skoro v rovině
+  {r:null,pts:()=>[-431,376,-424,373,-411,392,-418,398],y:4.2,pad:6,fade:22}];  // promenáda kolem nádrže (pěšiny 10–14 m od břehu) rovně, pak pozvolné stoupání/klesání ~85 m (od křižovatky u Centroprojektu bez prudkého nájezdu)
 function flatten(){const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
   for(const f of FLATS){const r=f.r||(f.r=f.poly?f.pts():hull(f.pts()));if(typeof f.y==='function')f.y=f.y();let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<r.length;j+=2){x0=Math.min(x0,r[j]);x1=Math.max(x1,r[j]);z0=Math.min(z0,r[j+1]);z1=Math.max(z1,r[j+1])}
     const R=f.pad+f.fade;
@@ -2393,10 +2403,14 @@ function build(){
        if(R1){const k=x=>r*.58+(r-r*.58)*x/(hh-6);for(const [y0,y1,mm] of [[yt-12.5,yt-6,mW],[yt-18,yt-12.5,mR]]){const b=new T.Mesh(new T.CylinderGeometry(k(yt-6-y1)+.04,k(yt-6-y0)+.04,y1-y0,24,1,true),mm);b.position.set(cx,(y0+y1)/2,cz);scene.add(b)}}
        const gal=new T.Mesh(new T.CylinderGeometry(r*.58+.6,r*.58+.6,.35,24),mD);gal.position.set(cx,yt-6.6,cz);scene.add(gal)}
     }else if(st==='trznice'){
-      // Tržnice (náměstí Práce) podle fotografie: přízemí s výlohami a oranžovým pásem s nápisy, patro s cihlovými poli v bílém betonovém skeletu, bílá římsa
-      const G=ga+4.2;ringWalls(t,i,rings,yb,ga+3.2,WHITE,'shop2',6.15,0,1);ringWalls(t,i,rings,ga+3.2,G,C('#e2572e'),'plain');
-      ringWalls(t,i,rings,G,yt,WHITE,'bata',6.15,0,1,C('#eceae4'));ringWalls(t,i,rings,yt,yt+.55,C('#f3f2ee'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.55,DARK);
-      if(m)signs.push({m,y:ga+3.25,txt:'TRŽNICE',col:'#ffffff',wall:1});
+      // Tržnice (náměstí Práce) podle fotografie „Tržnice“: bílý betonový skelet, v každém poli dvě okna s cihlovým pilířkem, červený pás s nápisy, výlohy,
+      // tmavě šedý okraj ploché střechy; v západním průčelí tři pole a uprostřed zapuštěný vstup (nápisy a vstup níže u úprav náměstí Práce)
+      const F=H(-419.3,383.4)+.1,Y=F+8.3;ringWalls(t,i,rings,yb,F,C('#d9d7d0'),'plain');
+      for(const q of rings){const sg=Math.sign(area(q)),mm=q.length/2;for(let k=0;k<mm;k++){let ax=q[2*k],az=q[2*k+1],bx=q[(2*k+2)%q.length],bz=q[(2*k+3)%q.length];if(sg>0){[ax,bx]=[bx,ax];[az,bz]=[bz,az]}const L=Math.hypot(bx-ax,bz-az);if(L<.5)continue;
+        const n=Math.round(L/7.3);n?wall(buf(t,'trzn'),i,ax,az,bx,bz,F,Y,WHITE,0,n,0,1):wall(buf(t,'plain'),i,ax,az,bx,bz,F,Y,C('#e6e4de'),0,0,0,0)}}
+      ringWalls(t,i,rings,Y,Y+.12,C('#f0efea'),'plain');ringWalls(t,i,rings,Y+.12,Y+.45,C('#5c6468'),'plain');roofPoly(buf(t,'plain'),i,rings,Y+.45,C('#6f7476'));
+      // strojovny a jednotky na střeše (Commons, pohled z 21. budovy)
+      for(const [q,d,l,w,hh] of [[24,9,7,4,2.2],[52,8,8,5,2.6],[66,11,5,3,1.4],[40,14,2,1.6,1]]){const ux=.838,uz=-.546,X=-425.5+ux*q+.546*d,Z=374+uz*q+.838*d,b=[];for(const [a,c2] of [[0,0],[l,0],[l,w],[0,w]])b.push(X+ux*a-uz*c2,Z+uz*a+ux*c2);ringWalls(t,i,[b],Y+.4,Y+.45+hh,C('#dcdcd8'),'plain');roofPoly(buf(t,'plain'),i,[b],Y+.45+hh,C('#c9cac7'))}
     }else if(st==='lazne'){
       // městské lázně (u stadionu Letná) podle fotografie: dvoupodlažní nízká část s betonovými pásy, cihlovými pilíři a pásy oken,
       // nad hlavním (jižním) blokem ustoupená vysoká hala bazénu obložená tmavě hnědými svislými lamelami, na ploché střeše pásy světlíků
@@ -6772,6 +6786,18 @@ function railways(){
    const a=P(2.95,13.7),b=P(67.5,16.23);
    TX(256,320,(c,w,h)=>{c.fillStyle='#231b2b';c.fillRect(0,0,w,h);c.fillStyle='#e0468a';c.font='bold 40px sans-serif';c.textAlign='center';c.fillText('avantgarda',w/2,60);for(let k=0;k<3;k++){c.fillStyle=k===1?'#f2eef0':'#d58fb0';const x=60+k*68,y=170;c.beginPath();c.arc(x,y-44,11,0,7);c.fill();c.fillRect(x-9,y-34,18,46);c.fillRect(x-34,y-28,68,7);c.fillRect(x-14,y+10,9,48);c.fillRect(x+6,y+10,9,48)}},[[...a,-U[0],-U[1],4.6,g+1.6,g+7.4]]);
    TX(512,64,(c,w,h)=>{c.fillStyle='#e2ded2';c.fillRect(0,0,w,h);c.fillStyle='#7a2230';c.font='bold 48px sans-serif';c.textAlign='center';c.fillText('DÁMSKÁ OBUV',w/2,49)},[[...b,N[0],N[1],6.4,g+4.3,g+5.1]]);
+   // Tržnice: vstup a nápisy na západním průčelí; dlážděný předprostor kolem budovy (Commons „Tržnice“, pohledy z 21. budovy)
+   {const A=[-425.5,374],ux=.557,uz=.831,nx=-.831,nz=.557,F=H(-419.3,383.4)+.1,W=22.63/3,Q=(q,d)=>[A[0]+ux*q+nx*d,A[1]+uz*q+nz*d],yy=v=>F+8.3*(1-v/608),
+     pl=(q,d,w,v1,v0,cw,ch,fn)=>TX(cw,ch,fn,[[...Q(q,d),nx,nz,w,yy(v1),yy(v0)]]),
+     sg=(q,bg,fg,txt,font,extra)=>pl(W*q+W/2,.1,W-.95,354,278,512,80,(c,w,h)=>{c.fillStyle=bg;c.fillRect(0,0,w,h);c.fillStyle=fg;c.font=font;c.textAlign='center';c.fillText(txt,w/2+(extra?30:0),56);extra&&extra(c,w,h)});
+    sg(0,'#eeeee8','#5e6a5c','U zeleného stromu','34px sans-serif',(c,w,h)=>{c.fillStyle='#d2472c';c.fillRect(0,0,76,h);c.fillStyle='#7ab648';c.fillRect(86,14,46,52)});
+    sg(1,'#d2472c','#e6c87a','TRŽNICE','bold 56px sans-serif');sg(2,'#d2472c','#ffffff','SYNOT TIP  SÁZKY','bold 40px sans-serif');
+    pl(W*1.5,.06,W-1,608,358,512,280,(c,w,h)=>{c.fillStyle='#1f2526';c.fillRect(0,0,w,h);c.fillStyle='#e6e4de';c.beginPath();c.moveTo(0,0);c.lineTo(52,0);c.lineTo(52,h-40);c.lineTo(0,h);c.fill();c.strokeStyle='#8fa283';c.lineWidth=5;for(let k=0;k<5;k++)c.strokeRect(80+k*84,14,84,h-44);c.beginPath();c.moveTo(80,86);c.lineTo(500,86);c.stroke();c.fillStyle='#3b4547';for(const k of [1,2,3])c.fillRect(86+k*84,92,72,h-128)});
+    pl(W*2.5,.06,W-1.1,556,360,512,220,(c,w,h)=>{c.fillStyle='#2d3437';c.fillRect(0,0,w,h);c.fillStyle='#e2521d';c.fillRect(w*.62,0,w*.38,h);c.strokeStyle='#f1f0ec';c.lineWidth=6;for(const [x,y,q] of [[130,220,130],[130,220,215],[430,60,130],[450,260,120]]){c.beginPath();c.arc(x,y,q,0,7);c.stroke()}c.strokeStyle='#a9bd9a';c.lineWidth=8;c.strokeRect(0,0,w,h);for(const x of [w*.24,w*.48,w*.74]){c.beginPath();c.moveTo(x,46);c.lineTo(x,h);c.stroke()}c.beginPath();c.moveTo(0,46);c.lineTo(w,46);c.stroke()});
+    const PV=C('#97958f'),R0=[-441,376.5,-433,372.5,-400,350.5,-366,330,-354,324.6,-346,328,-331,346.5,-326.5,356.5,-380,391.5,-405,406,-414,411.5,-420,408.5],V=[];for(let k=0;k<R0.length;k+=2)V.push(new T.Vector2(R0[k],R0[k+1]));
+    const sub=(a,b,c2,n)=>{const e=[Math.hypot(a.x-b.x,a.y-b.y),Math.hypot(b.x-c2.x,b.y-c2.y),Math.hypot(c2.x-a.x,c2.y-a.y)],m=e.indexOf(Math.max(...e));if(e[m]<4||n>12){dTri(o,a.x,a.y,b.x,b.y,c2.x,c2.y,0,PV);for(let k=o.p.length-9;k<o.p.length;k+=3)o.p[k+1]+=.16+.12*Math.max(0,Math.min(1,((o.p[k]+425.5)*.546+(o.p[k+2]-374)*.838-8)/14));return}
+      const [p0,p1,p2]=m===0?[a,b,c2]:m===1?[b,c2,a]:[c2,a,b],M=new T.Vector2((p0.x+p1.x)/2,(p0.y+p1.y)/2);sub(p0,M,p2,n+1);sub(M,p1,p2,n+1)};
+    for(const f of T.ShapeUtils.triangulateShape(V,[]))sub(V[f[0]],V[f[1]],V[f[2]],0)}
    // 15. budova: schodišťová věž převyšuje střechu, na ní velká bílá číslice (tamtéž)
    {const x=-616.8,z=87.4,ux=.932,uz=-.362,g2=H0(-615,82),top=g2+32.5;box(x,z,ux,uz,6.9,6.6,g2,top,C('#9d5f4c'));for(let y=3.1;y<30;y+=3.1)box(x,z,ux,uz,7,6.7,g2+y,g2+y+.4,C('#c6c1b8'));for(const e of [-1,1])for(const f of [-1,1])box(x+ux*3.3*e-uz*3.15*f,z+uz*3.3*e+ux*3.15*f,ux,uz,.45,.45,g2,top+.2,C('#c6c1b8'));
     TX(256,192,(c,w,h)=>{c.fillStyle='#9d5f4c';c.fillRect(0,0,w,h);c.fillStyle='#f4f2ee';c.font='bold 170px sans-serif';c.textAlign='center';c.fillText('15',w/2,156)},[[x+ux*3.56,z+uz*3.56,ux,uz,3.4,top-2.6,top-.1],[x+uz*3.42,z-ux*3.42,uz,-ux,3.4,top-2.6,top-.1]])}
