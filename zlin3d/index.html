@@ -545,6 +545,11 @@ const TX={
   pamtb:cvTex(512,896,(g,w,h)=>{const n=8;for(let k=0;k<n;k++)for(let r=0;r<11;r++){const v=r<4?226-((k*3+r*5)%5)*5:172+((k*5+r*3)%6)*5,b=(k*7+r*11)%37===0;g.fillStyle=b?'#59605f':`rgb(${v},${v+2},${v})`;g.fillRect(k*w/n,r*h/11,w/n,h/11)}
     g.fillStyle='rgba(120,92,78,.16)';g.fillRect(0,h*.4,w,h*.22);g.fillStyle='rgba(70,74,74,.45)';g.fillRect(0,h*.355,w,16);
     g.fillStyle='rgba(95,102,102,.6)';for(let r=1;r<11;r++)g.fillRect(0,r*h/11-1,w,3);g.fillStyle='#8f9898';for(let k=0;k<=n;k++)g.fillRect(k*w/n-3,0,6,h)}),
+  // Kongresové centrum: skládaný plášť ze stříbrné sítě (1 dlaždice = dvojice panelů: zarámovaný s bílými vodorovnými příčkami a hladký) a černá lamelová část u vstupu
+  kcsit:cvTex(512,1024,(g,w,h)=>{g.fillStyle='#737f7a';g.fillRect(0,0,w/2,h);g.fillStyle='#6f7a76';g.fillRect(w/2,0,w/2,h);g.fillStyle='rgba(215,226,220,.33)';for(let x=0;x<w;x+=16)g.fillRect(x,0,4,h);for(let y=0;y<h;y+=16)g.fillRect(0,y,w,4);
+    g.fillStyle='#e4e7e6';for(let k=0;k<=5;k++)g.fillRect(0,Math.min(h-26,k*h/5-13),w/2,26);g.fillRect(0,0,22,h);g.fillRect(w/2-22,0,22,h);g.fillStyle='rgba(225,228,227,.7)';for(let k=0;k<=5;k++)g.fillRect(w/2,Math.min(h-5,k*h/5-2),w/2,5);g.fillStyle='#8b7f97';g.fillRect(w/2,0,6,h);g.fillRect(w-6,0,6,h)}),
+  kclam:cvTex(256,64,(g,w,h)=>{g.fillStyle='#0c0d0f';g.fillRect(0,0,w,h);for(let k=0;k<12;k++){g.fillStyle='#2a2c30';g.fillRect(k*w/12,0,w/30,h)}}),
+  kcsk:cvTex(256,256,(g,w,h)=>{g.fillStyle='#15181b';g.fillRect(0,0,w,h);g.fillStyle='#1d2226';g.fillRect(0,0,w/2,h/2);g.fillRect(w/2,h/2,w/2,h/2);g.fillStyle='#050607';for(let k=0;k<4;k++)g.fillRect(k*w/4,0,3,h);g.fillRect(0,h/2,w,4)}),
   // Velké kino: foyer obložené svislými betonovými lamelami (1 dlaždice = 6 m) a bílý trapézový plech sálu
   kinfl:cvTex(512,128,(g,w,h)=>{g.fillStyle='#4a4842';g.fillRect(0,0,w,h);for(let k=0;k<16;k++){g.fillStyle='#c4bda9';g.fillRect(k*w/16,0,w/32+3,h);g.fillStyle='#8f8979';g.fillRect(k*w/16+w/32+1,0,3,h)}}),
   kinpl:cvTex(256,64,(g,w,h)=>{g.fillStyle='#e9ebeb';g.fillRect(0,0,w,h);g.fillStyle='rgba(120,130,135,.35)';for(let k=0;k<16;k++)g.fillRect(k*w/16,0,3,h)}),
@@ -602,7 +607,7 @@ const WNOI=cvTex(128,128,(g,w,h)=>{const d=g.createImageData(w,h),v=new Float32A
     a+=amp*((q(ix,iy)*(1-sx)+q(ix+1,iy)*sx)*(1-sy)+(q(ix,iy+1)*(1-sx)+q(ix+1,iy+1)*sx)*sy);amp*=.5;f*=2}
     const c=Math.max(0,Math.min(255,a/1.03*255))|0,i=(y*w+x)*4;d.data[i]=d.data[i+1]=d.data[i+2]=c;d.data[i+3]=255}g.putImageData(d,0,0)});
 GU.wn={value:WNOI};
-for(const k of Object.keys(TX)){if(/checker|door|lam|bronz|bmoz|teras|lcft|anpan|foyer|divok|divsok|trzn|pamtb|kinfl|kinpl|^glass$|svit34|cream|plech/.test(k))continue;const src=TX[k].image,S=src.width<256?4:2,w=src.width*S,h=src.height*S;
+for(const k of Object.keys(TX)){if(/checker|door|lam|bronz|bmoz|teras|lcft|anpan|foyer|divok|divsok|trzn|pamtb|kinfl|kinpl|kcsit|kclam|kcsk|^glass$|svit34|cream|plech/.test(k))continue;const src=TX[k].image,S=src.width<256?4:2,w=src.width*S,h=src.height*S;
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,0,0,w,h);
   const im=g.getImageData(0,0,w,h),d=im.data,win=new Uint8Array(w*h);
   for(let q=0;q<w*h;q++){const r=d[q*4],gg=d[q*4+1],b=d[q*4+2],l=.299*r+.587*gg+.114*b;win[q]=(l<128&&b>=r-12)||(b-r>16&&l<225)?1:0}
@@ -2327,20 +2332,32 @@ function build(){
         ringWalls(t,i,[rc(-6,6,3.25,3.4)],ga+4.75,ga+5.75,C('#f3eedf'),'plain');
         for(let k=0;k<4;k++){const st2=rc(-4.5,4.5,3.4+k*.45,3.85+k*.45);roofPoly(ro,i,[st2],ga+.6-k*.15,C('#b7b0a2'));ringWalls(t,i,[st2],ga-.6,ga+.6-k*.15,C('#aaa395'),'plain')}}
     }else if(st==='kongres'){
-      // Kongresové centrum (2011, Eva Jiřičná) podle fotografií: ovál obložený stříbrnými děrovanými panely, prosklený pás foyer v přízemí,
-      // nízká stříbrná kupole ze žeber a skla s přesahem
-      ringWalls(t,i,rings,yb,ga+3.2,C('#c4c9cc'),'perf',4,0,.8);ringWalls(t,i,rings,ga+3.2,yt,WHITE,'perf',4,0,(yt-ga-3.2)/4);
-      const o2=rings[0];let cx=0,cz=0;const n=o2.length/2;for(let j=0;j<o2.length;j+=2){cx+=o2[j];cz+=o2[j+1]}cx/=n;cz/=n;const ro=buf(t,'plain');
-      // koruna: po obvodu ~28 šikmých skleněných „hrotů“ (fotka přes křižovatku)
-      const per=[0];for(let j=0;j<n;j++){const k=(j+1)%n;per.push(per[j]+Math.hypot(o2[2*k]-o2[2*j],o2[2*k+1]-o2[2*j+1]))}
-      const PT=u=>{u=((u%per[n])+per[n])%per[n];let j=0;while(per[j+1]<u)j++;const k=(j+1)%n,f=(u-per[j])/(per[j+1]-per[j]||1);return [o2[2*j]+(o2[2*k]-o2[2*j])*f,o2[2*j+1]+(o2[2*k+1]-o2[2*j+1])*f]};
-      const NS=28,yc=yt+1.0;
-      for(let k=0;k<NS;k++){const [ax,az]=PT(per[n]*k/NS),[bx,bz]=PT(per[n]*(k+1)/NS),[qx,qz]=PT(per[n]*(k+.5)/NS),mx=cx+(qx-cx)*1.06,mz=cz+(qz-cz)*1.06,ap=[mx,yt+2.9,mz];
-        const A=[ax,yt,az],B=[bx,yt,bz],Cn=[cx+(qx-cx)*.8,yc,cz+(qz-cz)*.8];
-        tri(ro,i,A,B,ap,C(k%2?'#e2e6e8':'#d5dadd'),[qx-cx,2,qz-cz]);tri(ro,i,B,Cn,ap,C('#cdd3d6'),[bz-az,3,ax-bx]);tri(ro,i,Cn,A,ap,C('#e6e9eb'),[az-bz,3,bx-ax]);
-        tri(ro,i,A,B,Cn,C('#8f979c'),[0,1,0]);tri(ro,i,A,B,[cx,yt-.05,cz],C('#9aa1a6'),[0,-1,0])}
-      {const ins=[o2.map((v,j)=>j%2?cz+(v-cz)*.8:cx+(v-cx)*.8)];roofPoly(ro,i,ins,yc,C('#8f979c'))}
-      blds[i].h=yt+2.9-ga;
+      // Kongresové centrum (2011, Eva Jiřičná) podle fotografií z náměstí T. G. Masaryka a z 21. budovy: ovál se skládaným pláštěm ze stříbrné sítě, k univerzitě (jih)
+      // černá část – prosklené foyer, nad ním pás svislých černých lamel a tmavé sklo se šikmými vzpěrami; koruna z trojúhelníkových hrotů a nízká mřížová kupole.
+      // Laloky půdorysu na východě: jižní = nízký skleněný pavilon s kupolí, severní na fotkách není vidět (jen nízká hmota podle půdorysu)
+      const F=H(-222,356)+.1,FP=H(-185,374.5)+.1,W1=F+14,ro=buf(t,'plain'),iS=o.findIndex((v,j)=>j%2===0&&Math.abs(v+201.5)<.1)/2,iE=o.findIndex((v,j)=>j%2===0&&Math.abs(v+164.9)<.1)/2,iN=o.findIndex((v,j)=>j%2===0&&Math.abs(v+171.6)<.1)/2,nn=o.length/2;
+      const sil=[],blk=[];for(let k=iN;k<=nn+iS;k++)sil.push([o[2*(k%nn)],o[2*(k%nn)+1]]);for(let k=iS;k<=iE;k++)blk.push([o[2*k],o[2*k+1]]);blk.push([-161.5,362],[-161.3,355],[-163.5,347.5],[-167,342.5],sil[0]);
+      const cx=-194,cz=350,res=(a,st2)=>{const d=[0];for(let k=1;k<a.length;k++)d.push(d[k-1]+Math.hypot(a[k][0]-a[k-1][0],a[k][1]-a[k-1][1]));const L=d[d.length-1],n=Math.max(2,2*Math.round(L/st2/2)),q=[];for(let k=0,j=0;k<=n;k++){const u=L*k/n;while(j<a.length-2&&d[j+1]<u)j++;const f=(u-d[j])/(d[j+1]-d[j]||1);q.push([a[j][0]+(a[j+1][0]-a[j][0])*f,a[j][1]+(a[j+1][1]-a[j][1])*f])}return q},
+        off=(p2,m2)=>{const dx=p2[0]-cx,dz=p2[1]-cz,l=Math.hypot(dx,dz);return [p2[0]+dx/l*m2,p2[1]+dz/l*m2]},
+        wo=(key,a,b,y0,y1,c2,u0=0,u1=0,v1=0)=>{let sw=(b[1]-a[1])*((a[0]+b[0])/2-cx)-(b[0]-a[0])*((a[1]+b[1])/2-cz)>0;const [p0,p1]=sw?[b,a]:[a,b];wall(buf(t,key),i,p0[0],p0[1],p1[0],p1[1],y0,y1,c2,sw?u1:u0,sw?u0:u1,0,v1)};
+      // stříbrný plášť: panely střídavě vystouplé, takže se plášť skládá jako harmonika
+      const S1=res(sil,3.1);for(let k=0;k+1<S1.length;k++){const e=k%4,p2=off(S1[k],e===0||e===1?.7:0),q2=off(S1[k+1],(k+1)%4===0||(k+1)%4===1?.7:0);wo('plain',p2,q2,yb-1,F,C('#9a9c99'));wo('kcsit',p2,q2,F,W1,WHITE,k%2?.5:0,k%2?1:.5,1)}
+      const B1=res(blk,3.6);for(let k=0;k+1<B1.length;k++){const a=B1[k],b=B1[k+1],a1=off(a,-1.6),b1=off(b,-1.6);wo('plain',a1,b1,yb-1,FP,C('#6d6d6b'));wo('glass',a1,b1,FP,FP+3.2,C('#7a6488'),0,2,1);wo('kclam',a,b,FP+3.2,FP+7.4,WHITE,0,1,1);const a2=off(a,-.5),b2=off(b,-.5);wo('kcsk',a2,b2,FP+7.4,W1+.05,WHITE,0,1,1);
+        tri(ro,i,[a1[0],FP+3.2,a1[1]],[b1[0],FP+3.2,b1[1]],[b[0],FP+3.2,b[1]],C('#2a2b2d'),[0,-1,0]);tri(ro,i,[a1[0],FP+3.2,a1[1]],[b[0],FP+3.2,b[1]],[a[0],FP+3.2,a[1]],C('#2a2b2d'),[0,-1,0]);tri(ro,i,[a[0],FP+7.4,a[1]],[b[0],FP+7.4,b[1]],[b2[0],FP+7.4,b2[1]],C('#1a1b1d'),[0,1,0]);tri(ro,i,[a[0],FP+7.4,a[1]],[b2[0],FP+7.4,b2[1]],[a2[0],FP+7.4,a2[1]],C('#1a1b1d'),[0,1,0]);
+        if(k%2===0){const c2=off(a,.05),d2=off([a[0]+(b[0]-a[0])*.18,a[1]+(b[1]-a[1])*.18],.75),t0=[(b[0]-a[0])/3.6*.09,(b[1]-a[1])/3.6*.09],nv=[a[0]-cx,0,a[1]-cz];tri(ro,i,[c2[0]-t0[0],FP+7.4,c2[1]-t0[1]],[c2[0]+t0[0],FP+7.4,c2[1]+t0[1]],[d2[0]+t0[0],W1+.6,d2[1]+t0[1]],C('#a9adaf'),nv);tri(ro,i,[c2[0]-t0[0],FP+7.4,c2[1]-t0[1]],[d2[0]+t0[0],W1+.6,d2[1]+t0[1]],[d2[0]-t0[0],W1+.6,d2[1]-t0[1]],C('#a9adaf'),nv)}}
+      // koruna z hrotů a mřížová kupole ve třech prstencích trojúhelníků
+      const RR=res([...sil,...blk.slice(1)],6).slice(0,-1),N2=RR.length,sc=(k,f)=>{const a=RR[Math.floor(((k%N2)+N2)%N2)],b=RR[(Math.floor(((k%N2)+N2)%N2)+1)%N2],h2=k%1?.5:0;return [cx+(a[0]+(b[0]-a[0])*h2-cx)*f,cz+(a[1]+(b[1]-a[1])*h2-cz)*f]},P3=(p2,y)=>[p2[0],y,p2[1]];
+      for(let k=0;k<N2;k++){const a=P3(sc(k,1),W1),b=P3(sc(k+1,1),W1),ap=P3(sc(k+.5,1.07),W1+2.1),c2=P3(sc(k+.5,.84),W1+2.2),nv=[ap[0]-cx,2,ap[2]-cz];
+        tri(ro,i,a,b,ap,C(k%2?'#9fa5a6':'#8b9293'),nv);tri(ro,i,a,b,ap,C('#8f9596'),[-nv[0],-2,-nv[2]]);tri(ro,i,a,ap,c2,C('#a9aeaf'),[0,1,0]);tri(ro,i,ap,b,c2,C('#7d8486'),[0,1,0]);
+        tri(ro,i,a,b,P3([cx,cz],W1-.1),C('#7f8687'),[0,-1,0]);const c0=P3(sc(k-.5,.84),W1+2.2),d0=P3(sc(k,.5),W1+4),d1=P3(sc(k+1,.5),W1+4);
+        tri(ro,i,a,c0,c2,C('#90979a'),[0,1,0]);tri(ro,i,c0,c2,d0,C(k%2?'#a0a6a8':'#737b7e'),[0,1,0]);tri(ro,i,c2,d1,d0,C(k%2?'#7f8689':'#a6acad'),[0,1,0]);tri(ro,i,d0,d1,[cx,W1+4.8,cz],C(k%2?'#959b9d':'#7c8386'),[0,1,0])}
+      // nízké laloky na východě
+      const lob=(k0,k1,ex,h1,dome)=>{const rg=[...ex];for(let k=k0;k<=k1;k++)rg.push(o[2*k],o[2*k+1]);let mx=0,mz=0;const m2=rg.length/2;for(let k=0;k<m2;k++){mx+=rg[2*k]/m2;mz+=rg[2*k+1]/m2}
+        ringWalls(t,i,[rg],yb-1,FP,C('#8d8f8c'),'plain');ringWalls(t,i,[rg],FP,FP+h1,C('#8fa3aa'),'glass',2.2,0,1);ringWalls(t,i,[rg],FP+h1,FP+h1+.4,C('#d9dcdc'),'plain');
+        if(!dome){roofPoly(ro,i,[rg],FP+h1+.4,C('#8d9193'));return}
+        const rr=(k,f,y)=>[mx+(rg[2*(k%m2)]-mx)*f,FP+h1+.4+y,mz+(rg[2*(k%m2)+1]-mz)*f],ZZ=[[1,0],[.8,2.1],[.5,3.3],[0,3.8]];for(let k=0;k<m2;k++)for(let e=0;e<3;e++){const [f0,y0]=ZZ[e],[f1,y1]=ZZ[e+1],cl=C((k+e)%2?'#8ea4ac':'#a5b8be');tri(ro,i,rr(k,f0,y0),rr(k+1,f0,y0),rr(k+1,f1,y1),cl,[0,1,0]);if(f1)tri(ro,i,rr(k,f0,y0),rr(k+1,f1,y1),rr(k,f1,y1),cl,[0,1,0])}};
+      lob(iE+1,iE+15,[],4,1);lob(iN-15,iN-1,[],6,0);
+      blds[i].h=W1+4.8-ga;
     }else if(st==='ucen'){
       // Univerzitní centrum UTB (2009, Eva Jiřičná) podle fotografií: zaoblená budova s pásovými okny a šedohnědými parapety, ustoupené prosklené
       // nejvyšší patro pod plochou zaoblenou střechou ze světlého plechu
@@ -5733,7 +5750,7 @@ let PIT=null;const inPitch=(x,z)=>{if(!PIT)PIT=D.g.filter(([cl])=>cl==='pitch').
   for(const [a,b,c,d,o] of PIT.G.get(Math.floor(x/100)*100000+Math.floor(z/100))||[])if(x>a&&x<b&&z>c&&z<d&&(inRing(o,x,z)||segDR(o,x,z)<2))return true;return false};
 const segDR=(o,x,z)=>{let m=1e9;for(let j=0;j<o.length;j+=2){const k=(j+2)%o.length;m=Math.min(m,segD([o[j],o[j+1],o[k],o[k+1]],x,z))}return m};
 // [-40,308,-12,316]: tři stromy u zastávky Školní, které na fotce 2024 (pohled na východ) nejsou – před novou budovou UTB je jen záhon
-const NOTREE=[[-514,452,-448,496],[-442,40,-416,72],[-560,60,-436,100],[168,-332,201,-280],[271,-101,285,-87],[145,-82,154,-64],[170,-119,200,-104],[-955,436,-925,452],[2576,-66,2606,-28],[2529,-47,2541,-36],[-915,415,-895,435],[-3262,-5822,-3238,-5797],[-3244,-5370,-3225.5,-5312],[-3226,-5352,-3212,-5328],[-3172,-5516,-3148,-5494],[-3120,-5640,-3092,-5606],[-3152,-5648,-3118,-5612],[100,-635,245,-460],[1584,-1472,1602,-1432],[118,78,141,140],[118,78,226,96],[76,88,115,139],[168,532,208,570],[-562,-48,-438,64],[-400,321,-354,336],[-40,308,-12,316],[-848,150,-742,258]],noTree=(x,z)=>inWide(x,z)||!(Math.abs(x+3256.3)<.3&&Math.abs(z+5805.8)<.3)&&NOTREE.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d)||inPitch(x,z)||RB.some(([cx,cz,R,w])=>Math.hypot(x-cx,z-cz)<R+w/2+3);
+const NOTREE=[[-262,318,-228,420],[-514,452,-448,496],[-442,40,-416,72],[-560,60,-436,100],[168,-332,201,-280],[271,-101,285,-87],[145,-82,154,-64],[170,-119,200,-104],[-955,436,-925,452],[2576,-66,2606,-28],[2529,-47,2541,-36],[-915,415,-895,435],[-3262,-5822,-3238,-5797],[-3244,-5370,-3225.5,-5312],[-3226,-5352,-3212,-5328],[-3172,-5516,-3148,-5494],[-3120,-5640,-3092,-5606],[-3152,-5648,-3118,-5612],[100,-635,245,-460],[1584,-1472,1602,-1432],[118,78,141,140],[118,78,226,96],[76,88,115,139],[168,532,208,570],[-562,-48,-438,64],[-400,321,-354,336],[-40,308,-12,316],[-848,150,-742,258]],noTree=(x,z)=>inWide(x,z)||!(Math.abs(x+3256.3)<.3&&Math.abs(z+5805.8)<.3)&&NOTREE.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d)||inPitch(x,z)||RB.some(([cx,cz,R,w])=>Math.hypot(x-cx,z-cz)<R+w/2+3);
 const CH_TREES=[[-3256.3,-5805.8]],CH_ROWS=[[78.6,83.6],[91.6,96.6],[102.6,107.6],[107.6,112.6]],CH_CARS=[],DECK_CARS=[];
 for(const [x0,x1] of CH_ROWS)for(let z=100.5;z+2.6<=137.5;z+=2.6)if(rnd(x0*1.3+z*.71)<.72)CH_CARS.push([(x0+x1)/2,z+1.3,Math.PI/2,Math.floor(rnd(x0+z*3.3)*8)]);
 function churchGarden(){const o={p:[],n:[],c:[]},PV=C('#c9c1b3'),CO=C('#8d8c88'),WS=C('#e9e9e4'),HG=C('#4e7a35'),HT=C('#5e8a40');
@@ -6656,6 +6673,7 @@ function railways(){
     for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],bx=l[j+2],bz=l[j+3],L=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/L,uz=(bz-az)/L,px=-uz,pz=ux;   // p = západ
       for(let t=1.5;t<L-1;t+=9){const t1=Math.min(L-.5,t+6.5),m=(t+t1)/2,x=ax+ux*m+px*12,z=az+uz*m+pz*12,g=H(x,z);box(x,z,ux,uz,t1-t,1.2,g-.3,g+.9,HG)}}}
    const SHR=[[146.4,-31.4,1.25,1.05,4],[146.2,-29.8,1.35,1.2,4],[146.9,-30.5,1.1,1.1,4],[146.5,-28.6,1.1,.85,4],[146.7,-27.2,.8,.5,0],[147,-26.4,.6,.4,0]];for(const [q0,q1,d0,h] of [[4,31,18.5,.75],[17,37,1.3,.7]])for(let q=q0,k=0;q<q1;q+=.95,k++)for(const e of d0>5?[0,1.3]:[0])SHR.push([-76.5-.915*q-.403*(d0+e),779.2+.403*q-.915*(d0+e),.95,h+(k*5%4)*.12,d0>5&&k%4===0?5:0]);   // živé ploty u Domu umění (Commons)
+for(const [ax,az,bx,bz] of [[-229.5,349,-221.5,361],[-221.5,361,-208,369.5],[-208,369.5,-196,373.4]]){const L=Math.hypot(bx-ax,bz-az);for(let q=0,k=0;q<L;q+=1.05,k++)SHR.push([ax+(bx-ax)*q/L,az+(bz-az)*q/L,.95,.6+(k%3)*.1,0])}   // keře podél Kongresového centra (Commons)
 for(let q=11.5,k=0;q<62;q+=1.15,k++){const d=17.5+(k%3)*.4;SHR.push([-415.8+.4*q-.917*d,-34.6+.917*q+.4*d,.85,.55+((k*7)%5)*.24,k%3?0:5])}   // keře [x,z,poloměr,výška,barva 0 zelená · 1 žlutooranžová · 2 růžová koruna · 3 koruna stromku, výška kmene]
    // Dlouhá, východní strana před parkovacím domem a Terasou (Commons „Dům obuvi a návěst před křižovatkou“): souvislý stříhaný živý plot hned za obrubníkem
    {const l=[137,-34,138.6,-48,141,-65,145.5,-98],HG=C('#3d5a2b');
@@ -6815,6 +6833,13 @@ for(let q=11.5,k=0;q<62;q+=1.15,k++){const d=17.5+(k%3)*.4;SHR.push([-415.8+.4*q
    const a=P(2.95,13.7),b=P(67.5,16.23);
    TX(256,320,(c,w,h)=>{c.fillStyle='#231b2b';c.fillRect(0,0,w,h);c.fillStyle='#e0468a';c.font='bold 40px sans-serif';c.textAlign='center';c.fillText('avantgarda',w/2,60);for(let k=0;k<3;k++){c.fillStyle=k===1?'#f2eef0':'#d58fb0';const x=60+k*68,y=170;c.beginPath();c.arc(x,y-44,11,0,7);c.fill();c.fillRect(x-9,y-34,18,46);c.fillRect(x-34,y-28,68,7);c.fillRect(x-14,y+10,9,48);c.fillRect(x+6,y+10,9,48)}},[[...a,-U[0],-U[1],4.6,g+1.6,g+7.4]]);
    TX(512,64,(c,w,h)=>{c.fillStyle='#e2ded2';c.fillRect(0,0,w,h);c.fillStyle='#7a2230';c.font='bold 48px sans-serif';c.textAlign='center';c.fillText('DÁMSKÁ OBUV',w/2,49)},[[...b,N[0],N[1],6.4,g+4.3,g+5.1]]);
+   // Kongresové centrum: dlážděný předprostor mezi centrem a univerzitou (Commons, pohled z náměstí T. G. M. a z 21. budovy)
+   {const PV=C('#8a8883'),R0=[-222,379.5,-200,385,-186,384.5,-183,380,-194,376.5,-200,370,-186,371.5,-172,370.5,-166,366,-163,373,-160,378,-156,381,-152.5,382,-147,380.5,-140,381,-160,390.5,-173,396,-186,407,-195,416,-202,421,-216,402],V=[];for(let k=0;k<R0.length;k+=2)V.push(new T.Vector2(R0[k],R0[k+1]));
+    const sub=(a,b,c2,n)=>{const e=[a.distanceTo(b),b.distanceTo(c2),c2.distanceTo(a)],m=e.indexOf(Math.max(...e));if(e[m]<4||n>12){dTri(o,a.x,a.y,b.x,b.y,c2.x,c2.y,.12,PV);return}
+      const [p0,p1,p2]=m===0?[a,b,c2]:m===1?[b,c2,a]:[c2,a,b],M=new T.Vector2((p0.x+p1.x)/2,(p0.y+p1.y)/2);sub(p0,M,p2,n+1);sub(M,p1,p2,n+1)};
+    for(const f of T.ShapeUtils.triangulateShape(V,[]))sub(V[f[0]],V[f[1]],V[f[2]],0)}
+   // Kongresové centrum: bílá betonová zeď rampy pod předprostorem
+   {const WP=[[-222,374],[-207,378.3],[-193,381],[-186,382.6]];for(let e=0;e<3;e++){const [ax,az]=WP[e],[bx,bz]=WP[e+1],L=Math.hypot(bx-ax,bz-az),n=Math.round(L/2);for(let k=0;k<n;k++){const x=ax+(bx-ax)*(k+.5)/n,z=az+(bz-az)*(k+.5)/n,h=H0(x,z);box(x,z,(bx-ax)/L,(bz-az)/L,L/n+.02,.3,h-1,h+1.25,C('#eceae5'))}}}
    // Velké kino: festivalový plakát přes celé čelo sálu, dlážděný chodník mezi foyer a parkovištěm
    {const PC=C('#a5a198'),Pk=(q,d)=>[-504.8+.992*q+.124*d,500-.124*q+.992*d];for(let q=-8;q<54;q+=2)for(const [d0,d1] of [[-6.5,-4.3],[-4.3,-2.1],[-2.1,.2]]){const a=Pk(q,d0),b=Pk(q+2,d0),c2=Pk(q+2,d1),d=Pk(q,d1);dTri(o,...a,...b,...c2,.15,PC);dTri(o,...a,...c2,...d,.15,PC)}}
    {const U2=[.992,-.124],F=H(-480,496)+.1,e=[-504.8+U2[0]*25-.124*4.05,500+U2[1]*25-.992*4.05];
