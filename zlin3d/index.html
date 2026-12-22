@@ -6484,7 +6484,11 @@ function railways(){
      const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(pq.p,3));ge.setAttribute('normal',new T.Float32BufferAttribute(pq.n,3));ge.setAttribute('uv',new T.Float32BufferAttribute(pq.u,2));
      scene.add(new T.Mesh(ge,new T.MeshLambertMaterial({map:TX})))}
     {const [x,z]=Q(-L/2-.6,W/2+.4);box(x,z,ux,uz,.35,.35,g,g+1.6,C('#e6b800'))}
-    for(const [s,l] of [[-8,5],[-2.5,5]]){const [x,z]=Q(s,W/2+2.6);box(x,z,ux,uz,l,2.4,g-.2,g+.55,C('#8a7f72'));box(x,z,ux,uz,l-.5,1.9,g+.4,g+.5,C('#4d5f34'))}}
+    // vlevo od chodníku u sloupku zastávky záhon tmavě červených keřů (dřišťál) (Commons „Dlouhá, zastávka a podchod“)
+    {const g2=H(146.4,-30.2);box(146.4,-30.2,.077,-.997,4.6,2.2,g2-.2,g2+1.05,C('#5b2c30'));box(146.7,-27.4,.077,-.997,1.6,1.6,g2-.2,g2+.6,C('#3f5a2c'))}
+    // truhlíky (Commons „Dlouhá, zastávka a podchod“): hned vpravo od automatu odstupňované nízké kamenné zídky s tmavými dřevěnými deskami nahoře
+    for(const [s0,s1,w] of [[-4.1,-6.6,3.1],[-6.8,-9.3,3.5],[-9.5,-12,3.9]]){const sm=(s0+s1)/2,l=s0-s1,[x,z]=Q(sm,w+1);const yt2=H(x,z)+.75;
+      box(x,z,ux,uz,l,2,yt2-.85,yt2-.06,C('#8b8178'));box(x,z,ux,uz,l+.1,2.1,yt2-.06,yt2,C('#4a3a2e'));box(x,z,ux,uz,l-.4,1.5,yt2-.2,yt2+.05,C('#4f5d35'))}}
    // pilíře mostu mezi vozovkou a chodníkem / terasou
    {const [sv]=upInfo(229.5,-355.4),ry=R(sv),vY=Math.max(H0(218.5,-356),H0(240.5,-356),H0(229.5,-356))+.35;
     for(const w of [-6.45,6.6]){const [x,z]=P(sv,w);box(x,z,.439,-.898,5.1,.7,ry-.4,vY-1.7,CON)}}}
@@ -6888,7 +6892,8 @@ function initMHD(M){MHD=M;
     g.fillStyle='#1f5fb4';g.font="700 40px 'Barlow Semi Condensed',sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillText('Z',32,35)}
   const st=new T.CanvasTexture(sc);
   const sh=geo([[3.6,.12,1.6,0,2.55,0,'#4a4f55'],[3.6,2.3,.06,0,1.3,.75,'#bcd2de'],[.06,2.3,1.5,-1.77,1.3,0,'#bcd2de'],[.08,2.45,.08,1.75,1.22,.75,'#4a4f55'],[.08,2.45,.08,-1.75,1.22,.75,'#4a4f55'],[2.4,.12,.4,0,.48,.45,'#8b6a4e']]);
-  {const si=M.stops.findIndex(q=>q[0]==='Zlín, Dlouhá'),q=(M.plat||[]).find(q=>q[2]===si&&q[0]<130);if(q){q[0]=126.9;q[1]=-6.1}}   // nástupiště směr jih u Zlatého jablka: sloupek stojí u obrubníku, ne u fasády (Commons „Zlín, Dlouhá, zastávka“)
+  {const si=M.stops.findIndex(q=>q[0]==='Zlín, Dlouhá'),q=(M.plat||[]).find(q=>q[2]===si&&q[0]<130);if(q){q[0]=126.9;q[1]=-6.1}}
+  {const si=M.stops.findIndex(q=>q[0]==='Zlín, Dlouhá'),q=(M.plat||[]).find(q=>q[2]===si&&q[0]>140);if(q){q[0]=147.6;q[1]=-31.8}}   // směr sever u vstupu do podchodu: sloupek s jízdním řádem u chodníku, mezi ním a vozovkou keře (Commons „Dlouhá, zastávka a podchod“)   // nástupiště směr jih u Zlatého jablka: sloupek stojí u obrubníku, ne u fasády (Commons „Zlín, Dlouhá, zastávka“)
   const N=M.stops.length*2+(M.plat||[]).length,pole=new T.InstancedMesh(sp,new T.MeshLambertMaterial({color:'#8d9296'}),N),sign=new T.InstancedMesh(sg,new T.MeshBasicMaterial({map:st}),N),
     shel=new T.InstancedMesh(sh,new T.MeshLambertMaterial({vertexColors:true}),N),O=new T.Object3D();let k=0;M.stopPos=[];
   // nástupiště podle OpenStreetMap (přesná poloha pro každý směr); zastávky bez nástupiště po obou stranách silnice
