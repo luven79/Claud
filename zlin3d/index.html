@@ -1958,7 +1958,7 @@ function build(){
         ringWalls(t,i,rings,yt,yt+.25,C('#cfcdc8'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.25,C('#8f8d88'))}
       else if(st==='csob'||st==='batod'){
         // přízemí: prosklené výlohy za bílými sloupy, nad ním bronzový skleněný plášť s mřížkou panelů
-        const GL=st==='csob'?C('#5e5147'):WHITE;ringWalls(t,i,rings,yb,G4,C('#47494c'),'glass',3,0,1);
+        const GL=st==='csob'?C('#5e5147'):WHITE;ringWalls(t,i,rings,yb,G4-.45,C('#47494c'),'glass',3,0,1);
         ringWalls(t,i,rings,G4-.45,G4,C('#e6e6e2'),'plain');ringWalls(t,i,rings,G4,yt,GL,'bronz',9,0,3);
         ringWalls(t,i,rings,yt,yt+.25,C(st==='csob'?'#5a4e45':'#8d8078'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.25,DARK);
         if(st==='batod'){
@@ -6589,7 +6589,19 @@ function railways(){
     for(const [tx,t,d,w,y0,y1] of [[T1,22,3.63,21.6,G4-.12,G4+1.05],[T2,20.8,3.2,6,G4+1.15,G4+3.55],[T2,7.2,-.4,5.2,yt+.3,yt+2.4]]){const pq={p:[],n:[],u:[]},[x,z]=P(t,d);plate(pq,x,z,N[0],N[1],w,y0,y1,[0,0,1,1]);
       const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(pq.p,3));ge.setAttribute('normal',new T.Float32BufferAttribute(pq.n,3));ge.setAttribute('uv',new T.Float32BufferAttribute(pq.u,2));scene.add(new T.Mesh(ge,new T.MeshLambertMaterial({map:tx,alphaTest:.5,side:T.DoubleSide})))}
     // kamenné záhony se dvěma dalšími schodišti mezi chodníkem a plochou před obchodem, oranžový informační panel
-    for(const [t0,t1] of [[17.5,21.5],[25.5,30]]){const [x,z]=P((t0+t1)/2,8.3),g=H(x,z)+.75;box(x,z,U[0],U[1],t1-t0,2,g-.85,g-.06,C('#8b8178'));box(x,z,U[0],U[1],t1-t0+.1,2.1,g-.06,g,C('#4a3a2e'));box(x,z,U[0],U[1],t1-t0-.4,1.5,g-.2,g+.05,C('#4f5d35'))}
+    for(const [t0,t1] of [[17.5,21.5],[25.5,30],[33.4,37.4]]){const [x,z]=P((t0+t1)/2,8.3),g=H(x,z)+.95;box(x,z,U[0],U[1],t1-t0,2,g-.85,g-.06,C('#8b8178'));box(x,z,U[0],U[1],t1-t0+.1,2.1,g-.06,g,C('#4a3a2e'));box(x,z,U[0],U[1],t1-t0-.4,1.5,g-.2,g+.05,C('#4f5d35'))}
+    // schody ke vchodu mezi 4. sloupem a šedým kamenným blokem, dřevěné lavice u sloupů, stříbrné dveře (tamtéž, zvětšený výřez)
+    {const B=(t0,t1,d0,d1,y0,y1,cl)=>{const [x,z]=P((t0+t1)/2,(d0+d1)/2);box(x,z,U[0],U[1],t1-t0,d1-d0,y0,y1,C(cl))},g=Math.max(...[20,26,32].map(t=>H(...P(t,3))))+.42,SH=.14;
+     for(let k=0;k<4;k++)B(20,32.4,k===0?.02:.05,3.9-k*.36,g-.6,g+SH*(k+1)-(k<3?0:.001),k%2?'#a9a69f':'#b4b1aa');
+     B(32.4,36.2,1.35,4,g-.6,g+.95,'#8f8e8b');
+     for(const [a,b] of [[1.9,4.3],[5.2,6.9],[7.9,9.9],[11.2,12.9],[14,16.2],[17.4,18.9]]){const y=H(...P((a+b)/2,.9))+.42;B(a,b,.55,1.15,y-.2,y+.45,'#7a4326')}
+     const y=g+SH*4;B(25.2,29.2,1.36,1.42,y,y+2.5,'#c9ccce');for(let k=0;k<4;k++)B(25.32+k*.97,26.17+k*.97,1.4,1.45,y+.1,y+2.35,'#2b3438')}
+    // mladé bezlisté stromky s kůly v kamenných záhonech
+    {const TW=cvTex(256,256,(c,w,h)=>{c.clearRect(0,0,w,h);c.lineCap='round';let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,br=(x,y,a,l,q)=>{if(l<7)return;const X=x+Math.sin(a)*l,Y=y-Math.cos(a)*l;c.strokeStyle=q>3?'#4a4038':'#5a4e44';c.lineWidth=Math.max(1.6,q);c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke();for(let k=0;k<3;k++)br(X,Y,a+(rn()-.5)*1.15,l*(.56+.18*rn()),q*.6)};
+       c.strokeStyle='#4a4038';for(let k=0;k<7;k++)br(w/2,h-2,(k-3)*.2,44,3.6)});const pq={p:[],n:[],u:[]};
+     for(const t of [19.5,27.7,35.4]){const [x,z]=P(t,8.3),g=H(x,z)+.9;box(x,z,1,0,.09,.09,g,g+1.9,C('#4f453c'));for(const [a,b] of [[-.3,-.2],[.3,-.2],[0,.33]])box(x+a,z+b,1,0,.06,.06,g,g+1.5,C('#a58d6a'));
+       for(const [nx,nz] of [[1,0],[-1,0],[0,1],[0,-1]])plate(pq,x,z,nx,nz,2.6,g+1.7,g+4.1,[0,0,1,1])}
+     const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(pq.p,3));ge.setAttribute('normal',new T.Float32BufferAttribute(pq.n,3));ge.setAttribute('uv',new T.Float32BufferAttribute(pq.u,2));scene.add(new T.Mesh(ge,new T.MeshLambertMaterial({map:TW,alphaTest:.35})))}
     {const [x,z]=P(11.5,6.6),g=H(x,z);box(x,z,U[0],U[1],1,.25,g,g+2.5,C('#e09a1c'));box(x,z,U[0],U[1],.7,.29,g+.6,g+2.2,C('#3a3026'))}}
    // hotel Saloon, severní štít k Sokolské (Commons „Sokolská, zastávka Cigánov“): slepá zeď, dole růžová omítka s plakátem, nad ní světlá plachta s nápisem HOTEL, hvězdami a modrými piktogramy
    if(SALG){const [ga,yt]=SALG,HT=yt+3.4-ga,WW=7.96,W0=512,H0p=Math.round(W0*HT/WW),k=W0/WW,Y=v=>H0p-v*k,eav=(yt+.2-ga);
