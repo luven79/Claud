@@ -511,6 +511,16 @@ const TX={
     g.fillStyle='#3a2a22';g.fillRect(0,h-6,w,6)}),
   // vodorovné hnědé lamely (Terasa na Dlouhé – Commons „výhled na Jižní Svahy“, „Dům obuvi a návěst“)
   wlamh:cvTex(128,128,(g,w,h)=>{g.fillStyle='#3e2a20';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8){g.fillStyle=y%16?'#8e5a3e':'#9c6548';g.fillRect(0,y+1,w,5)}}),
+  // bronzový skleněný plášť obchodních domů na Dlouhé (Commons „Dlouhá, Dům obuvi“): velké hladké tabule, tenké svislé spáry, světlejší odlesky, mezi patry lišta; 1 dlaždice = 9 m × 1 patro
+  bronz:cvTex(512,256,(g,w,h)=>{const F=['#8f7665','#9c8372','#8a7160','#a38a79','#947b6a','#866d5c','#9e8574','#8d7463','#977e6d'];for(let k=0;k<9;k++){const x=k*w/9;g.fillStyle=F[k];g.fillRect(x,0,w/9+1,h);
+      g.fillStyle='rgba(232,220,210,.2)';g.fillRect(x+w/9*((k*5)%7)/9,0,w/9*.3,h);g.fillStyle='rgba(92,74,62,.1)';g.fillRect(x+w/9*.55,h*(.2+(k%3)*.12),w/9*.4,h);g.fillStyle='#7d6c61';g.fillRect(x,0,1.5,h)}
+    g.fillStyle='#55473d';g.fillRect(0,0,w,6);g.fillStyle='#b9ada2';g.fillRect(0,6,w,3)}),
+  // keramický reliéf Domu obuvi: světlé kachle, hnědá abstraktní figura (tamtéž, výřez)
+  bmoz:cvTex(160,512,(g,w,h)=>{g.fillStyle='#cfd2c4';g.fillRect(0,0,w,h);g.fillStyle='rgba(120,120,105,.35)';for(let y=0;y<h;y+=13)g.fillRect(0,y,w,1.5);for(let y=0,k=0;y<h;y+=13,k++)for(let x=(k%2)*10;x<w;x+=20)g.fillRect(x,y,1.5,13);
+    const P=(c,a)=>{g.fillStyle=c;g.beginPath();a.forEach(([x,y],j)=>j?g.lineTo(x*w,y*h):g.moveTo(x*w,y*h));g.closePath();g.fill()},B='#6b3f2e',E=(c,x,y,a,b)=>{g.fillStyle=c;g.beginPath();g.ellipse(x*w,y*h,a*w,b*h,0,0,7);g.fill()};
+    P(B,[[.08,.04],[.6,.0],[.92,.02],[.95,.2],[.75,.24],[.7,.3],[.95,.27],[.97,.42],[.7,.46],[.15,.45],[.05,.38],[.3,.3],[.35,.25],[.12,.23],[.05,.14]]);
+    E('#cfd2c4',.66,.09,.13,.035);E('#cfd2c4',.36,.17,.12,.035);E('#cfd2c4',.8,.33,.09,.025);E('#cfd2c4',.28,.33,.1,.025);
+    P(B,[[.3,.5],[.8,.49],[.95,.56],[.95,.76],[.72,.86],[.62,.86],[.62,.96],[.95,.97],[.95,1],[.12,1],[.12,.97],[.5,.96],[.5,.86],[.28,.8],[.12,.68],[.12,.62],[.3,.6]]);P('#cdbf8c',[[.48,.56],[.62,.56],[.55,.64],[.45,.66]])}),
   // dveře rodinného domu: dřevo, horní prosklení, klika
   door:cvTex(64,128,(g,w,h)=>{g.fillStyle='#d9d4c9';g.fillRect(0,0,w,h);g.fillStyle='#5a3a24';g.fillRect(6,6,w-12,h-6);
     g.fillStyle='#6d4729';g.fillRect(10,58,w-20,28);g.fillRect(10,92,w-20,30);g.fillStyle='#46607a';g.fillRect(12,12,w-24,38);
@@ -545,7 +555,7 @@ const WNOI=cvTex(128,128,(g,w,h)=>{const d=g.createImageData(w,h),v=new Float32A
     a+=amp*((q(ix,iy)*(1-sx)+q(ix+1,iy)*sx)*(1-sy)+(q(ix,iy+1)*(1-sx)+q(ix+1,iy+1)*sx)*sy);amp*=.5;f*=2}
     const c=Math.max(0,Math.min(255,a/1.03*255))|0,i=(y*w+x)*4;d.data[i]=d.data[i+1]=d.data[i+2]=c;d.data[i+3]=255}g.putImageData(d,0,0)});
 GU.wn={value:WNOI};
-for(const k of Object.keys(TX)){if(/checker|door|lam|^glass$|svit34|cream|plech/.test(k))continue;const src=TX[k].image,S=src.width<256?4:2,w=src.width*S,h=src.height*S;
+for(const k of Object.keys(TX)){if(/checker|door|lam|bronz|bmoz|^glass$|svit34|cream|plech/.test(k))continue;const src=TX[k].image,S=src.width<256?4:2,w=src.width*S,h=src.height*S;
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,0,0,w,h);
   const im=g.getImageData(0,0,w,h),d=im.data,win=new Uint8Array(w*h);
   for(let q=0;q<w*h;q++){const r=d[q*4],gg=d[q*4+1],b=d[q*4+2],l=.299*r+.587*gg+.114*b;win[q]=(l<128&&b>=r-12)||(b-r>16&&l<225)?1:0}
@@ -561,6 +571,13 @@ for(const k of Object.keys(TX)){if(/checker|door|lam|^glass$|svit34|cream|plech/
     for(let ch=0;ch<3;ch++)d[q*4+ch]=Math.max(0,Math.min(255,d[q*4+ch]*f))}
   g.putImageData(im,0,0);TX[k].image=c;TX[k].needsUpdate=true}
 const MATS={};for(const k of ['plain',...Object.keys(TX)])MATS[k]=TX[k]?glassify(new T.MeshLambertMaterial({vertexColors:true,map:TX[k]})):grainify(new T.MeshLambertMaterial({vertexColors:true}),'gplain',.28);
+// bronzové reflexní sklo (Dům obuvi, obchodní dům ČSOB na Dlouhé): celá plocha odráží oblohu a okolí v teplém tónu, bez šmouh omítky
+MATS.bronz=(()=>{const mat=new T.MeshLambertMaterial({vertexColors:true,map:TX.bronz});mat.onBeforeCompile=sh=>{sh.uniforms.uCam=GU.cam;sh.uniforms.uDay=GU.day;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGP;varying vec3 vGN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvGP=(modelMatrix*vec4(transformed,1.)).xyz;vGN=normalize(mat3(modelMatrix)*objectNormal);');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGP;varying vec3 vGN;uniform vec3 uCam;uniform float uDay;').replace('#include <envmap_fragment>',`#include <envmap_fragment>
+{vec3 V=normalize(vGP-uCam),N=normalize(vGN),Rf=reflect(V,N);float fr=.3+.6*pow(1.-max(dot(-V,N),0.),3.);
+ vec3 sk=mix(vec3(.20,.15,.11),mix(vec3(.60,.47,.38),vec3(.47,.41,.38),smoothstep(.2,.8,Rf.y)),smoothstep(-.02,.16,Rf.y));
+ outgoingLight=mix(outgoingLight,sk*mix(.08,1.,uDay)*vColor*(.35+1.*texelColor.r),fr);}`)};mat.customProgramCacheKey=()=>'bronz';return mat})();
 
 const KIND={house:'Rodinný dům',residential:'Obytný dům',apartments:'Bytový dům',garage:'Garáž',industrial:'Průmyslová budova',
   warehouse:'Sklad',civic:'Veřejná budova',commercial:'Obchodní budova',school:'Škola',university:'Univerzita',church:'Kostel',
@@ -1914,16 +1931,18 @@ function build(){
         ringWalls(t,i,rings,yt,yt+.25,C('#cfcdc8'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.25,C('#8f8d88'))}
       else if(st==='csob'||st==='batod'){
         // přízemí: prosklené výlohy za bílými sloupy, nad ním bronzový skleněný plášť s mřížkou panelů
-        const GL=st==='csob'?C('#5c4a38'):C('#8c7559');ringWalls(t,i,rings,yb,G4,C('#47494c'),'glass',3,0,1);
-        ringWalls(t,i,rings,G4-.45,G4,C('#e6e6e2'),'plain');ringWalls(t,i,rings,G4,yt,GL,'glass',1.9,0,(yt-G4)/1.7);
-        ringWalls(t,i,rings,yt,yt+.25,GL.clone().multiplyScalar(.8),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.25,DARK);
+        const GL=st==='csob'?C('#5e5147'):WHITE;ringWalls(t,i,rings,yb,G4,C('#47494c'),'glass',3,0,1);
+        ringWalls(t,i,rings,G4-.45,G4,C('#e6e6e2'),'plain');ringWalls(t,i,rings,G4,yt,GL,'bronz',9,0,3);
+        ringWalls(t,i,rings,yt,yt+.25,C(st==='csob'?'#5a4e45':'#8d8078'),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.25,DARK);
         if(st==='batod'){
           // Dům obuvi (Commons „Dlouhá, Dům obuvi a návěst před křižovatkou“): na severním konci průčelí do Dlouhé vysoký reliéf
           // (béžový podklad, hnědá abstraktní figura), nad ním na střeše červený nápis Baťa
           const o2=buf(t,'plain'),P=(tt,d)=>[167.1-.1475*tt-.989*d,-46+.989*tt-.1475*d];
-          {const a=P(2,.08),b=P(6,.08);wall(o2,i,a[0],a[1],b[0],b[1],G4-.4,yt+.8,C('#d8cbb4'),0,0,0,0)}
-          for(const [t0,t1,y0,y1] of [[2.6,3.6,G4+.3,yt-2],[3.4,4.6,G4+2,G4+5],[4.4,5.4,G4+4,yt+.4],[2.9,4.2,yt-1.6,yt+.4],[3.8,5.1,G4+6.2,G4+7.6]]){const a=P(t0,.12),b=P(t1,.12);wall(o2,i,a[0],a[1],b[0],b[1],y0,y1,C('#6e4430'),0,0,0,0)}
-          const sm=mrect([...P(1.5,-1),...P(8,-1),...P(8,-1.3),...P(1.5,-1.3)]);if(sm)signs.push({m:sm,y:yt+.3,txt:'Baťa',col:'#d0202a'})}
+          {const a=P(4.35,.1),b=P(8.35,.1);wall(buf(t,'bmoz'),i,a[0],a[1],b[0],b[1],G4-.3,yt+.3,WHITE,0,1,0,1)}
+          BATG=[ga,G4,yt];   // nápisy a markýza: mesh u vybavení ulice
+          // tmavý pás mezi přízemím a pláštěm, bílé hranaté sloupy před ustoupenými výlohami (tamtéž)
+          for(const [t0,t1,j] of [[0,23,0],[23,36.8,1.3]]){const a=P(t0,j+.05),b=P(t1,j+.05);wall(o2,i,a[0],a[1],b[0],b[1],G4,G4+.55,C('#3b312b'),0,0,0,0)}
+          for(const [tc,j] of [[1.35,0],[7.35,0],[13.35,0],[19.35,0],[34,1.3]]){const q=[...P(tc-.35,j+.1),...P(tc+.35,j+.1),...P(tc+.35,j+.8),...P(tc-.35,j+.8)];ringWalls(t,i,[q],yb,G4-.05,C('#f2f2ee'),'plain')}}
         if(st==='csob'){
           // Commons „Dlouhá, obchodní domy“: na severním konci průčelí vysoký barevný reliéf, uprostřed velký světle modrý banner, na střeše modré logo ČSOB
           const o2=buf(t,'plain'),fx=z=>(z<.9?157.1+(.9-z)*.111:157.1-(z-.9)*.141)-.08;
@@ -6215,7 +6234,7 @@ function streams(){const WB=D.w.filter(bedOK).map(r=>{let x0=1e9,x1=-1e9,z0=1e9,
   wm.customProgramCacheKey=()=>'stream';const wmesh=new T.Mesh(gw,wm);wmesh.receiveShadow=true;wmesh.name='potokVoda';scene.add(wmesh);
   console.log('štíty potoky',nseg,P.length/9)}
 // u mostu Dlouhé (hotel Saloon) je koryto hlubší: mostovka je ~4,5 m nad vodou na dvou pilířích (Commons „most Dlouhé ulice přes Dřevnici…“)
-let TRENCH=null,SALG=null;
+let TRENCH=null,SALG=null,BATG=null;
 const DEEP=(x,z)=>{const d=Math.hypot(x-298,z+476);return d<45?1.8:d<110?1.8*(110-d)/65:0};
 // zahloubený průjezd cyklostezky pod mostem Dlouhé: rampy z obou stran, pod mostovkou ~3 m pod ulicí, betonové opěrné zdi s krycí deskou a zábradlím
 function cycleTrench(){if(!TRENCH)return;const p=[],n=[],c=[],RD=C('#a0675a'),CO=C('#b9b5ad'),RLc=C('#5b6066'),cum=[0];
@@ -6486,6 +6505,16 @@ function railways(){
     // živý plot obtáčí roh Terasy od Kvítkové k Dlouhé, na rohu stromek (D.tp, Commons „Dlouhá čp. 5617, Kvítková čp. 5648“)
     for(let x=158;x<175.5;x+=3.5){const g=H(x+1.75,-113);box(x+1.75,-113,1,0,3.55,2.2,g-.3,g+.8,C('#35522a'))}
     for(const [x,z] of [[163,-113.4],[170,-112.7]]){const g=H(x,z);box(x,z,1,0,1,.9,g+.6,g+.95,C('#c8742e'))}}
+   // Dům obuvi (Commons „Zlín, Dlouhá, Dům obuvi“): nad vchodem vyložená markýza s černým pásem a nápisem, na ní i na střeše červené psané Baťa
+   if(BATG){const [ga,G4,yt]=BATG,U=[-.1475,.989],N=[-.989,-.1475],P=(t,d)=>[167.1+U[0]*t+N[0]*d,-46+U[1]*t+N[1]*d];
+    {const [x,z]=P(22,1.8);box(x,z,U[0],U[1],22,3.6,G4-.2,G4+1.15,C('#c9c6bf'))}
+    const T1=cvTex(1024,58,(c,w,h)=>{c.fillStyle='#17181a';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='bold 42px sans-serif';c.fillText('MÁME OTEVŘENO 7 DNÍ V TÝDNU',150,44,700);c.fillStyle='#d8432c';c.font='bold 30px sans-serif';c.fillText('OPĚT',50,42)}),
+      T2=cvTex(512,224,(c,w,h)=>{c.clearRect(0,0,w,h);c.font='italic 900 190px Georgia,"DejaVu Serif",serif';c.lineJoin='round';c.textAlign='center';c.strokeStyle='#8f1420';c.lineWidth=16;c.strokeText('Baťa',w/2+5,h*.8+4,w-40);c.fillStyle=c.strokeStyle='#dc2230';c.lineWidth=9;c.strokeText('Baťa',w/2,h*.8,w-40);c.fillText('Baťa',w/2,h*.8,w-40)});
+    for(const [tx,t,d,w,y0,y1] of [[T1,22,3.63,21.6,G4-.12,G4+1.05],[T2,20.8,3.2,6,G4+1.15,G4+3.55],[T2,7.2,-.4,5.2,yt+.3,yt+2.4]]){const pq={p:[],n:[],u:[]},[x,z]=P(t,d);plate(pq,x,z,N[0],N[1],w,y0,y1,[0,0,1,1]);
+      const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(pq.p,3));ge.setAttribute('normal',new T.Float32BufferAttribute(pq.n,3));ge.setAttribute('uv',new T.Float32BufferAttribute(pq.u,2));scene.add(new T.Mesh(ge,new T.MeshLambertMaterial({map:tx,alphaTest:.5,side:T.DoubleSide})))}
+    // kamenné záhony se dvěma dalšími schodišti mezi chodníkem a plochou před obchodem, oranžový informační panel
+    for(const [t0,t1] of [[17.5,21.5],[25.5,30]]){const [x,z]=P((t0+t1)/2,8.3),g=H(x,z)+.75;box(x,z,U[0],U[1],t1-t0,2,g-.85,g-.06,C('#8b8178'));box(x,z,U[0],U[1],t1-t0+.1,2.1,g-.06,g,C('#4a3a2e'));box(x,z,U[0],U[1],t1-t0-.4,1.5,g-.2,g+.05,C('#4f5d35'))}
+    {const [x,z]=P(11.5,6.6),g=H(x,z);box(x,z,U[0],U[1],1,.25,g,g+2.5,C('#e09a1c'));box(x,z,U[0],U[1],.7,.29,g+.6,g+2.2,C('#3a3026'))}}
    // hotel Saloon, severní štít k Sokolské (Commons „Sokolská, zastávka Cigánov“): slepá zeď, dole růžová omítka s plakátem, nad ní světlá plachta s nápisem HOTEL, hvězdami a modrými piktogramy
    if(SALG){const [ga,yt]=SALG,HT=yt+3.4-ga,WW=7.96,W0=512,H0p=Math.round(W0*HT/WW),k=W0/WW,Y=v=>H0p-v*k,eav=(yt+.2-ga);
     const TX=cvTex(W0,H0p,(c,w,h)=>{c.clearRect(0,0,w,h);c.beginPath();c.moveTo(0,h);c.lineTo(0,Y(eav));c.lineTo(2.9*k,0);c.lineTo(w,0);c.lineTo(w,h);c.closePath();c.clip();
