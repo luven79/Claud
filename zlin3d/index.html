@@ -727,6 +727,10 @@ const TBR={2616:{shop:'shop2',col:'#dcdcd8',tex:'band',sign:'A R C H A',sc:'#2f3
   2602:{shop:'shop3',col:'#f4b597',tex:'win',sign:'ZVON',sc:'#d9262c'},
   // Kvítková u Dlouhé (severní strana), podle fotografie z Dlouhé: šedobéžový čtyřpodlažní dům s prodejnou HUSKY, vedle cihlově oranžový
   2873:{shop:'shop2',col:'#c2b9a8',tex:'win',sign:'HUSKY',sc:'#2a6fc0',se:[170.4,-134.1,192.4,-131.5,.2],sy:3.4},2874:{shop:'shop3',col:'#c98262',tex:'win'}};
+// průčelí domů na jižní straně třídy T. Bati (fotky z parku, od Zlatého jablka a od západu): východní a západní roh, výška, barva
+const TBF={2616:[71.6,89,54.2,88.6,15.4,'#a6a8ab'],2615:[54.2,88.6,44.4,88.4,14.2,'#262d42'],2620:[44.4,88.4,33.5,88.2,13.5,'#92925c'],2604:[33.5,88.2,22.5,87.9,13.4,'#cdb988'],
+  2603:[22.5,87.9,11.7,87.7,13.4,'#dfcfd1'],2607:[11.7,87.7,-1.45,87.4,13.7,'#dfc04a'],2608:[-1.45,87.4,-12.3,87.2,13.9,'#74432f'],2602:[-12.3,87.2,-26.3,86.8,14,'#cf9676'],
+  2597:[-26.3,86.8,-37.35,86.6,10.6,'#a8957c'],2598:[-37.35,86.8,-49.1,86.5,10.8,'#e9e0b0'],2600:[-49.1,86.5,-60.1,86.3,10.7,'#c3ae92'],2599:[-60.1,86.3,-73.4,86,10.8,'#9f9280']};
 // další domy na Kvítkové podle fotografií: skleněný roh s lamelami (Dlouhá 5617), dlouhý bílý dům s lodžiemi a obchody, růžový dům, Jednota
 const KVT={2878:'kvgl',2870:'kvroh',3089:'kvb',3090:'kvp',2880:'jed'};
 // písmo na střeše podle fotografií
@@ -770,7 +774,7 @@ function classify(b,i,bh){const [h0,,k0,nm0,,fl,real]=b,k=k0||'',nm=nm0||'';let 
   else if(i===1374)st='lcft';
   else if(i===1406)st='dkult';
   else if(i===1418)st='hotzl';   // UTB, laboratorní centrum FT: skelet, cihlové štíty, bílé svislé lamely (tamtéž, „autobusové nádraží a areál Svit“)
-  else if(TBR[i])st='tbr';
+  else if(TBR[i]||TBF[i])st='tbr';
   else if(PDL[i])st='pdl';
   else if(i===2829)st='pruchod';
   else if(i===2685||i===2828)st='nwr';   // severozápadní roh náměstí Míru; výšky a poloha spočítané z fotky z nároží Zlatého jablka
@@ -2380,7 +2384,48 @@ function build(){
         fsign(284.3,-86.4,340,-87.7,G+2*3.1+.4,'COOP JEDNOTA','#e0662a')}
     }else if(st==='tbr'){
       // domy na třídě T. Bati: obchody v přízemí, tři patra, některé s ustoupeným patrem a zábradlím
-      const S2=TBR[i],col=C(S2.col),G4=ga+4.4;
+      if(TBF[i]){
+        const [xa,za,xb,zb,top0,cs]=TBF[i],g=Math.min(H(xa,za-1.5),H(xb,zb-1.5))+.2,T0=g+top0,col=C(cs),o2=buf(t,'plain'),F=facade(t,i,xa,za-.15,xb,zb-.15,g),L=F.L,q=F.q,W=F.win;
+        const box=(e0,e1,d0,d1,y0,y1,c,rc)=>{const a=F.p(e0,-d0),b=F.p(e1,-d0),c2=F.p(e1,-d1),d=F.p(e0,-d1),R=[[...a,...b,...c2,...d]];ringWalls(t,i,R,g+y0,g+y1,C(c),'plain');roofPoly(o2,i,R,g+y1,rc||DARK);return facade(t,i,a[0],a[1],b[0],b[1],g)};
+        ringWalls(t,i,rings,yb,g+4,col,'plain');ringWalls(t,i,rings,g+4,T0,col,'win',3.4,0,Math.round((top0-4)/3.2));ringWalls(t,i,rings,T0,T0+.3,col.clone().multiplyScalar(.8),'plain');roofPoly(o2,i,rings,T0+.3,DARK);
+        q(0,L,-.8,top0,.03,cs);
+        // okna 2×h s příčkou nahoře; dole pás obchodu s výkladci a cedulí
+        const cols=(cc,ys,w,hh)=>{for(const y of ys)for(const c of cc){W(c-w/2,c+w/2,y,y+hh,3);q(c-w/2,c+w/2,y+hh*.68,y+hh*.68+.07,.1,'#f1f1ed');q(c-w/2-.05,c+w/2+.05,y-.1,y,.14,'#77716a')}},
+          shop=(c,b,pl)=>{q(0,L,-.8,4,.06,c);if(b)q(0,L,3.05,4,.16,b);for(const [u,v,k] of pl)q(u,v,.35,2.95,.1,k||'#2b343b')},
+          sgn=(e0,e1,y,txt,c)=>{{const m0=(e0+e1)/2,w=(e1-e0)*.8;e0=m0-w;e1=m0+w}const mm=mrect([...F.p(e0,.2),...F.p(e1,.2),...F.p(e1,.3),...F.p(e0,.3)]);if(mm)signs.push({m:mm,y:g+y,txt,col:c,wall:1})},
+          rail=(d)=>{q(0,L,top0+1.2,top0+1.26,d,'#3a3d40');for(let k=0;k<=L/.35;k++)q(k*.35,k*.35+.03,top0+.3,top0+1.2,d,'#3a3d40')},R3=[4.7,7.75,10.8];
+        if(i===2616){ // ARCHA: tři skupiny pásových oken ve dvou patrech, v 1. patře prosklené výklady, v přízemí obchody
+          for(const [u,v] of [[1.3,5.8],[6.6,11.2],[12,16.7]]){W(u,v,12.4,13.8,5);W(u,v,9.2,10.6,5);q(u,v,4.7,7.2,.06,'#4d6a68');for(const e of [u,(u+v)/2,v])q(e-.04,e+.04,4.7,7.2,.1,'#c9cbcd');q(u,v,5.4,5.46,.1,'#c9cbcd')}
+          for(const y of [12.4,9.2])for(const [u,v] of [[5.8,6.6],[11.2,12]])q(u,v,y,y+1.4,.05,'#c4c6c8');q(0,L,4,4.35,.7,'#b9bbbd');
+          shop('#3b3c40',null,[[.6,5.4],[6.2,8],[9.6,11.4],[11.9,16.9]]);q(0,5.6,3.05,3.9,.14,'#8e1f3c');q(8,11.6,3.1,3.8,.14,'#d9dadb');sgn(3.2,14.4,8,'A   R   C   H   A','#33363a');sgn(8.1,11.5,3.2,'ANSA Knihy','#26282b')}
+        else if(i===2615){ // tmavě modrý dům: pás oken, dva pásy s reklamními plochami, nahoře skleněná stříška
+          W(1,8.7,11,12.7,3,.05,'#cfd4d8');q(1,8.7,7.4,9.7,.06,'#c9bdb8');q(1,8.7,4.3,6.7,.06,'#3a2c26');for(const e of [4.4,5.1])for(const y of [[7.4,9.7],[4.3,6.7]])q(e,e+.08,y[0],y[1],.1,'#262d42');
+          shop('#1b1f2b',null,[[.5,4.2],[4.8,9.3]]);
+          for(let k=0;k<12;k++)q(.2+k*.78,.86+k*.78,top0+.35,top0+1.5,-.6,'#5f7f80');}
+        else if(i===2620){cols([1.95,5.2,8.65],R3,2,1.4);shop('#2a2b2e','#232427',[[.6,4.6],[5.4,7.2,'#8a4c26'],[7.6,10.4]]);sgn(.9,4.2,3.3,'ROSSIGNOL','#f4f4f2');sgn(6.4,9.6,3.3,'SPYDER','#d9dadc')}
+        else if(i===2604){cols([2.2,5.7,9.1],R3,2,1.4);shop('#c9c4ba','#3a3d42',[[2.6,6],[6.6,10.6]]);q(0,2.2,.2,3.9,.18,'#c9c92e');sgn(4.4,8.4,3.3,'Cukrárna Vino','#f4f4f2')}
+        else if(i===2603){cols([2,5.3,8.7],R3,2,1.45);shop('#d6d3d0','#e6e3e2',[[.4,3.6],[4.1,6.9],[7.4,10.4]]);sgn(.5,3.2,3.3,'OČNÍ OPTIKA','#9c2f36');sgn(7.2,10,3.3,'Květiny','#33343a');rail(-.1);
+          const G=box(2.6,L-.05,3,11,top0+.3,16.2,'#dccdcd');G.win(1.6,2.4,14.2,15.4,1);G.win(3.6,5.2,14.2,15.4,2);for(const k of [3,5.6,8.2])box(k,k+1.1,3.2,4.1,16.2,17,'#dccdcd')}
+        else if(i===2607){ // Trinity Bank: dva pásy tmavých oken s medailony mezi nimi, ustoupené patro za terasou, skleněný jehlan
+          for(const y of R3){for(const [u,v] of [[1.2,6.1],[6.75,11.8]]){q(u-.05,v+.05,y-.05,y+1.5,.05,'#33221f');for(let k=0;k<4;k++)q(u+.1+k*(v-u)/4,u-.05+(k+1)*(v-u)/4,y+.08,y+1.4,.08,k%2?'#4a545c':'#56626b')}q(6.25,6.6,y,y+1.45,.07,'#c9a94a')}
+          for(let k=0;k<9;k++)q(0,L,4.5+k*1.02,4.54+k*1.02,.045,'#c4a53c');
+          shop('#c9ccd0','#8d959d',[[.5,8.8,'#dfe3e8'],[9.7,12.6,'#1f2226']]);sgn(3.4,8.4,3.25,'TRINITY BANK','#f3f4f5');q(.7,3.6,.5,2.9,.13,'#6fb0c4');rail(-.1);
+          const G=box(.8,L-.1,3.2,14,top0+.3,17,'#8d877c');for(const u of [2,3.9,5.8,8.6,10.6])G.win(u,u+1.3,14.2,16.3,1,.05,'#3a3d40');box(.3,L-.05,1.6,14.2,17,17.35,'#6e6a63');
+          const P4=[[4.5,5],[10.5,5],[10.5,11],[4.5,11]].map(([e,d])=>F.p(e,-d)),ap=F.p(7.5,-8);for(let k=0;k<4;k++){const a=P4[k],b=P4[(k+1)%4],n=[(a[0]+b[0])/2-ap[0],1.6,(a[1]+b[1])/2-ap[1]];tri(o2,i,[a[0],g+17.35,a[1]],[b[0],g+17.35,b[1]],[ap[0],g+20,ap[1]],C('#8ea39b'),n);}}
+        else if(i===2608){for(const y of R3){for(const [u,v] of [[1,3.4],[4.1,6.5],[7.3,9.8]])W(u,v,y,y+1.6,3);for(const [u,v] of [[3.4,4.1],[6.5,7.3]])q(u,v,y,y+1.6,.05,'#33241f');q(.9,9.9,y-.1,y,.12,'#4f2d20')}
+          shop('#ab9470','#74432f',[[1,3.3],[4.4,6.9,'#23282c'],[7.9,10.1,'#2c4657']]);q(0,L,-.8,.35,.12,'#8f7a5b');sgn(3,7.4,4,'LÉKÁRNA','#f6f6f4');q(10.05,10.55,4,5.2,.25,'#eceade');
+          const G=box(.1,L-1,3,12,top0+.3,16.8,'#8d4f3e');G.win(2.2,3,14.4,16,1);G.win(4,5.4,14.4,16.2,2);G.win(6.6,7.5,14.4,16,1);G.win(8,8.9,14.4,16,1);rail(-1.2);box(L-1.1,L-.1,2.6,6,top0+.3,17.4,'#c08a72')}
+        else if(i===2602){cols([2.4,5.6,8.8,12],R3,2,1.55);q(1.2,L,12.95,13.1,.12,'#b57e60');shop('#d8d5d0',null,[[3.9,6.6],[7.2,10],[10.6,13.4]]);q(.4,3.6,.4,3.6,.16,'#c9203a');sgn(.6,3.4,2.9,'ZVON','#f7f4f2')}
+        else if(i===2597){cols([2.4,5.6,8.8],[4.6,7.7],1.7,1.6);shop('#4a4540','#35322f',[[.6,3.6],[4.2,7],[7.6,10.4]])}
+        else if(i===2598){cols([2.3,5.7,9.2],[4.6,7.8],1.6,1.6);shop('#33322f','#26272a',[[.6,3.8],[4.4,7.4],[8,11.1]]);q(8,10.6,3.95,5.1,.2,'#c02a30')}
+        else if(i===2600){for(const c of [2.4,5.5,8.7])W(c-1.1,c+1.1,7.9,9.3,3);W(1.4,5,4.7,6.2,5);W(6.2,9.8,4.7,6.2,5);shop('#6d6252',null,[[.5,3.6],[4.2,5.6,'#23282c'],[6.2,10.4]]);q(0,L,3.1,3.7,.5,'#5a4c3c')}
+        else{ // šedohnědý nárožní dům: do třídy tři okna, do boční ulice dlouhá řada; třetí patro až od čtvrtého metru, bílá štítová stěna
+          cols([3.05,6.3,9.6],[4.6,7.8],1.7,1.6);const V=facade(t,i,-73.55,86,-73.55,125.6,g),K=V.L;V.q(0,K,-.8,top0,.03,cs);
+          const R=[[-73.4,90.2,-60.6,90.4,-60.6,125.4,-73.4,125.6]];ringWalls(t,i,R,T0+.3,g+14,C('#d9d6cf'),'plain');roofPoly(o2,i,R,g+14,DARK);V.q(4.2,K,top0,14,.03,cs);V.q(4.2,K,14,14.2,.08,'#6d6458');
+          for(let k=0;k<11;k++){const c=2.6+k*3.5;for(const y of k?[4.6,7.8,11.4]:[4.6,7.8]){V.win(c-1.05,c+1.05,y,y+1.5,3);V.q(c-1.05,c+1.05,y+1.02,y+1.09,.1,'#f1f1ed');V.q(c-1.1,c+1.1,y-.12,y,.14,'#5c5348')}}
+          shop('#e9e9e7','#f1f1ef',[[.6,4],[4.5,8],[8.5,12.4]]);V.q(0,K,-.8,4,.06,'#dcdad5');V.q(0,14,3.05,4,.16,'#f1f1ef');V.q(14,24,3.05,4,.16,'#e0a21e');for(let k=0;k<10;k++)V.q(.6+k*3.8,3.9+k*3.8,.7,2.95,.1,k%3?'#57666a':'#3d494e')}
+        blds[i].h=top0;}
+      else{const S2=TBR[i],col=C(S2.col),G4=ga+4.4;
       ringWalls(t,i,rings,yb,G4,WHITE,S2.shop||'shop',S2.shop==='shopSt'?4:6.15,0,1);
       ringWalls(t,i,rings,G4,yt,S2.tex==='glass'?col:col,S2.tex,S2.tex==='glass'?2.2:S2.tex==='band'?5:3.6,0,(yt-G4)/3.2);
       ringWalls(t,i,rings,yt,yt+.35,col.clone().multiplyScalar(.88),'plain');roofPoly(buf(t,'plain'),i,rings,yt+.35,DARK);
@@ -2395,7 +2440,7 @@ function build(){
       if(S2.sign&&S2.se){const [ax,az,bx,bz,d]=S2.se,L=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/L,uz=(bz-az)/L,nx=-uz*d,nz=ux*d;
         const sm=mrect([ax+ux*.5,az+uz*.5,bx-ux*.5,bz-uz*.5,bx-ux*.5-nx,bz-uz*.5-nz,ax+ux*.5-nx,az+uz*.5-nz]);if(sm)signs.push({m:sm,y:ga+S2.sy,txt:S2.sign,col:S2.sc,wall:1})}
       else if(S2.sign){const sg=S2.sf?-1:1;let zf=1e9;for(let j=0;j<o.length;j+=2)zf=Math.min(zf,o[j+1]*sg);let x0=1e9,x1=-1e9;for(let j=0;j<o.length;j+=2)if(o[j+1]*sg<zf+1.5){x0=Math.min(x0,o[j]);x1=Math.max(x1,o[j])}
-        zf*=sg;const sm=mrect([x0+.3,zf,x1-.3,zf,x1-.3,zf+.2*sg,x0+.3,zf+.2*sg]);if(sm)signs.push({m:sm,y:ga+(S2.sy||3.1),txt:S2.sign,col:S2.sc,wall:1})}
+        zf*=sg;const sm=mrect([x0+.3,zf,x1-.3,zf,x1-.3,zf+.2*sg,x0+.3,zf+.2*sg]);if(sm)signs.push({m:sm,y:ga+(S2.sy||3.1),txt:S2.sign,col:S2.sc,wall:1})}}
     }else if(st==='pdl'){
       // panelový dům na Dlouhé: obchody v přízemí, béžové panely s růžovými pruhy, sloupec lodžiových balkonů, nízká pasáž s travertinem do ulice
       const G4=ga+4.2,PN=C('#ffffff');ringWalls(t,i,rings,yb,G4,WHITE,'shop4',5,0,1);ringWalls(t,i,rings,G4,yt,PN,'pandl',3.3,0,(yt-G4)/2.85);
@@ -5934,7 +5979,7 @@ let PIT=null;const inPitch=(x,z)=>{if(!PIT)PIT=D.g.filter(([cl])=>cl==='pitch').
   for(const [a,b,c,d,o] of PIT.G.get(Math.floor(x/100)*100000+Math.floor(z/100))||[])if(x>a&&x<b&&z>c&&z<d&&(inRing(o,x,z)||segDR(o,x,z)<2))return true;return false};
 const segDR=(o,x,z)=>{let m=1e9;for(let j=0;j<o.length;j+=2){const k=(j+2)%o.length;m=Math.min(m,segD([o[j],o[j+1],o[k],o[k+1]],x,z))}return m};
 // [-40,308,-12,316]: tři stromy u zastávky Školní, které na fotce 2024 (pohled na východ) nejsou – před novou budovou UTB je jen záhon
-const NOTREE=[[-56,-70,-42.5,-41],[-39,-64.5,31.5,-47],[-436,478,-388,537],[-262,318,-228,420],[-514,452,-448,496],[-442,40,-416,72],[-560,60,-436,100],[168,-332,201,-280],[271,-101,285,-87],[145,-82,154,-64],[170,-119,200,-104],[-955,436,-925,452],[2576,-66,2606,-28],[2529,-47,2541,-36],[-915,415,-895,435],[-3262,-5822,-3238,-5797],[-3244,-5370,-3225.5,-5312],[-3226,-5352,-3212,-5328],[-3172,-5516,-3148,-5494],[-3120,-5640,-3092,-5606],[-3152,-5648,-3118,-5612],[100,-635,245,-460],[1584,-1472,1602,-1432],[118,78,141,140],[118,78,226,96],[76,88,115,139],[168,532,208,570],[-562,-48,-438,64],[-400,321,-354,336],[-40,308,-12,316],[-848,150,-742,258]],noTree=(x,z)=>inWide(x,z)||!(Math.abs(x+3256.3)<.3&&Math.abs(z+5805.8)<.3)&&NOTREE.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d)||inPitch(x,z)||RB.some(([cx,cz,R,w])=>Math.hypot(x-cx,z-cz)<R+w/2+3);
+const NOTREE=[[-83,76,-68,86],[-56,-70,-42.5,-41],[-39,-64.5,31.5,-47],[-436,478,-388,537],[-262,318,-228,420],[-514,452,-448,496],[-442,40,-416,72],[-560,60,-436,100],[168,-332,201,-280],[271,-101,285,-87],[145,-82,154,-64],[170,-119,200,-104],[-955,436,-925,452],[2576,-66,2606,-28],[2529,-47,2541,-36],[-915,415,-895,435],[-3262,-5822,-3238,-5797],[-3244,-5370,-3225.5,-5312],[-3226,-5352,-3212,-5328],[-3172,-5516,-3148,-5494],[-3120,-5640,-3092,-5606],[-3152,-5648,-3118,-5612],[100,-635,245,-460],[1584,-1472,1602,-1432],[118,78,141,140],[118,78,226,96],[76,88,115,139],[168,532,208,570],[-562,-48,-438,64],[-400,321,-354,336],[-40,308,-12,316],[-848,150,-742,258]],noTree=(x,z)=>inWide(x,z)||!(Math.abs(x+3256.3)<.3&&Math.abs(z+5805.8)<.3)&&NOTREE.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d)||inPitch(x,z)||RB.some(([cx,cz,R,w])=>Math.hypot(x-cx,z-cz)<R+w/2+3);
 const CH_TREES=[[-3256.3,-5805.8]],CH_ROWS=[[78.6,83.6],[91.6,96.6],[102.6,107.6],[107.6,112.6]],CH_CARS=[],DECK_CARS=[];
 for(const [x0,x1] of CH_ROWS)for(let z=100.5;z+2.6<=137.5;z+=2.6)if(rnd(x0*1.3+z*.71)<.72)CH_CARS.push([(x0+x1)/2,z+1.3,Math.PI/2,Math.floor(rnd(x0+z*3.3)*8)]);
 function churchGarden(){const o={p:[],n:[],c:[]},PV=C('#c9c1b3'),CO=C('#8d8c88'),WS=C('#e9e9e4'),HG=C('#4e7a35'),HT=C('#5e8a40');
