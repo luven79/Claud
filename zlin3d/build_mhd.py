@@ -35,7 +35,8 @@ COST = {'primary': 1.0, 'secondary': 1.0, 'tertiary': 1.05, 'unclassified': 1.25
         'unknown': 1.6, 'service': 2.6, 'living_street': 2.0}
 # jednosměrné úseky (OSM/Overture je v datech modelu nemají): název, začátek, konec ve směru jízdy
 # třída T. Bati u nám. T. G. Masaryka: severní větev jen ven z města (na západ), Štefánikova jen zpět do centra
-ONEWAY = [('třída Tomáše Bati', (-304, 214), (-530, 368)), ('Štefánikova', (-530, 368), (-260, 310))]
+ONEWAY = [('třída Tomáše Bati', (-304, 214), (-530, 368)), ('Štefánikova', (-530, 368), (-260, 310)),
+          ('Štefánikova', (-260, 310), (-147, 304)), ('Štefánikova', (-147, 304), (52, 293)), ('Štefánikova', (52, 293), (130, 288))]
 def oneway(name, l):
     a, b = (l[0], l[1]), (l[-2], l[-1])
     for n, s, e in ONEWAY:

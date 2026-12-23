@@ -30,3 +30,4 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - Racková čp. 45 (budova 14264): JZ část půdorysu = hasičská zbrojnice (přízemní, žlutá, 3 hnědá vrata do dlážděného dvora na JZ, věž = čtvercový výstupek na V straně); SV část = obecní úřad (bílá dvoupatrová, plochá střecha).
 - Racková čp. 230 (budova 14471): bílý přízemní bungalov, antracitová tašková střecha, pletivo na betonových deskách, nezpevněná cesta.
 - Racková čp. 55 (budova 14266, naproti OÚ přes silnici, u kontejnerů): stará zbrojnice – žlutá patrová budova se čtvercovou věží (jehlanová střecha, stožár); ve věži hnědá vrata. 14267 vedle = krémový přízemní dům s tmavou sedlovou střechou.
+- Štefánikova: od náměstí Práce po Osvoboditelů jednosměrná na východ, 3 pruhy (před nám. T. G. Masaryka 4); dál na východ obousměrná.

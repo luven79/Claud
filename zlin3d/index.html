@@ -1701,12 +1701,12 @@ function roadDetails(RC){
   const rect=(cx,cz,ux,uz,hl,hw,y)=>{const px=-uz,pz=ux,q=(s,t)=>[cx+ux*s+px*t,cz+uz*s+pz*t],a=q(-hl,-hw),b=q(hl,-hw),c=q(hl,hw),d=q(-hl,hw);
     dTri(mk,a[0],a[1],b[0],b[1],c[0],c[1],y,WH);dTri(mk,a[0],a[1],c[0],c[1],d[0],d[1],y,WH)};
   // čára podél osy s bočním posunem off; gap=0 = plná
-  const line=(l,off,hw,dash,gap,y)=>{let acc=0;for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],bx=l[j+2],bz=l[j+3],L=Math.hypot(bx-ax,bz-az);if(L<.05)continue;
+  let NN=0;const line=(l,off,hw,dash,gap,y)=>{let acc=0;for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],bx=l[j+2],bz=l[j+3],L=Math.hypot(bx-ax,bz-az);if(L<.05)continue;
     const ux=(bx-ax)/L,uz=(bz-az)/L,px=-uz,pz=ux;
     for(let s=0;s<L-.01;){const per=dash+gap,ph=acc%per;let len;
       if(gap&&ph>=dash){len=Math.min(per-ph,L-s);s+=len;acc+=len;continue}
       len=Math.min(gap?dash-ph:3,L-s);const mx=ax+ux*(s+len/2)+px*off,mz=az+uz*(s+len/2)+pz*off;
-      if(!near(mx,mz)&&!cigSkip(mx,mz,off)&&!(Math.abs(off)>1&&LSKIP.some(([a,b,c,d])=>mx>a&&mx<c&&mz>b&&mz<d)))rect(mx,mz,ux,uz,len/2+.01,hw,y);s+=len;acc+=len}}};
+      if((NN||!near(mx,mz))&&!cigSkip(mx,mz,off)&&!(Math.abs(off)>1&&LSKIP.some(([a,b,c,d])=>mx>a&&mx<c&&mz>b&&mz<d)))rect(mx,mz,ux,uz,len/2+.01,hw,y);s+=len;acc+=len}}};
   // bez plné krajní čáry: zastávkový záliv Školní (jen přerušovaná dělicí čára záliv/jízdní pruh, foto 2024)
   const LSKIP=[[-64,300.5,6,305.5]];
   // Sokolská u zastávky Cigánov: místo dvojité osy šrafovaný ostrůvek, u zálivu ze žulových kostek bez krajní čáry (Commons „zastávka Cigánov, pohled k mostu“)
@@ -1721,6 +1721,24 @@ function roadDetails(RC){
       for(const z0 of [106,121,134]){const c=at(z0);if(!c)continue;const [x,z,ux,uz]=c,px=-uz,pz=ux,P=(o,q)=>[x+px*o+ux*q,z+pz*o+uz*q],T3=(a,b,c2)=>dTri(mk,...a,...b,...c2,y+.01,WH);
         for(const o of z0>130?[4.5]:[-4.5,-1.5,1.5,4.5]){const m=P(o,-1),e=o>4;rect(m[0],m[1],ux,uz,1.9,.08,y+.01);
           if(!e)T3(P(o-.32,.7),P(o+.32,.7),P(o,2.9));else{const k=P(o+.3,.85);rect(k[0],k[1],px,pz,.36,.12,y+.01);T3(P(o+.6,.3),P(o+.6,1.4),P(o+1.15,.85))}}}}
+    else if(nm==='Štefánikova'&&onewayDir(ri)){
+      // bod na ose v místě x a směr
+      const at=x=>{for(let j=0;j+3<l.length;j+=2)if(x>=l[j]&&x<=l[j+2]&&l[j+2]>l[j]){const dx=l[j+2]-l[j],dz=l[j+3]-l[j+1],L=Math.hypot(dx,dz),t=(x-l[j])/dx;return[x,l[j+1]+dz*t,dx/L,dz/L]}return null},
+        Pt=(x,o)=>{const c=at(x);return c?[c[0]-c[3]*o,c[1]+c[2]*o]:null},xa=l[0],xb=l[l.length-2];
+      // červený protismykový povrch před přechodem u Školní (foto t, s) a před Osvoboditelů (foto 45, 42)
+      const RED=[[-128,-75.5],[79,118.5]],RC1=C('#5c2a28'),RC2=C('#572726');
+      for(const [r0,r1] of RED)for(let x=Math.max(r0,xa);x<Math.min(r1,xb)-.01;x+=2){const x2=Math.min(x+2,r1,xb),so=x<0?stefE(x):5.9,sp=x2<0?stefE(x2):5.9;
+        for(let q=0;q<8;q++){const f=o=>-5.95+(o+5.95)*q/8,g=o=>-5.95+(o+5.95)*(q+1)/8,a=Pt(x,f(so)),b=Pt(x2,f(sp)),c=Pt(x2,g(sp)),d=Pt(x,g(so));if(!a||!b)continue;const k=(Math.round(x/2)*7+q*3)%5<2?RC1:RC2;dTri(mk,...a,...b,...c,y,k);dTri(mk,...a,...c,...d,y,k)}}
+      // dělicí čáry: na červeném povrchu plné, před křižovatkami 3/1,5 m, jinde 3/6 m; u přechodu přerušené
+      const run=(x0,x1,of,dash,gap)=>{x0=Math.max(x0,xa);x1=Math.min(x1,xb);if(x1-x0<1)return;const L=[];for(let x=x0;;x=Math.min(x+2,x1)){const p=Pt(x,of(x));if(p)L.push(...p);if(x>=x1)break}if(L.length>3){NN=1;line(L,0,.07,dash,gap,y+.02);NN=0}};
+      for(const k of [0,1]){const f=x=>stefB(x,k);run(-520,-392,f,3,6);run(-392,-268,f,3,1.5);run(-250,-130,f,3,6);run(-130,-75.5,f,3,0);run(-64,28,f,3,6);run(28,77,f,3,1.5);run(77,118.5,f,3,0)}
+      run(-372,-268,()=>3,3,1.5);
+      // šipky: u Školní rovně; před Osvoboditelů dva levé pruhy vlevo, pravý rovně a vpravo
+      const arrow=(xt,k,kind)=>{const c=at(xt);if(!c)return;const [,,ux,uz]=c,[bx,bz]=Pt(xt,stefC(xt,k)),px=-uz,pz=ux,Q=(o,q)=>[bx+px*o+ux*q,bz+pz*o+uz*q],T3=(a,b,d)=>dTri(mk,...a,...b,...d,y+.03,WH),R4=(a,b,c2,d)=>{T3(a,b,c2);T3(a,c2,d)};
+        if(kind==='l'){const m=Q(0,-3.4);rect(m[0],m[1],ux,uz,1.6,.09,y+.03);R4(Q(.09,-1.85),Q(-.09,-1.85),Q(-.75,-1.0),Q(-.6,-.8));T3(Q(-.35,-.35),Q(-1.0,-1.45),Q(-1.3,.0));}
+        else{const m=Q(0,-3.4);rect(m[0],m[1],ux,uz,1.6,.09,y+.03);T3(Q(-.36,-1.95),Q(.36,-1.95),Q(0,0));if(kind==='r'){R4(Q(-.05,-3.3),Q(.09,-3.5),Q(.85,-2.7),Q(.7,-2.5));T3(Q(.45,-2.15),Q(1.05,-3.05),Q(1.35,-1.8))}}};
+      for(const x of [-130,-109])for(const k of [0,1,2])if(x>xa&&x<xb)arrow(x,k,'s');
+      for(const x of [71,87.5,104])if(x>xa&&x<xb){arrow(x,0,'l');arrow(x,1,'l');arrow(x,2,'r')}}
     else if(cl==='primary'&&onewayDir(ri)){line(l,0,.07,3,6,y);line(l,w/2-.45,.1,3,0,y);line(l,-(w/2-.45),.1,3,0,y)}
     else if(cl==='primary'){const DN=nm==='Dlouhá'&&l.some((v,j)=>j%2&&v<-290&&v>-330);
       if(DN){const S=[],E2=[];for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],dx=l[j+2]-ax,dz=l[j+3]-az,L=Math.hypot(dx,dz)||1,n=Math.max(1,Math.ceil(L/3));for(let q=j?1:0;q<=n;q++){const z=az+dz*q/n,k=z>-330?1:Math.max(0,1-(-330-z)/18),o=2.7*k*k*(3-2*k);if(z<-286)S.push(ax+dx*q/n-dz/L*o,z+dx/L*o);if(z<-296&&z>-331)E2.push(ax+dx*q/n-dz/L*(o-3.7),z+dx/L*(o-3.7))}}
@@ -1736,7 +1754,8 @@ function roadDetails(RC){
   const heads=[];
   // neřízené křižovatky hlavních silnic: přechody na ramenech, na vedlejších ramenech příčná čára „dej přednost“
   // křižovatky, kde fotky ukazují vozovku bez přechodů a příčné čáry: Štefánikova × Díly VI × Příční (Commons „Díly VI z Příční ulice přes Štefánikovu“)
-  const NOZEB=[[1794,250],[121,137]];   // [121,137]: Osvoboditelů u parkoviště a kostela (tři fotky bez přechodu)
+  const NOZEB=[[1794,250],[121,137],[52,293],[-147,304]];   // [52,293], [-147,304]: Štefánikova × Univerzitní (foto 45 a tělocvična 2016: jen pruhy a šipky)
+    // [121,137]: Osvoboditelů u parkoviště a kostela (tři fotky bez přechodu)
   const zc=[];for(const n of inter){const maj=n.arms.filter(a=>MAJOR[a.cl]);if(maj.length<2||n.arms.length<3)continue;
     if(sig.some(s2=>Math.hypot(s2.x-n.x,s2.z-n.z)<45)||zc.some(s2=>Math.hypot(s2.x-n.x,s2.z-n.z)<70)||RB.some(([cx,cz,R])=>Math.hypot(cx-n.x,cz-n.z)<R+25))continue;zc.push(n);
     const mw=Math.max(...n.arms.map(a=>a.w));
@@ -1770,19 +1789,21 @@ function roadDetails(RC){
   pole.castShadow=box.castShadow=true;scene.add(pole,box,lamp);SIG={heads,lamp,sig};
 }
 // svislé dopravní značky na sloupcích: lícem proti přijíždějícím vozidlům, rub šedý plech
-const SGN={p4:[],ip6:[]};
-function signPosts(){const all=[...SGN.p4,...SGN.ip6].filter(([x,z])=>!insideB(x,z,.3));if(!all.length)return;
+const SGN={p4:[],ip6:[],b2:[[121.6,280.0,1,.05],[122.4,296.0,1,.05]]};
+function signPosts(){const all=[...SGN.p4,...SGN.ip6,...SGN.b2].filter(([x,z])=>!insideB(x,z,.3));if(!all.length)return;
   const tx={p4:cvTex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#c8102e';g.beginPath();g.moveTo(4,10);g.lineTo(124,10);g.lineTo(64,118);g.closePath();g.fill();
       g.fillStyle='#ffffff';g.beginPath();g.moveTo(24,22);g.lineTo(104,22);g.lineTo(64,94);g.closePath();g.fill()}),
     p4b:cvTex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#fff';g.beginPath();g.moveTo(4,10);g.lineTo(124,10);g.lineTo(64,118);g.closePath();g.fill()}),
+    b2:cvTex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#c8102e';g.beginPath();g.arc(64,64,62,0,7);g.fill();g.fillStyle='#fff';g.fillRect(20,52,88,24)}),
+    b2b:cvTex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#fff';g.beginPath();g.arc(64,64,62,0,7);g.fill()}),
     ip6:cvTex(128,128,(g,w,h)=>{g.fillStyle='#1d5fb4';g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(5,5,w-10,h-10);g.fillStyle='#fff';
       g.beginPath();g.moveTo(64,16);g.lineTo(116,108);g.lineTo(12,108);g.closePath();g.fill();g.fillStyle='#111';for(let k=0;k<4;k++)g.fillRect(30+k*18,92,10,10);
       g.beginPath();g.arc(66,42,7,0,7);g.fill();g.lineWidth=6;g.strokeStyle='#111';g.beginPath();g.moveTo(64,50);g.lineTo(60,70);g.lineTo(50,86);g.moveTo(60,70);g.lineTo(72,86);g.moveTo(52,60);g.lineTo(76,58);g.stroke()})};
   const pole=new T.InstancedMesh(new T.CylinderGeometry(.035,.035,2.75,6),new T.MeshLambertMaterial({color:'#8a8e92'}),all.length),M=new T.Matrix4(),Q=new T.Quaternion(),one=new T.Vector3(1,1,1),up=new T.Vector3(0,1,0);
   all.forEach(([x,z],k)=>{M.compose(new T.Vector3(x,H(x,z)+1.37,z),Q.identity(),one);pole.setMatrixAt(k,M)});pole.castShadow=true;scene.add(pole);
-  for(const key of ['p4','ip6']){const L=SGN[key].filter(([x,z])=>!insideB(x,z,.3));if(!L.length)continue;const sz=key==='p4'?.9:.7,
+  for(const key of ['p4','ip6','b2']){const L=SGN[key].filter(([x,z])=>!insideB(x,z,.3));if(!L.length)continue;const sz=key==='p4'?.9:.7,
     face=new T.InstancedMesh(new T.PlaneGeometry(sz,sz),new T.MeshLambertMaterial({map:tx[key],transparent:true,alphaTest:.5}),L.length),
-    back=new T.InstancedMesh(new T.PlaneGeometry(sz,sz),new T.MeshLambertMaterial({color:'#9a9da0',map:key==='p4'?tx.p4b:null,transparent:key==='p4',alphaTest:key==='p4'?.5:0,side:T.BackSide}),L.length);
+    back=new T.InstancedMesh(new T.PlaneGeometry(sz,sz),new T.MeshLambertMaterial({color:'#9a9da0',map:tx[key+'b']||null,transparent:key!=='ip6',alphaTest:key!=='ip6'?.5:0,side:T.BackSide}),L.length);
     L.forEach(([x,z,dx,dz],k)=>{Q.setFromAxisAngle(up,Math.atan2(dx,dz));M.compose(new T.Vector3(x+dx*.04,H(x,z)+2.75-sz/2,z+dz*.04),Q,one);face.setMatrixAt(k,M);back.setMatrixAt(k,M)});
     face.castShadow=true;scene.add(face,back)}}
 // cyklus: zelená 9 s, žlutá 2,5 s, červená, červená+žlutá 1 s; druhý směr posunutý o 12 s
@@ -1803,19 +1824,32 @@ function intensity(ymd,dow,sod){const P=TPROF[dow<5?0:dow===5?1:2],h=((sod/3600)
 function congestion(ymd,dow,sod){return Math.max(0,Math.min(1,(intensity(ymd,dow,sod)-.5)/.45))}
 let TQ=null;
 // jednosměrky (v datech nejsou): třída T. Bati u nám. T. G. Masaryka jen ven z města, Štefánikova jen zpět (stejně jako build_mhd.py)
-const ONEWAY=[['třída Tomáše Bati',124,75,-304,214],['třída Tomáše Bati',-304,214,-530,368],['Štefánikova',-530,368,-260,310],
+const ONEWAY=[['třída Tomáše Bati',124,75,-304,214],['třída Tomáše Bati',-304,214,-530,368],['Štefánikova',-530,368,-260,310],['Štefánikova',-260,310,-147,304],['Štefánikova',-147,304,52,293],['Štefánikova',52,293,130,288],
   // Osvoboditelů od jihu k třídě T. Bati: všechny čtyři pruhy na sever (tři fotky ke kostelu; stejně jezdí i všechny spoje MHD)
   ['Osvoboditelů',120.4,150.1,124,74.7],['Osvoboditelů',122.8,204.2,120.4,150.1],['Osvoboditelů',129.5,287.5,122.8,204.2]];   // + T. Bati od Dlouhé podél Zlatého jablka jen od Dlouhé k centru (uživatel)
+/* Štefánikova: tři pruhy na východ, před křižovatkou s nám. T. G. Masaryka čtyři (foto 48 a značka řazení), u zastávky Školní zúžené o záliv.
+   Příčné polohy od osy, + = jih (vpravo ve směru jízdy) */
+const sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+const stef4=x=>sst(-392,-372,x)*(1-sst(-262,-240,x)),stefE=x=>5.9-2.5*sst(-78,-64,x)*(1-sst(6,20,x));
+function stefC(x,k){const g=stef4(x),w=(stefE(x)+5.9)/3;return (-5.9+w*(Math.min(k,2)+.5))*(1-g)+[-4.45,-1.5,1.5,4.45][k]*g}
+function stefB(x,k){const g=stef4(x),w=(stefE(x)+5.9)/3;return (-5.9+w*(k+1))*(1-g)+[-3,0][k]*g}
+// osa jednosměrného úseku: z pro dané x
+let STX=null;function stefZ(x){if(!STX){STX=[];for(const [,,nm,l] of D.r)if(nm==='Štefánikova')for(let j=0;j<l.length;j+=2)if(l[j]<131)STX.push([l[j],l[j+1]]);STX.sort((a,b)=>a[0]-b[0])}
+  for(let j=0;j+1<STX.length;j++){const [a,b]=STX[j],[c,d]=STX[j+1];if(x>=a&&x<=c&&c>a)return b+(d-b)*(x-a)/(c-a)}return 1e9}
+// MHD na jednosměrném úseku: pravý pruh, záliv zastávky Školní, před Osvoboditelů prostřední pruh pro odbočení vlevo
+const STBUS=[[-522,1.75],[-495,3.9],[-385,3.9],[-360,1.5],[-262,1.6],[-225,3.9],[-80,3.9],[-66,2.2],[-38,4.7],[8,4.7],[22,3.9]];
+function busOff(p,x,z,dx){if(dx<.5||x<-522||x>129||Math.abs(z-stefZ(x))>2.5)return 1.75;const lt=p.lt===undefined?(p.lt=p.l.some((v,j)=>j%2===0&&Math.hypot(v-122.8,p.l[j+1]-204.2)<3)):p.lt;
+  const K=[...STBUS,...(lt?[[50,0],[108,0],[126,1.75]]:[[112,3.9],[126,1.75]])];for(let j=0;j+1<K.length;j++)if(x<=K[j+1][0])return K[j][1]+(K[j+1][1]-K[j][1])*sst(K[j][0],K[j+1][0],x);return 1.75}
 function onewayDir(ri){const [,,nm,l]=D.r[ri],n=l.length,d=(x,z,X,Z)=>Math.hypot(x-X,z-Z)<4;
   for(const [m,sx,sz,ex,ez] of ONEWAY){if(nm!==m)continue;if(d(l[0],l[1],sx,sz)&&d(l[n-2],l[n-1],ex,ez))return 1;if(d(l[0],l[1],ex,ez)&&d(l[n-2],l[n-1],sx,sz))return -1}return 0}
 function initTraffic(){if(!SIG||!SIG.sig)return;const arms=[],MAXN={3:26,2:18,1:10};
   SIG.sig.forEach((s,si)=>{for(const a of s.arms){const mx=MAJOR[a.cl];if(!mx||!a.head||a.ri==null)continue;
     const ow=onewayDir(a.ri);if(ow&&-a.st!==ow)continue;
-    const w4=D.r[a.ri][2]==='Osvoboditelů'&&ow;for(const lane of w4?[.5,-.5,1.5,-1.5]:ow?[1,-1]:[1]){
+    const w4=D.r[a.ri][2]==='Osvoboditelů'&&ow,sf=ow&&D.r[a.ri][2]==='Štefánikova';for(const lane of sf?(D.r[a.ri][3][0]<-300?[0,1,2,3]:[0,1,2]):w4?[.5,-.5,1.5,-1.5]:ow?[1,-1]:[1]){
     const l=D.r[a.ri][3],pts=[],sc=s.mw/2+7.4,lim=MAXN[mx]*7;let acc=0,need=sc,px=l[2*a.j],pz=l[2*a.j+1];
     for(let jj=a.j+a.st;jj>=0&&jj<l.length/2&&need<=sc+lim;jj+=a.st){const qx=l[2*jj],qz=l[2*jj+1],L=Math.hypot(qx-px,qz-pz);if(L<.01)continue;
       const ux=(qx-px)/L,uz=(qz-pz)/L,o=(D.r[a.ri][2]==='Dlouhá'&&!ow?a.w*.13:ow?a.w/4:a.w>=6?a.w/4:0)*lane;
-      while(need<=acc+L&&need<=sc+lim){const t=need-acc;pts.push([px+ux*t+uz*o,pz+uz*t-ux*o,Math.atan2(-ux,-uz)]);need+=3.5}
+      while(need<=acc+L&&need<=sc+lim){const t=need-acc,o2=sf?stefC(px+ux*t,lane):o;pts.push([px+ux*t+uz*o2,pz+uz*t-ux*o2,Math.atan2(-ux,-uz)]);need+=3.5}
       acc+=L;px=qx;pz=qz}
     if(pts.length>=3)arms.push({pts,h:a.head,rw:(.45+rnd(si*3.1+arms.length*.71)*.55)*(mx===3?1:mx===2?.8:.55),col:Math.floor(rnd(si+arms.length*1.7)*97)})}}});
   const cap=arms.reduce((s2,a)=>s2+Math.ceil(a.pts.length/2)+1,0);
@@ -1971,7 +2005,7 @@ function initMoving(){if(!TQ)return;const RG=new Map(),NODE=new Map(),CW=60,nk=(
   const tmat=new T.MeshLambertMaterial({vertexColors:true}),TRV=[['#f2f2f0','#f4f4f2','#c8232b'],['#c8232b','#eeeeec','#c8232b'],['#2f4f86','#e9e9e6','#2f4f86'],['#f2f2f0','#d9d9d4','#2f8a46'],['#e8b41a','#f1f1ee','#e8b41a']];
   const trucks=TRV.map(([c,b2,st])=>{const m=new T.InstancedMesh(tk(c,b2,st),tmat,Math.ceil(N/6)+2);m.count=0;m.castShadow=true;m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(m);return m});
   MV={RG,NODE,nk,CW,SP,N,CC,body,det,OW,trucks,list:[],lp:lightPoints(N*4,1.1),id:0}}
-function mvSpawn(c,far){const M=MV;c.ln=Math.random()<.5?1:0;   // jízdní pruh na vícepruhových silnicích
+function mvSpawn(c,far){const M=MV;c.ln=Math.random()<.5?1:0;c.l3=Math.floor(Math.random()*4);   // jízdní pruh na vícepruhových silnicích
 for(let tr=0;tr<16;tr++){const a=Math.random()*6.283,r=far?220+Math.random()*90:40+Math.random()*260,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;
     const ids=M.RG.get(Math.floor(x/M.CW)*100000+Math.floor(z/M.CW));if(!ids)continue;const [ri,j]=ids[Math.floor(Math.random()*ids.length)],ow=M.OW.get(ri)||0;
     const dir=ow||(Math.random()<.5?1:-1),l=D.r[ri][3],L=Math.hypot(l[2*j+2]-l[2*j],l[2*j+3]-l[2*j+1]);if(L<2)continue;
@@ -1984,7 +2018,7 @@ function mvNext(c){const M=MV,l=D.r[c.ri][3],n=l.length/2;let vj=c.dir>0?c.j+1:c
   let ch=fwd;if(opts.length&&(!fwd||Math.random()<.35))ch=opts[Math.floor(Math.random()*opts.length)];
   if(!ch)return false;const [ri,j0,d]=ch,l2=D.r[ri][3],j=d>0?j0:j0-1,L=Math.hypot(l2[2*j+2]-l2[2*j],l2[2*j+3]-l2[2*j+1]);
   if(ri!==c.ri)c.v=M.SP[D.r[ri][0]]*(.8+Math.random()*.3);Object.assign(c,{ri,j,dir:d,t:d>0?0:L,L});return true}
-const mvPos=c=>{const l=D.r[c.ri][3],ax=l[2*c.j],az=l[2*c.j+1],bx=l[2*c.j+2],bz=l[2*c.j+3],L=c.L||1,ux=(bx-ax)/L,uz=(bz-az)/L,dx=ux*c.dir,dz=uz*c.dir,w=D.r[c.ri][1]||6,ow=MV.OW.has(c.ri),o=ow?w*(c.ln?.25:-.25):D.r[c.ri][2]==='Dlouhá'?(c.ln?w*.37:w*.13):Math.max(1.4,w/4);
+const mvPos=c=>{const l=D.r[c.ri][3],ax=l[2*c.j],az=l[2*c.j+1],bx=l[2*c.j+2],bz=l[2*c.j+3],L=c.L||1,ux=(bx-ax)/L,uz=(bz-az)/L,dx=ux*c.dir,dz=uz*c.dir,w=D.r[c.ri][1]||6,ow=MV.OW.has(c.ri),o=ow&&D.r[c.ri][2]==='Štefánikova'?stefC(ax+ux*c.t,c.l3||0):ow?w*(c.ln?.25:-.25):D.r[c.ri][2]==='Dlouhá'?(c.ln?w*.37:w*.13):Math.max(1.4,w/4);
   return [ax+ux*c.t-dz*o,az+uz*c.t+dx*o,dx,dz]};
 function updateMoving(dt){const M=MV;if(!M||!MHD)return;dt=Math.min(dt,.1);const want=Math.round(M.N*Math.min(1,.2+.8*(TQ.i||0)+.3*(TQ.g||0))*(touch?1:1));
   while(M.list.length<want){const c={};if(!mvSpawn(c,false))break;M.list.push(c)}if(M.list.length>want)M.list.length=want;
@@ -8219,7 +8253,34 @@ function clock(){const ms=CLK.ms,key=Math.floor(ms/60000);
     CLK.key=key;CLK.info={ymd:+(p.year+p.month+p.day),dow:WD[p.weekday],min:(+p.hour%24)*60+ +p.minute,pymd:+(prev.year+prev.month+prev.day),pdow:WD[prev.weekday]}}
   const I=CLK.info;return {ymd:I.ymd,dow:I.dow,pymd:I.pymd,pdow:I.pdow,sod:I.min*60+(ms%60000)/1000}}
 function svcOn(si,ymd,dow){const [d,s,e,add,rem]=MHD.svc[si];if(rem.includes(ymd))return false;if(add.includes(ymd))return true;return d[dow]==='1'&&ymd>=s&&ymd<=e}
-function initMHD(M){MHD=M;
+/* Štefánikova je mezi nám. T. G. Masaryka a Osvoboditelů jednosměrná na východ: spoje, které v datech jedou po ní zpět na západ,
+   objíždějí blok po Osvoboditelů a třídě T. Bati (vše povolenými směry). Vzdálenosti zastávek se přepočítají. */
+function fixStef(M){const seg=(nm,a,b)=>{for(const [,,n2,l] of D.r){if(n2!==nm)continue;const n=l.length,q=(i,p)=>Math.hypot(l[i]-p[0],l[i+1]-p[1])<4;if(q(0,a)&&q(n-2,b))return l.slice();
+      if(q(0,b)&&q(n-2,a)){const r=[];for(let j=n-2;j>=0;j-=2)r.push(l[j],l[j+1]);return r}}return null};
+  const join=(...a)=>{const r=[];for(const l of a){if(!l)return null;for(let j=0;j<l.length;j+=2){const n=r.length;if(!n||Math.hypot(l[j]-r[n-2],l[j+1]-r[n-1])>.5)r.push(l[j],l[j+1])}}return r};
+  const up=join(seg('Osvoboditelů',[129.5,287.5],[122.8,204.2]),seg('Osvoboditelů',[122.8,204.2],[120.4,150.1]),seg('Osvoboditelů',[120.4,150.1],[124,74.7]),seg('třída Tomáše Bati',[124,74.7],[-303.6,213.8])),
+    tgm=seg('nám. T. G. Masaryka',[-303.6,213.8],[-259.7,309.8]),s1=seg('Štefánikova',[-259.7,309.8],[-147,303.9]),s2=seg('Štefánikova',[-147,303.9],[52,292.7]),s3=seg('Štefánikova',[52,292.7],[129.5,287.5]);
+  const full=join(s1,s2,s3);if(!up||!tgm||!full)return 0;const cut=(l,f)=>{const r=[];for(let j=0;j<l.length;j+=2)if(f(l[j],l[j+1]))r.push(l[j],l[j+1]);return r},
+    len=l=>{let s=0;for(let j=2;j<l.length;j+=2)s+=Math.hypot(l[j]-l[j-2],l[j+1]-l[j-1]);return s};
+  const SK=M.stops.findIndex(s=>s[0]==='Zlín, Školní'),[,kx,kz]=M.stops[SK],on=(x,z)=>x>-262&&x<131&&Math.abs(z-stefZ(Math.max(-259,Math.min(129,x))))<2.5;let n=0;
+  for(const p of M.pat){const l=p.l,N=l.length/2,c=[0];for(let j=1;j<N;j++)c.push(c[j-1]+Math.hypot(l[2*j]-l[2*j-2],l[2*j+1]-l[2*j-1]));
+    let i0=-1,i1=-1;for(let j=0;j+1<N;j++)if(l[2*j+2]<l[2*j]-1&&on(l[2*j],l[2*j+1])&&on(l[2*j+2],l[2*j+3])){if(i0<0)i0=j;if(i1<0||i1===j)i1=j+1}
+    if(i0<0||l[2*i1]>-255)continue;
+    const near=(j,x,z)=>j<N&&Math.hypot(l[2*j]-x,l[2*j+1]-z)<4;let r=-1,mir=false;for(let j=i1;j<=i1+4;j++)if(near(j,-303.6,213.8)){r=j;break}if(r<0)continue;
+    for(let j=r+1;j<=r+3;j++)if(near(j,-157,102.2)){r=j;mir=true;break}
+    const early=l[2*i0]>100,k=[kx,kz],A=early?join(up,tgm,cut(full,x=>x<kx-1),k):k,B=join(cut(full,x=>x>kx+1),mir?cut(up,(x,z)=>x>-155||z>140):up);
+    // u náměstí Míru se nová část napojí v bodě zastávky na třídě T. Bati
+    const e=[l[2*r],l[2*r+1]],B2=mir?cut(B,(x,z)=>!(x<-155&&z<250)):B,mid=join(l.slice(2*i0,2*i0+2),A,B2,e),
+      dK=len(join(l.slice(2*i0,2*i0+2),A)),sh=len(mid)-(c[r]-c[i0]);
+    p.d=p.d.map((d,q)=>d<0?d:d<=c[i0]+1.5&&!(early&&p.s[q]===SK)?d:d>=c[r]-3?d+sh:p.s[q]===SK?c[i0]+dK:d);
+    p.l=join(l.slice(0,2*i0),mid,l.slice(2*r));n++}
+  return n}
+// trasy se skokem (mezi dvěma zastávkami v datech chybí silnice): délka skoku nebyla ve vzdálenostech zastávek, vozy pak stály mimo zastávky
+function fixJumps(M){let n=0;for(const p of M.pat){const l=p.l,c=[0];for(let j=2;j<l.length;j+=2)c.push(c[c.length-1]+Math.hypot(l[j]-l[j-2],l[j+1]-l[j-1]));
+    let S=0,k1=-1;const D2=p.d.slice();for(let k=0;k<p.s.length;k++){if(p.d[k]<0)continue;if(k1>=0&&p.v.slice(k1,k).some(v=>!v)){let b=-1,bl=30;
+        for(let j=0;j+1<c.length;j++)if(Math.abs(c[j]-p.d[k1]-S)<40&&c[j+1]-c[j]>bl){bl=c[j+1]-c[j];b=j}if(b>=0){S+=bl;n++}}
+      D2[k]=p.d[k]+S;k1=k}p.d=D2}return n}
+function initMHD(M){MHD=M;M.jumps=fixJumps(M);M.fixed=fixStef(M);
   // vzory: kumulativní délky po polyline
   for(const p of M.pat){const l=p.l,c=[0];for(let j=2;j<l.length;j+=2)c.push(c[c.length-1]+Math.hypot(l[j]-l[j-2],l[j+1]-l[j-1]));p.c=c}
   patTraffic(M);
@@ -8398,7 +8459,7 @@ function tripState(tr,t,dl){const a=tr[4],w=tr[5],D0=k=>dl?dl[k]:0;for(let k=0;k
 const VO=new T.Object3D(),VM=new T.Matrix4(),BMt=new T.Matrix4(),DLm=new T.Matrix4(),DWm=new T.Matrix4();
 // postaví článek vozidla na silnici: střed ve vzdálenosti d po trase, pravý jízdní pruh
 function place(p,d,half){const [x0,z0]=patAt(p,d-half),[x1,z1]=patAt(p,d+half);let dx=x1-x0,dz=z1-z0;const L=Math.hypot(dx,dz);if(L<.3)return null;dx/=L;dz/=L;
-  const rx=-dz,rz=dx,o=1.75,yb=HB(x0+rx*o,z0+rz*o,dx,dz),yf=HB(x1+rx*o,z1+rz*o,dx,dz);
+  const rx=-dz,rz=dx,o=busOff(p,(x0+x1)/2,(z0+z1)/2,dx),yb=HB(x0+rx*o,z0+rz*o,dx,dz),yf=HB(x1+rx*o,z1+rz*o,dx,dz);
   VO.position.set((x0+x1)/2+rx*o,(yb+yf)/2+.2,(z0+z1)/2+rz*o);VO.rotation.set(Math.atan2(yf-yb,L),Math.atan2(-dx,-dz),0,'YXZ');VO.updateMatrix();return VO.matrix}
 function updateMHD(dt){if(!MHD)return;CLK.ms+=dt*1000*CLK.speed;const ck=clock(),M=MHD,cnt=M.mesh.map(()=>0);M.live=M.mesh.map(()=>[]);let nb=0,nv=0,nd=0;
   M.where=new Map();M.lp.reset();
