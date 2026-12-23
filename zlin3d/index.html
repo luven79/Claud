@@ -2042,6 +2042,7 @@ function updateMoving(dt){const M=MV;if(!M||!MHD)return;dt=Math.min(dt,.1);const
 const trafficLabel=()=>!TQ?'':TQ.g>.6?' · kolony':TQ.g>.25?' · hustý provoz':TQ.g>0?' · provoz houstne':''
 // zpoždění spoje: na každém úseku podle počtu řízených křižovatek a podílu městské trasy; na zastávkách s rezervou dohání
 function tripDelay(ti,tr,ymd,dow){if(tr.dk===ymd)return tr.dl;const p=MHD.pat[tr[0]],a=tr[4],w=tr[5],dl=new Float32Array(a.length),rf=.55+rnd(ti*.37+ymd*.011)*.8;let L=0;
+  if(!MHD.prev)MHD.prev=new Map([...(MHD.next||[])].map(([x,y])=>[y,x]));{const q=MHD.prev.get(ti);if(q!==undefined){const z=tripDelay(q,MHD.trips[q],ymd,dow);L=z[z.length-1]}}
   for(let k=0;k<a.length;k++){const sch=a[k]*30,dw=w?w[k]*30:0;dl[k]=L;const late=Math.max(0,L-Math.max(0,dw-15));
     if(k+1<a.length){const run=Math.max(0,(a[k+1]-a[k])*30-dw),g=congestion(ymd,dow,tr[3]+sch+L);
       L=late+g*rf*(p.ns[k]*38+run*.3*p.ur[k])}}
@@ -8061,18 +8062,20 @@ function drawMini(){const c=$('mini'),dpr=Math.min(devicePixelRatio,2),s=c.clien
 const LN={g:[],gi:-1,vi:0,path:null,secs:[],stops:[],col:'#c8102e',key:''},MVW={x0:0,z0:0,s:1,base:null,dpr:1};
 const mapOpen=()=>$('map').classList.contains('open'),mapClose=()=>$('map').classList.remove('open');
 // linky seskupené podle čísla; směr = nejčastější trasa do dané konečné
+// názvy linek podle DSZO (platné od 13. 12. 2026)
+const LNM={"1":"Příluky, točna – Sportovní hala","2":"Bartošova Čtvrť – Otrokovice, žel. st. – Otrokovice, Štěrkoviště","3":"Lesní Čtvrť – Louky, točna","4":"Podhoří, točna – Lešná, zoo – Podhoří, točna","5":"Podhoří, točna – Lešná, zoo – Sportovní hala","6":"Jižní Svahy, Kocanda – Otrokovice, žel. st.","7":"Sportovní hala – Baťova nemocnice – Jižní Svahy, Kocanda","8":"Jižní Svahy, Kocanda – Baťova nemocnice – Sportovní hala","9":"Jižní Svahy, Středová – Školní – Náměstí Míru","10":"Náměstí Míru – Malenovice, Centro","11":"Lužkovice, Na Gruntech – Sportovní hala","12":"Želechovice nad Dřevnicí, točna u školy – Sportovní hala","13":"Lesní Čtvrť – Antonínova","14":"Jižní Svahy, Středová – Lesní hřbitov – Filmové Ateliéry, točna","15":"Lesní Čtvrť – Mladcová, Bartošův dům","16":"Jižní Svahy, Středová – Prštné, Náves","N":"Jižní Svahy, Kocanda – Baťova nemocnice – Otrokovice, Štěrkoviště","31":"Jaroslavice, točna – Památník Tomáše Bati – Antonínova","32":"U Majáku, točna – Kudlov, točna – Antonínova","33":"Zlínské Paseky, točna – Bartošova Čtvrť, zdrav.škola","34":"Antonínova – Lešná, zoo – Antonínova","35":"Antonínova – Velíková, točna","36":"Antonínova – Lešná, zoo – Velíková, točna","38":"Příluky, Za Kapličkou – J. A. Bati – Příluky, Za Kapličkou","70":"Podvesná XVII – Otrokovice, žel. st. – Otrokovice, Štěrkoviště","90":"Želechovice nad Dřevnicí, točna u školy – Sportovní hala","91":"Příluky, Za Kapličkou – Jaroslavice, točna – Dřevnická, škola","92":"Podhoří, škola – Prštné, Náves – Louky, točna"};
 function initLines(){const G=new Map(),M=MHD;
   for(let ti=0;ti<M.trips.length;ti++){const tr=M.trips[ti],r=M.routes[tr[1]],p=M.pat[tr[0]],own=(r[3]||'DSZO')==='DSZO';if(!p.v.some(v=>v))continue;
     const k=(own?'M':'R')+r[0];let g=G.get(k);if(!g)G.set(k,g={no:r[0],name:r[2],kind:own?(r[1]?0:1):2,trips:[],pc:new Map()});g.trips.push(ti);g.pc.set(tr[0],(g.pc.get(tr[0])||0)+1)}
-  LN.g=[...G.values()].sort((a,b)=>a.kind-b.kind||a.no-b.no);
+  LN.g=[...G.values()].sort((a,b)=>a.kind-b.kind||(+a.no||999)-(+b.no||999));
   const tidy=n=>n.replace(/(^|- ?)(Zlín|Otrokovice),(?=\S)/g,(m,a,c)=>a+(c==='Zlín'?'':c+' ')).replace(/,(?=\S)/g,', ').replace(/ - |(?<=\S)-(?=\S)/g,' – ');
   const og=['Trolejbusy','Městské autobusy','Regionální autobusy'].map(t=>{const o=document.createElement('optgroup');o.label=t;return o});
   LN.g.forEach((g,i)=>{const by=new Map();for(const [pi,n] of g.pc){const e=M.pat[pi].e,q=by.get(e);if(!q)by.set(e,{e,pi,n,c:n});else{q.n+=n;if(n>q.c){q.c=n;q.pi=pi}}}
-    g.dir=[...by.values()].sort((a,b)=>b.n-a.n);const o=document.createElement('option');o.value=i;o.textContent=g.no+' · '+tidy(g.name);og[g.kind].appendChild(o)});
+    g.dir=[...by.values()].sort((a,b)=>b.n-a.n);const o=document.createElement('option');o.value=i;o.textContent=g.no+' · '+(g.kind<2&&LNM[g.no]||tidy(g.name));og[g.kind].appendChild(o)});
   og.forEach(o=>o.children.length&&$('mline').appendChild(o));$('mapl').classList.remove('hide');$('lines').classList.remove('hide')}
 function pickLine(gi,vi){LN.gi=gi;LN.vi=vi||0;LN.path=null;LN.secs=[];LN.stops=[];LN.key='';const g=LN.g[gi],dl=$('mdir');$('mline').value=g?gi:'';
   dl.classList.toggle('hide',!g);$('mride').classList.toggle('hide',!g);dl.textContent='';if(!g)return;
-  g.dir.forEach((d,k)=>{const o=document.createElement('option');o.value=k;o.textContent='směr '+d.e.replace(/^Zlín,\s*/,'');dl.appendChild(o)});dl.value=LN.vi;
+  g.dir.forEach((d,k)=>{const o=document.createElement('option');o.value=k;o.textContent='směr '+short(d.e)+(g.kind===0&&g.no==='8'&&/Baťova nemocnice$/.test(d.e)?' (dál jako linka 1)':'');dl.appendChild(o)});dl.value=LN.vi;
   LN.col=['#c8102e','#1763b6','#1d7f4f'][g.kind];const p=MHD.pat[g.dir[LN.vi].pi],pt=new Path2D();let cur=null;
   for(let k=0;k+1<p.s.length;k++){const a=p.d[k],b=p.d[k+1];if(!p.v[k]||a<0||b<=a){cur=null;continue}
     const q=[patAt(p,a)];for(let j=0;j<p.c.length;j++)if(p.c[j]>a&&p.c[j]<b)q.push([p.l[2*j],p.l[2*j+1]]);q.push(patAt(p,b));
@@ -8280,7 +8283,47 @@ function fixJumps(M){let n=0;for(const p of M.pat){const l=p.l,c=[0];for(let j=2
     let S=0,k1=-1;const D2=p.d.slice();for(let k=0;k<p.s.length;k++){if(p.d[k]<0)continue;if(k1>=0&&p.v.slice(k1,k).some(v=>!v)){let b=-1,bl=30;
         for(let j=0;j+1<c.length;j++)if(Math.abs(c[j]-p.d[k1]-S)<40&&c[j+1]-c[j]>bl){bl=c[j+1]-c[j];b=j}if(b>=0){S+=bl;n++}}
       D2[k]=p.d[k]+S;k1=k}p.d=D2}return n}
-function initMHD(M){MHD=M;M.jumps=fixJumps(M);M.fixed=fixStef(M);
+/* Úpravy podle DSZO (schéma sítě a jízdní řády platné od 13. 12. 2026, www.dszo.cz):
+   noční linka N, dnešní názvy zastávek, zastávka Pod Vodojemem (3, 13, 15 směr Lesní Čtvrť), linka 32 přes Zimní lázně po Hradské a Gahurově,
+   linky 31 a 32 k Památníku Tomáše Bati po východní straně nám. T. G. Masaryka, osmička pokračuje z Baťovy nemocnice jako jednička */
+function fixDszo(M){const near=(l,j,x,z,r=4)=>Math.hypot(l[2*j]-x,l[2*j+1]-z)<r,len=l=>{let q=0;for(let j=2;j<l.length;j+=2)q+=Math.hypot(l[j]-l[j-2],l[j+1]-l[j-1]);return q},
+    rev=l=>{const r=[];for(let j=l.length-2;j>=0;j-=2)r.push(l[j],l[j+1]);return r},
+    find=(p,x,z,a=0)=>{for(let j=a;j<p.l.length/2;j++)if(near(p.l,j,x,z))return j;return -1},
+    proj=(l,x,z)=>{let c=0,b=[1e9,0];for(let j=0;j+3<l.length;j+=2){const dx=l[j+2]-l[j],dz=l[j+3]-l[j+1],L=Math.hypot(dx,dz)||1,t=Math.max(0,Math.min(1,((x-l[j])*dx+(z-l[j+1])*dz)/L/L)),e=Math.hypot(l[j]+dx*t-x,l[j+1]+dz*t-z);if(e<b[0])b=[e,c+t*L];c+=L}return b[1]},
+    // osa ulice mezi dvěma uzly
+    seg=(ax,az,bx,bz)=>{for(const [,,,l] of D.r){const n=l.length/2-1;if(near(l,0,ax,az)&&near(l,n,bx,bz))return l.slice();if(near(l,0,bx,bz)&&near(l,n,ax,az))return rev(l)}return null},
+    chain=(...q)=>{const r=[];for(let i=0;i+3<q.length;i+=2){const g=seg(q[i],q[i+1],q[i+2],q[i+3]);if(!g)return null;r.push(...(r.length?g.slice(2):g))}return r},
+    // nahradí úsek mezi vrcholy a..b (včetně) novou osou; zastávky od vrcholu b dál se posunou
+    swap=(p,a,b,g)=>{const ca=len(p.l.slice(0,2*a+2)),cb=len(p.l.slice(0,2*b+2)),l=[...p.l.slice(0,2*a),...g,...p.l.slice(2*b+2)],sh=ca+len(g)-cb;p.l=l;p.d=p.d.map(d=>d<0||d<cb-1?d:d+sh)};
+  const R={'Zlín, Kocanda sídliště':'Zlín, Valachův žleb','Zlín, Dřevnická':'Zlín, Zborovská','Zlín, Vršava, Januštice-tenisové kurty':'Zlín, Januštice-tenisové kurty','Zlín, Jaroslavice, hasičská zbrojnice':'Zlín, Jaroslavice, požární zbrojnice','Zlín, Památník T. Bati':'Zlín, Památník Tomáše Bati'};
+  for(const q of M.stops)q[0]=R[q[0]]||q[0];for(const p of M.pat)p.e=R[p.e]||p.e;for(const r of M.routes)if(r[0]==='99'&&(r[3]||'DSZO')==='DSZO')r[0]='N';
+  const S=n=>M.stops.findIndex(q=>q[0]==='Zlín, '+n),SL=S('Slovenská'),LA=S('Lazy škola'),ZL=S('zimní lázně'),PA=S('Památník Tomáše Bati'),SK=S('Školní'),n=[0,0,0];
+  // Pod Vodojemem: nástupiště podle OSM, na jižní straně Slovenské (jen směr Lazy)
+  {const ref=M.pat.find(p=>{const k=p.s.indexOf(LA);return k>=0&&p.s[k+1]===SL&&p.v[k]});let g=null;
+    if(ref){const a=find(ref,1093.9,512.3),b=find(ref,500.4,231.4,a);let a2=a;while(near(ref.l,a2+1,1093.9,512.3,1))a2++;g=rev(ref.l.slice(2*a2,2*b+2))}
+    if(g){const VX=863.7,VZ=391.7,vd=proj(g,VX,VZ),ld=proj(g,1063.1,502.3),u=Math.hypot(159,87.9),SV=M.stops.push(['Zlín, Pod Vodojemem',860.4,381.6,158.9/u,87.9/u,6])-1;(M.plat=M.plat||[]).push([VX,VZ,SV,0,0,158.9/u,87.9/u]);
+      for(const p of M.pat){const k=p.s.indexOf(SL);if(k<0||p.s[k+1]!==-1||p.s[k+2]!==LA||p.v[k]||p.d[k]<0)continue;const a=find(p,500.4,231.4),d0=len(p.l.slice(0,2*a+2)),b=a+1;if(a<0||!near(p.l,b,1093.9,512.3))continue;
+        const G=len(g),old=p.d[k+2];p.l=[...p.l.slice(0,2*a),...g,...p.l.slice(2*b+2)];p.d=p.d.map((d,q)=>q<=k?d:q===k+1?d0+vd:q===k+2?d0+ld:d<0?d:d+G);p.s[k+1]=SV;p.v[k]=p.v[k+1]=1;n[0]++}}}
+  // Zimní lázně: dál po Hradské na západ, Gahurovou nahoru a Štefánikovou ke Školní
+  {const h=seg(212,455,-201,446),g=chain(-201,446,-259.7,309.8,-147,303.9,52,292.7);
+    if(h&&g)for(const p of M.pat){const k=p.s.indexOf(ZL);if(k<0||p.s[k+1]!==SK)continue;const a=find(p,140.4,460.4),b=find(p,-3.1,295.8,a);if(a<0||b<0)continue;
+      const mid=[p.l[2*a],p.l[2*a+1]];for(let j=0;j<h.length;j+=2)if(h[j]<138)mid.push(h[j],h[j+1]);for(let j=2;j<g.length;j+=2)if(!(g[j+1]<305&&g[j]>-5))mid.push(g[j],g[j+1]);mid.push(p.l[2*b],p.l[2*b+1]);swap(p,a,b,mid);n[1]++}}
+  // Památník Tomáše Bati: nahoru po východní straně náměstí, kolem památníku a dolů po západní
+  {const g=chain(-201,446,-161,530,-113,642,-88,700,-60,763,-134,796);
+    if(g)for(const p of M.pat){if(!p.s.includes(PA))continue;const b=find(p,-152.1,756.4),a=find(p,-201,446);if(a<0||b<a)continue;swap(p,a,b,[...g,p.l[2*b],p.l[2*b+1]]);n[2]++}}
+  // vánoční provoz podle varianty jízdních řádů DSZO pro 24.–31. 12. 2026: [vypuštěné sváteční spoje, přidané (spoj, posun v minutách)]
+  if(Date.now()<Date.parse('2027-01-01T06:00:00+01:00')){const E={"24":[[154,160,165,171,176,182,187,193,196,199,202,205,208,366,374,386,387,389,390,398,399,402,405,408,411,414,561,575,576,587,596,606,607,613,619,622,626,628,631,636,637,642,643,711,714,735,843,856,862,866,872,966,969,998,999,1004,1110,1133,1140,1147,1154,1160,1166,1283,1286,1287,1290,1295,1298,1305,1308,1311,1314,1320,1323,1326,1329,1332,1335,1338,1341,1343,1346,1353,1356,1643,1647,1660,1667,1673,1684,1694,1698,1707,1712,1719,1722,1729,1734,1737,1740,1743,1751,1753,1757,1762,1766,1769,1772,1775,1880,1885,1891,1894,1895,1900,1901,1904,1909,1912,1915,1918,1921,1924,1927,2064,2069,2072,2075,2078,2081,2084,2087,2090,2093,2096,2099,2102,2105,2108,2111,2114,2175,2181,2186,2187,2194,2199,2202,2412,2421,2428,2434,2443,2448,2454,2459,2465,2470,2475,2480,2486,2488,2491,2495,2498,2501,2504,2507,2510,2513,2516,2519,2522,2525,2528,2692,2702,2707,2717,2720,2721,2727,2730,2733,2736,2739,2742,2745,2748,2755,2760,2766,2769,2772,2775,2913,2916,2921,2926,2931,2934,2937,2940,2943,2946,2949,2952,2955,2958,2961,2964,2967,3213,3223,3233,3243,3245,3251,3257,3259,3262,3268,3269,3274,3277,3286,3291,3294,3297,3381,3473,3478,3483,3484,3489,3494,3497,3500,3606,3616,3617,3619,3622,3628,3629,3634,3635,3640,3641,3646,3647,3652,3653,3658,3659,3704,3711,3713,3718,3725,3733,3746,3754,3760,3765,3770,3776,3781,3787,3791,3796,3802,3808,3815,3818,3822,3827,3832,3837,3838,3843,3848,3851,3854,3857,3998,4012,4017,4022,4031,4032,4041,4042,4048,4051,4054,4060,4061,4064,4067,4070,4184,4191,4200,4206,4209,4212,4216,4217,4223,4229,4232,4234,4239,4240,4243,4246,4249,4252,4255,4348,4359,4364,4367,4370,4373,4421,4422,4429,4432,4435,4437,4441,4443,4446,4450,4452,4456,4458,4464,4471,4473,4475,4482,4486,4489,4491,4494,4503,4507,4511,4516,4517,4522],[[1275,20],[1286,-10],[1286,20],[1295,-10],[1308,-10],[1326,-10],[1335,-10],[1110,10],[1133,20],[1140,10],[1147,10],[1766,10],[2046,15],[2069,10],[2081,-1],[2689,5],[2692,7],[2697,-3],[3622,10],[3619,10],[3635,10],[3837,-185],[3837,-148],[3719,290],[4017,-6],[4031,-6],[4041,-6],[4041,34],[4061,6],[4064,6],[4067,-9],[4070,-29],[3998,-6],[4012,-6],[4022,-6],[4032,-6],[4042,-6],[4048,-6],[4054,-21],[4054,19],[4191,-13],[4200,7],[4212,-13],[4216,7],[4209,20],[4232,20],[4422,-271],[4422,-251],[4422,-231],[4422,-211],[4422,-191],[4422,-171],[4422,-151],[4422,-131],[4422,-111],[4422,-75],[4422,-70],[4422,-60],[4422,-30],[4437,1],[4464,5],[4432,-312],[4432,-300],[4432,-270],[4432,-260],[4432,-250],[4432,-230],[4432,-220],[4432,-180],[4432,-170],[4432,-140],[4432,-100],[4432,-60],[4432,-20],[4450,-5],[4456,-2],[4458,1],[4489,-10],[4489,5],[154,20],[366,20],[576,20],[606,20],[619,-3],[561,20],[596,20],[661,80],[661,140],[661,220],[661,280],[735,-40],[720,1167],[720,738],[966,-181],[966,-88],[387,20],[389,30]]],"31":[[182,187,208,398,402,411,414,622,626,628,631,636,637,642,643,711,714,735,872,1004,1166,1353,1356,1729,1740,1762,1766,1772,1775,1900,1927,2108,2111,2114,2199,2202,2522,2528,2769,2772,2775,3262,3294,3497,3640,3647,3652,3653,3658,3659,3718,3725,3733,3746,3754,3760,3765,3770,3776,3781,3787,3791,3796,3802,3808,3815,3818,3822,3827,3832,3838,3843,3848,3851,3854,3857,4054,4060,4067,4070,4240,4252,4255,4348,4373,4421,4429,4432,4446,4456,4471,4473,4482,4491,4494,4503,4511,4517,4523],[[1350,25],[1350,55],[2955,5],[2961,5],[3294,5],[3262,5],[3854,-66],[4067,-5],[4054,-5],[4380,20],[4422,-8],[4460,-5],[4375,-20],[4375,20],[4432,-20],[4432,-15],[4432,-10],[4473,-5],[4489,-10],[4523,10],[182,-10],[398,-12],[622,10],[628,16],[626,10],[631,20],[1004,-60],[389,30],[411,-19]]]},own=M.trips.map((t,i)=>i).filter(i=>(M.routes[M.trips[i][1]][3]||'DSZO')==='DSZO'),hol=new Set(own.map(i=>M.trips[i][2]).filter(q=>svcOn(q,20261225,4))),wk=new Set(own.map(i=>M.trips[i][2]).filter(q=>!hol.has(q)));
+    for(const q of wk){M.svc[q]=M.svc[q].slice();M.svc[q][4]=[...M.svc[q][4],20261228,20261229,20261230]}
+    for(const q of hol)if(!svcOn(q,20261228,0)){M.svc[q]=M.svc[q].slice();M.svc[q][3]=[...M.svc[q][3],20261228,20261229,20261230]}
+    for(const d of [24,31]){const [drop,ad]=E[d],D2=new Set(drop),sv=M.svc.push(['0000000',20261201,20261231,[20261200+d],[]])-1;
+      for(const i of own)if(hol.has(M.trips[i][2])&&!D2.has(i)){const t=M.trips[i].slice();t[2]=sv;M.trips.push(t)}
+      for(const [i,sh] of ad){const t=M.trips[i].slice();t[2]=sv;t[3]+=sh*60;M.trips.push(t)}}}
+  // osmička → jednička: tentýž vůz jede z Baťovy nemocnice dál
+  M.next=new Map();{const BN=S('Baťova nemocnice'),key=(t,q)=>t[2]+'|'+q,L1=new Map();
+    M.trips.forEach((t,i)=>{if(M.routes[t[1]][0]==='1'&&M.pat[t[0]].s[0]===BN)L1.set(key(t,t[3]),i)});
+    M.trips.forEach((t,i)=>{const p=M.pat[t[0]];if(M.routes[t[1]][0]!=='8'||p.s[p.s.length-1]!==BN)return;const j=L1.get(key(t,t[3]+t[4][t[4].length-1]*30));if(j!==undefined)M.next.set(i,j)})}
+  return n}
+function initMHD(M){MHD=M;M.dszo=fixDszo(M);M.jumps=fixJumps(M);M.fixed=fixStef(M);
   // vzory: kumulativní délky po polyline
   for(const p of M.pat){const l=p.l,c=[0];for(let j=2;j<l.length;j+=2)c.push(c[c.length-1]+Math.hypot(l[j]-l[j-2],l[j+1]-l[j-1]));p.c=c}
   patTraffic(M);
@@ -8510,7 +8553,7 @@ function updateMHD(dt){if(!MHD)return;CLK.ms+=dt*1000*CLK.speed;const ck=clock()
   M.door.count=nd;M.door.instanceMatrix.needsUpdate=true;
   M.board.count=nb;M.board.instanceMatrix.needsUpdate=true;M.boff.needsUpdate=true;M.n=nv}
 const hm=s=>{s=Math.floor(s)%86400;return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s/60)%60).padStart(2,'0')};
-const short=n=>n.replace(/^(Zlín|Otrokovice),\s*/,'');
+const short=n=>n.replace(/^Zlín,\s*/,'').replace(/^./,c=>c.toUpperCase());
 function clockLabel(){if(!MHD)return;const ck=clock();$('clk').textContent=['po','út','st','čt','pá','so','ne'][ck.dow]+' '+hm(ck.sod)+(CLK.speed>1?' · '+CLK.speed+'×':'')+(MHD.n?'':' · nic nejede')+trafficLabel()}
 // popis vozidla nebo nejbližší zastávky pro panel
 function mhdInfo(){if(!MHD)return '';const M=MHD;ray.setFromCamera(center,cam);
@@ -8542,6 +8585,7 @@ function board(id=-1){if(!MHD||!MHD.where)return;let best=14,bt=id;
 function alight(msg){if(!RIDE)return;const w=RIDE.last,[x,,z]=VP(w,3.2,0,-2);const [fx,fz]=freeSpot(x,z);P.x=fx;P.z=fz;P.y=H(fx,fz)+EYE;P.vy=0;RIDE=null;
   $('ride').textContent='Nastoupit (E)';$('ride').classList.remove('on');if(msg)flash(msg)}
 function rideCam(){if(!RIDE)return;const w=MHD.where.get(RIDE.ti);
+  if(!w&&MHD.next.has(RIDE.ti)){const nt=MHD.next.get(RIDE.ti),w2=MHD.where.get(nt),t0=RIDE.t0=RIDE.t0||performance.now();if(w2){RIDE={ti:nt,vy:VY(w2),last:w2};P.yaw=VY(w2);flash('Vůz pokračuje jako linka 1 směr '+short(MHD.pat[MHD.trips[nt][0]].e));return}if(performance.now()-t0<4000)return}
   if(!w){const tr=MHD.trips[RIDE.ti];alight('Konečná: '+short(MHD.pat[tr[0]].e)+' – vystupuješ');return}
   const vy=VY(w),art=w.k===2,[x,y,z]=VP(w,.55,2.6,art?-3.2:-3.6);P.yaw+=vy-RIDE.vy;RIDE.vy=vy;RIDE.last=w;P.x=x;P.y=y;P.z=z}
 let flashT=0;function flash(t){$('mhd').textContent=t;$('info').classList.remove('hide');flashT=performance.now()+3500}
