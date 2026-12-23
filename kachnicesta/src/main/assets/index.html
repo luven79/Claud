@@ -127,6 +127,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .bam text { font: 700 62px var(--display); stroke: #1d0f58; stroke-width: 12px; paint-order: stroke fill; stroke-linejoin: round; }
 .animals { gap: 9px 7px; } .animals button { font-size: .84rem; gap: 5px; padding: 7px 6px; white-space: nowrap; } .animals button i { width: 12px; height: 12px; }
 @media (orientation: landscape) and (max-height: 620px) { .overlay .animals { max-width: 410px; } }
+@media (orientation: landscape) and (max-width: 700px) { .animals button { justify-content: center; } .animals button i { display: none; } }
+@media (orientation: landscape) and (max-height: 400px) { .overlay p { display: none; } .overlay h2 { font-size: 1.7rem; } .overlay { gap: 7px; } .animals { gap: 7px; } .animals button { padding: 5px 5px; font-size: .76rem; gap: 4px; } .overlay .btn { padding-top: 6px; padding-bottom: 6px; font-size: 1.15rem; } .overlay .btn.alt { padding: 4px 9px; font-size: .8rem; border-width: 2px; } }
 .wrap:has(#overlay:not([hidden]) .animals:not([hidden])) .timebar { visibility: hidden; }
 @keyframes bam { 0% { scale: .1; opacity: 1; } 22% { scale: 1; } 70% { scale: 1.04; opacity: 1; } 100% { scale: 1.15; opacity: 0; } }
 @keyframes poppop { from { scale: .2; } to { scale: 1; } }
