@@ -15,6 +15,9 @@ Pracovní složka musí obsahovat stažená data z `../build_domy.py stahni` (`d
 
 ## strechy/ – střechy celého města proti laseru
 - `strev.js` (vyhodnotit v běžícím modelu) → `strev.py`: výška skutečně vykreslené střechy každého domu proti DMP; `st5.py`: jen domy, které v laseru opravdu stojí.
+- **Tvary střech z laseru** (`zlin_strechy.json`): `dotaz4.js` (výpis domů z modelu) → `sloz.py` (rozklad půdorysu na obdélníky s hřebenem, valbou nebo pultem), `bezd.py` (domy bez údaje o střeše) → `slozw.py` (zápis). Domy v `sloz_ne.json` mají jednodušší střechu blíž laseru.
+- **Kontrola po metru**: `strev3.js` (v běžícím modelu) → `strpo3.py` (stará × nová verze proti laseru, výpis zhoršených), `posun.py` → `vysk.py` (domy s čistě posunutou výškou → oprava). `strev.js` měří jen těžiště trojúhelníků, na šikmé střechy používej `strev3.js`.
+- Klíč domu v `zlin_strechy.json` = první roh, součet souřadnic druhého rohu a počet bodů; samotný první roh nestačí (poloviny dvojdomků ho sdílejí).
 - `nastavby.py`: skutečné strojovny a nástavby na plochých střechách z laseru 1 m → `NST` v `index.html` (žádné vymyšlené nástavby).
 - `brk.py`: baťovské domky, které mají podle laseru i ortofota valbovou nebo sedlovou střechu.
 - `strechy.py`: barva střechy v modelu proti ortofotu (zelený plech se dřív pletl se stromy).

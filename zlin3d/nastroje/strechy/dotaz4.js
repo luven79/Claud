@@ -1,0 +1,7 @@
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
+(async()=>{const S='/tmp/claude-0/s/296628641854/scratchpad/';const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await (await b.newContext()).newPage();p.on('console',m=>/střechy ze/.test(m.text())&&console.log(m.text()));p.on('pageerror',e=>console.log('pageerror',e.message));
+await p.route('**/*',r=>{const u=r.request().url();if(u.includes('three.min.js'))return r.fulfill({path:S+'three/package/build/three.min.js',contentType:'application/javascript'});
+ if(u.endsWith('index.html'))return r.fulfill({contentType:'text/html',body:fs.readFileSync(S+'r52.html','utf8').replace('b-r>12&&b>g+4','false').replace("setTimeout(()=>{try{build();","setTimeout(()=>{try{window.__D=D;window.__OW=1;window.__ST=D.b.map((b,i)=>b&&b[1]!==99&&b[4]&&b[4][0]?[i,b[0],b[7]||b[2],mroof(i),b[4][0].map(v=>+v.toFixed(2)),MRC&&i<15000?[...MRC.slice(i*3,i*3+3)]:null,typeof SPC.get(i)==='number'?SPC.get(i):-1]:null).filter(Boolean);throw new Error('stop');build();")});
+ if(u.startsWith('http://local/'))return r.fulfill({path:path.join('/home/user/Claud/zlin3d',u.slice(13))});return r.abort()});
+await p.goto('http://local/index.html');await p.waitForFunction(()=>window.__OW,null,{timeout:80000});
+fs.writeFileSync(S+'strd.json',JSON.stringify(await p.evaluate(()=>__ST)));await b.close()})()

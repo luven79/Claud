@@ -42,6 +42,7 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - Baťovský domek nemusí mít plochou střechu – skoro 400 jich má valbu nebo sedlo (hlavně Lesní čtvrť); rozhoduje laser a ortofoto.
 - **Vodorovné značení** (čáry, přechody, šipky, červený povrch) a tvar kruhových objezdů se berou z ortofota (`zlin3d/nastroje/znaceni/`, `objz.py`), neodhadují se.
 - **Šířka ulic a chodníky** se berou z ortofota (`zlin3d/zlin_sirky.json`, `nastroje/sirky/`) – většina ulic v zástavbě chodník nemá, nepřidávat ho automaticky. **Barva střechy** se odečítá jen z osluněné části (`nastroje/strechy/barv.py`).
+- **Tvar a výška střech** (složené půdorysy, valby, pulty, přístavky) jsou z laseru v `zlin3d/zlin_strechy.json`; po změně domů změř model po metru (`nastroje/strechy/strev3.js` → `strpo3.py`) a žádný dům se nesmí zhoršit. Poloviny dvojdomku můžou být různě vysoké.
 - Když uživatel najde chybu jednoho typu, projdi stejným způsobem **celé město**, ne jen to jedno místo.
 
 ## Další pravidla
