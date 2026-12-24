@@ -27,6 +27,9 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Skok terénu (víc než asi 1 m výšky na 1 m délky) = opěrná zeď, ne šikmá tráva.** Udělej svislou zeď, nahoře i dole rovnou plochu, zábradlí a schody podle mapy.
 - **Parkoviště, ulice, chodníky, auta a zastávky stojí na rovném** ve skutečné výšce; co je nahoře (silnice, zastávka na nadjezdu), nesmí spadnout do svahu.
 - **Výšku budov** ověř rozdílem DMP − DMR.
+  Ověř **vykreslenou** střechu každého domu, i ručně dělaného (nástroje v `zlin3d/nastroje/`); budovy s více výškami rozděl na části.
+  Fotka často ukáže jen spodek nebo část domu – když se počet pater z fotky a laser rozcházejí, platí laser.
+- **Budova, která v laseru nemá střechu**, nestojí (zbouraná, podzemní garáž, kurt, bazén) – nekresli ji, pokud na ortofotu není stavba nebo ji RÚIAN nemá jako novou.
 - **Ortofoto ČÚZK** (`arcgis1/rest/services/ORTOFOTO/MapServer/export`, vždy v EPSG:3857) = zdroj pro povrchy, počet pruhů, zálivy, chodníky, zeleň a pro to, co už nestojí. Nové stavby a demolice poznáš i z rozdílu `dmp` − `dmp1g`.
 - **Půdorysy, druh stavby, podlaží, čísla popisná a jména ulic = RÚIAN; silnice, cesty, zdi, mosty, živé ploty = ZABAGED**
   (`https://ags.cuzk.gov.cz/arcgis/rest/services/{RUIAN,ZABAGED_POLOHOPIS}/MapServer/<vrstva>/query`, postup v `zlin3d/build_domy.py`). Sedí na model na centimetry – nejdřív se dívej sem, neodhaduj.
