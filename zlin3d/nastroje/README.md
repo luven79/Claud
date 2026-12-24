@@ -39,6 +39,11 @@ Pracovní složka musí obsahovat stažená data z `../build_domy.py stahni` (`d
 - `solz.py` – srovná náklon střechy na snímku, ořízne na půdorys a zapíše klíč `p` do `zlin_doplnky.json`.
 - `solc.py -zapis` – opraví barvu střech, kterou ztmavily panely (spustit jen jednou).
 - `auta.py` a `autas.py` berou i západ (x < −3500) z `zlin_zapad_povrch.png`.
+- Druhé kolo (řady s mezerami, světlá pole): `solr.py w 3` najde kandidáty, `solrt.py` je oboduje, `solra.py od do list.png` ukáže domy,
+  `solro.py` uloží ruční štítky (`rlab.json`: 1 = panely, 0 = nic, 2 = panely jinde než vyznačeno), `solrl.py` přeučí třídič a kolo se opakuje.
+- `solrv.py` vybere plochy, `solg.py` dohledá další řady podle barvy, `zak.py`/`zak2.py` vyřadí chybné, `solzz.py -zapis` zapíše, `solrw.py` nakreslí výsledek do ortofota.
+- `solm.py`: ručně odečtené střechy a oprava barev střech odečtených ve stínu (tmavě modré). Zápisy nespouštět znovu.
+- Náklon střech na ortofotu není všude stejný (Štefánikova: 1,5 m na východ a 3 m na jih při výšce 16 m) – polohu srovnat podle hran střechy a laseru.
 
 ## okoli/ – krajina za okrajem modelu (48 × 48 km)
 - `okol.py` (terén DMR 5G a ortofoto), `okolp.py` (povrch DMP) – stažení dílků; `okolb.py` – `zlin_okoli.png` (výška v dm: R*256+G-32768, B = koruny lesa) a `zlin_okoli1.jpg`, `zlin_okoli2.jpg`.
@@ -55,4 +60,5 @@ Pracovní složka musí obsahovat stažená data z `../build_domy.py stahni` (`d
 ## Objezdy a porovnání shora
 - `objz.py` – rozměry, ostrůvky, šrafy a zeleň kruhových objezdů odečtené z ortofota → `OBJEZDY` v `index.html`; `obj.py` – výřezy.
 - `dvoj.sh soubor.html "x z výška …"` – vlevo ortofoto, vpravo model ve stejném záběru; `ulice.py` – výřezy podél ulice.
+- `strechy/strn.py`, `archn.py`, `strnz.py` – chybějící barvy střech (vzorek z ortofota → kontrolní listy → zápis, spouští se jednou).
 - `strechy/strb.py`, `strs.py`, `strz.py`, `slun.py` – barvy střech z ortofota (osvětlené a stinné plochy) → klíče `r` a `n`.
