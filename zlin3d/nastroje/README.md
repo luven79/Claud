@@ -5,3 +5,10 @@ Pracovní složka musí obsahovat stažená data z `../build_domy.py stahni` (`d
 - `hladiny.py`: rozřezání budov s více výškami (výsledek je klíč `v` v `zlin_domy.json`).
 - `srv3.js` + `q_ray2.json` → `ray2.py`: skutečně vykreslená střecha ručně dělaných domů proti laseru.
 - `hroby.py`: hroby na hřbitovech z ortofota. `gen40.py`, `gen40e.py`: zápis výsledků do `index.html`.
+
+# Západ (Prštné, Louky, Malenovice), ploty, potoky a chybějící stavby
+- `zapad/`: příprava západní části (`zaklad` → `zap` → `sloz` → `zapz` → `mz1`, `mz2` mosty → `zz` zdi → `balik` zapíše `zlin_zapad*`).
+- `hiort.py`: podrobné ortofoto (0,125 m) po dlaždicích 250 m; `regp.py`: stažení vrstev RÚIAN a ZABAGED.
+- `zahrady.py` → `zahr.py`: ploty, živé ploty, keře a bazény na hranicích pozemků, které potvrzuje ortofoto nebo laser → `zlin_zahrady.json`.
+- `garaze.py`: garáže a strana s vraty; `toky.py`: otevřené a zatrubněné potoky; `mostky.py`: můstky k domům.
+- `chybi.py`: stavby viditelné v laseru, které v modelu chybí; `doplnky.py`: jejich doplnění z RÚIAN a ZABAGED → `zlin_doplnky.json` (střechy dopočítá `build_domy.py`; klíč `j` = jména budov, `s` = jednosměrky z OSM).

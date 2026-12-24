@@ -512,7 +512,7 @@ if KROK=='zapis':
         r=rg[0];f=R.get(str(q))
         if not f:sk['bez střechy']+=1;continue
         if rucne(r,z):sk['ručně hotové']+=1;continue
-        if nasilnici(r):sk['na silnici']+=1;continue
+        if z=='L' and nasilnici(r):sk['na silnici']+=1;continue   # stavby z registru zůstávají, i když jimi vede průjezd (hrad, dvory)
         if vozidla(r,kd,z):sk['vozidla']+=1;continue
         t,y,k,e=f[:4]
         if z=='L' and t==1 and e>1.2 and str(q) not in K:sk['nerovné']+=1;continue
