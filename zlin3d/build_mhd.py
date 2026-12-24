@@ -50,12 +50,13 @@ def node(p):
     k = (round(p[0], 1), round(p[1], 1))
     if k not in nid: nid[k] = len(XY); XY.append(k)
     return nid[k]
-for cl, w, name, l in Z['r']:
+for q in Z['r']:
+    cl, w, name, l = q[:4]
     if cl not in COST: continue
-    pts = [(l[j], l[j + 1]) for j in range(0, len(l), 2)]; ow = oneway(name, l)
+    pts = [(l[j], l[j + 1]) for j in range(0, len(l), 2)]; ow = (q[4] if len(q) > 4 else 0) or oneway(name, l)  # 5. položka = směr jednosměrky
     for a, b in zip(pts, pts[1:]):
         A, B = node(a), node(b); L = math.dist(a, b)
-        if L < .01: continue
+        if A == B or L < .01: continue
         if ow: A2, B2 = (A, B) if ow > 0 else (B, A); ONE.add((A2, B2)); adj[A2].append((B2, L * COST[cl]))
         else: adj[A].append((B, L * COST[cl])); adj[B].append((A, L * COST[cl]))
         EDGES.append((A, B, cl, w))
@@ -96,7 +97,7 @@ def addStop(ei, px, pz):
     return k
 for sid, s in G['S'].items():
     x, z = P(float(s['stop_lon']), float(s['stop_lat']))
-    if not (-3450 < x < 3950 and -6750 < z < 3150): continue  # oblast výškopisu (včetně Rackové)
+    if not (-3450 < x < 3950 and -6750 < z < 3150 or -7230 < x <= -3450 and -540 < z < 3150): continue  # oblast výškopisu (včetně Rackové a západu)
     b = snap(x, z)
     if not b: continue
     _, ei, t, px, pz, d = b
@@ -213,7 +214,9 @@ def platAdjust(seq, line, cum, stopAt):
             if lo <= bestp[2] <= hi: stopAt[k] = round(bestp[2], 1)
             oi = bestp[1]; platOut[oi] = (s, bestp[3], bestp[4])
 
-patterns = {}; patList = []; trips = []; wire = set()
+patterns = {}; patList = []; trips = []; wire = set(); TIDS = []
+import os
+PORADI = os.environ.get('PORADI')  # soubor s pořadím ID spojů: spoje z něj zůstanou první (index.html má výjimky podle čísla spoje)
 for tid, st in G['st'].items():
     st.sort(); trip = G['T'][tid]; ri = RI[trip['route_id']]; trolley = routes[ri]['route_type'] == '11'
     seq = [s[1] for s in st]
@@ -255,8 +258,13 @@ for tid, st in G['st'].items():
                 if sg:
                     for u, v in zip(sg, sg[1:]): wire.add((min(u, v), max(u, v)))
     t0 = sec(st[0][3])
+    TIDS.append(tid)
     trips.append([patterns[key], ri, SVI[trip['service_id']], t0, [sec(s[2]) - t0 for s in st], [sec(s[3]) - sec(s[2]) for s in st]])
 
+if PORADI and os.path.exists(PORADI):
+    pos = {t: i for i, t in enumerate(json.load(open(PORADI)))}
+    o = sorted(range(len(trips)), key=lambda i: (pos.get(TIDS[i], 1 << 30), i)); trips = [trips[i] for i in o]; TIDS = [TIDS[i] for i in o]
+elif PORADI: json.dump(TIDS, open(PORADI, 'w'))
 # kompaktní časy: příjezd (s od začátku) a pobyt; pobyt většinou 0
 for t in trips:
     t[4] = [v // 30 for v in t[4]]  # po 30 s (data jsou v celých minutách)

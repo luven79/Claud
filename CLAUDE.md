@@ -37,13 +37,15 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - Terén pod ulicemi se prokládá pro **všechny** ulice (i pojmenované a doplněné ze ZABAGED), aby byly napříč rovné; příčný sklon ulic hlídej (90 % pod 3,5 %).
 - Hřiště a parkoviště musí být rovina (síť po 10 m je křiví) a zdi ze ZABAGED se přichytí na skok v laseru – krok `zdi` v `zlin3d/build_domy.py`.
 - DMR je starší než dálnice D49 – její násypy a mosty se berou z DMP.
+- Po každé větší změně domů spusť `zlin3d/nastroje/strechy/` (vykreslená střecha proti laseru, celé město). Strojovny a nástavby jen podle laseru, ne vymyšlené.
+- Baťovský domek nemusí mít plochou střechu – skoro 400 jich má valbu nebo sedlo (hlavně Lesní čtvrť); rozhoduje laser a ortofoto.
 - Když uživatel najde chybu jednoho typu, projdi stejným způsobem **celé město**, ne jen to jedno místo.
 
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
 - Kontroluj si práci sám – „nemůžu tě pořád opravovat“. Nespěchej, pracuj kvalitně.
 - Uživatel nechce průběžné reporty; pracuj soustavně.
-- Pořadí (uživatel 24. 12. 2026): Fryšták je hotový. Teď **přednostně všechny ulice ve Zlíně, ulici po ulici: Prštné → Louky → Malenovice** (uživatel výslovně: „budeš muset dodělat Prštné a Louky“), pak ostatní čtvrti. Západ (x −7260 až −3500) je v souborech `zlin3d/zlin_zapad*`. Racková je hotová podle fotek a videí.
+- Pořadí (uživatel 24. 12. 2026): Fryšták, Racková, Prštné, Louky a Malenovice jsou hotové. Teď **„pokračuj dál ulici po ulici ve Zlíně“** – porovnávat shora ortofoto a model po dlaždicích a opravovat rozdíly. Západ (x −7260 až −3500) je v souborech `zlin3d/zlin_zapad*`.
 
 ## Známá fakta (ověřená uživatelem)
 - Racková čp. 45 (budova 14264): JZ část půdorysu = hasičská zbrojnice (přízemní, žlutá, 3 hnědá vrata do dlážděného dvora na JZ, věž = čtvercový výstupek na V straně); SV část = obecní úřad (bílá dvoupatrová, plochá střecha).

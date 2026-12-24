@@ -12,3 +12,10 @@ Pracovní složka musí obsahovat stažená data z `../build_domy.py stahni` (`d
 - `zahrady.py` → `zahr.py`: ploty, živé ploty, keře a bazény na hranicích pozemků, které potvrzuje ortofoto nebo laser → `zlin_zahrady.json`.
 - `garaze.py`: garáže a strana s vraty; `toky.py`: otevřené a zatrubněné potoky; `mostky.py`: můstky k domům.
 - `chybi.py`: stavby viditelné v laseru, které v modelu chybí; `doplnky.py`: jejich doplnění z RÚIAN a ZABAGED → `zlin_doplnky.json` (střechy dopočítá `build_domy.py`; klíč `j` = jména budov, `s` = jednosměrky z OSM).
+
+## strechy/ – střechy celého města proti laseru
+- `strev.js` (vyhodnotit v běžícím modelu) → `strev.py`: výška skutečně vykreslené střechy každého domu proti DMP; `st5.py`: jen domy, které v laseru opravdu stojí.
+- `nastavby.py`: skutečné strojovny a nástavby na plochých střechách z laseru 1 m → `NST` v `index.html` (žádné vymyšlené nástavby).
+- `brk.py`: baťovské domky, které mají podle laseru i ortofota valbovou nebo sedlovou střechu.
+- `strechy.py`: barva střechy v modelu proti ortofotu (zelený plech se dřív pletl se stromy).
+- `zbd.py`: komíny, stožáry, jezy, kříže, nádrže ze ZABAGED → `veze.js`; `sport.js`, `malba*.py`: hřiště a barevné plochy obkreslené z ortofota.
