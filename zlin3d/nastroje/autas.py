@@ -1,7 +1,7 @@
 # výběr věrohodných aut z auta/*.json (parkoviště, okraje ulic, skupiny) -> zlin_auta.json; python3 autas.py [-zapis]
 exec(open('/tmp/claude-0/s/296628641854/scratchpad/chst0.py').read())
 import sys,glob,collections
-D=json.load(open(Z+'zlin.json'));C=[];dark=[]
+D=json.load(open(Z+'zlin.json'));ZP=json.load(open(Z+'zlin_zapad.json'));D['r']+=ZP['r'];D['pk']+=ZP['pk'];C=[];dark=[]
 for f in sorted(glob.glob(S+'auta/*.json')):
     a,b=map(int,os.path.basename(f)[:-5].split('_'));j=json.load(open(f))
     if isinstance(j,list):continue
@@ -30,7 +30,8 @@ for i in range(len(C)):
         if k==1 and d<min(1.3,w/2-1.3):lane=True
         if k==2 and d<.8 and not L and sup==0:lane=True
         if k>=1 and w/2-2.4<d<w/2+3.8 and (par<.3 or par>1.0):edge=True;PR=PR or par<.27
-        if k==0 and w/2-.3<=d<w/2+4.2 and (par<.25 or par>1.2):edge=True;PR=PR or par<.25
+        if k==0 and w/2-.3<=d<w/2+4.2 and (par<.25 or par>1.2) and (C[i][5]==9 and SC[i]>.42):edge=True;PR=PR or par<.25
+        if k==0 and d<w/2+6 and par<.3 and C[i][5]!=9:lane=True
     if lane:why['v pruhu']+=1;BAD.add(i);continue
     s=SC[i]
     if L and (s>.2 if sup>1 else s>.26 if sup else s>.42):ok='parkoviště'
@@ -47,7 +48,7 @@ def _pb(r):
     q=Polygon(np.array(r,float).reshape(-1,2));BLD.append(q if q.is_valid else q.buffer(0))
 for e in D['b']:
     if len(e[4][0])>=6 and e[1]<3:_pb(e[4][0])
-for fn in('zlin_domy.json','zlin_doplnky.json'):
+for fn in('zlin_domy.json','zlin_doplnky.json','zlin_zapad.json'):
     for e in json.load(open(Z+fn))['n']:
         if len(e[0])>=6:_pb([v/10 for v in e[0]])
 BT=STRtree(BLD)

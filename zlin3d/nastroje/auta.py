@@ -1,15 +1,16 @@
 # stojící auta z ortofota (0,25 m) a rozdílu DMP − DMR: natočená šablona 4,4 × 1,8 m; python3 auta.py a b … (dlaždice 250 m) -> auta/{a}_{b}.json
 exec(open('/tmp/claude-0/s/296628641854/scratchpad/chst0.py').read())
 import sys
+GW=np.hstack([np.load(S+'mal/dmr2w.npy')-224.4413,G]);gr=lambda x,z:GW[np.clip(((np.asarray(z)+6800)/2).astype(int),0,GW.shape[0]-1),np.clip(((np.asarray(x)+7250)/2).astype(int),0,GW.shape[1]-1)]
 from PIL import Image
 from scipy import ndimage as NDI
 from scipy.signal import fftconvolve
-POV=np.array(Image.open(Z+'zlin_povrch.png'));os.makedirs(S+'auta',exist_ok=True)
+POV=np.hstack([np.array(Image.open(Z+'zlin_zapad_povrch.png')),np.array(Image.open(Z+'zlin_povrch.png'))]);os.makedirs(S+'auta',exist_ok=True)
 D_=json.load(open(Z+'zlin.json'));BUI=[]
 for b in D_['b']:
     if b[1]<99:
         q=Polygon(np.array(b[4][0]).reshape(-1,2));BUI.append(q if q.is_valid else q.buffer(0))
-for o in json.load(open(Z+'zlin_domy.json'))['n']:
+for o in json.load(open(Z+'zlin_domy.json'))['n']+json.load(open(Z+'zlin_zapad.json'))['n']:
     r=o[0] if isinstance(o[0][0],(int,float)) else o[0][0];q=Polygon(np.array(r).reshape(-1,2)/10);BUI.append(q if q.is_valid else q.buffer(0))
 BTR=STRtree(BUI);PX=.25;M=16;NA=24
 def templ(ang):
@@ -42,7 +43,7 @@ def run(a,b,dbg=False):
     for q in BTR.query(box(x0,y0,x0+n*PX,y0+n*PX)):
         p=BUI[q].buffer(.4);bx=p.bounds;i0,i1=int(max(0,(bx[0]-x0)/PX)),int(min(n,(bx[2]-x0)/PX+2));j0,j1=int(max(0,(bx[1]-y0)/PX)),int(min(n,(bx[3]-y0)/PX+2))
         if i1>i0 and j1>j0:ob[j0:j1,i0:i1]|=contains_xy(p,X[j0:j1,i0:i1],Y[j0:j1,i0:i1])
-    ip=np.clip(((X+3500)/2).astype(int),0,POV.shape[1]-1);jp=np.clip(((Y+6800)/2).astype(int),0,POV.shape[0]-1);pc=POV[jp,ip]
+    ip=np.clip(((X+7250)/2).astype(int),0,POV.shape[1]-1);jp=np.clip(((Y+6800)/2).astype(int),0,POV.shape[0]-1);pc=POV[jp,ip]
     gy=im.mean(2);green=(2*im[...,1]-im[...,0]-im[...,2])/(gy+12)
     ground=(h<.22)&~ob&(green<.1)&(pc==1);W=NDI.gaussian_filter(ground.astype(float),16)+1e-4
     # stíny: jas asfaltu počítat i s malým okolím (stín domu má vlastní úroveň)
@@ -79,7 +80,7 @@ if __name__=='__main__':
     w,n=int(sys.argv[1]),int(sys.argv[2]);Q=sorted(tuple(map(int,os.path.basename(f)[:-4].split('_')[:2])) for f in glob.glob(S+'hi/*.jpg'));Q=[q for k,q in enumerate(sorted(set(Q))) if k%n==w]
     for a,b in Q:
         if os.path.exists(S+f'auta/{a}_{b}.json'):continue
-        s_=POV[max(0,int((b*250+6800)/2)):max(0,int((b*250+7050)/2)),max(0,int((a*250+3500)/2)):max(0,int((a*250+3750)/2))]
+        s_=POV[max(0,int((b*250+6800)/2)):max(0,int((b*250+7050)/2)),max(0,int((a*250+7250)/2)):max(0,int((a*250+7500)/2))]
         if not s_.size or (s_==1).mean()<.012:json.dump({'a':[],'t':[]},open(S+f'auta/{a}_{b}.json','w'));continue
         r=run(a,b)
     print('hotovo',w)

@@ -32,3 +32,10 @@ Pracovní složka musí obsahovat stažená data z `../build_domy.py stahni` (`d
 - `auta.py w n` – hledá stojící auta v ortofotu (natočená šablona 4,4 × 1,8 m); světlá a barevná jen z ortofota, tmavá musí potvrdit laser (laser a ortofoto jsou z jiných dnů). Výsledek po dlaždicích 250 m.
 - `autas.py -zapis` – vybere věrohodná (parkoviště, okraj ulice, řady; ne v pruhu, v domě ani stín zdi) → `zlin_auta.json`: `a` auta (x, z v dm, úhel, barva), `l` čáry stání, `t` zastíněné buňky 25 m (tam zůstává náhodné obsazení), `x` známé dlaždice.
 - `auta_kontrola.py soubor.png x z půlšířka` – nákres vybraných aut přes ortofoto.
+
+## solary/ – solární panely na střechách podle ortofota
+- `solb.py w n` – hledá na střechách pravidelnou mřížku rámů panelů (hlavní část), `solbz.py` totéž pro západ, `solbg.py` citlivější průchod střech, kde už panely jsou.
+- `solf.py` / `solfz.py` / `solfg.py` – příznaky, `solt.py` – třídění naučené z ručně označených výřezů (`lab.json`), `solv.py od do soubor.png` – kontrolní arch výřezů.
+- `solz.py` – srovná náklon střechy na snímku, ořízne na půdorys a zapíše klíč `p` do `zlin_doplnky.json`.
+- `solc.py -zapis` – opraví barvu střech, kterou ztmavily panely (spustit jen jednou).
+- `auta.py` a `autas.py` berou i západ (x < −3500) z `zlin_zapad_povrch.png`.
