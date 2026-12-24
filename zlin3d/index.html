@@ -3719,10 +3719,11 @@ const terasy=(t,i,H2)=>{const [ux,uz,u0,tm,ta,tb,L,v0,v1,V0,V1,y0,y1,y2,yg,ys,g]
       //  sever (třída T. Bati) – krémová fasáda s vysokými svislými okenními pásy mezi pilastry, tmavé přízemí, nápis u nároží;
       //  ostatní strany hladké světlé obložení; za sálem tmavě červená jevištní věž
       const G=ga+4.2,TOP=yt-1.1,CR=C('#ebe7dd'),DK=C('#3f4448'),SOF=C('#d9d6cf');
-      for(const r of rings){const sg=Math.sign(area(r)),mm=r.length/2;
+      const RN=[[145.3,95.6,140.2,95.4,140.2,138.7,164.8,139.1,165,141.8,222.4,143,223.5,94.8,165.8,93.6,165.9,96.3,145.3,95.9]],YM=19.55,RC=C('#9a9088');
+      for(const r of RN){const sg=Math.sign(area(r)),mm=r.length/2;
         for(let j=0;j<mm;j++){let ax=r[2*j],az=r[2*j+1],bx=r[(2*j+2)%r.length],bz=r[(2*j+3)%r.length];const L=Math.hypot(bx-ax,bz-az);if(L<.01)continue;
           if(sg>0){[ax,bx]=[bx,ax];[az,bz]=[bz,az]}
-          const nx=-(bz-az)/L,nz=(bx-ax)/L,west=Math.abs(ax-140)<2.5&&Math.abs(bx-140)<2.5&&L>20,north=az<98&&bz<98&&L>8&&Math.min(ax,bx)>164;
+          const nx=-(bz-az)/L,nz=(bx-ax)/L,west=Math.abs(ax-140)<2.5&&Math.abs(bx-140)<2.5&&L>20,north=az<98&&bz<98&&L>8&&Math.min(ax,bx)>164,yw=Math.max(ax,bx)>165.4||Math.min(ax,bx)>164.9?YM:yt,T2=yw-1.1;
           if(west){
             // ustoupené přízemí (5 m): tmavá kamenná stěna se svislými štěrbinami, uprostřed prosklené dveře, vpředu bílé sloupy rozšířené vzhůru
             const D0=5,rx=-nx*D0,rz=-nz*D0,ux=(bx-ax)/L,uz=(bz-az)/L,at=(q,d)=>[ax+ux*q+nx*d,az+uz*q+nz*d],pc=(m,q0,q1,d,y0,y1,c2,u=0,v=0)=>{const a=at(q0,d),b=at(q1,d);wall(buf(t,m),i,a[0],a[1],b[0],b[1],y0,y1,C(c2),0,u,0,v)};
@@ -3740,21 +3741,31 @@ const terasy=(t,i,H2)=>{const [ux,uz,u0,tm,ta,tb,L,v0,v1,V0,V1,y0,y1,y2,yg,ys,g]
             for(const [ex,ez] of [[ax,az],[bx,bz]]){const q=[ex,ez,ex+nx*.6,ez+nz*.6,ex+nx*.6+(bx-ax)/L*.0001,ez+nz*.6+(bz-az)/L*.0001];
               wall(buf(t,'plain'),i,ex,ez,ex+nx*.7,ez+nz*.7,G,yt,C('#f4f3ef'),0,0,0,0);wall(buf(t,'plain'),i,ex+nx*.7,ez+nz*.7,ex,ez,G,yt,C('#f4f3ef'),0,0,0,0)}
             roofPoly(buf(t,'plain'),i,[[ax,az,bx,bz,bx+nx*.7,bz+nz*.7,ax+nx*.7,az+nz*.7]],yt,C('#f4f3ef'));
-          }else if(north||(Math.min(ax,bx)>221&&Math.max(az,bz)<145&&L>20)){
+          }else if(north||(Math.min(ax,bx)>221&&Math.max(az,bz)<145&&L>20)||(Math.min(az,bz)>141.5&&L>20)){
             // provozní křídlo do třídy T. Bati a na východ: nízký kamenný sokl s malými okny, nad ním vysoká okna mezi hlubokými pilíři, průběžná římsa
             const nf=Math.max(1,Math.round(L/3.1)),ux=(bx-ax)/L,uz=(bz-az)/L,G2=ga+3.6,at=(q,d)=>[ax+ux*q+nx*d,az+uz*q+nz*d],bxr=(q0,q1,d,y0,y1,c2)=>{const rg=[[...at(q0,-.05),...at(q1,-.05),...at(q1,d),...at(q0,d)]];ringWalls(t,i,rg,y0,y1,C(c2),'plain');roofPoly(buf(t,'plain'),i,rg,y0,C(c2),-1);roofPoly(buf(t,'plain'),i,rg,y1,C(c2))};
             wall(buf(t,'plain'),i,ax,az,bx,bz,yb,ga,C('#77756e'),0,0,0,0);wall(buf(t,'divsok'),i,ax,az,bx,bz,ga,G2,WHITE,0,nf,0,1);
-            wall(buf(t,'divok'),i,ax,az,bx,bz,G2,TOP,WHITE,0,nf,0,1);bxr(0,L,.75,G2-.1,G2+.3,'#dedacf');bxr(0,L,.8,TOP,yt,'#e9e6dd');
-            for(let k=0;k<=nf;k++){const q=Math.min(L-.4,Math.max(0,L*k/nf-.2));bxr(q,q+.4,.7,G2+.3,TOP,'#dedacf')}
+            wall(buf(t,'divok'),i,ax,az,bx,bz,G2,T2,WHITE,0,nf,0,1);bxr(0,L,.75,G2-.1,G2+.3,'#dedacf');bxr(0,L,.8,T2,yw,'#e9e6dd');
+            for(let k=0;k<=nf;k++){const q=Math.min(L-.4,Math.max(0,L*k/nf-.2));bxr(q,q+.4,.7,G2+.3,T2,'#dedacf')}
           }else{
             // foyer a sál: hladké světlé obložení nad ustoupeným šedozeleným kamenným přízemím
             const foy=Math.max(ax,bx)<167&&Math.max(az,bz)<143,Y1=foy?G:ga+1;
             wall(buf(t,'plain'),i,ax,az,bx,bz,yb,Y1,C(foy?'#74736a':'#8d8a84'),0,0,0,0);
-            wall(buf(t,'kino'),i,ax,az,bx,bz,Y1,yt,C('#f0ede6'),0,Math.max(1,Math.round(L/4)),0,(yt-Y1)/4);
+            wall(buf(t,'kino'),i,ax,az,bx,bz,Y1,yw,C('#f0ede6'),0,Math.max(1,Math.round(L/4)),0,(yw-Y1)/4);
           }}}
-      roofPoly(buf(t,'plain'),i,rings,yt,C('#8e8b86'));
-      // jevištní věž
-      const fly=[[192,104,214,104,214,134,192,134]];ringWalls(t,i,fly,yt,yt+6,C('#a5432f'),'plain');roofPoly(buf(t,'plain'),i,fly,yt+6,C('#7d3426'));blds[i].h=yt+6-ga;
+      const PL=buf(t,'plain'),LV=(rg,y0,y1,c2,m='plain',...e)=>{ringWalls(t,i,[rg],y0,y1,C(c2),m,...e);roofPoly(PL,i,[rg],y1,RC)};
+      roofPoly(PL,i,[[145.3,95.6,140.2,95.4,140.2,138.7,164.8,139.1,165.6,139.1,165.8,95.9,145.3,95.9]],yt,RC);
+      LV([165.4,96.3,165.8,93.6,223.5,94.8,222.4,143,165,141.8],yt-.3,YM,'#ded9cf');
+      {const c=[];for(let k=0;k<28;k++)c.push(170.7+14.2*Math.cos(k/28*6.2832),116+14.2*Math.sin(k/28*6.2832));LV(c,yt-.1,YM+.38,'#d9d3c8')}   // kruhový sál
+      LV([205,99.5,209.6,99.5,209.6,97.8,214.2,97.8,214.2,137,210,137,210,135.5,205,135.5],YM,22.6,'#d9cfc4');
+      LV([186.7,106.8,204.8,106.8,204.8,127.3,186.7,127.3],YM,30,'#c0614a');blds[i].h=30-ga;   // provaziště s červenými stěnami
+      // krčky k provozní budově, východní má modrou stěnu
+      LV([196.9,142.6,203.9,142.8,203.8,158.2,196.5,154],yb,15.1,'#d5cfc4');LV([214.6,143,221.9,143,221.9,170.2,214.6,165.4],yb,15.2,'#d5cfc4');wall(PL,i,221.93,170.2,221.93,143,H(222,150)+.3,15.1,C('#3a66b5'),0,0,0,0);wall(PL,i,221.93,143,221.93,170.2,H(222,150)+.3,15.1,C('#3a66b5'),0,0,0,0);
+      // provozní budova: přízemí a čtyři patra pásových oken po 3 m, valená střecha nad zkušebnou, strojovna
+      {const Z0=[196.2,154.1,188.5,165.7,189.2,166,187.1,169.1,217.8,189.1,241.9,204.9,251.8,189.9,243.7,184.6,244.9,182.6,242.8,181.2,242.2,182.2,238.8,180,238.2,180.9,203.8,158.2],YZ=23.75,g0=H(215,190),y1=g0+(YZ-1-g0)*.2,WL='#e6e4de';
+       ringWalls(t,i,[Z0],yb,y1,C('#a9a69f'),'plain');ringWalls(t,i,[Z0],y1,YZ-1,C(WL),'band',2.95,0,4,C(WL),19,C(WL));ringWalls(t,i,[Z0],YZ-1,YZ,C(WL),'plain');roofPoly(PL,i,[Z0],YZ,RC);
+       const P=(u,v,y)=>[.838*u-.547*v,y,.547*u+.838*v],n=12,cR=C('#8f8a86');let q=null;for(let k=0;k<=n;k++){const f=k/n*2-1,y=YZ+.15+2.3*(1-f*f),A=P(269.3+9*f,22.2,y),B=P(269.3+9*f,37.4,y);if(q){const nn=[-.838*f*-.5,1,-.547*f*-.5];tri(PL,i,q[0],A,B,cR,nn);tri(PL,i,q[0],B,q[1],cR,nn);for(const [e,sv] of [[0,-1],[1,1]]){const lo=p=>[p[0],YZ,p[2]],h=[-.547*sv,0,.838*sv],a=q[e],b=e?B:A;tri(PL,i,a,b,lo(b),C(WL),h);tri(PL,i,a,lo(b),lo(a),C(WL),h)}}q=[A,B]}
+       LV([222.4,170.4,226.6,173.1,224,177.1,219.8,174.4],YZ,25.9,'#c9c2b8')}
       // terasa před severní částí průčelí s tmavou kamennou zdí a truhlíky, schody ke vchodu; na nároží kovová plastika na sloupu
       {const B=(x0,x1,z0,z1,y0,y1,c2)=>{const rg=[[x0,z0,x1,z0,x1,z1,x0,z1]];ringWalls(t,i,rg,y0,y1,C(c2),'plain');roofPoly(buf(t,'plain'),i,rg,y1,C(c2))};
        B(134.6,140.3,95.6,111.5,yb,ga+.03,'#54565a');B(134.4,134.75,95.4,111.5,yb,ga+.55,'#3c3f43');B(134.4,140.2,95.2,95.6,yb,ga+.55,'#3c3f43');for(let z=96.5;z<110;z+=2.6)B(134.9,135.6,z,z+2,ga,ga+.5,'#a7a49b'),B(135,135.5,z+.1,z+1.9,ga+.5,ga+.75,'#5a6b38');
@@ -7366,6 +7377,10 @@ function streetFurniture(){const p=[],n=[],c=[];
       for(const sz of [-.38,.38])cyl(.025,.025,.42,ox,.21,sz,'#8d9399',B,5)}}
   // fontány: kruhová nádrž s vodou a tryskou
   for(let i=0;i<BAR.fountain.length;i+=2){const x=BAR.fountain[i],z=BAR.fountain[i+1];if(insideB(x,z,.3))continue;const B=base(x,z,0);
+    if(Math.abs(x-239.8)<.5&&Math.abs(z-161.2)<.5){const o=[234.7,164,238.3,165.3,241.5,165.5,245,165,246.4,164.7,246.8,162.7,246.8,160.5,246.5,158.7,242.5,157.6,239.8,157.4,237.3,157.7,234.9,158.4,234.5,161.2],q=k=>{const r=[];for(let j=0;j<o.length;j+=2)r.push(new T.Vector2((240.7+(o[j]-240.7)*k)-x,-((161.5+(o[j+1]-161.5)*k)-z)));return r},flat=(g,y,c)=>{g.rotateX(-Math.PI/2);g.translate(0,y,0);add(g,c,B)};
+      const A=q(1.03),I=q(.96),rs=new T.Shape(A);rs.holes.push(new T.Path(I));flat(new T.ShapeGeometry(rs),.45,'#a9a49b');flat(new T.ShapeGeometry(new T.Shape(I)),.34,'#8fc3d6');
+      for(const [r,sg,c] of [[A,1,'#8f8b83'],[I,-1,'#a9d3e0']])for(let k=0;k<r.length;k++){const a=r[k],b=r[(k+1)%r.length],L2=a.distanceTo(b),g=new T.PlaneGeometry(L2,.75),mx=(a.x+b.x)/2,mz=-(a.y+b.y)/2,ux=(b.x-a.x)/L2,uz=-(b.y-a.y)/L2;let nx=-uz,nz=ux;if((nx*mx+nz*mz)*sg<0){nx=-nx;nz=-nz}g.rotateY(Math.atan2(nx,nz));g.translate(mx,.075,mz);add(g,c,B)}
+      box(3.4,.55,.9,1.3,.5,.3,'#c9b9a6',B);continue}
     const ring=new T.CylinderGeometry(2.4,2.5,.5,24,1,true);ring.translate(0,.25,0);add(ring,'#c9c3b8',B);const rin=new T.CylinderGeometry(2.2,2.2,.5,24,1,true);rin.scale(-1,1,1);rin.translate(0,.25,0);add(rin,'#b5afa3',B);
     const rim=new T.RingGeometry(2.2,2.5,24);rim.rotateX(-Math.PI/2);rim.translate(0,.5,0);add(rim,'#d6d0c5',B);const wt=new T.CircleGeometry(2.2,24);wt.rotateX(-Math.PI/2);wt.translate(0,.38,0);add(wt,'#4f7f93',B);
     cyl(.18,.25,.6,0,.6,0,'#c9c3b8',B,10);cyl(.05,.12,1.4,0,1.5,0,'#e9f1f5',B,8)}
@@ -10490,7 +10505,7 @@ for(const r of [[3425.0,-4923.3,3435.0,-4931.7,3456.7,-4933.3,3465.0,-4918.3,346
   for(const [r2,y] of zb){const c=b.slice();c[3]='';c[4]=[r2];SPL.set(D.b.length,y);SPC.set(D.b.length,[150,146,140]);D.b.push(c)}}}
 {const K=[[1758.3, -1747, 1799.2, -1745, 1797, -1666.2, 1752.5, -1668], [1807, -1744.5, 1847, -1740.5, 1840.3, -1626, 1799.3, -1626.5], [1799.3, -1625.5, 1816.8, -1625, 1816, -1589.5, 1797.5, -1589.5], [1818.8, -1625, 1840, -1625, 1838, -1589.5, 1816.8, -1589.5]];if(D.g[796]&&D.g[796][2]==='tennis'){const g=D.g[796],R2=K.map((r,k)=>[g[0],[[...r]],'tennis',k===3?'blue':'clay']);D.g[796]=['none',g[1]];D.g.push(...R2)}}
 if(D.g[300]&&Math.abs(D.g[300][1][0][0]+265.2)<.1)D.g[300][1][0]=[-264.8,695,-265.4,714.9,-225.6,717.1,-224.7,696.9];
-{const nr=(r,x,z)=>Math.abs(r[0]-x)<6&&Math.abs(r[1]-z)<6;D.w=D.w.filter(([r])=>!(r[0]>-130&&r[0]<-60&&r[1]>-950&&r[1]<-905));for(const g of D.g)if(g[0]==='pitch'){const r=g[1][0];if(nr(r,-462.9,-986)){g[2]='beach';g[3]='sand'}else if(nr(r,-444.2,-979.8)||nr(r,-421,-1033.6)||[894,895,901,902,401,402,403,340,341].includes(D.g.indexOf(g))){g[2]='none';g[3]='-'}else if(nr(r,2040,-70)||nr(r,143,796)){g[2]='beachvolleyball';g[3]='sand'}}D.w=D.w.filter(([r])=>!(r[0]>2090&&r[0]<2142&&r[1]>10&&r[1]<70));for(const b of D.b){const q=b[4][0];if(q[0]>-470&&q[0]<-428&&q[1]>602&&q[1]<626){let x=0,z=0;for(let j=0;j<q.length;j+=2){x+=q[j];z+=q[j+1]}x/=q.length/2;z/=q.length/2;if(x>-467&&x<-431&&z>604&&z<623)b[1]=99}}for(const [q,y] of [[7616,51.5],[3299,26.9]])if(D.b[q]){D.b[q][7]='panelak';SPL.set(q,{t:1,y,k:0})}if(D.b[5359]&&Math.abs(D.b[5359][4][0][0]-1058.9)<1)D.b[5359][1]=99;if(D.b[7782]&&Math.abs(D.b[7782][4][0][0]+58)<1)D.b[7782][1]=99;for(const q of D.pk)if(Math.abs(q[0]-1939)<1&&Math.abs(q[1]-10)<1)q.bare=1}
+{const nr=(r,x,z)=>Math.abs(r[0]-x)<6&&Math.abs(r[1]-z)<6;D.w=D.w.filter(([r])=>!(r.length===24&&Math.abs(r[0]-234.7)<.3&&Math.abs(r[1]-164)<.3)&&!(r[0]>-130&&r[0]<-60&&r[1]>-950&&r[1]<-905));for(const g of D.g)if(g[0]==='pitch'){const r=g[1][0];if(nr(r,-462.9,-986)){g[2]='beach';g[3]='sand'}else if(nr(r,-444.2,-979.8)||nr(r,-421,-1033.6)||[894,895,901,902,401,402,403,340,341].includes(D.g.indexOf(g))){g[2]='none';g[3]='-'}else if(nr(r,2040,-70)||nr(r,143,796)){g[2]='beachvolleyball';g[3]='sand'}}D.w=D.w.filter(([r])=>!(r[0]>2090&&r[0]<2142&&r[1]>10&&r[1]<70));for(const b of D.b){const q=b[4][0];if(q[0]>-470&&q[0]<-428&&q[1]>602&&q[1]<626){let x=0,z=0;for(let j=0;j<q.length;j+=2){x+=q[j];z+=q[j+1]}x/=q.length/2;z/=q.length/2;if(x>-467&&x<-431&&z>604&&z<623)b[1]=99}}for(const [q,y] of [[7616,51.5],[3299,26.9]])if(D.b[q]){D.b[q][7]='panelak';SPL.set(q,{t:1,y,k:0})}if(D.b[5359]&&Math.abs(D.b[5359][4][0][0]-1058.9)<1)D.b[5359][1]=99;if(D.b[7782]&&Math.abs(D.b[7782][4][0][0]+58)<1)D.b[7782][1]=99;for(const q of D.pk)if(Math.abs(q[0]-1939)<1&&Math.abs(q[1]-10)<1)q.bare=1}
 // západ až na konec, aby čísla domů a ulic z hlavní části platila dál
 if(ZAP){const W=ZAP.d,dm=r=>r.map(v=>v/10);ZB0=D.b.length;ZR0=D.r.length;for(const r of W.r)D.r.push(r);for(const k of ['w','wl','g','tl','tp','pk'])for(const e of W[k])D[k].push(e);D.sl=(D.sl||[]).concat(W.sl);
   for(const [nm,cl,w,sw,l,y] of W.m.b){const k=BRIDGES.length;BRIDGES.push([nm,cl,w,l]);BRY[k]=y;BRW[k]=[w,sw]}for(const [l,w,Y] of W.m.l)FOOTB.push({a:[l[0],l[1]],b:[l[l.length-2],l[l.length-1]],w,rise:0,n:Y.length-1,Y});

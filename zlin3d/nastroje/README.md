@@ -71,3 +71,7 @@ Pracovní složka musí obsahovat stažená data z `../build_domy.py stahni` (`d
   (`w` = šířka ulice, `c` = po 10 m bity: 1 = vlevo chodník není, 2 = vpravo není). `osa.py` porovná osy ulic se ZABAGED.
 - `strechy/stin.py` – barvy střech odečtené ve stínu znovu z osluněné části, `strechy/barv.py` – barvy všech střech proti ortofotu, `stinz.py`/`barvz.py` = kontrolní archy.
   Vstup `mrc.json` = barvy ze spuštěného modelu (pole MRC). Seznam `r` v `zlin_doplnky.json` se musí použít až po `initDem`.
+
+## povrch/ – zahrady a dvory mezi domy
+- `stmu.py`: rozlišení trávy a asfaltu ve stínu, naučené na silnicích a trávnících z mapy → `stmu.json`.
+- `zar.py mesto|zapad [zapis]`: zeleň a zpevněné plochy z ortofota 0,5 m (i u zdí a ve stínu) → `zlin_povrch.png`, `zlin_zapad_povrch.png`. Vstup je vždy záloha původní mapy (`zm_povrch0.png`, `zz_povrch0.png`), aby se výsledek nehromadil. `zarv.py x z …`: ortofoto × stará × nová mapa × maska.
