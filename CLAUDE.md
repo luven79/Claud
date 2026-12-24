@@ -20,6 +20,16 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Počet podlaží VŽDY spočítej na zvětšeném výřezu fotky** (řady oken nad přízemím + přízemí) a zapiš si ho, než nastavíš výšku.
   Nikdy neodhaduj podle celkového dojmu ani podle sousední budovy (chyba: růžový dům na Dlouhé = přízemí + 3 řady oken, ne 5 podlaží).
 
+## Výšky – VŽDY podle laserového měření ČÚZK, nikdy odhadem (uživatel to nechce opakovat)
+- **DMR 5G** = holý terén, **DMP 1G / dmp** = povrch včetně mostů, budov a stromů
+  (`https://ags.cuzk.gov.cz/arcgis2/rest/services/{dmr5g,dmp1g,dmp}/ImageServer/exportImage`, vždy `adjustAspectRatio=false`; postup v `zlin3d/build_vysky.py`).
+- **Každý most, nadjezd a podjezd**: výšku a šířku mostovky změř po celé délce z DMP, světlou výšku pod ním z DMR. Průchod musí být výrazně vyšší než člověk (nadjezd Gahurovy je nad řekou ~12,5 m nad hladinou).
+- **Skok terénu (víc než asi 1 m výšky na 1 m délky) = opěrná zeď, ne šikmá tráva.** Udělej svislou zeď, nahoře i dole rovnou plochu, zábradlí a schody podle mapy.
+- **Parkoviště, ulice, chodníky, auta a zastávky stojí na rovném** ve skutečné výšce; co je nahoře (silnice, zastávka na nadjezdu), nesmí spadnout do svahu.
+- **Výšku budov** ověř rozdílem DMP − DMR.
+- **Ortofoto ČÚZK** (`arcgis1/rest/services/ORTOFOTO/MapServer/export`, vždy v EPSG:3857) = zdroj pro povrchy, počet pruhů, zálivy, chodníky, zeleň a pro to, co už nestojí. Nové stavby a demolice poznáš i z rozdílu `dmp` − `dmp1g`.
+- Když uživatel najde chybu jednoho typu, projdi stejným způsobem **celé město**, ne jen to jedno místo.
+
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
 - Kontroluj si práci sám – „nemůžu tě pořád opravovat“. Nespěchej, pracuj kvalitně.
