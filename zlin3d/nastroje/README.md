@@ -27,3 +27,8 @@ Pracovní složka musí obsahovat stažená data z `../build_domy.py stahni` (`d
 - `nreg.py`, `dreg.py`, `duch4.py`, `shed.py`, `kru.py`, `strcov.py` – stavby mimo RÚIAN, falešné „domy“ (hromady, autobusy, stromy) a kůlny vyšší, než měří laser.
 - `les.py`, `hrpis.py`, `vyr.py` – okraje lesů, hřiště, výřez ortofota ve stejném záběru jako pohled shora.
 - Pozor: čísla hřišť `D.g[i]` se nesmějí posunout (rozdělené kurty se přidávají na konec seznamu), jinak dostanou barvu souseda.
+
+## Stojící auta
+- `auta.py w n` – hledá stojící auta v ortofotu (natočená šablona 4,4 × 1,8 m); světlá a barevná jen z ortofota, tmavá musí potvrdit laser (laser a ortofoto jsou z jiných dnů). Výsledek po dlaždicích 250 m.
+- `autas.py -zapis` – vybere věrohodná (parkoviště, okraj ulice, řady; ne v pruhu, v domě ani stín zdi) → `zlin_auta.json`: `a` auta (x, z v dm, úhel, barva), `l` čáry stání, `t` zastíněné buňky 25 m (tam zůstává náhodné obsazení), `x` známé dlaždice.
+- `auta_kontrola.py soubor.png x z půlšířka` – nákres vybraných aut přes ortofoto.
