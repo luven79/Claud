@@ -11,6 +11,7 @@ Procházitelný 3D model centra Zlína v prohlížeči (Three.js).
 - `build_regional.py` – regionální autobusové linky z autobusového nádraží (GTFS CIS JŘ) pro `build_mhd.py`
 - `build_mhd.py` – jízdní řády MHD DSZO a regionálních linek → `zlin_mhd.json`
 - `build_vysky.py` – stažení DMR 5G a výpočet `zlin_vysky.png` (sítě, 8 výřezů u opěrných zdí, tabulka střech)
+- `build_stromy.py` → `zlin_stromy.png` (105 tisíc skutečných stromů: poloha, výška, koruna) a `strechy_barvy.npy` (barvy střech z ortofota)
 - `build_strechy.py` → `strechy.npy` – výška okapu a tvar střechy (rovná / sedlová / valbová) každé budovy z DMP ČÚZK, seznam neexistujících budov
 - `build_terrain.py` – výpočet `zlin_dem.png` z AWS Terrain Tiles (terrarium, zoom 14, dlaždice x 8993–8998, y 5609–5612) (původní)
 

@@ -170,4 +170,5 @@ elif sys.argv[1]=='png':
     o[:1001]=e(a);o[1001:,:376]=e(b)
     for n,(u,v) in enumerate([(400,0),(520,0),(600,0),(400,135),(465,135),(510,135),(585,135),(650,135)]):P=np.load(f'patch{n}.npy');o[1001+v:1001+v+P.shape[0],u:u+P.shape[1]]=e(P)   # jemné výřezy 1 m, posun u,v jako v GPS
     o[1462:1502,376:751]=np.load(HERE+'/strechy.npy').reshape(40,375,3)   # výšky a tvary střech budov (build_strechy.py)
+    o[1422:1462,376:751]=np.load(HERE+'/strechy_barvy.npy').reshape(40,375,3)   # barvy střech z ortofota (build_stromy.py barvy)
     Image.fromarray(o,'RGB').save(HERE+'/zlin_vysky.png',optimize=True)
