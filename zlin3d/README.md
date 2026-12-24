@@ -12,6 +12,7 @@ Procházitelný 3D model centra Zlína v prohlížeči (Three.js).
 - `build_mhd.py` – jízdní řády MHD DSZO a regionálních linek → `zlin_mhd.json`
 - `build_vysky.py` – stažení DMR 5G a výpočet `zlin_vysky.png` (sítě, 8 výřezů u opěrných zdí, tabulka střech)
 - `build_povrch.py` → `zlin_povrch.png` (skutečný povrch země 2 m/px: zpevněné plochy, trávníky, pole, lesní půda) a `zlin_lesy.png` (výška a tón lesů po 10 m)
+- `zlin_zdi.png`, `zlin_zdi.json` (`build_domy.py zdi`) – 70 opěrných zdí (3,2 km) s jemným terénem po 1 m, 167 hřišť a parkovišť srovnaných do roviny podle laseru
 - `zlin_mosty.json` (`build_domy.py mosty`) – 51 mostů, 16 lávek a dálnice D49: osy ZABAGED, výšky mostovky po 2 m a šířky z laseru; násypy D49 v terénu dělá `build_vysky.py dalnice`
 - `build_domy.py` → `zlin_domy.json` (asi 9900 částí staveb, které v podkladu chyběly, a domy s přístavky: půdorysy RÚIAN/ZABAGED, výšky a střechy z laseru, barvy z ortofota), `zlin_ulice.json` (300 km chybějících ulic, cest a chodníků ze ZABAGED) a konstanta `VYS` v `index.html` (budovy s různě vysokými částmi)
 - `build_stromy.py` → `zlin_stromy.png` (105 tisíc skutečných stromů: poloha, výška, koruna) a `strechy_barvy.npy` (barvy střech z ortofota)
