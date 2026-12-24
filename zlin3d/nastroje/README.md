@@ -39,3 +39,8 @@ Pracovní složka musí obsahovat stažená data z `../build_domy.py stahni` (`d
 - `solz.py` – srovná náklon střechy na snímku, ořízne na půdorys a zapíše klíč `p` do `zlin_doplnky.json`.
 - `solc.py -zapis` – opraví barvu střech, kterou ztmavily panely (spustit jen jednou).
 - `auta.py` a `autas.py` berou i západ (x < −3500) z `zlin_zapad_povrch.png`.
+
+## okoli/ – krajina za okrajem modelu (48 × 48 km)
+- `okol.py` (terén DMR 5G a ortofoto), `okolp.py` (povrch DMP) – stažení dílků; `okolb.py` – `zlin_okoli.png` (výška v dm: R*256+G-32768, B = koruny lesa) a `zlin_okoli1.jpg`, `zlin_okoli2.jpg`.
+- `okold.py`, `okolo.py` – domy RÚIAN, laser a barvy v pásu 1,8 km za okrajem; `okoldz.py` – `zlin_okoli_domy.json`.
+- Uživatel (24. 12. 2026): okolí zatím stačí takto, dál nerozšiřovat.
