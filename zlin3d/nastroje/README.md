@@ -62,3 +62,9 @@ Pracovní složka musí obsahovat stažená data z `../build_domy.py stahni` (`d
 - `dvoj.sh soubor.html "x z výška …"` – vlevo ortofoto, vpravo model ve stejném záběru; `ulice.py` – výřezy podél ulice.
 - `strechy/strn.py`, `archn.py`, `strnz.py` – chybějící barvy střech (vzorek z ortofota → kontrolní listy → zápis, spouští se jednou).
 - `strechy/strb.py`, `strs.py`, `strz.py`, `slun.py` – barvy střech z ortofota (osvětlené a stinné plochy) → klíče `r` a `n`.
+
+## Šířky ulic, chodníky a barvy střech (r52)
+- `sirky/sir.py` → příčné řezy ulic po 2 m z ortofota, `sirv.py` → levý a pravý okraj po 10 m, `sirz.py` → `zlin_sirky.json`
+  (`w` = šířka ulice, `c` = po 10 m bity: 1 = vlevo chodník není, 2 = vpravo není). `osa.py` porovná osy ulic se ZABAGED.
+- `strechy/stin.py` – barvy střech odečtené ve stínu znovu z osluněné části, `strechy/barv.py` – barvy všech střech proti ortofotu, `stinz.py`/`barvz.py` = kontrolní archy.
+  Vstup `mrc.json` = barvy ze spuštěného modelu (pole MRC). Seznam `r` v `zlin_doplnky.json` se musí použít až po `initDem`.

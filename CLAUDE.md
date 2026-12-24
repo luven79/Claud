@@ -41,6 +41,7 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - Fotky z letadla zachytí zaparkovaná auta a autobusy – ostrůvky trávy nebo hlíny uvnitř asfaltu ověř (`nastroje/ostr.py`). Skládky zeminy nejsou domy (`nastroje/hromady.py`).
 - Baťovský domek nemusí mít plochou střechu – skoro 400 jich má valbu nebo sedlo (hlavně Lesní čtvrť); rozhoduje laser a ortofoto.
 - **Vodorovné značení** (čáry, přechody, šipky, červený povrch) a tvar kruhových objezdů se berou z ortofota (`zlin3d/nastroje/znaceni/`, `objz.py`), neodhadují se.
+- **Šířka ulic a chodníky** se berou z ortofota (`zlin3d/zlin_sirky.json`, `nastroje/sirky/`) – většina ulic v zástavbě chodník nemá, nepřidávat ho automaticky. **Barva střechy** se odečítá jen z osluněné části (`nastroje/strechy/barv.py`).
 - Když uživatel najde chybu jednoho typu, projdi stejným způsobem **celé město**, ne jen to jedno místo.
 
 ## Další pravidla
