@@ -1,11 +1,12 @@
 """Stavby a ulice, které v mapovém podkladu chyběly, domy s přístavky a budovy s různě vysokými částmi (data ČÚZK, CC BY 4.0).
-Použití: python3 build_domy.py stahni | deleni | nalezy | obrysy | strechy | barvy | casti | stavajici | zapis | ulice   (v tomto pořadí, aktuální složka;
+Použití: python3 build_domy.py stahni | deleni | nalezy | obrysy | strechy | barvy | casti | stavajici | zapis | ulice | mosty   (v tomto pořadí, aktuální složka;
 předtím build_vysky.py stahni+mozaika, build_strechy.py stahni+tvary+tabulka, build_stromy.py ortofoto; potom build_stromy.py hledej…, build_povrch.py a build_vysky.py png)
 stahni    = RÚIAN (půdorysy, ulice) a ZABAGED (budovy, silnice, cesty) -> ./cuzkv
 deleni    = budovy s více výškami -> split.json (konstanta VYS v index.html; bl.json = {id:[styl,výška,terén,podlaží]} vypsaný z modelu)
 nalezy    = stavby vidět jen v laseru -> domy2.json;  obrysy = půdorysy z registru + nálezy, které v modelu nejsou -> domy3.json, domy2D.json
 strechy, barvy = tvar, výška a barva střech -> str2.json, roofc2.npy;  casti = dům a přístavky zvlášť -> casti.json, casti0.json
-stavajici = části pro domy, které v modelu už jsou -> casti_st.json;  zapis = zlin_domy.json;  ulice = zlin_ulice.json"""
+stavajici = části pro domy, které v modelu už jsou -> casti_st.json;  zapis = zlin_domy.json;  ulice = zlin_ulice.json
+mosty     = mosty a lávky ze ZABAGED, výšky po 2 m a šířky z DMP, osy D49 -> mostz.json, zlin_mosty.json (potom build_vysky.py dalnice, proloz, vyrez, png)"""
 import sys,os
 HERE=os.path.dirname(os.path.abspath(__file__));KROK=sys.argv[1]
 if KROK=='stahni':
@@ -288,9 +289,11 @@ if KROK=='obrysy':
     from shapely.geometry import LineString      # nálezy z laseru nesmějí být mosty, nadjezdy ani jeřáby nad silnicí
     ln=lambda r:LineString(np.array(r).reshape(-1,2));Q=lambda l:[r for a,g in json.load(open(f'cuzkv/ZABAGED_POLOHOPIS_{l}.json')) for r in g if len(r)>=4]
     ZK=[ln(r).buffer(9) for l in(73,67,77) for r in Q(l)]+[ln(r).buffer(1.5) for l in(84,79,80,82,75,76) for r in Q(l)]+[ln(r[3]).buffer(1.5) for r in D['r'] if len(r[3])>=4]+[p for p in(pg(w) for w in D['w']) if p is not None];TZ=STRtree(ZK)
+    DAL=[ln(r).buffer(130) for a,g in json.load(open('cuzkv/ZABAGED_POLOHOPIS_79.json')) for r in g if (a.get('silnice') or '').startswith('D49 ')]   # staveniště D49: hromady a buňky nejsou domy
     k=[]
     for r,kd,h,A in B0:
         if A<80:continue
+        if any(q.intersects(ln(r)) for q in DAL):C['L staveniště']+=1;continue
         P=pg([r])
         if P is not None and any(ZK[i].intersection(P).area>4 for i in TZ.query(P)):C['L most/silnice']+=1;continue
         if P is not None:k.append((P,{'garage':0,'dum':1,'hala':2,'blok':3}[kd],'',0))
@@ -650,5 +653,147 @@ if KROK=='ulice':
     for r in out:
         if not r:continue
         r[1]=sirka(r[3],r[0],r[1]);r[2]=jmeno(r[3]) if r[0] in('residential','tertiary','primary','unclassified','service') else None;R.append(r if r[4] else r[:4])
+    from shapely.ops import unary_union
+    DA=unary_union([LineString(np.array(g).reshape(-1,2)).buffer(4) for a,q in Q('ZABAGED_POLOHOPIS_79') if (a.get('silnice') or '').startswith('D49 ') for g in q])   # D49 je v zlin_mosty.json jako dálnice
+    R=[r for r in R if DA.intersection(LineString(np.array(r[3]).reshape(-1,2))).length<.6*LineString(np.array(r[3]).reshape(-1,2)).length]
     json.dump(R,open(Z+'zlin_ulice.json','w'),separators=(',',':'),ensure_ascii=False)
     C=collections.Counter();[C.update({r[0]:round(LineString(np.array(r[3]).reshape(-1,2)).length)}) for r in R];print(len(R),'délky m',dict(C),os.path.getsize(Z+'zlin_ulice.json'),collections.Counter((r[0],r[1]) for r in R if r[0] in('primary','tertiary','residential')).most_common(16));print(collections.Counter(r[2] for r in R).most_common(12))
+if KROK=='mosty':
+    import json,re,numpy as np,math,sys
+    from shapely.geometry import LineString,Polygon,Point
+    from shapely.ops import substring
+    from scipy import ndimage as nd
+    from PIL import Image,ImageDraw
+    Z=HERE+'/';s=open(HERE+'/index.html').read();i=s.index('const BRIDGES=')+14;B=json.JSONDecoder().raw_decode(s[i:])[0]
+    D=json.load(open(Z+'zlin.json'));U=json.load(open(Z+'zlin_ulice.json'));ls=lambda r:LineString(np.array(r).reshape(-1,2))
+    BL=[ls(b[3]).buffer(9) for b in B]+[LineString([(1649.9,-261.9),(1658.7,-290.5)]).buffer(9),LineString([(2520.4,-35.1),(2539.2,-56.2)]).buffer(9)]
+    RL=[(ls(r[3]),r,q) for q,r in enumerate(D['r']+U) if len(r[3])>=4]
+    S=np.zeros((10000,7500),'f4')
+    for j in range(8):
+        for i in range(6):S[j*1250:(j+1)*1250,i*1250:(i+1)*1250]=np.load(f'dsm/{i}_{j}.npy').astype('f4')/100
+    G=(np.load('dmr2.npy')-224.4413).astype('f4')
+    sv=lambda P:nd.map_coordinates(S,[P[...,1]+6800-.5,P[...,0]+3500-.5],order=1,mode='nearest')
+    gv=lambda P:nd.map_coordinates(G,[(P[...,1]+6800)/2-.5,(P[...,0]+3500)/2-.5],order=1,mode='nearest')
+    CAR=('motorway','trunk','primary','secondary','tertiary','residential','unclassified','service','track','living_street','motorway_link','trunk_link','primary_link')
+    out=[];sk=[]
+    for l in(73,67):
+        for a,g in json.load(open(f'cuzkv/ZABAGED_POLOHOPIS_{l}.json')):
+            for r in g:
+                if len(r)<4:continue
+                L=ls(r);c=L.centroid;n=L.length
+                if not(-3450<c.x<3950 and -6750<c.y<3150):continue
+                if any(b.intersection(L).length>.4*n for b in BL):continue
+                if -1400<c.x<450 and -400<c.y<650 and l==73 or(c.x<-2400 and c.y<-4600):sk.append((l,round(c.x),round(c.y),'ručně'));continue
+                e0,e1=Point(L.coords[0]),Point(L.coords[-1]);b=None
+                for p,rr,q in RL:
+                    if p.distance(c)>14:continue
+                    if l==73 and rr[0] not in CAR+('rail',):continue
+                    if l==67 and rr[0] in CAR+('rail',) :continue
+                    t0,t1=p.project(e0),p.project(e1);
+                    if abs(t1-t0)<.55*n:continue
+                    d=(p.interpolate(t0).distance(e0)+p.interpolate(t1).distance(e1)+p.distance(c))/3
+                    if d>(12 if rr[0]=='motorway' else 5):continue
+                    if b is None or d<b[0]:b=(d,p,rr,q,min(t0,t1),max(t0,t1))
+                out.append(dict(l=l,c=(round(c.x),round(c.y)),n=n,L=[list(v) for v in L.coords],r=b and dict(d=round(b[0],1),cl=b[2][0],w=b[2][1],nm=b[2][2],q=b[3],L=[list(v) for v in substring(b[1],b[4],b[5]).coords])))
+    json.dump(out,open('mostz.json','w'));print(sk)
+    for q,o in enumerate(out):print(q,o['l'],o['c'],round(o['n']),o['r'] and {k:v for k,v in o['r'].items() if k!='L'})
+    # mosty a lávky ze ZABAGED, které v modelu chybí: osa podle ulice, výška po 2 m a šířka z DMP -> zlin_mosty.json
+    import json,numpy as np,math
+    from shapely.geometry import LineString,Point
+    from scipy import ndimage as nd
+    O=json.load(open('mostz.json'));V=[];Lk=[]
+    S=np.zeros((10000,7500),'f4')
+    for j in range(8):
+        for i in range(6):S[j*1250:(j+1)*1250,i*1250:(i+1)*1250]=np.load(f'dsm/{i}_{j}.npy').astype('f4')/100
+    G=(np.load('dmr2.npy')-224.4413).astype('f4');S2=nd.minimum_filter(S,3)
+    sv=lambda P,A=S:nd.map_coordinates(A,[P[...,1]+6800-.5,P[...,0]+3500-.5],order=1,mode='nearest')
+    gv=lambda P:nd.map_coordinates(G,[(P[...,1]+6800)/2-.5,(P[...,0]+3500)/2-.5],order=1,mode='nearest')
+    D49=[LineString(np.array(r).reshape(-1,2)) for a,g in json.load(open('cuzkv/ZABAGED_POLOHOPIS_79.json')) for r in g if (a.get('silnice') or '').startswith('D49 ')]
+    NIV=np.load('d49_niveleta.npy')
+    VYN={0:'v lese, bez cesty',28:'v lese, bez cesty',9:'propustek pod třídou T. Bati',2:'propustek',15:'propustek',14:'propustek',39:'propustek',27:'most Dlouhá hotový',25:'propustek trati',22:'železniční most',4:'propustek',5:'v terénu',44:'mimo cestu',24:'propustek'}
+    def ext(L,a):           # osa prodloužená o a m na obě strany
+        P=np.array(L.coords);u=P[0]-P[1];u/=np.hypot(*u);w=P[-1]-P[-2];w/=np.hypot(*w);return LineString(np.r_[[P[0]+u*a],P,[P[-1]+w*a]])
+    RD={}
+    import sys
+    D=json.load(open(HERE+'/zlin.json'));U=json.load(open(HERE+'/zlin_ulice.json'));RR=D['r']+U
+    for q,o in enumerate(O):
+        if q in VYN:continue
+        r=o['r'];ax=LineString(o['L']);mw=r and r['cl']=='motorway'
+        if r and not mw and q!=6:ax=LineString(r['L'])
+        if ax.length<1:ax=LineString(o['L'])
+        n=ax.length;Z=30 if o['l']==73 else 0
+        # pokračování osy po skutečné ulici (ne přímkou), kde to jde
+        if r and not mw and Z:
+            F=LineString(np.array(RR[r['q']][3]).reshape(-1,2));a,b=F.project(Point(ax.coords[0])),F.project(Point(ax.coords[-1]));rev=a>b
+            def at(s):
+                t=(a-s) if rev else (a+s)
+                if 0<=t<=F.length:p=F.interpolate(t);return np.array([p.x,p.y])
+                E=ext(F,60);p=E.interpolate(t+60);return np.array([p.x,p.y])
+        else:
+            E=ext(ax,40)
+            def at(s,E=E):p=E.interpolate(s+40);return np.array([p.x,p.y])
+        ss=np.arange(-Z,n+Z+.01,2) if Z else np.linspace(0,n,max(4,round(n/2))+1);P=np.array([at(s) for s in ss]);T=np.array([at(s+.5)-at(s-.5) for s in ss]);T/=np.hypot(*T.T)[:,None];N=np.c_[-T[:,1],T[:,0]]
+        y=np.median(sv(P[:,None]+N[:,None]*np.array([-1,-.5,0,.5,1.])[None,:,None]),1);g=gv(P)
+        on=(ss>=0)&(ss<=n)
+        if mw:
+            d=np.hypot(P[:,None,0]-NIV[None,:,0],P[:,None,1]-NIV[None,:,1]);y=NIV[d.argmin(1),2]
+            V.append(dict(q=q,nm='D49',cl='motorway',w=10.75,sw=.9,L=ax,y=y,on=on));continue
+        if o['l']==67:         # lávka: laser vodu pod roštem někdy nevidí -> parabola přes změřené body
+            pe=lambda t:float(np.median(gv(np.array([at(t+e) for e in(-1,0,1)]))))
+            if n<15:Y=np.interp(ss,[0,n],[pe(-1.5)+.12,pe(n+1.5)+.12]);Y=Y+.12*np.sin(np.pi*ss/n);a0,a1=0,n      # mostek pod stromy: rovně mezi břehy
+            else:
+                s1=np.arange(0,n+.01,1);P1=np.array([at(t) for t in s1]);T1=np.array([at(t+.5)-at(t-.5) for t in s1]);N1=np.c_[-T1[:,1],T1[:,0]]
+                y1=sv(P1[:,None]+N1[:,None]*np.array([-.5,0,.5])[None,:,None]).max(1);g1=gv(P1);K=np.flatnonzero((y1>g1+.35));best=(0,None)
+                for a in K:
+                    for b in K[K>a+3]:
+                        for m in K[K>b+3]:
+                            c=np.polyfit(s1[[a,b,m]]/n,y1[[a,b,m]],2)
+                            if not -12<c[0]<=.3:continue
+                            v=np.polyval(c,s1/n);e=(abs(v-y1)<.17)&(y1>g1+.35);k=e.sum()-3*(v[[0,-1]]>g1[[0,-1]]+2.2).sum()
+                            if k>best[0]:best=(k,np.polyfit(s1[e]/n,y1[e],2))
+                c=best[1];a0,a1=0,n;f=lambda t:float(np.polyval(c,t/n))
+                while a0>-9 and f(a0)>pe(a0)+.12:a0-=.5
+                while a1<n+9 and f(a1)>pe(a1)+.12:a1+=.5
+                t=np.linspace(a0,a1,round((a1-a0)/1.5)+1);Y=np.array([f(v) for v in t]);m=min(4,len(t)//3);b0,b1=Y[0]-pe(a0)-.03,Y[-1]-pe(a1)-.03;Y[:m]-=b0*(1-np.arange(m)/m)**1.5;Y[-m:]-=b1*(1-np.arange(m)[::-1]/m)**1.5;print('lávka',q,'shoda',best[0],'z',len(s1),'prodloužení',a0,round(a1-n,1),'konce',round(Y[0]-pe(a0),2),round(Y[-1]-pe(a1),2))
+            ax=LineString([at(a0),at(a1)]) if n>=15 else ax;y=Y;g=Y;
+            Lk.append(dict(q=q,L=ax,y=Y,z=(y-g).round(1)));continue
+        raw=y.copy();ap=~on
+        dk=np.where(on)[0]
+        if n>=20 or q in(18,37,45,47,54,32,56,10):       # mostovka viditelná v laseru
+            v=raw[dk];md=nd.median_filter(v,min(15,len(v)|1),mode='nearest');k=abs(v-md)<.6;v=np.interp(ss[dk],ss[dk][k],v[k]);y[dk]=nd.median_filter(v,3,mode='nearest')
+        else:                                               # malý most pod stromy: rovně mezi břehy
+            ya=np.median(g[(ss>=-5)&(ss<=-1)]);yb=np.median(g[(ss>=n+1)&(ss<=n+5)]);y[dk]=ya+(yb-ya)*ss[dk]/n+.08
+        y[ap]=np.where((raw[ap]-g[ap]<1.8)&(raw[ap]>g[ap])&(n>=20),raw[ap],g[ap]);y[ap]=nd.median_filter(y,5,mode='nearest')[ap]
+        for a,b,d in((dk[0],-1,-1),(dk[-1],len(y),1)):     # plynulé napojení předpolí
+            for k in range(a+d,b,d):y[k]=np.clip(y[k],y[k-d]-.16,y[k-d]+.16)
+        y=nd.gaussian_filter1d(y,.8,mode='nearest')
+        # šířka mostovky: souvislý pás ±0,6 m kolem výšky v ose, nad dnem aspoň 1 m
+        W=[]
+        for k in np.flatnonzero(on):
+            c=np.arange(-14,14.01,.5);v=sv(P[k]+N[k]*c[:,None]);m=28
+            a=b=m
+            while a>0 and abs(v[a-1]-y[k])<.9 :a-=1
+            while b<56 and abs(v[b+1]-y[k])<.9:b+=1
+            if min(v[max(0,a-5):a+1].min(),v[b:b+6].min())<y[k]-1.2 and v[max(0,a-5):a+1].min()<y[k]-.9 and v[b:b+6].min()<y[k]-.9:W.append((b-a)/2)
+        wt=float(np.median(W)) if W else None;w=r['w'] if r else 4
+        V.append(dict(q=q,nm=r['nm'],cl=r['cl'],w=w,wt=wt,L=ax,y=y,on=on,g=g))
+    out={'b':[],'l':[]};rl=lambda L:[round(v,1) for p in L.coords for v in p]
+    for v in V:
+        if v['cl']!='motorway':
+            wt=v['wt'];cl=v['cl'];w=v['w']
+            if q==6:pass
+            if wt:
+                if wt>=w+2.4:sw=min(2.2,(wt-w)/2-.1) if wt-w<4.6 else 1.6;w=max(w,wt-2*sw)
+                else:w=max(2.6,min(w,wt-.9));sw=max(.45,(wt-w)/2)
+            else:sw=.5
+            v['w'],v['sw']=round(w,1),round(sw,2)
+        print(v['q'],v['nm'],v['cl'],'L',round(v['L'].length),'w',v['w'],'+',v['sw'],'laser šířka',v.get('wt'),'výška',[round(float(a),1) for a in v['y'][::3]],'nad dnem',round(float((v['y']-v['g'])[v['on']].max()),1) if 'g' in v else '')
+        out['b'].append([v['nm'],v['cl'],v['w'],v['sw'],rl(v['L']),[round(float(a),2) for a in v['y']]])
+    for l in Lk:
+        print('L',l['q'],round(l['L'].length),l['y'].round(1).tolist(),l['z'].tolist());out['l'].append([rl(l['L']),3 if l['L'].length>25 else 2.2,[round(float(a),2) for a in l['y']]])
+    from shapely.geometry import box
+    out['d']=[]
+    for q0 in sorted(D49,key=lambda l:l.coords[0][0]):
+        c=q0.intersection(box(-3490,-6795,3990,3190));c=max(c.geoms,key=lambda g:g.length) if hasattr(c,'geoms') else c;out['d'].append(['motorway',10.75,'D49',rl(c.simplify(.15)),1])
+    print('D49',[(d[3][:2],d[3][-2:],len(d[3])//2) for d in out['d']])
+    json.dump(out,open(HERE+'/zlin_mosty.json','w'),ensure_ascii=False,separators=(',',':'));print(len(out['b']),len(out['l']))

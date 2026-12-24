@@ -1,6 +1,7 @@
 """Skutečné výšky modelu: DMR 5G ČÚZK (laserové měření) -> zlin_vysky.png.
-Použití: python3 build_vysky.py stahni | mozaika | proloz 10 60 | proloz 20 75 | vyrez | png   (pracuje v aktuální složce)
+Použití: python3 build_vysky.py stahni | mozaika | dalnice | proloz 10 60 | proloz 20 75 | vyrez | png   (pracuje v aktuální složce)
 stahni  = dílky po 2 m ze služby ČÚZK (12 souborů v ./cuzk), mozaika = dmr2.npy,
+dalnice = násypy a zářezy D49 (DMR je starší než stavba) podle povrchu DMP z ./dsm a osy ze ZABAGED ./cuzkv,
 proloz  = nejmenší čtverce: síť KROK m sedí na ulice, chodníky, parkoviště a koleje; napříč nejvýš 2,5 %,
 vyrez   = jemné výřezy 1 m s ostrou hranou opěrných zdí (nadjezd Gahurovy, snížené náměstí u třídy T. Bati, Svit, Jižní Svahy),
 png     = obě sítě, výřezy a tabulka střech (strechy.npy) do jednoho PNG (R*256+G-32768 = centimetry vůči náměstí Míru, 224,44 m n. m.)."""
@@ -27,6 +28,54 @@ elif sys.argv[1]=='mozaika':
     for j in range(4):
         for i in range(3):G[j*1250:(j+1)*1250,i*1250:(i+1)*1250]=np.asarray(Image.open(f'cuzk/t_{i}_{j}.tif'))
     np.save('dmr2.npy',G)
+
+elif sys.argv[1]=='dalnice':
+    # niveleta po 5 m: medián DMP napříč oběma pásy mimo mosty, na mostech přímka mezi předpolími; svahy = DMP bez stromů a strojů
+    import numpy as np,json
+    from scipy import ndimage as nd
+    if not os.path.exists('dmr2_puv.npy'):os.rename('dmr2.npy','dmr2_puv.npy')
+    G=np.load('dmr2_puv.npy');B0=224.4413;S=np.zeros((10000,7500),'f4')
+    for j in range(8):
+        for i in range(6):S[j*1250:(j+1)*1250,i*1250:(i+1)*1250]=np.load(f'dsm/{i}_{j}.npy').astype('f4')/100
+    lin=lambda r:np.array(r,float).reshape(-1,2)
+    def body(P,k=2.):
+        o=[]
+        for a,b in zip(P,P[1:]):
+            n=max(1,int(np.hypot(*(b-a))//k));o+=[a+(b-a)*q/n for q in range(n)]
+        return np.array(o+[P[-1]])
+    Z=[(a,lin(r)) for a,g in json.load(open('cuzkv/ZABAGED_POLOHOPIS_79.json')) for r in g if (a.get('silnice') or '').startswith('D49 ')]
+    A,C=[body(r) for a,r in Z];C=C[::-1] if np.hypot(*(A[0]-C[0]))>200 else C
+    from scipy.spatial import cKDTree as KD
+    d,i=KD(C).query(A);M=(A+C[i])/2                        # střed mezi pásy
+    M=M[(M[:,1]>-6795)&(M[:,0]>-3495)];s=np.r_[0,np.cumsum(np.hypot(*np.diff(M,axis=0).T))]
+    q=np.arange(0,s[-1],5.);M=np.c_[np.interp(q,s,nd.gaussian_filter1d(M[:,0],3)),np.interp(q,s,nd.gaussian_filter1d(M[:,1],3))];t=np.gradient(M,axis=0);t/=np.hypot(*t.T)[:,None];n=np.c_[-t[:,1],t[:,0]]
+    sv=lambda P:nd.map_coordinates(S,[P[...,1]+6800-.5,P[...,0]+3500-.5],order=1,mode='nearest')
+    y=np.median(sv(M[:,None]+n[:,None]*np.arange(-12,13,1.)[None,:,None]),1)
+    BR=[lin(r) for a,g in json.load(open('cuzkv/ZABAGED_POLOHOPIS_73.json')) for r in g];on=np.zeros(len(M),bool);near=on.copy();yd={}
+    for r in BR:
+        D,k=KD(M).query(r)
+        if D.max()>14 or np.hypot(*(r[-1]-r[0]))<25:continue
+        a,b=sorted((k[0],k[-1]));on[a:b+1]=1;near[max(0,a-8):b+9]=1
+        L=body(r);u=(L[1:]-L[:-1]);u=np.r_[u,u[-1:]];u/=np.hypot(*u.T)[:,None];v=np.median(sv(L[:,None]+np.c_[-u[:,1],u[:,0]][:,None]*np.arange(-3,3.1)[None,:,None]),1);v=v[len(v)//8:-(len(v)//8) or None];kk=KD(M).query(L)[1][len(L)//8:][:len(v)]
+        X=np.arange(len(v));c=None                         # most platí, jen když už při měření stál (body leží na přímce)
+        for a in range(0,len(v),3):
+            for b in range(a+len(v)//3,len(v),3):
+                e=abs(v-(v[a]+(v[b]-v[a])*(X-a)/(b-a)))<.35
+                if c is None or e.sum()>c[0]:c=(e.sum(),np.polyfit(X[e],v[e],1) if e.sum()>4 else None)
+        if c is None or c[0]<.65*len(v):continue
+        v=np.polyval(c[1],X)
+        for a,b in zip(kk,v):yd.setdefault(a,[]).append(b)
+    g=y.copy();g[near]=np.nan
+    for k,v in yd.items():
+        if np.ptp(v)<1.6:g[k]=max(v)
+    ok=~np.isnan(g);g=np.interp(np.arange(len(g)),np.flatnonzero(ok),g[ok]);g=nd.median_filter(g,9,mode='nearest');g=nd.gaussian_filter1d(g,7,mode='nearest')
+    np.save('d49_niveleta.npy',np.c_[M,g,on])
+    zz,xx=np.mgrid[0:5000,0:3750];X=xx*2-3500.;Zc=zz*2-6800.;T=KD(M);box=(X>M[:,0].min()-60)&(X<M[:,0].max()+60)&(Zc>M[:,1].min()-60)&(Zc<M[:,1].max()+60)
+    P=np.c_[X[box],Zc[box]];d,k=T.query(P,distance_upper_bound=60);ok=d<60;P=P[ok];d=d[ok];k=k[ok];iz,ix=np.nonzero(box);iz=iz[ok];ix=ix[ok]
+    low=nd.grey_opening(S[::2,::2],size=(9,9));bg=G[iz,ix]-B0;sl=np.minimum(low[iz,ix],bg+np.maximum(0,(g[k]-bg)*np.clip((45-d)/28,0,1)));sl=np.where(low[iz,ix]<bg,np.maximum(low[iz,ix],bg+(g[k]-bg)*np.clip((45-d)/28,0,1)),np.maximum(sl,bg))
+    e=np.clip((d-16)/4,0,1);h=g[k]*(1-e)+sl*e;w=np.clip((58-d)/12,0,1);h=bg+(h-bg)*w
+    end=(k==0)|(k==len(M)-1);h=np.where(on[k]|end,bg,h);G=G.copy();G[iz,ix]=h+B0;np.save('dmr2.npy',G)
+    print('niveleta',len(M)*5,'m, od',g.min().round(1),'do',g.max().round(1),'největší sklon %',(np.abs(np.diff(g)).max()/5*100).round(1),'mosty',int(on.sum())*5,'m, změna terénu',(h-bg).min().round(1),(h-bg).max().round(1))
 
 elif sys.argv[1]=='proloz':
     # proložení sítě terénu (STEP m) přesným DMR 5G; výstup fit_STEP.npy (m nad základem)
@@ -59,8 +108,13 @@ elif sys.argv[1]=='proloz':
     xx,zz=np.meshgrid(X0+np.arange(W)*S+S/2,Z0+np.arange(Hh)*S+S/2);k=~M;x,z=xx[k],zz[k];add(x,z,h(x,z),1.)
     big=('primary','secondary','tertiary','residential','unclassified','living_street');sm=('service','footway','pedestrian','cycleway')
     P=[];cr=[]
-    for cl,w,br,l in D['r']:
-        if br or not cl.startswith(big+sm):continue
+    UL=[r[:4] for r in json.load(open(HERE+'/zlin_ulice.json'))] if os.path.exists(HERE+'/zlin_ulice.json') else []
+    if os.path.exists('d49_niveleta.npy'):
+        Q=np.load('d49_niveleta.npy')
+        for a,b in zip(Q,Q[1:]):
+            if not(a[3] or b[3]):UL.append(['primary',26,None,[a[0],a[1],b[0],b[1]]])
+    for cl,w,_,l in [r[:4] for r in D['r']]+UL:            # všechny ulice i chodníky, pojmenované i bezejmenné
+        if not cl.startswith(big+sm):continue
         B2=cl.startswith(big);e=(w or 5)/2;o=e+1.6 if B2 else max(1.1,e)
         for q in range(0,len(l)-3,2):
             dx,dz=l[q+2]-l[q],l[q+3]-l[q+1];L=math.hypot(dx,dz)

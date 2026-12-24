@@ -31,6 +31,8 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Půdorysy, druh stavby, podlaží, čísla popisná a jména ulic = RÚIAN; silnice, cesty, zdi, mosty, živé ploty = ZABAGED**
   (`https://ags.cuzk.gov.cz/arcgis/rest/services/{RUIAN,ZABAGED_POLOHOPIS}/MapServer/<vrstva>/query`, postup v `zlin3d/build_domy.py`). Sedí na model na centimetry – nejdřív se dívej sem, neodhaduj.
 - Laser i ortofoto je posunuté o 0,75 m na západ a 0,35 m na jih a čtvercový výřez ortofota server roztáhne o 0,7 % (opraveno ve stahovacích skriptech). Střechy jsou na ortofotu nakloněné asi 2 m na východ a 1 m na jih.
+- Terén pod ulicemi se prokládá pro **všechny** ulice (i pojmenované a doplněné ze ZABAGED), aby byly napříč rovné; příčný sklon ulic hlídej (90 % pod 3,5 %).
+- DMR je starší než dálnice D49 – její násypy a mosty se berou z DMP.
 - Když uživatel najde chybu jednoho typu, projdi stejným způsobem **celé město**, ne jen to jedno místo.
 
 ## Další pravidla

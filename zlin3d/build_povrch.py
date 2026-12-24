@@ -120,6 +120,12 @@ elif KROK=='povrch':
             if len(p)>=6:d.polygon([((p[j]+3500)/2-x0-.5,(p[j+1]+6800)/2-z0-.5) for j in range(0,len(p),2)],fill=0 if t else 1)
         m=np.asarray(im)>0;s=k[z0:z1,x0:x1]
         if m.sum()and (s[m]==0).mean()>.6:s[m]=0;nf+=1
+    # D49: na ortofotu ještě stavba – svahy a střední pás jsou dnes zatravněné (do 48 m od osy, pole dál zůstává)
+    A=Image.new('L',(3750,5000));d=ImageDraw.Draw(A)
+    for a,g in json.load(open('cuzkv/ZABAGED_POLOHOPIS_79.json')):
+        if (a.get('silnice') or '').startswith('D49 '):
+            for r in g:d.line(px(r),fill=1,width=2)
+    k[nd.distance_transform_edt(np.asarray(A)==0)*2<48]=0
     f=np.where(k==0,g0,k)
     tr=(H>4)&(np.load('gcl.npy')==2);dn=nd.uniform_filter(tr.astype('f4'),13);fl=(dn>.72)&(k==0)
     l,n=nd.label(fl);z=np.bincount(l.ravel());fl&=(z>700)[l];f[fl]=10
