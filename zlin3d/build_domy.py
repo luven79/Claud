@@ -40,7 +40,7 @@ if KROK=='stahni':
                 time.sleep(.3)
         json.dump(list(R.values()),open(f,'w'),ensure_ascii=False);print(s,l,len(R),flush=True)
     os.makedirs('cuzkv',exist_ok=True)
-    for s,l,n in[('RUIAN',3,6),('RUIAN',4,1)]+[('ZABAGED_POLOHOPIS',l,n) for l,n in((99,3),(105,1),(84,2),(79,1),(80,1),(83,2),(82,1))]:vrstva(s,l,n)
+    for s,l,n in[('RUIAN',3,6),('RUIAN',4,1)]+[('ZABAGED_POLOHOPIS',l,n) for l,n in((99,3),(105,1),(84,2),(79,1),(80,1),(83,2),(82,1),(73,1),(67,1),(77,1),(75,1),(76,1))]:vrstva(s,l,n)
 if KROK in('deleni','zapis'):
     # rozdělení budov s více výškami: opakované řezy rovnoběžné se stěnami, dokud nejsou části rovné
     import json,re,numpy as np
@@ -285,10 +285,14 @@ if KROK=='obrysy':
             if P is None or P.area<mn or not(-3480<P.centroid.x<3980 and -6780<P.centroid.y<3180):continue
             k.append((P,0 if P.area<75 else 1 if P.area<220 and l==99 else 2,'',0))
         kolo(k,.15,'Z'+str(l))
+    from shapely.geometry import LineString      # nálezy z laseru nesmějí být mosty, nadjezdy ani jeřáby nad silnicí
+    ln=lambda r:LineString(np.array(r).reshape(-1,2));Q=lambda l:[r for a,g in json.load(open(f'cuzkv/ZABAGED_POLOHOPIS_{l}.json')) for r in g if len(r)>=4]
+    ZK=[ln(r).buffer(9) for l in(73,67,77) for r in Q(l)]+[ln(r).buffer(1.5) for l in(84,79,80,82,75,76) for r in Q(l)]+[ln(r[3]).buffer(1.5) for r in D['r'] if len(r[3])>=4]+[p for p in(pg(w) for w in D['w']) if p is not None];TZ=STRtree(ZK)
     k=[]
     for r,kd,h,A in B0:
         if A<80:continue
         P=pg([r])
+        if P is not None and any(ZK[i].intersection(P).area>4 for i in TZ.query(P)):C['L most/silnice']+=1;continue
         if P is not None:k.append((P,{'garage':0,'dum':1,'hala':2,'blok':3}[kd],'',0))
     kolo(k,.08,'L')
     json.dump(out,open('domy3.json','w'));json.dump({'b':[[0,0,'',None,o[0],0,0] for o in out]},open('domy2D.json','w'));print(len(out),C,collections.Counter((o[2],o[1]) for o in out))
@@ -483,6 +487,11 @@ if KROK=='zapis':
     def rucne(r,z):   # centrum a Racková jsou hotové podle fotek: tam jen budovy z registru
         x,y=stred(r)
         return z in('L','Z105') and (-900<x<450 and -650<y<650 or x<-2400 and y<-4600)
+    from shapely.geometry import LineString
+    AU=[LineString(np.array(r[3]).reshape(-1,2)) for r in D['r'] if r[0] in('primary','secondary','tertiary','residential','unclassified','service') and len(r[3])>=4];TA=STRtree(AU);VO=[Polygon(np.array(w[0]).reshape(-1,2)).buffer(0) for w in D['w']];TV=STRtree(VO)
+    def nasilnici(r):
+        P=Polygon(np.array(r).reshape(-1,2)).buffer(0)
+        return any(AU[i].intersection(P).length>4.5 for i in TA.query(P)) or any(VO[i].intersection(P).area>15 for i in TV.query(P))
     def g0(x,z):return G[min(4999,max(0,int((z+6800)/2))),min(3749,max(0,int((x+3500)/2)))]
     def add(r,kd,t,y,k,col,h=()):
         global out
@@ -498,6 +507,7 @@ if KROK=='zapis':
         r=rg[0];f=R.get(str(q))
         if not f:sk['bez střechy']+=1;continue
         if rucne(r,z):sk['ručně hotové']+=1;continue
+        if nasilnici(r):sk['na silnici']+=1;continue
         if vozidla(r,kd,z):sk['vozidla']+=1;continue
         t,y,k,e=f[:4]
         if z=='L' and t==1 and e>1.2 and str(q) not in K:sk['nerovné']+=1;continue
@@ -536,7 +546,10 @@ if KROK=='ulice':
         if r[0]=='rail':continue
         c=0 if r[0] in CAR else 1 if r[0]=='track' else 2
         for k in range(0,len(r[3])-3,2):segs.append((r[3][k:k+4],c,(r[1] or 3)/2))
-    SL=[LineString([s[0][:2],s[0][2:]]) for s in segs];T=STRtree(SL)
+    def strom():
+        global SL,T
+        SL=[LineString([s[0][:2],s[0][2:]]) for s in segs];T=STRtree(SL)
+    strom()
     VX=np.array([p for s in segs if s[1]<2 for p in(s[0][:2],s[0][2:])]);from scipy.spatial import cKDTree
     KV=cKDTree(VX);VF=np.array([p for s in segs for p in(s[0][:2],s[0][2:])]);KF=cKDTree(VF)
     def mam(x,z,a,car):      # je tu už taková cesta?
@@ -544,7 +557,7 @@ if KROK=='ulice':
         for i in T.query(p.buffer(R)):
             s,c,hw=segs[i];d=SL[i].distance(p)
             if d>(max(R-1.5,hw+1) if car and c<2 else R if c==2 or not car else 3):continue
-            if car and c==2:continue
+            if car and c==2 and d>1.6:continue          # ulice přesně na stávající pěší cestě = pěší
             b=math.atan2(s[3]-s[1],s[2]-s[0]);t=abs((a-b+math.pi/2)%math.pi-math.pi/2)
             if t<.6 or d<1.2:return True
             if not car and d<hw+.5:return True
@@ -554,7 +567,7 @@ if KROK=='ulice':
         for a,g in Q('ZABAGED_POLOHOPIS_'+str(l)):
             k=f(a)
             if not k:continue
-            for r in g:F.append((r,)+k)
+            for r in g:F.append((r,)+k+(l,))
     S={'S1':0}
     def f79(a):
         t=a['typsil_p'];ow=1 if a.get('dpr_smer_k') in(1,'1') or 'souhlasný' in a['dpr_smer_p'] else 0
@@ -592,8 +605,11 @@ if KROK=='ulice':
             p=LineString(np.array(l).reshape(-1,2)).interpolate(t,normalized=True);b=min(((RU[i][0].distance(p),RU[i][1]) for i in TR.query(p.buffer(9))),default=(99,''))
             if b[0]<8:c[b[1]]+=1
         return c.most_common(1)[0][0] if c and c.most_common(1)[0][1]>=2 else None
-    out=[]
-    for r,c,w,ow in F:
+    out=[];pl=F[0][4];nz=0
+    for r,c,w,ow,ly in F:
+        if ly!=pl:          # další vrstva ZABAGED: neopakovat, co už přidala předchozí
+            for u in out[nz:]:segs+=[(u[3][k:k+4],0 if u[0] in CAR else 1 if u[0]=='track' else 2,u[1]/2) for k in range(0,len(u[3])-3,2)]
+            nz=len(out);pl=ly;strom()
         car=c not in('footway','path');P=[]
         for k in range(0,len(r)-3,2):          # převzorkovat po ≤6 m
             ax,az,bx,bz=r[k:k+4];L=math.hypot(bx-ax,bz-az);n=max(1,math.ceil(L/6));a=math.atan2(bz-az,bx-ax)

@@ -101,7 +101,7 @@ select option{background:#24201d}
         <dt>Trasy linek</dt><dd>tlačítko Linky otevře mapu: vyber trolejbus nebo autobus a směr, mapa ukáže trasu, zastávky a vozy, které právě jedou; Svézt se tě posadí do nejbližšího z nich</dd>
         <dt>Doprava</dt><dd>ve všední dny ve špičkách (7–8 a 15–17 h) se u semaforů tvoří kolony a MHD nabírá zpoždění; v sobotu je provoz slabší s vrcholem kolem poledne (nákupy), v neděli nejslabší s mírným návratovým provozem odpoledne a MHD jezdí podle víkendových jízdních řádů – model podle typického průběhu dne, ne živá data</dd>
       </dl>
-      <p id="src">Budovy, ulice, voda a zeleň: <a href="https://overturemaps.org">Overture Maps</a> z dat <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). Terén: <a href="https://geoportal.cuzk.gov.cz">DMR 5G © ČÚZK</a> (laserové měření, CC BY 4.0, upraveno). Výšky budov jsou z map, u budov bez údaje odhadnuté. MHD: jízdní řády DSZO z <a href="https://portal.cisjr.cz">CIS JŘ</a> (GTFS <a href="https://github.com/tangero/jizdni-rady-czech-republic">jizdni-rady-czech-republic</a>), trasy mezi zastávkami dopočítané po silnicích.</p>
+      <p id="src">Budovy, ulice, voda a zeleň: <a href="https://overturemaps.org">Overture Maps</a> z dat <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). Půdorysy, ulice, výšky a povrch: <a href="https://geoportal.cuzk.gov.cz">RÚIAN, ZABAGED, DMP a Ortofoto © ČÚZK</a> (CC BY 4.0, upraveno). Terén: <a href="https://geoportal.cuzk.gov.cz">DMR 5G © ČÚZK</a> (laserové měření, CC BY 4.0, upraveno). Výšky budov jsou z map, u budov bez údaje odhadnuté. MHD: jízdní řády DSZO z <a href="https://portal.cisjr.cz">CIS JŘ</a> (GTFS <a href="https://github.com/tangero/jizdni-rady-czech-republic">jizdni-rady-czech-republic</a>), trasy mezi zastávkami dopočítané po silnicích.</p>
     </div>
   </div>
 </div>
@@ -2358,7 +2358,7 @@ function build(){
     for(let j=0;j+3<l.length;j+=2){const L=Math.hypot(l[j+2]-l[j],l[j+3]-l[j+1]),n=Math.max(1,Math.ceil(L/5));
       for(let k=0;k<n;k++){const x=l[j]+(l[j+2]-l[j])*k/n,z=l[j+1]+(l[j+3]-l[j+1])*k/n;put(RPG,Math.floor(x/25)*100000+Math.floor(z/25),[x,z])}}}
   const DOORST=new Set(['house','panelak','panel','brick','cihl','hbrick','terasa','obec','kbrick','kntb','kgrey','segment','kvp','kvb','zs','bata','batavila']);
-  const buf=(t,m)=>t[m]||(t[m]={p:[],n:[],c:[],u:[],f:[]});
+  const buf=(t,m)=>t[m]||(t[m]={p:[],n:[],c:[],u:[],f:[]}),stash=o=>{(o.S||(o.S=[])).push([o.p,o.n,o.c,o.u].map(a=>{const r=new Float32Array(a);a.length=0;return r}))};
   // svislý obdélník stěny; (a→b) už je ve správném pořadí, normála = (-dz,dx)
   const wall=(o,i,ax,az,bx,bz,y0,y1,col,u0,u1,v0,v1)=>{const L=Math.hypot(bx-ax,bz-az),nx=-(bz-az)/L,nz=(bx-ax)/L;
     o.p.push(ax,y0,az,bx,y0,bz,bx,y1,bz,ax,y0,az,bx,y1,bz,ax,y1,az);for(let k=0;k<6;k++){o.n.push(nx,0,nz);o.c.push(col.r,col.g,col.b)}
@@ -6029,10 +6029,12 @@ function build(){
     {const ws=WALLSIGN.find(r=>r[0].test(name||''));if(ws&&m)signs.push({m,y:ga+Math.max(2.6,blds[i].h-.9),txt:ws[1],col:ws[2],wall:1})}
     {const e=RFM.get(i);if(e&&m&&!PIT&&mh<.5&&!/roof|shelter|carport|canopy|bridge/.test(kind||'')&&e.y>ga+Math.max(2.4,h-1.6))roofKit(t,i,st,e,m,ga,h);
       if(e&&!PIT&&MST.test(st)&&i!==867&&i!==RK_CREAM){const q=rcol(i),oc=buf(t,'plain').c;if(q)for(let k=e.c0;k<e.c1;k+=3){oc[k]=q.r;oc[k+1]=q.g;oc[k+2]=q.b}}}
+    for(const k in t)if(t[k].p.length>24000)stash(t[k]);
     if(solid){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let j=0;j<o.length;j+=2){x0=Math.min(x0,o[j]);x1=Math.max(x1,o[j]);z0=Math.min(z0,o[j+1]);z1=Math.max(z1,o[j+1])}
       for(let gx=Math.floor(x0/CS);gx<=Math.floor(x1/CS);gx++)for(let gz=Math.floor(z0/CS);gz<=Math.floor(z1/CS);gz++)put(bGrid,(gx+5000)*10000+gz+5000,i)}
   });
-  for(const t of tiles.values())for(const k in t){const o=t[k],me=mesh(o.p,o.n,o.c,o.u,MATS[k]);me.castShadow=me.receiveShadow=true;me.userData.f=o.f;scene.add(me);tileMeshes.push(me)}
+  for(const t of tiles.values())for(const k in t){const o=t[k];stash(o);const J=q=>{const H=o.S.map(s=>s[q]);if(H.length===1)return H[0];const r=new Float32Array(H.reduce((a,h)=>a+h.length,0));let a=0;for(const h of H){r.set(h,a);a+=h.length}return r};
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(J(0),3));g.setAttribute('normal',new T.BufferAttribute(J(1),3));g.setAttribute('color',new T.BufferAttribute(J(2),3));g.setAttribute('uv',new T.BufferAttribute(J(3),2));o.S=null;g.computeBoundingSphere();const me=new T.Mesh(g,MATS[k]);me.castShadow=me.receiveShadow=true;me.userData.f=o.f;scene.add(me);tileMeshes.push(me)}
   addNumbers(nums);addSigns(signs);
   if(ants.length){const am=new T.InstancedMesh(new T.CylinderGeometry(.06,.08,4,5),new T.MeshLambertMaterial({color:'#9a9da0'}),ants.length),M=new T.Matrix4();
     ants.forEach(([x,y,z],k)=>{M.makeTranslation(x,y+2,z);am.setMatrixAt(k,M)});scene.add(am)}
