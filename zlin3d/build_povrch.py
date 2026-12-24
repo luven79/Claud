@@ -130,7 +130,7 @@ elif KROK=='povrch':
     tr=(H>4)&(np.load('gcl.npy')==2);dn=nd.uniform_filter(tr.astype('f4'),13);fl=(dn>.72)&(k==0)
     l,n=nd.label(fl);z=np.bincount(l.ravel());fl&=(z>700)[l];f[fl]=10
     print('trávníky',nf,{v:round(100*float((f==v).mean()),1) for v in range(11)})
-    P=[(0,0,0),(114,112,107),(112,93,66),(142,126,94),(86,120,62),(98,135,67),(110,148,74),(124,158,83),(143,167,97),(158,180,106),(66,92,48)]
+    P=[(0,0,0),(114,112,107),(112,93,66),(142,126,94),(86,120,62),(98,135,67),(110,148,74),(124,158,83),(136,168,92),(149,182,100),(66,92,48)]
     im=Image.fromarray(f.astype(np.uint8),'P');im.putpalette([a for p in P for a in p]+[0]*(768-33));im.save(HERE+'/zlin_povrch.png',optimize=True,bits=4);print(os.path.getsize(HERE+'/zlin_povrch.png'))
 elif KROK=='lesy':
     # lesy: výška porostu z DMP − DMR a tmavost korun z ortofota po 10 m -> zlin_lesy.png (šedá: výška/2 m v horních 5 bitech, tón 0–7 v dolních 3)

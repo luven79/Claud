@@ -43,7 +43,7 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
 - Kontroluj si práci sám – „nemůžu tě pořád opravovat“. Nespěchej, pracuj kvalitně.
 - Uživatel nechce průběžné reporty; pracuj soustavně.
-- Pořadí: Racková (všechny ulice podle fotek a videí), pak ulice ve Zlíně.
+- Pořadí (uživatel 24. 12. 2026): dokončit Fryšták, pak **přednostně všechny ulice ve Zlíně, ulici po ulici, až do Malenovic** (Malenovice leží za západním okrajem modelu x = −3500, je potřeba model rozšířit z dat ČÚZK). Racková je hotová podle fotek a videí.
 
 ## Známá fakta (ověřená uživatelem)
 - Racková čp. 45 (budova 14264): JZ část půdorysu = hasičská zbrojnice (přízemní, žlutá, 3 hnědá vrata do dlážděného dvora na JZ, věž = čtvercový výstupek na V straně); SV část = obecní úřad (bílá dvoupatrová, plochá střecha).

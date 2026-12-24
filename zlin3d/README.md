@@ -22,3 +22,10 @@ Procházitelný 3D model centra Zlína v prohlížeči (Three.js).
 Spuštění lokálně: `python3 -m http.server` v této složce a otevřít http://localhost:8000.
 
 Data: © přispěvatelé OpenStreetMap (ODbL), Overture Maps. Terén: Terrain Tiles (Mapzen/AWS; SRTM, EU-DEM © Copernicus a další), vyhlazený. Výšky budov bez údaje jsou odhadnuté.
+
+## Domy podle fotek z ulice (Fryšták, Štípa)
+Zdroj fotek: [Panoramax](https://panoramax.fr), přispěvatelé, CC BY-SA 4.0. Fotky v modelu nejsou, domy jsou podle nich postavené (barvy, okna, dveře, balkony, ploty, chodníky). Nástroje v `nastroje/fotky/`:
+- `zarov.py` – zpřesní polohu panoramatu podle laserového obrysu domů, `pruceli.py` + `vyrez.py` – narovnaná průčelí
+- `fd.txt` – ruční přepis průčelí, `fdgen.py` → konstanta `FOTOD`; `okoli42.py` → `FOTOU` (chodníky, vjezdy, ploty)
+- `odst.py -zapis` – sloučení úzkých katastrálních odřezků se sousedním domem (spuštěno jednou, znovu NEPOUŠTĚT)
+- `pudo.py` – ortofoto s půdorysy, `pf.py` – fotka vedle renderu ze stejného místa
