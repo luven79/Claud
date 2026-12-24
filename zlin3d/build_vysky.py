@@ -2,8 +2,8 @@
 Použití: python3 build_vysky.py stahni | mozaika | proloz 10 60 | proloz 20 75 | vyrez | png   (pracuje v aktuální složce)
 stahni  = dílky po 2 m ze služby ČÚZK (12 souborů v ./cuzk), mozaika = dmr2.npy,
 proloz  = nejmenší čtverce: síť KROK m sedí na ulice, chodníky, parkoviště a koleje; napříč nejvýš 2,5 %,
-vyrez   = jemné výřezy 1 m u nadjezdu Gahurovy s ostrou hranou opěrných zdí,
-png     = obě sítě a výřez do jednoho PNG (R*256+G-32768 = centimetry vůči náměstí Míru, 224,44 m n. m.)."""
+vyrez   = jemné výřezy 1 m s ostrou hranou opěrných zdí (nadjezd Gahurovy, snížené náměstí u třídy T. Bati, Svit, Jižní Svahy),
+png     = obě sítě, výřezy a tabulka střech (strechy.npy) do jednoho PNG (R*256+G-32768 = centimetry vůči náměstí Míru, 224,44 m n. m.)."""
 import sys,os
 HERE=os.path.dirname(os.path.abspath(__file__))
 if sys.argv[1]=='stahni':
@@ -117,6 +117,13 @@ elif sys.argv[1]=='vyrez':
     PATCH=[
      dict(b=(-570,-310,-460,-180),uv=(400,0),w=[((-469.8,-203.3),(-470.9,-206.3),(-474.1,-213.2),(-477.5,-219.6),(-482.0,-230.5),(-485.9,-237.0),(-490.4,-243.9),(-497.0,-250.8),(-503.7,-256.6),(-511.2,-264.3),(-515.7,-267.9),(-521.8,-265.6),(-527.6,-271.7),(-531.4,-275.7))],t=(4.6,4.6)),
      dict(b=(-440,-50,-370,70),uv=(520,0),w=[((-390.5,60.0),(-393.5,50.0),(-396.8,41.0),(-398.6,33.1),(-401.5,25.7),(-407.9,11.1),(-414.3,-3.6),(-420.7,-18.3),(-423.6,-25.0),(-405.0,-36.0),(-401.0,-30.5),(-397.0,-27.0),(-392.0,-25.0),(-387.0,-25.8),(-381.5,-26.6),(-378.2,-30.0),(-377.2,-36.0),(-377.0,-42.0))],t=(4.6,9.0)),
+     # snížené náměstí u třídy T. Bati (podchod), Svit u 13. budovy, čtyři zdi na sídlišti Jižní Svahy
+     dict(b=(-530,260,-400,340),uv=(600,0),w=[((-490.0,327.5),(-481.5,322.8),(-470.0,318.6),(-456.7,312.9),(-444.4,304.8),(-432.2,297.4),(-424.4,290.6))],t=(3.2,3.6)),
+     dict(b=(-670,110,-610,180),uv=(400,135),w=[((-645.3,129.0),(-636.3,156.0))],t=(4.6,4.6)),
+     dict(b=(-590,-880,-550,-810),uv=(465,135),w=[((-567.6,-855.0),(-567.6,-833.0))],t=(3.6,3.6)),
+     dict(b=(570,-1310,640,-1270),uv=(510,135),w=[((586.0,-1292.6),(622.0,-1292.6))],t=(3.6,3.0)),
+     dict(b=(560,-1420,620,-1380),uv=(585,135),w=[((571.0,-1397.6),(605.0,-1397.6))],t=(3.0,2.6)),
+     dict(b=(-700,-1110,-650,-1040),uv=(650,135),w=[((-659.0,-1090.0),(-680.2,-1088.5),(-677.0,-1057.8),(-667.5,-1058.5))],t=(3.6,3.6)),
     ]
     def side(W,x,z):
         b=None;s0=0
@@ -152,7 +159,7 @@ elif sys.argv[1]=='vyrez':
                             if (a2[0]*o>0)==(d>0):
                                 k=sm((s+3)/3.5)*sm((LL+3-s)/3.5);v+=(hs(a,b)-v)*k*(1 if abs(d)<T-1 else (T+.4-abs(d))/1.4)
                             elif d>0:pass
-                    e=min(i,j,P.shape[1]-1-i,P.shape[0]-1-j);b0=c(min(x,X1-.001),min(z,Z1-.001));P[j,i]=b0+(v-b0)*sm(e/(12 if n==0 else 6))
+                    e=min(i,j,P.shape[1]-1-i,P.shape[0]-1-j);b0=c(min(x,X1-.001),min(z,Z1-.001));P[j,i]=b0+(v-b0)*sm(e/(12 if n==0 else 6 if n<3 else 5))
             np.save(f'patch{n}.npy',P);print(n,P.shape,p['sg'],round(P.min(),1),round(P.max(),1))
 
 elif sys.argv[1]=='png':
@@ -161,5 +168,6 @@ elif sys.argv[1]=='png':
     a=np.load('fit_10.npy');b=np.load('fit_20.npy');o=np.zeros((1001+501,751,3),np.uint8)
     def e(q):u=(np.round(q*100).astype(int)+32768);assert u.min()>=0 and u.max()<65536;return np.stack([u>>8,u&255,u*0],-1).astype(np.uint8)
     o[:1001]=e(a);o[1001:,:376]=e(b)
-    for n,(u,v) in enumerate([(400,0),(520,0)]):P=np.load(f'patch{n}.npy');o[1001+v:1001+v+P.shape[0],u:u+P.shape[1]]=e(P)   # jemné výřezy 1 m, posun u,v jako v GPS
+    for n,(u,v) in enumerate([(400,0),(520,0),(600,0),(400,135),(465,135),(510,135),(585,135),(650,135)]):P=np.load(f'patch{n}.npy');o[1001+v:1001+v+P.shape[0],u:u+P.shape[1]]=e(P)   # jemné výřezy 1 m, posun u,v jako v GPS
+    o[1462:1502,376:751]=np.load(HERE+'/strechy.npy').reshape(40,375,3)   # výšky a tvary střech budov (build_strechy.py)
     Image.fromarray(o,'RGB').save(HERE+'/zlin_vysky.png',optimize=True)
