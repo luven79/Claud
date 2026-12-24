@@ -15,7 +15,8 @@ if KROK=='stahni':
     def job(a):
         i,j=a;out=f'dsm/{i}_{j}.npy'
         if os.path.exists(out):return a,'mam'
-        x0=-3500+i*N;z0=-6800+j*N;f=f'dsm/{i}_{j}.tif';b=(LON0+x0/KX,LAT0-(z0+N)/KY,LON0+(x0+N)/KX,LAT0-z0/KY)
+        x0=-3500+i*N-.75;z0=-6800+j*N+.35;f=f'dsm/{i}_{j}.tif'   # server počítá v jiném systému: posun změřený proti půdorysům RÚIAN
+        b=(LON0+x0/KX,LAT0-(z0+N)/KY,LON0+(x0+N)/KX,LAT0-z0/KY)
         u='https://ags.cuzk.gov.cz/arcgis2/rest/services/dmp/ImageServer/exportImage?bbox='+','.join('%.8f'%v for v in b)+f'&bboxSR=4326&imageSR=4326&size={N},{N}&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&adjustAspectRatio=false&f=image'
         r=subprocess.run(['curl','-sL','-m','90','-o',f,'-w','%{http_code} %{size_download}',u],capture_output=True,text=True).stdout
         try:A=np.asarray(Image.open(f)).astype('f8')-224.4413;np.save(out,np.round(np.clip(A,-300,300)*100).astype('i2'));os.remove(f);return a,r,round(A.min(),1),round(A.max(),1)

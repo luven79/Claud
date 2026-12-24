@@ -28,6 +28,9 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Parkoviště, ulice, chodníky, auta a zastávky stojí na rovném** ve skutečné výšce; co je nahoře (silnice, zastávka na nadjezdu), nesmí spadnout do svahu.
 - **Výšku budov** ověř rozdílem DMP − DMR.
 - **Ortofoto ČÚZK** (`arcgis1/rest/services/ORTOFOTO/MapServer/export`, vždy v EPSG:3857) = zdroj pro povrchy, počet pruhů, zálivy, chodníky, zeleň a pro to, co už nestojí. Nové stavby a demolice poznáš i z rozdílu `dmp` − `dmp1g`.
+- **Půdorysy, druh stavby, podlaží, čísla popisná a jména ulic = RÚIAN; silnice, cesty, zdi, mosty, živé ploty = ZABAGED**
+  (`https://ags.cuzk.gov.cz/arcgis/rest/services/{RUIAN,ZABAGED_POLOHOPIS}/MapServer/<vrstva>/query`, postup v `zlin3d/build_domy.py`). Sedí na model na centimetry – nejdřív se dívej sem, neodhaduj.
+- Laser i ortofoto je posunuté o 0,75 m na západ a 0,35 m na jih a čtvercový výřez ortofota server roztáhne o 0,7 % (opraveno ve stahovacích skriptech). Střechy jsou na ortofotu nakloněné asi 2 m na východ a 1 m na jih.
 - Když uživatel najde chybu jednoho typu, projdi stejným způsobem **celé město**, ne jen to jedno místo.
 
 ## Další pravidla

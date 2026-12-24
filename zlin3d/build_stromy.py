@@ -16,9 +16,12 @@ if KROK=='ortofoto':
     def job(a):
         i,j=a;f=f'ort/{i}_{j}.jpg'
         if os.path.exists(f) and os.path.getsize(f)>50000:return a,'mam'
-        x0=-3500+i*N;z0=-6800+j*N;b=(mx(LON0+x0/KX),my(LAT0-(z0+N)/KY),mx(LON0+(x0+N)/KX),my(LAT0-z0/KY))
-        u='https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO/MapServer/export?bbox='+','.join('%.3f'%v for v in b)+'&bboxSR=3857&imageSR=3857&size=2500,2500&format=jpg&adjustAspectRatio=false&f=image'
-        return a,subprocess.run(['curl','-sL','-m','90','-o',f,'-w','%{http_code} %{size_download} %{content_type}',u],capture_output=True,text=True).stdout
+        x0=-3500+i*N-.75;z0=-6800+j*N+.35;b=(mx(LON0+x0/KX),my(LAT0-(z0+N)/KY),mx(LON0+(x0+N)/KX),my(LAT0-z0/KY))
+        u='https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO/MapServer/export?bbox='+','.join('%.3f'%v for v in b)+'&bboxSR=3857&imageSR=3857&size=2500,2518&format=jpg&f=image'
+        # posun jako u laseru; výřez je v EPSG:3857 o 0,7 % vyšší než širší, čtvercový obrázek by server roztáhl do stran (na kraji dílku až 4 m)
+        r=subprocess.run(['curl','-sL','-m','90','-o',f,'-w','%{http_code} %{size_download} %{content_type}',u],capture_output=True,text=True).stdout
+        from PIL import Image
+        Image.open(f).convert('RGB').resize((2500,2500),Image.BICUBIC).save(f,quality=94);return a,r
     with ThreadPoolExecutor(2) as e:
         for r in e.map(job,[(i,j) for j in range(8) for i in range(6)]):print(*r,flush=True)
 elif KROK=='hledej':
@@ -28,10 +31,11 @@ elif KROK=='hledej':
     Image.MAX_IMAGE_PIXELS=None
     T0=time.time();N=1250
     D=json.load(open(HERE+'/zlin.json'));T=np.load(HERE+'/strechy.npy')
+    D['b']+=[[0,0,'',None,[[v/10 for v in o[0]]]] for o in json.load(open(HERE+'/zlin_domy.json'))['n']]   # i doplněné stavby
     G=(np.load('dmr2.npy')-224.4413).astype('f4')
     BM=Image.new('L',(7500,10000));d=ImageDraw.Draw(BM)
     for q,b in enumerate(D['b']):
-        if T[q,1]>>4==7:continue
+        if q<14730 and T[q,1]>>4==7:continue
         d.polygon([(b[4][0][k]+3500,b[4][0][k+1]+6800) for k in range(0,len(b[4][0]),2)],fill=1)
     BM=np.asarray(BM).astype(bool)
     L=[];RC=np.zeros((15000,3),np.uint8);cnt=0
@@ -78,6 +82,7 @@ elif KROK=='vyber':
     from PIL import ImageDraw
     from scipy import ndimage as nd
     D=json.load(open(HERE+'/zlin.json'));im=Image.new('L',(1500,2000));d=ImageDraw.Draw(im)
+    D['b']+=[[0,0,'',None,[[v/10 for v in o[0]]]] for o in json.load(open(HERE+'/zlin_domy.json'))['n']]   # i doplněné stavby
     for b in D['b']:d.point((int((b[4][0][0]+3500)/5),int((b[4][0][1]+6800)/5)),fill=1)
     far=nd.distance_transform_edt(np.asarray(im)==0)*5;fb=far[np.clip(((z+6800)/5).astype(int),0,1999),np.clip(((x+3500)/5).astype(int),0,1499)]   # m od nejbližší budovy
     o=np.argsort(-(h+rng.random(len(h))*3));G={};K=[]
@@ -110,7 +115,7 @@ elif KROK=='barvy':
         for i in range(6):O[j*2500:(j+1)*2500,i*2500:(i+1)*2500]=np.asarray(Image.open(f'ort/{i}_{j}.jpg').convert('RGB'))
     T=np.zeros((15000,3),np.uint8);n=0
     for q,b in enumerate(D['b']):
-        r=b[4][0];P=[((r[k]+3500)*2,(r[k+1]+6800)*2) for k in range(0,len(r),2)];x0,x1=int(min(p[0] for p in P)),int(max(p[0] for p in P))+1;z0,z1=int(min(p[1] for p in P)),int(max(p[1] for p in P))+1
+        r=b[4][0];P=[((r[k]+3502)*2,(r[k+1]+6801)*2) for k in range(0,len(r),2)];x0,x1=int(min(p[0] for p in P)),int(max(p[0] for p in P))+1;z0,z1=int(min(p[1] for p in P)),int(max(p[1] for p in P))+1
         if x0<0 or z0<0 or x1>=15000 or z1>=20000:continue
         im=Image.new('L',(x1-x0,z1-z0));d=ImageDraw.Draw(im);d.polygon([(x-x0,z-z0) for x,z in P],fill=1);m=np.asarray(im).astype(bool)
         e=m.copy()

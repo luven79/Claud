@@ -13,9 +13,10 @@ if KROK=='barvy':
     from PIL import Image,ImageDraw
     from scipy import ndimage as nd
     T0=time.time();D=json.load(open(HERE+'/zlin.json'));T=np.load(HERE+'/strechy.npy');G=(np.load('dmr2.npy')-224.4413).astype('f4')
+    D['b']+=[[0,0,'',None,[[v/10 for v in o[0]]]] for o in json.load(open(HERE+'/zlin_domy.json'))['n']]   # i doplněné stavby
     BM=Image.new('L',(3750,5000));d=ImageDraw.Draw(BM)
     for q,b in enumerate(D['b']):
-        if T[q,1]>>4!=7:d.polygon([((b[4][0][k]+3500)/2,(b[4][0][k+1]+6800)/2) for k in range(0,len(b[4][0]),2)],fill=1)
+        if q>=14730 or T[q,1]>>4!=7:d.polygon([((b[4][0][k]+3500)/2,(b[4][0][k+1]+6800)/2) for k in range(0,len(b[4][0]),2)],fill=1)
     BM=nd.binary_dilation(np.asarray(BM).astype(bool),iterations=1)
     O=np.zeros((5000,3750,3),'f4');S=np.zeros((5000,3750),'f4')
     for j in range(8):
@@ -37,9 +38,10 @@ elif KROK=='tridy':
     from PIL import Image,ImageDraw
     from scipy import ndimage as nd
     D=json.load(open(HERE+'/zlin.json'));T=np.load(HERE+'/strechy.npy');G=(np.load('dmr2.npy')-224.4413).astype('f4')
+    D['b']+=[[0,0,'',None,[[v/10 for v in o[0]]]] for o in json.load(open(HERE+'/zlin_domy.json'))['n']]   # i doplněné stavby
     BM=Image.new('L',(3750,5000));d=ImageDraw.Draw(BM)
     for q,b in enumerate(D['b']):
-        if T[q,1]>>4!=7:d.polygon([((b[4][0][k]+3500)/2,(b[4][0][k+1]+6800)/2) for k in range(0,len(b[4][0]),2)],fill=1)
+        if q>=14730 or T[q,1]>>4!=7:d.polygon([((b[4][0][k]+3500)/2,(b[4][0][k+1]+6800)/2) for k in range(0,len(b[4][0]),2)],fill=1)
     BM=nd.binary_dilation(np.asarray(BM).astype(bool),iterations=1)
     O=np.zeros((5000,3750,3),'f4');H=np.zeros((5000,3750),'f4')
     for j in range(8):

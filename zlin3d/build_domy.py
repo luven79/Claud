@@ -1,11 +1,46 @@
-"""Stavby, které v mapovém podkladu chybí, a budovy s různě vysokými částmi – z laseru a ortofota ČÚZK.
-Použití: python3 build_domy.py deleni | obrysy | strechy | barvy | zapis   (v tomto pořadí, aktuální složka;
-předtím build_vysky.py stahni+mozaika, build_strechy.py stahni, build_stromy.py ortofoto a build_povrch.py)
-deleni  = budovy s více výškami -> split.json (konstanta VYS v index.html; bl.json = {id:[styl,výška,terén,podlaží]} vypsaný z modelu)
-obrysy  = nalezené stavby -> domy2.json, domy2D.json;  strechy = tvar a výška střech -> str2.json;  barvy -> roofc2.npy
-zapis   = zlin_domy.json (bez míst hotových ručně podle fotek a bez zaparkovaných autobusů a kamionů)"""
+"""Stavby a ulice, které v mapovém podkladu chyběly, domy s přístavky a budovy s různě vysokými částmi (data ČÚZK, CC BY 4.0).
+Použití: python3 build_domy.py stahni | deleni | nalezy | obrysy | strechy | barvy | casti | stavajici | zapis | ulice   (v tomto pořadí, aktuální složka;
+předtím build_vysky.py stahni+mozaika, build_strechy.py stahni+tvary+tabulka, build_stromy.py ortofoto; potom build_stromy.py hledej…, build_povrch.py a build_vysky.py png)
+stahni    = RÚIAN (půdorysy, ulice) a ZABAGED (budovy, silnice, cesty) -> ./cuzkv
+deleni    = budovy s více výškami -> split.json (konstanta VYS v index.html; bl.json = {id:[styl,výška,terén,podlaží]} vypsaný z modelu)
+nalezy    = stavby vidět jen v laseru -> domy2.json;  obrysy = půdorysy z registru + nálezy, které v modelu nejsou -> domy3.json, domy2D.json
+strechy, barvy = tvar, výška a barva střech -> str2.json, roofc2.npy;  casti = dům a přístavky zvlášť -> casti.json, casti0.json
+stavajici = části pro domy, které v modelu už jsou -> casti_st.json;  zapis = zlin_domy.json;  ulice = zlin_ulice.json"""
 import sys,os
 HERE=os.path.dirname(os.path.abspath(__file__));KROK=sys.argv[1]
+if KROK=='stahni':
+    # RÚIAN a ZABAGED (ČÚZK, CC BY 4.0) pro výřez modelu -> cuzkv/{sluzba}_{vrstva}.json: [[atributy, [obrys/linie v metrech modelu,…]],…]
+    import json,subprocess,sys,time,math,os,urllib.parse
+    LAT0,LON0=49.2263,17.6670;KX=111320*math.cos(math.radians(LAT0));KY=110540
+    B='https://ags.cuzk.gov.cz/arcgis/rest/services/'
+    def ask(s,l,x0,z0,x1,z1,off=0):
+        q=dict(f='json',where='1=1',geometry=f'{LON0+x0/KX},{LAT0-z1/KY},{LON0+x1/KX},{LAT0-z0/KY}',geometryType='esriGeometryEnvelope',inSR=4326,outSR=4326,spatialRel='esriSpatialRelIntersects',outFields='*',returnGeometry='true',geometryPrecision=7,resultOffset=off)
+        for t in range(4):
+            r=subprocess.run(['curl','-s','-m','90',B+s+f'/MapServer/{l}/query','--data',urllib.parse.urlencode(q)],capture_output=True,text=True).stdout
+            try:
+                j=json.loads(r)
+                if 'features' in j:return j
+            except ValueError:pass
+            print('znovu',s,l,r[:120]);time.sleep(3*(t+1))
+        raise SystemExit('nejde')
+    def vrstva(s,l,n):
+        f=f'cuzkv/{s}_{l}.json'
+        if os.path.exists(f):return
+        R={}
+        for a in range(n):
+            for b in range(n):
+                x0,x1=-3500+7500*a/n,-3500+7500*(a+1)/n;z0,z1=-6800+10000*b/n,-6800+10000*(b+1)/n;off=0
+                while 1:
+                    j=ask(s,l,x0,z0,x1,z1,off)
+                    for e in j['features']:
+                        A={k.lower():v for k,v in e['attributes'].items() if v is not None};g=e.get('geometry')or{};G=g.get('rings')or g.get('paths')or([[ [g['x'],g['y']] ]] if 'x' in g else [])
+                        R[A.get('objectid',len(R))]=[A,[[round(c,2) for p in r for c in((p[0]-LON0)*KX,(LAT0-p[1])*KY)] for r in G]]
+                    if not j.get('exceededTransferLimit'):break
+                    off+=len(j['features'])
+                time.sleep(.3)
+        json.dump(list(R.values()),open(f,'w'),ensure_ascii=False);print(s,l,len(R),flush=True)
+    os.makedirs('cuzkv',exist_ok=True)
+    for s,l,n in[('RUIAN',3,6),('RUIAN',4,1)]+[('ZABAGED_POLOHOPIS',l,n) for l,n in((99,3),(105,1),(84,2),(79,1),(80,1),(83,2),(82,1))]:vrstva(s,l,n)
 if KROK in('deleni','zapis'):
     # rozdělení budov s více výškami: opakované řezy rovnoběžné se stěnami, dokud nejsou části rovné
     import json,re,numpy as np
@@ -54,6 +89,7 @@ if KROK in('deleni','zapis'):
 if KROK=='deleni':
     out=[];sk={}
     for q,b in enumerate(D['b']):
+        if q in(1401,2931,2932):continue      # hotové ručně podle fotek
         if T[q,1]>>4==7 or b[4][0][1]<-4600 or len(b[4])>1:continue
         r=np.array(b[4][0]).reshape(-1,2);P=Polygon(r)
         if P.area<220 or not P.is_valid:continue
@@ -70,7 +106,7 @@ if KROK=='deleni':
         out.append([q]+[[round(x[1],1),np.round(np.array(x[0].simplify(.05).exterior.coords)[:-1],1).ravel().tolist()] for x in R])
     json.dump(out,open('split.json','w'),separators=(',',':'))
     print(len(out),len(open('split.json').read()),'kod',[q for q,v in sk.items() if v=='kod']);print('nejde',{q:v for q,v in sk.items() if v!='kod'});print([(r[0],[x[0] for x in r[1:]]) for r in out])
-if KROK=='obrysy':
+if KROK=='nalezy':
     # chybějící stavby z laseru a ortofota -> domy2.json: [[obrys v metrech], druh]
     import json,numpy as np
     from PIL import Image,ImageDraw
@@ -197,7 +233,65 @@ if KROK=='obrysy':
             out.append([np.round(r,1).ravel().tolist(),kd,round(h,1),A])
     import collections
     print(len(out),collections.Counter(o[1] for o in out),sk,sum(o[3]>60 for o in out));json.dump(out,open('domy2.json','w'))
-    json.dump({'b':[[0,0,'',None,[r[0]],0,0] for r in out]},open('domy2D.json','w'))
+if KROK=='obrysy':
+    # oficiální půdorysy (RÚIAN, ZABAGED), které v modelu chybí + nálezy z laseru, které v registru nejsou -> domy3.json [[obrys,…díry], druh, zdroj, plocha, čp, podlaží]
+    import json,numpy as np,collections
+    from shapely.geometry import Polygon
+    from shapely.strtree import STRtree
+    D=json.load(open(HERE+'/zlin.json'));B0=json.load(open('domy2.json'));T0=np.load(HERE+'/strechy.npy')
+    def pg(g):
+        try:P=Polygon(np.array(g[0]).reshape(-1,2),[np.array(q).reshape(-1,2) for q in g[1:] if len(q)>=8]).buffer(0)
+        except Exception:return None
+        if P.geom_type!='Polygon':P=max(P.geoms,key=lambda x:x.area,default=None)
+        return P if P is not None and P.area>0 else None
+    L=[];
+    def cekej(P,lim,co):
+        T=STRtree(co);return T
+    BP=[p for p in(pg(b[4]) for b in D['b']) if p is not None];ma=list(BP);out=[];C=collections.Counter()
+    VY={18:0,7:1,3:1,8:1,2:1,6:3,1:2,12:2,13:2,16:2,17:2,10:2,4:2,5:4,14:4,15:4,11:4,9:4,20:4,21:2}
+    def kolo(kand,lim,zdr):
+        global ma
+        T=STRtree(ma);nove=[]
+        kand.sort(key=lambda k:-k[0].area)
+        for P,kd,cp,fl in kand:
+            s=0
+            for i in T.query(P):
+                s+=ma[i].intersection(P).area
+                if s>lim*P.area:break
+            if s>lim*P.area:C[zdr+' už je']+=1;continue
+            nove.append((P,kd,cp,fl))
+        T=STRtree([n[0] for n in nove]);pry=set()          # překryvy uvnitř jedné vrstvy: zůstane větší
+        for q,n in enumerate(nove):
+            for i in T.query(n[0]):
+                if i!=q and i not in pry and q not in pry and nove[i][0].intersection(n[0]).area>.3*min(n[0].area,nove[i][0].area):pry.add(max(q,i))
+        for q,(P,kd,cp,fl) in enumerate(nove):
+            if q in pry:C[zdr+' dvojí']+=1;continue
+            S=P.simplify(.12);S=S if S.is_valid and S.geom_type=='Polygon' else P
+            rg=[np.round(np.array(r.coords)[:-1],1).ravel().tolist() for r in [S.exterior,*[h for h in S.interiors if Polygon(h).area>6]]]
+            out.append([rg,kd,zdr,round(P.area,1),cp,fl]);ma.append(P);C[zdr]+=1
+    R=json.load(open('cuzkv/RUIAN_3.json'));k=[]
+    for a,g in R:
+        if not g:continue
+        P=pg(g);v=a.get('zpusobvyuzitikod')
+        if P is None or P.area<9 or not(-3480<P.centroid.x<3980 and -6780<P.centroid.y<3180):continue
+        kd=VY.get(v,-1)
+        if kd<0:kd=0 if P.area<70 else 2 if P.area>300 else 1 if a.get('cisladomovni') and a.get('typstavebnihoobjektukod')==1 else 0
+        k.append((P,kd,a.get('cisladomovni','') if a.get('typstavebnihoobjektukod')==1 else '',a.get('pocetpodlazi') or 0))
+    kolo(k,.15,'R')
+    for l,mn in((99,14),(105,14)):
+        k=[]
+        for a,g in json.load(open(f'cuzkv/ZABAGED_POLOHOPIS_{l}.json')):
+            P=pg(g) if g else None
+            if P is None or P.area<mn or not(-3480<P.centroid.x<3980 and -6780<P.centroid.y<3180):continue
+            k.append((P,0 if P.area<75 else 1 if P.area<220 and l==99 else 2,'',0))
+        kolo(k,.15,'Z'+str(l))
+    k=[]
+    for r,kd,h,A in B0:
+        if A<80:continue
+        P=pg([r])
+        if P is not None:k.append((P,{'garage':0,'dum':1,'hala':2,'blok':3}[kd],'',0))
+    kolo(k,.08,'L')
+    json.dump(out,open('domy3.json','w'));json.dump({'b':[[0,0,'',None,o[0],0,0] for o in out]},open('domy2D.json','w'));print(len(out),C,collections.Counter((o[2],o[1]) for o in out))
 if KROK=='strechy':
     # tvar střechy každé budovy z DMP ČÚZK: 1 plochá, 2 sedlo podél delší strany, 3 sedlo napříč, 4 valba, 5 členitý půdorys (sklon od okraje); okap (abs. výška) a poměr převýšení ke zkřížené šířce
     import json,math,numpy as np,os,sys
@@ -273,7 +367,7 @@ if KROK=='barvy':
         for i in range(6):O[j*2500:(j+1)*2500,i*2500:(i+1)*2500]=np.asarray(Image.open(f'ort/{i}_{j}.jpg').convert('RGB'))
     T=np.zeros((15000,3),np.uint8);n=0
     for q,b in enumerate(D['b']):
-        r=b[4][0];P=[((r[k]+3500)*2,(r[k+1]+6800)*2) for k in range(0,len(r),2)];x0,x1=int(min(p[0] for p in P)),int(max(p[0] for p in P))+1;z0,z1=int(min(p[1] for p in P)),int(max(p[1] for p in P))+1
+        r=b[4][0];P=[((r[k]+3502)*2,(r[k+1]+6801)*2) for k in range(0,len(r),2)];x0,x1=int(min(p[0] for p in P)),int(max(p[0] for p in P))+1;z0,z1=int(min(p[1] for p in P)),int(max(p[1] for p in P))+1
         if x0<0 or z0<0 or x1>=15000 or z1>=20000:continue
         im=Image.new('L',(x1-x0,z1-z0));d=ImageDraw.Draw(im);d.polygon([(x-x0,z-z0) for x,z in P],fill=1);m=np.asarray(im).astype(bool)
         e=m.copy()
@@ -288,40 +382,257 @@ if KROK=='barvy':
         if 2*c[1]-c[0]-c[2]>14:continue               # zakrytá stromem
         T[q]=np.maximum(1,np.round(c));n+=1
     np.save('roofc2.npy',T);print(n);
+if KROK=='casti':
+    # dům s přístavkem / nepravidelný půdorys: rozdělit na 2–4 obdélné části, každá s vlastní střechou (plochá, sedlo, valba) podle laseru
+    # vstup domy2D.json + str2.json -> casti.json {id:[[obrys,t,okap,sklon,zbytek],…]}
+    import json,math,sys,numpy as np
+    from PIL import Image,ImageDraw
+    from shapely.geometry import Polygon,box
+    from shapely import affinity
+    for VST,STR,VYS in((HERE+'/zlin.json','str.json','casti0.json'),('domy2D.json','str2.json','casti.json')):
+        D=json.load(open(VST));R=json.load(open(STR));N=1250;S=np.empty((8*N,6*N),np.int16)
+        for j in range(8):
+            for i in range(6):S[j*N:(j+1)*N,i*N:(i+1)*N]=np.load(f'dsm/{i}_{j}.npy')
+        def lin(f,v):
+            c=(v.mean(),0.) if f is None else None;k=np.ones(len(v),bool)
+            for _ in range(3):
+                a=v[k]
+                if f is None:c=(float(np.median(a)),0.)
+                else:
+                    b=f[k];m=b.mean();q=((b-m)**2).sum();s=((b-m)*(a-a.mean())).sum()/q if q>1e-6 else 0;c=(a.mean()-s*m,s)
+                r=np.abs(v-c[0]-(0 if f is None else c[1]*f));k=r<=np.partition(r,int(.82*(len(r)-1)))[int(.82*(len(r)-1))]+1e-9
+            return c,float((r[k]**2).mean())
+        def strecha(p,w,v,x0,x1,y0,y1):       # nejlepší střecha obdélníku; vrací t(1–4), okap, sklon, čtverec zbytku
+            la,lb=x1-x0,y1-y0;P=p-(x0+x1)/2;W=w-(y0+y1)/2
+            if la<lb:P,W,la,lb=W,P,lb,la
+            c,e=lin(None,v);b=(1,c[0],0,e)
+            if len(v)>=18 and lb>4:
+                for t,f,Q in((2,1-2*np.abs(W)/lb,lb),(3,1-2*np.abs(P)/la,la),(4,np.minimum(lb/2-np.abs(W),la/2-np.abs(P))/(lb/2),lb)):
+                    c,e2=lin(f,v)
+                    if .09*Q<c[1]<.75*Q and e2<b[3]*((.7 if c[1]>1.3 else .55) if b[0]==1 else .86):b=(t,c[0],c[1]/Q,e2)
+            return b
+        def casti(P,p,w,v,hl=0):
+            x0,y0,x1,y1=P.bounds;fill=P.area/((x1-x0)*(y1-y0)+1e-9);b=strecha(p,w,v,x0,x1,y0,y1)
+            if b[0]>1 and fill<.78:
+                c,e=lin(None,v);b=(1,c[0],0,e)
+            ja=[(P,)+b];E=b[3]*len(v)
+            if hl>=2 or len(v)<34 or b[3]<.09:return ja,E
+            best=None
+            for ax,(a0,a1,q) in enumerate(((x0,x1,p),(y0,y1,w))):
+                for c in np.arange(a0+3,a1-2.99,1.):
+                    A=q<c;n=A.sum()
+                    if n<11 or len(v)-n<11:continue
+                    Pa=P.intersection(box(x0-1,y0-1,c,y1+1) if ax==0 else box(x0-1,y0-1,x1+1,c));Pb=P.difference(Pa)
+                    if Pa.geom_type!='Polygon' or Pb.geom_type!='Polygon' or Pa.area<9 or Pb.area<9 or Pa.buffer(-1.3).is_empty or Pb.buffer(-1.3).is_empty:continue
+                    s=0;fl=0
+                    for Q,k in((Pa,A),(Pb,~A)):
+                        X0,Y0,X1,Y1=Q.bounds;r=strecha(p[k],w[k],v[k],X0,X1,Y0,Y1);fq=Q.area/((X1-X0)*(Y1-Y0));s+=r[3]*k.sum()*(1.25 if fq<.8 else 1)
+                    if best is None or s<best[0]:best=(s,Pa,Pb,A)
+            if best is None or best[0]>E*.86:return ja,E
+            _,Pa,Pb,A=best;ca,ea=casti(Pa,p[A],w[A],v[A],hl+1);cb,eb=casti(Pb,p[~A],w[~A],v[~A],hl+1)
+            if ea+eb>E*(.66 if hl==0 else .7):return ja,E
+            return ca+cb,ea+eb
+        out={};n=0;ids=[q for q in R if R[q][3]>.33 and R[q][5]>=34 and R[q][0]!=7]
+        for q in ids:
+            g=D['b'][int(q)][4]
+            if len(g)>1:continue
+            P=Polygon(np.array(g[0]).reshape(-1,2))
+            if not P.is_valid or P.area>2500:continue
+            X0,Z0,X1,Z1=[int(math.floor(t)) for t in P.bounds];X1+=1;Z1+=1;K=2;im=Image.new('L',((X1-X0)*K,(Z1-Z0)*K));ImageDraw.Draw(im).polygon([((x-X0)*K,(z-Z0)*K) for x,z in list(P.buffer(-.45).exterior.coords) ] if P.buffer(-.45).geom_type=='Polygon' and not P.buffer(-.45).is_empty else [((x-X0)*K,(z-Z0)*K) for x,z in P.exterior.coords],fill=1)
+            m=np.asarray(im).reshape(Z1-Z0,K,X1-X0,K).sum((1,3))>=3;iz,ix=np.nonzero(m)
+            if len(iz)<34:continue
+            v=S[iz+Z0+6800,ix+X0+3500]/100.
+            if (v<-250).any():continue
+            a=np.array(P.exterior.coords);d=np.diff(a,axis=0);L=np.hypot(d[:,0],d[:,1]);an=np.arctan2(d[:,1],d[:,0]);u=np.angle((L*np.exp(4j*an)).sum())/4   # převládající směr stěn
+            co,si=math.cos(u),math.sin(u);rt=lambda x,z:(x*co+z*si,-x*si+z*co);Q=Polygon([rt(x,z) for x,z in P.exterior.coords]);p,w=rt(ix+X0+.5,iz+Z0+.5)
+            c,E=casti(Q,p,w,v)
+            if len(c)==1 and c[0][1]==1:continue
+            if len(c)==1 and R[q][0]>1:continue
+            L=[]
+            for Pq,t,y,k,e in c:
+                s=Pq.simplify(.1);cc=np.array(s.exterior.coords)[:-1];L.append([np.round(np.stack([cc[:,0]*co-cc[:,1]*si,cc[:,0]*si+cc[:,1]*co],1),2).ravel().tolist(),t,round(y,2),round(k,3),round(e**.5,2)])
+            out[q]=L;n+=1
+        json.dump(out,open(VYS,'w'));import collections;print(len(ids),'řešeno',n,'části',collections.Counter(len(l) for l in out.values()),collections.Counter(x[1] for l in out.values() for x in l),'zbytek',np.quantile([x[4] for l in out.values() for x in l],[.5,.75,.9]))
+if KROK=='stavajici':
+    import json,re,numpy as np
+    J=open(HERE+'/index.html').read();V=re.sub(r'const VYS=\[.*?\];','',J,flags=re.S);bl=json.load(open('bl.json'));K=json.load(open('casti0.json'));D=json.load(open(HERE+'/zlin.json'))['b'];T=np.load(HERE+'/strechy.npy')
+    G=(np.load('dmr2.npy')-224.4413).astype('f4');ids=set(map(int,re.findall(r'(?<![\d.\-#\w])\d{3,5}(?![\d.\w])',V)))|{x[0] for x in json.load(open('split.json'))};out={};n=[0,0,0]
+    for q,L in K.items():
+        b=D[int(q)];o=b[4][0]
+        if bl.get(q,['?'])[0]!='house' or T[int(q),1]>>4==7 or o[1]<-4600 and o[0]<-2400:n[0]+=1;continue
+        if int(q) in ids:n[1]+=1;continue
+        P=[]
+        for r,t,y,k,e in L:
+            g=float(np.median([G[min(4999,max(0,int((z+6800)/2))),min(3749,max(0,int((x+3500)/2)))] for x,z in zip(r[::2],r[1::2])]))
+            if y-g>1.7 and y-g<40:P.append([[int(round(v*10)) for v in r],t,int(round(y*10)),round(k,2)])
+        if len(P)<1 or len(P)<len(L) and len(P)<2:n[2]+=1;continue
+        P.sort(key=lambda p:-abs(sum(p[0][k]*p[0][(k+3)%len(p[0])]-p[0][(k+2)%len(p[0])]*p[0][k+1] for k in range(0,len(p[0]),2))));out[q]=P
+    print(len(out),'vynecháno (jiný typ, ručně, nízké)',n);json.dump(out,open('casti_st.json','w'))
 if KROK=='zapis':
-    # domy2.json + střechy + barvy -> zlin_domy.json: [[obrys v dm], druh 0 garáž 1 dům 2 hala 3 blok, střecha 1 plochá 2 sedlo 3 sedlo napříč 4 valba 5 křídla, výška okapu v dm nad náměstím Míru, sklon, barva]
-    import json,numpy as np,collections
-    B=json.load(open('domy2.json'));R=json.load(open('str2.json'));C=np.load('roofc2.npy');G=(np.load('dmr2.npy')-224.4413).astype('f4');out=[];sk=collections.Counter();nsp=0
-    KD={'garage':0,'dum':1,'hala':2,'blok':3}
-    def rucne(r):   # centrum a Racková jsou hotové podle fotek (nádraží, 34. budova, stadion, garáže…): tam jen ověřené dva kusy
-        x=sum(r[::2])/len(r)*2;z=sum(r[1::2])/len(r)*2
-        if any(abs(x-a)<12 and abs(z-b)<12 for a,b in((-328,510),(-404,-404))):return False
-        return -900<x<450 and -650<z<650 or x<-2400 and z<-4600
+    # domy3.json + střechy + části + barvy -> zlin_domy.json: [[obrys v dm], druh 0 garáž 1 dům 2 hala 3 blok 4 veřejná, střecha 1 plochá 2 sedlo 3 sedlo napříč 4 valba 5 křídla, výška okapu v dm nad náměstím Míru, sklon, barva, díry?]
+    import collections
     from shapely.geometry import Point
     from shapely.strtree import STRtree
+    B=json.load(open('domy3.json'));R=json.load(open('str2.json'));K=json.load(open('casti.json'));C=np.load('roofc2.npy');G=(np.load('dmr2.npy')-224.4413).astype('f4');out=[];sk=collections.Counter();nsp=0
     PK=[Polygon(np.array(r).reshape(-1,2)).buffer(0) for r in D['pk'] if len(r)>=6];TK=STRtree(PK)
-    def vozidla(r,kd):   # zaparkované autobusy a kamiony
-        if kd!=0 and kd!=1:return False
+    def stred(r):return sum(r[::2])/len(r)*2,sum(r[1::2])/len(r)*2
+    def vozidla(r,kd,z):   # zaparkované autobusy a kamiony
+        if z!='L' or kd>1:return False
         P=Polygon(np.array(r).reshape(-1,2));c=P.centroid
         return 1895<c.x<2010 and -235<c.y<-40 and P.area<400 or P.area<160 and any(PK[i].contains(c) for i in TK.query(c))
-    def add(r,kd,t,y,k,col):
-        if vozidla(r,kd):sk['vozidla']+=1;return
-        if rucne(r):sk['ručně hotové']+=1;return
-        out.append([[int(round(v*10)) for v in r],kd,t,int(round(y*10)),round(k,2),''.join('%02x'%int(v) for v in col) if col.sum() else ''])
-    for q,(r,kd,h,A) in enumerate(B):
-        f=R.get(str(q))
+    def rucne(r,z):   # centrum a Racková jsou hotové podle fotek: tam jen budovy z registru
+        x,y=stred(r)
+        return z in('L','Z105') and (-900<x<450 and -650<y<650 or x<-2400 and y<-4600)
+    def g0(x,z):return G[min(4999,max(0,int((z+6800)/2))),min(3749,max(0,int((x+3500)/2)))]
+    def add(r,kd,t,y,k,col,h=()):
+        global out
+        g=float(np.median([g0(x,z) for x,z in zip(r[::2],r[1::2])]))
+        if not 1.7<y-g<60:sk['výška']+=1;return
+        if kd==3 and y-g<5:kd=1
+        if kd==0 and y-g>5.5:kd=1 if abs(area(r))<220 else 2
+        e=[[int(round(v*10)) for v in r],kd,t,int(round(y*10)),round(k,2),''.join('%02x'%int(v) for v in col) if col.sum() else '']
+        if h:e.append([[int(round(v*10)) for v in q] for q in h])
+        out.append(e)
+    def area(r):n=len(r);return sum(r[k]*r[(k+3)%n]-r[(k+2)%n]*r[k+1] for k in range(0,n,2))/2
+    for q,(rg,kd,z,A,cp,fl) in enumerate(B):
+        r=rg[0];f=R.get(str(q))
         if not f:sk['bez střechy']+=1;continue
-        t,y,k,e=f[:4];P=Polygon(np.array(r).reshape(-1,2));c=P.centroid;g=float(np.median([G[min(4999,max(0,int((z+6800)/2))),min(3749,max(0,int((x+3500)/2)))] for x,z in zip(r[::2],r[1::2])]))
-        if kd in('hala','blok') and e>1.0 and P.is_valid:
-            a=np.array(r).reshape(-1,2);d=np.roll(a,-1,0)-a;L=np.hypot(d[:,0],d[:,1]);X=pts(P)
-            S2=cut(P,d[L.argmax()]/L.max(),3) if X else None
-            if S2 and 2<=len(S2)<=8 and all(x[1]-g>1.8 for x in S2):
+        if rucne(r,z):sk['ručně hotové']+=1;continue
+        if vozidla(r,kd,z):sk['vozidla']+=1;continue
+        t,y,k,e=f[:4]
+        if z=='L' and t==1 and e>1.2 and str(q) not in K:sk['nerovné']+=1;continue
+        if str(q) in K:
+            nsp+=1
+            for s in K[str(q)]:add(s[0],kd,s[1],s[2],s[3],C[q])
+            continue
+        P=Polygon(np.array(r).reshape(-1,2))
+        if kd>=2 and e>1. and P.is_valid and len(rg)==1:
+            a=np.array(r).reshape(-1,2);d=np.roll(a,-1,0)-a;L=np.hypot(d[:,0],d[:,1]);X=pts(P);S2=cut(P,d[L.argmax()]/L.max(),3) if X else None
+            if S2 and 2<=len(S2)<=8:
                 nsp+=1
-                for x in S2:add(np.array(x[0].simplify(.05).exterior.coords)[:-1].ravel().tolist(),KD[kd],1,x[1],0,C[q])
+                for x in S2:add(np.array(x[0].simplify(.05).exterior.coords)[:-1].ravel().tolist(),kd,1,x[1],0,C[q])
                 continue
-        if t==1 and e>2 and kd in('dum','garage'):sk['nerovné']+=1;continue
-        if not 1.7<y-g<45:sk['výška']+=1;continue
-        if t>1 and e>.8:t,k=1,0
-        add(r,KD[kd],t,y,k,C[q])
-    json.dump(out,open(HERE+'/zlin_domy.json','w'),separators=(',',':'));import os
+        if t>1 and e>1.2:t,k=1,0
+        add(r,kd,t,y,k,C[q],rg[1:])
+    json.dump({'n':out,'c':json.load(open('casti_st.json'))},open(HERE+'/zlin_domy.json','w'),separators=(',',':'));import os
     print(len(out),'děleno',nsp,sk,os.path.getsize(HERE+'/zlin_domy.json'),collections.Counter((o[1],o[2]) for o in out))
+    N=['garage','dum','hala','blok','blok'];json.dump([[[v/10 for v in b[0]],N[b[1]]] for b in out],open('dv.json','w'))
+if KROK=='ulice':
+    # ulice, silnice, cesty a chodníky, které v modelu chybí (ZABAGED ČÚZK), šířka ze snímku, jméno z RÚIAN -> zlin_ulice.json [[třída, šířka, jméno, čára, jednosměrka]]
+    import json,math,numpy as np,collections,os
+    from PIL import Image
+    from shapely.geometry import LineString,Point,Polygon
+    from shapely.strtree import STRtree
+    Z=HERE+'/';D=json.load(open(Z+'zlin.json'));Q=lambda l:json.load(open(f'cuzkv/{l}.json'))
+    CAR=re_car=('primary','secondary','tertiary','residential','unclassified','service','living_street','unknown','motorway','pedestrian')
+    O=np.zeros((10000,7500,3),'u1')
+    for j in range(8):
+        for i in range(6):O[j*1250:(j+1)*1250,i*1250:(i+1)*1250]=np.asarray(Image.open(f'ort/{i}_{j}.jpg').convert('RGB').resize((1250,1250),Image.BOX))
+    o=O.astype(int);PAV=((2*o[...,1]-o[...,0]-o[...,2]<10)&(o.sum(2)>200)&(o.max(2)-o.min(2)<48));del o
+    def pv(x,z):
+        i,j=int(x+3500),int(z+6800);return 0<=i<7500 and 0<=j<10000 and PAV[j,i]
+    segs=[];sk=[]
+    for r in D['r']:
+        if r[0]=='rail':continue
+        c=0 if r[0] in CAR else 1 if r[0]=='track' else 2
+        for k in range(0,len(r[3])-3,2):segs.append((r[3][k:k+4],c,(r[1] or 3)/2))
+    SL=[LineString([s[0][:2],s[0][2:]]) for s in segs];T=STRtree(SL)
+    VX=np.array([p for s in segs if s[1]<2 for p in(s[0][:2],s[0][2:])]);from scipy.spatial import cKDTree
+    KV=cKDTree(VX);VF=np.array([p for s in segs for p in(s[0][:2],s[0][2:])]);KF=cKDTree(VF)
+    def mam(x,z,a,car):      # je tu už taková cesta?
+        p=Point(x,z);R=8.5 if car else 5
+        for i in T.query(p.buffer(R)):
+            s,c,hw=segs[i];d=SL[i].distance(p)
+            if d>(max(R-1.5,hw+1) if car and c<2 else R if c==2 or not car else 3):continue
+            if car and c==2:continue
+            b=math.atan2(s[3]-s[1],s[2]-s[0]);t=abs((a-b+math.pi/2)%math.pi-math.pi/2)
+            if t<.6 or d<1.2:return True
+            if not car and d<hw+.5:return True
+        return False
+    F=[]
+    def add(l,f):
+        for a,g in Q('ZABAGED_POLOHOPIS_'+str(l)):
+            k=f(a)
+            if not k:continue
+            for r in g:F.append((r,)+k)
+    S={'S1':0}
+    def f79(a):
+        t=a['typsil_p'];ow=1 if a.get('dpr_smer_k') in(1,'1') or 'souhlasný' in a['dpr_smer_p'] else 0
+        if 'dálnice' in t:return('primary',11,ow)
+        if t.startswith('silnice I.'):return('primary',8 if ow else 12,ow)
+        if t.startswith('silnice II.'):return('tertiary',7,ow)
+        return('tertiary',6.5,ow)
+    add(79,f79);add(80,lambda a:('unclassified',5,0));add(84,lambda a:None if a['typulice_k'] in('125',) else('residential',5,0) if a['typulice_k'] in('026','926') else('footway',2.2,0))
+    def f83(a):
+        t,p=a['typcesty_p'],a.get('povrch_p') or ''
+        if 'parková' in t:return('footway',2.2,0) if 'asfalt' not in p else('footway',2.6,0)
+        if 'neudrž' in t:return('track',3,0)
+        return('service',4,0) if 'asfalt' in p or 'panel' in p else('track',3,0)
+    add(83,f83);add(82,lambda a:('path',1.8,0) if 'neudrž' in a['typuskom_p'] else('footway',2,0))
+    def sirka(l,c,w):
+        if c in('footway','path','track'):return w
+        W=[]
+        for k in range(0,len(l)-3,2):
+            ax,az,bx,bz=l[k:k+4];L=math.hypot(bx-ax,bz-az)
+            if L<1:continue
+            ux,uz=(bx-ax)/L,(bz-az)/L
+            for s in np.arange(2,L,5):
+                x,z=ax+ux*s,az+uz*s
+                if not pv(x,z):continue
+                h=[0,0]
+                for q,sg in enumerate((1,-1)):
+                    while h[q]<9 and pv(x-uz*sg*(h[q]+.5),z+ux*sg*(h[q]+.5)):h[q]+=.5
+                W.append(h[0]+h[1])
+        lo,hi={'primary':(7.5,14),'tertiary':(5.5,8),'residential':(4,6),'unclassified':(3.5,6),'service':(3,5),'motorway':(11,11)}[c]
+        return round(min(hi,max(lo,np.quantile(W,.33) if len(W)>3 else w))*2)/2
+    RU=[(LineString(np.array(r).reshape(-1,2)),a['nazev']) for a,g in Q('RUIAN_4') for r in g if len(r)>=4];TR=STRtree([r[0] for r in RU])
+    def jmeno(l):
+        c=collections.Counter()
+        for t in(.2,.5,.8):
+            p=LineString(np.array(l).reshape(-1,2)).interpolate(t,normalized=True);b=min(((RU[i][0].distance(p),RU[i][1]) for i in TR.query(p.buffer(9))),default=(99,''))
+            if b[0]<8:c[b[1]]+=1
+        return c.most_common(1)[0][0] if c and c.most_common(1)[0][1]>=2 else None
+    out=[]
+    for r,c,w,ow in F:
+        car=c not in('footway','path');P=[]
+        for k in range(0,len(r)-3,2):          # převzorkovat po ≤6 m
+            ax,az,bx,bz=r[k:k+4];L=math.hypot(bx-ax,bz-az);n=max(1,math.ceil(L/6));a=math.atan2(bz-az,bx-ax)
+            for q in range(n):P.append((ax+(bx-ax)*q/n,az+(bz-az)*q/n,a,q==0))
+        P.append((r[-2],r[-1],P[-1][2] if P else 0,True));run=[]
+        ok=[-3460<x<3960 and -6760<z<3160 and not(-900<x<450 and -650<z<650 or x<-2400 and z<-4600) and not mam(x,z,a,car) for x,z,a,_ in P]   # centrum a Racková jsou hotové podle fotek
+        k=0
+        while k<len(P):
+            if not ok[k]:k+=1;continue
+            e=k
+            while e+1<len(P) and ok[e+1]:e+=1
+            a,b=max(0,k-1),min(len(P)-1,e+1);q=[(x,z) for t,(x,z,_,v) in enumerate(P[a:b+1]) if v or t in(0,b-a)];L=sum(math.hypot(q[t+1][0]-q[t][0],q[t+1][1]-q[t][1]) for t in range(len(q)-1))
+            if L>(14 if car else 9) and len(q)>1:
+                q=[list(p) for p in q]
+                for t,on in((0,a<k or k==0),(-1,b>e or e==len(P)-1)):     # konce přichytit na stávající uzel
+                    d,i=(KV if car else KF).query(q[t])
+                    if 0<d<4.5:q[t]=[float(v) for v in(VX if car else VF)[i]]
+                out.append([c,w,None,[round(v,1) for p in q for v in p],ow])
+            k=e+1
+    # spojit navazující úseky (uzel stupně 2, stejná třída a směr)
+    def uz(l,e):return(round(l[0],1),round(l[1],1)) if e==0 else(round(l[-2],1),round(l[-1],1))
+    ch=True
+    while ch:
+        ch=False;N=collections.defaultdict(list)
+        for i,r in enumerate(out):
+            if r:N[uz(r[3],0)].append((i,0));N[uz(r[3],1)].append((i,1))
+        for u,v in N.items():
+            if len(v)!=2 or v[0][0]==v[1][0]:continue
+            (i,a),(j,b)=v
+            if not out[i] or not out[j] or out[i][0]!=out[j][0] or out[i][4]!=out[j][4] or len(out[i][3])+len(out[j][3])>120:continue
+            if uz(out[i][3],a)!=u or uz(out[j][3],b)!=u:continue
+            rv=lambda l:[v for k in range(len(l)-2,-1,-2) for v in l[k:k+2]]
+            if out[i][4] and a==b:continue
+            A,B=(out[i][3],out[j][3]) if a==1 else(out[j][3],out[i][3]) if b==1 else(rv(out[i][3]),out[j][3])
+            if a==1 and b==1:B=rv(B)
+            out[i][3]=A+B[2:];out[j]=None;ch=True
+    R=[]
+    for r in out:
+        if not r:continue
+        r[1]=sirka(r[3],r[0],r[1]);r[2]=jmeno(r[3]) if r[0] in('residential','tertiary','primary','unclassified','service') else None;R.append(r if r[4] else r[:4])
+    json.dump(R,open(Z+'zlin_ulice.json','w'),separators=(',',':'),ensure_ascii=False)
+    C=collections.Counter();[C.update({r[0]:round(LineString(np.array(r[3]).reshape(-1,2)).length)}) for r in R];print(len(R),'délky m',dict(C),os.path.getsize(Z+'zlin_ulice.json'),collections.Counter((r[0],r[1]) for r in R if r[0] in('primary','tertiary','residential')).most_common(16));print(collections.Counter(r[2] for r in R).most_common(12))
