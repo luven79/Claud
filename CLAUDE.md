@@ -40,6 +40,7 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - Po každé větší změně domů spusť `zlin3d/nastroje/strechy/` (vykreslená střecha proti laseru, celé město). Strojovny a nástavby jen podle laseru, ne vymyšlené.
 - Fotky z letadla zachytí zaparkovaná auta a autobusy – ostrůvky trávy nebo hlíny uvnitř asfaltu ověř (`nastroje/ostr.py`). Skládky zeminy nejsou domy (`nastroje/hromady.py`).
 - Baťovský domek nemusí mít plochou střechu – skoro 400 jich má valbu nebo sedlo (hlavně Lesní čtvrť); rozhoduje laser a ortofoto.
+- **Vodorovné značení** (čáry, přechody, šipky, červený povrch) a tvar kruhových objezdů se berou z ortofota (`zlin3d/nastroje/znaceni/`, `objz.py`), neodhadují se.
 - Když uživatel najde chybu jednoho typu, projdi stejným způsobem **celé město**, ne jen to jedno místo.
 
 ## Další pravidla

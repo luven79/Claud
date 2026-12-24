@@ -44,3 +44,15 @@ Pracovní složka musí obsahovat stažená data z `../build_domy.py stahni` (`d
 - `okol.py` (terén DMR 5G a ortofoto), `okolp.py` (povrch DMP) – stažení dílků; `okolb.py` – `zlin_okoli.png` (výška v dm: R*256+G-32768, B = koruny lesa) a `zlin_okoli1.jpg`, `zlin_okoli2.jpg`.
 - `okold.py`, `okolo.py` – domy RÚIAN, laser a barvy v pásu 1,8 km za okrajem; `okoldz.py` – `zlin_okoli_domy.json`.
 - Uživatel (24. 12. 2026): okolí zatím stačí takto, dál nerozšiřovat.
+
+## znaceni/ – vodorovné značení silnic podle ortofota
+- `hich.py` – stažení chybějících dlaždic ortofota 0,125 m; `znacv.sh` – pustí `znac.py` na všechny dlaždice ve 3 procesech (asi 5 min).
+- `znac.py a_b` – najde bílou barvu na vozovce (proužky, čáry, obrysy šipek); `DBG=1` uloží náhled.
+- `zsloz.py [x,z,r …]` – složí z toho přechody, čáry (plné i přerušované), stopčáry a šipky → `znaceni.json`; pro zadaná místa uloží náhledy přes ortofoto. Potřebuje `cesty.json` z `dumpr.js`.
+- `zpak.py` – zabalí do `zlin_znaceni.json`. V pokrytých dlaždicích model nekreslí odhadnuté bílé čáry; přechody a značky IP6 jsou jen tam, kde ve skutečnosti jsou.
+- `zv.py soubor.png půlšířka px/m sloupce x z …` – zvětšené výřezy ortofota s měřítkem po 5 m.
+
+## Objezdy a porovnání shora
+- `objz.py` – rozměry, ostrůvky, šrafy a zeleň kruhových objezdů odečtené z ortofota → `OBJEZDY` v `index.html`; `obj.py` – výřezy.
+- `dvoj.sh soubor.html "x z výška …"` – vlevo ortofoto, vpravo model ve stejném záběru; `ulice.py` – výřezy podél ulice.
+- `strechy/strb.py`, `strs.py`, `strz.py`, `slun.py` – barvy střech z ortofota (osvětlené a stinné plochy) → klíče `r` a `n`.
