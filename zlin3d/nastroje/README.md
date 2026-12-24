@@ -19,3 +19,11 @@ Pracovní složka musí obsahovat stažená data z `../build_domy.py stahni` (`d
 - `brk.py`: baťovské domky, které mají podle laseru i ortofota valbovou nebo sedlovou střechu.
 - `strechy.py`: barva střechy v modelu proti ortofotu (zelený plech se dřív pletl se stromy).
 - `zbd.py`: komíny, stožáry, jezy, kříže, nádrže ze ZABAGED → `veze.js`; `sport.js`, `malba*.py`: hřiště a barevné plochy obkreslené z ortofota.
+
+## Doplněno (stromy, hromady, ostrůvky)
+- `treesel2.py` – výběr stromů do `zlin_stromy.png`; spouští se po `build_stromy.py` (vynechá vnitřky lesů, doplní zeleň bez stromů).
+- `ostr.py` – falešné ostrůvky trávy a hlíny v asfaltu (auta, autobusy na ortofotu) v `zlin_povrch.png` → asfalt.
+- `hromady.py` – skládky zeminy a štěrku z laseru (síť 3 m) → `zlin_doplnky.json`, klíč `h`.
+- `nreg.py`, `dreg.py`, `duch4.py`, `shed.py`, `kru.py`, `strcov.py` – stavby mimo RÚIAN, falešné „domy“ (hromady, autobusy, stromy) a kůlny vyšší, než měří laser.
+- `les.py`, `hrpis.py`, `vyr.py` – okraje lesů, hřiště, výřez ortofota ve stejném záběru jako pohled shora.
+- Pozor: čísla hřišť `D.g[i]` se nesmějí posunout (rozdělené kurty se přidávají na konec seznamu), jinak dostanou barvu souseda.

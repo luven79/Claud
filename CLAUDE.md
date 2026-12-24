@@ -38,6 +38,7 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - Hřiště a parkoviště musí být rovina (síť po 10 m je křiví) a zdi ze ZABAGED se přichytí na skok v laseru – krok `zdi` v `zlin3d/build_domy.py`.
 - DMR je starší než dálnice D49 – její násypy a mosty se berou z DMP.
 - Po každé větší změně domů spusť `zlin3d/nastroje/strechy/` (vykreslená střecha proti laseru, celé město). Strojovny a nástavby jen podle laseru, ne vymyšlené.
+- Fotky z letadla zachytí zaparkovaná auta a autobusy – ostrůvky trávy nebo hlíny uvnitř asfaltu ověř (`nastroje/ostr.py`). Skládky zeminy nejsou domy (`nastroje/hromady.py`).
 - Baťovský domek nemusí mít plochou střechu – skoro 400 jich má valbu nebo sedlo (hlavně Lesní čtvrť); rozhoduje laser a ortofoto.
 - Když uživatel najde chybu jednoho typu, projdi stejným způsobem **celé město**, ne jen to jedno místo.
 
