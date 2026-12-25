@@ -12,3 +12,13 @@
 - `recto.py x z úhel šířka výška out.png` – výřez otočený do osy budovy s mřížkou 10 m, z něj se odečítají světlíky, vzduchotechnika a panely.
 - Střechy vysokých budov jsou na ortofotu posunuté (náklon snímku, až 5 m); posun najde `../solary/solh.py` přiložením obrysu ke hranám.
 - `../solary/solh.py` jen navrhuje pole; do dat (`solz58.py`) jdou jen budovy ověřené na kontrolních listech.
+
+## Střechy z kostry půdorysu, jehly v obrysech a strojovny (r59)
+- `plo59.py` najde domy, kde model a laser nesedí; `skel.py` spočítá kostru půdorysu (hřebeny, nároží, úžlabí, i s dvorem),
+  `kos59.py` k ní z laseru dopočte okap, sklon, štíty a seříznutý vrch a vezme ji jen tam, kde se chyba výrazně zmenší.
+  `kosz59.py` (`plochy.py`) zapíše plochy do `zlin_doplnky.json` klíč `k`; kreslí je `kosR` v `index.html`.
+- `jehl.py`: asi 2600 půdorysů mělo v obrysu nulově tenkou „jehlu“ po odečtení souseda – plochá střecha se pak přelila přes vedlejší dům.
+  Čistí se při načtení (`jehly()`), klíč `jx` = domy, kterým čištění nepomohlo.
+- `stroj.py`: strojovny na panelácích jen podle laseru (klíč `q`), vymyšlená krabice uprostřed střechy se už nekreslí.
+- `vyk60.py`: dorovnání výšek (klíč `v`), `leszam.py`: zámek Lešná po částech (klíč `kp`), `h2` = domky schované v jiné budově.
+- Kontrola: `strev4.js` → `strn4.py` → `zhor.py` (co se zlepšilo a zhoršilo, celé město).
