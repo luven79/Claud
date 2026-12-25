@@ -1,0 +1,3 @@
+(()=>{const o=[];let n=[0,0,0];for(let i=0;i<D.r.length;i++){const r=D.r[i];if(r[4]||!/^(prim|sec|ter|resi|unc|living|serv|foot|ped|cyc)/.test(r[0]))continue;const l=r[3],c=/^(serv)/.test(r[0])?1:/^(foot|ped|cyc)/.test(r[0])?2:0,e=Math.max(.3,(r[1]||2)/2-.35);let P=[],rest=0;
+ for(let j=0;j+3<l.length;j+=2){const dx=l[j+2]-l[j],dz=l[j+3]-l[j+1],L=Math.hypot(dx,dz);let t=rest;for(;t<L;t+=1)P.push([l[j]+dx*t/L,l[j+1]+dz*t/L,-dz/L,dx/L]);rest=t-L}
+ let q=0;for(const s of [-1,0,1]){const h=P.map(p=>H0(p[0]+p[2]*e*s,p[1]+p[3]*e*s));for(let k=2;k+2<h.length;k++){const d=Math.abs(h[k]-(h[k-2]+h[k+2])/2);if(s===0)n[c]++;if(d>.05)o.push(c,Math.round(P[k][0]),Math.round(P[k][1]),Math.round(d*1000),s)}}}return JSON.stringify([n,o])})()

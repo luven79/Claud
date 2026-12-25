@@ -1,0 +1,1 @@
+(()=>{const nx=2812,nz=2500,a=new Int16Array(nx*nz);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)a[j*nx+i]=Math.max(-32000,Math.min(32000,Math.round(H0(-7248+i*4,-6798+j*4)*50)));const u=new Uint8Array(a.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)})()

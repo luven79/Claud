@@ -6,7 +6,9 @@ S='/tmp/claude-0/s/296628641854/scratchpad/';W0=-7250
 R,ZB,PP=json.loads(json.loads(open(S+'rds2.txt').read()[5:]));G=np.hstack([np.load(S+'mal/dmr2w.npy')-224.4413,np.load(S+'dmr2.npy')-224.4413]).astype('f8');hh,ww=G.shape;_o=np.load(S+'t5/oprm.npy');G=np.where(_o,np.load(S+'t5/Gz.npy'),G)
 smp=lambda x,z:nd.map_coordinates(G,[(z+6800)/2-.5,(x-W0)/2-.5],order=1,mode='nearest')
 JB=np.zeros((1002,1128),bool);o=np.array([(q[0]//1127,q[0]%1127) for q in ZB]);JB[o[:,0],o[:,1]]=1
-T=np.full((hh,ww),np.nan,'f4');L=[]
+import os
+if os.path.exists(S+'sik10.npy'):_s=np.load(S+'sik10.npy');JB[_s[:,1],_s[:,0]]=1   # buňky po 1 m potřebují husté body
+T=np.full((hh,ww),np.nan,'f4');To=T.copy();L=[]   # To = jen skutečná šířka cesty (kdo leží výš v pořadí, má přednost)
 for c,w,l in R:
     p=np.array(l).reshape(-1,2);d=np.hypot(*np.diff(p,axis=0).T);k=np.r_[True,d>.05];p=p[k];s=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))]
     if len(p)>1 and s[-1]>1:L.append((c,w or 5,p,s))
@@ -29,15 +31,17 @@ for c,w,p,s in L:
     kr+=m.sum();k=np.arange(-int(np.ceil((e+2)/1.4)),int(np.ceil((e+2)/1.4))+1)*1.4
     for q in k:
         i=np.clip(((z+nz*q+6800)/2).astype(int),0,hh-1);j=np.clip(((x+nx*q-W0)/2).astype(int),0,ww-1);u=np.isnan(T[i,j]);T[i[u],j[u]]=(h+q*sl)[u]
+        if abs(q)<=e+.2:u=np.isnan(To[i,j]);To[i[u],j[u]]=(h+q*sl)[u]
+    eo=e if c in(2,3,4) else e+.6   # vodorovný pás o kousek širší než cesta, aby se okraj nenaklonil k sousednímu uzlu
     W={4:30,3:20,2:30,1:45,0:80}[c]
     tt=np.linspace(0,n-1,2*n-1);sk=abs(np.gradient(h,ds));D2=[np.interp(tt,np.arange(n),v) for v in(x,z,nx,nz,h,sk,sl)];o2=np.interp(tt,np.arange(n),out*1.)>0
-    for q,hu in[(q,0) for q in np.linspace(-e,e,max(3,int(2*e/1.6)+1))]+[(q,1) for q in np.linspace(-e,e,max(3,int(2*e/.7)+1))]:
+    for q,hu in[(q,0) for q in np.linspace(-eo,eo,max(3,int(2*eo/(1. if c==0 else 1.5))+1))]+[(q,1) for q in np.linspace(-eo,eo,max(3,int(2*eo/.7)+1))]:
         if hu:X_,Z_,NX_,NZ_,H_,K_,SL=D2
         else:X_,Z_,NX_,NZ_,H_,K_,SL=x,z,nx,nz,h,sk,sl
         H_=H_+q*SL;xx,zz=X_+NX_*q,Z_+NZ_*q;jb=JB[np.clip(((zz+6800)//10).astype(int),0,1001),np.clip(((xx+7260)//10).astype(int),0,1127)]
         if hu and not jb.any():continue
         i=np.clip(((zz+6800)/2).astype(int),0,hh-1);j=np.clip(((xx-W0)/2).astype(int),0,ww-1)
-        r=abs(smp(xx,zz)-H_);u=o2 if hu else out;t=abs(T[i,j]-H_);g=~u&(r<np.where(jb,.6,1.7))&(t<.08+1.6*K_)&(jb==bool(hu))
-        X.append(xx[g]);Z.append(zz[g]);Y.append(H_[g]);V.append(W/(1+(r[g]/(1. if c in(2,4) else .6))**4));KL.append(np.full(g.sum(),c))
+        r=abs(smp(xx,zz)-H_);u=o2 if hu else out;t=np.nan_to_num(abs(To[i,j]-H_));g=~u&(r<np.where(jb,1.2,2.2))&(t<.1+1.7*K_)&(jb==bool(hu))
+        X.append(xx[g]);Z.append(zz[g]);Y.append(H_[g]);V.append(W/(1+(r[g]/(1.3 if c in(2,4) else 1.1))**4));KL.append(np.full(g.sum(),c))
 X,Z,Y,V=map(np.concatenate,(X,Z,Y,V));print('cest',len(L),'bodů',len(X),'napojených',kr,'odchylka profilu od laseru: medián',np.median(abs(smp(X,Z)-Y)).round(3),'p95',np.percentile(abs(smp(X,Z)-Y),95).round(2))
 np.savez(S+'pas.npz',X=X,Z=Z,Y=Y,V=V,K=np.concatenate(KL));np.save(S+'pasT.npy',T)

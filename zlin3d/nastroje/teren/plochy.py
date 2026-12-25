@@ -39,7 +39,33 @@ for t,i,r in Q:
             for w_ in(-1.5,.1,1.5,2.5):q2=(ed+no*w_)[st>.35];VY.update((int((z_+6800)//10)*1127+int((x_+7260)//10)) for x_,z_ in q2)
     lo,hi=np.searchsorted(Xs,[a,c]);j=o[lo:hi];j=j[(Z[j]>b)&(Z[j]<d)&(p['K'][j]<=1)];j=j[P.contains_points(np.c_[X[j],Z[j]])] if len(j) else j;zr[j]=1
 # parkoviště, dvory a stání (zemni.py): body po 2 m přímo z hladké plochy, profily pěšin a příjezdů uvnitř se nahradí
-zo=np.load(S+'t5/zona.npy');j_,i_=np.nonzero(zo);A.append(np.c_[i_*2-7249.,j_*2-6799.,G[j_,i_],np.full(len(j_),30.)]);zr|=zo[np.clip(((Z+6800)/2).astype(int),0,4999),np.clip(((X+7250)/2).astype(int),0,5624)]&(p['K']<=1)
+zo=np.load(S+'t5/zona.npy');# kde je dvůr nebo stání šikmé víc než 3 %, vede se cesta skrz vodorovně napříč a okolí se k ní plynule přizpůsobí
+_gy,_gx=np.gradient(nd.gaussian_filter(G,1.),2.);_s=np.hypot(_gx,_gy);_c=zo&~np.isnan(T)&(abs(np.nan_to_num(T)-G)<.8);_w=np.clip((_s-.03)/.02,0,1)*_c
+# parkoviště a stání (auta z ortofota) zůstávají hladkou rovinou, cesta jimi jde v jejich spádu
+from PIL import Image as _I,ImageDraw as _ID
+_im=_I.new('L',(5625,5000));_dr=_ID.Draw(_im);_J=json.loads(json.loads(open(S+'auts60.txt').read()[5:]))
+for _q in _J['k']:
+    _p=_q[1]
+    if len(_p)>5:_dr.polygon([((_p[k]+7250)/2,(_p[k+1]+6800)/2) for k in range(0,len(_p),2)],fill=1)
+_ch=np.zeros(zo.shape,bool);_m=p['K']==0;_ch[np.clip(((Z[_m]+6800)/2).astype(int),0,4999),np.clip(((X[_m]+7250)/2).astype(int),0,5624)]=1;_car=np.load(S+'t5/car.npy')>0
+_st=nd.binary_dilation((np.asarray(_im)>0)|_car,iterations=1)&~(_ch&~_car);_w=_w*(1-np.clip(nd.gaussian_filter(_st.astype(float),1.6)*2-.35,0,1));print('stání',_st.sum(),'chodník',_ch.sum())
+_d=np.where(_c,np.nan_to_num(T)-G,0)*_w
+_r=nd.distance_transform_edt(~(_w>0),return_distances=True,return_indices=True);_e=_d[tuple(_r[1])]*np.exp(-(_r[0]*2/4.)**2)*(~_st);G=np.where(zo,G+np.where(_w>0,_d,_e),G);print('dvory srovnané podle cest: buněk',(_w>0).sum())
+_k=_w>0;j_,i_=np.nonzero(zo&~_k);A.append(np.c_[i_*2-7249.,j_*2-6799.,G[j_,i_],np.full(len(j_),30.)]);zr|=(zo&~_k)[np.clip(((Z+6800)/2).astype(int),0,4999),np.clip(((X+7250)/2).astype(int),0,5624)]&(p['K']<=1)
+# okraj srovnaného pruhu, kam body cesty nesahají
+_n=_k.copy();_j=np.clip(((Z[~zr]+6800)/2).astype(int),0,4999);_i=np.clip(((X[~zr]+7250)/2).astype(int),0,5624);_n[_j,_i]=0;j_,i_=np.nonzero(_n);A.append(np.c_[i_*2-7249.,j_*2-6799.,G[j_,i_],np.full(len(j_),30.)])
+# auto na přechodu mezi chodníkem a stáním: pod ním rovná ploška (spád nejvýš 8 %)
+if __import__('os').path.exists(S+'auts_nak.npy'):
+    from scipy.spatial import cKDTree
+    _q=np.load(S+'auts_nak.npy');_t=cKDTree(np.c_[X,Z]);_B=np.vstack(A)[:,:2];_tb=cKDTree(_B);_bz=np.zeros(len(_B),bool);_nv=[]
+    _u,_v=[k.ravel() for k in np.meshgrid(np.arange(-2.6,2.7,.65),np.arange(-1.3,1.4,.65))]
+    for x_,z_,a_,*h_ in _q:
+        c_,s_=np.cos(np.radians(a_)),np.sin(np.radians(a_));h_=np.array(h_);xx,zz=x_+c_*_u-s_*_v,z_+s_*_u+c_*_v;g_=smp(xx,zz);k=np.linalg.lstsq(np.c_[_u,_v,_u*0+1],g_,rcond=None)[0];n_=np.hypot(k[0],k[1]);k[:2]*=min(1,.08/(n_+1e-9))
+        for t_,P_,mk in((_t,np.c_[X,Z],zr),(_tb,_B,_bz)):
+            j=np.array(t_.query_ball_point((x_,z_),3.2),int)
+            if len(j):d_=P_[j]-(x_,z_);mk[j[(abs(d_[:,0]*c_+d_[:,1]*s_)<2.9)&(abs(-d_[:,0]*s_+d_[:,1]*c_)<1.6)]]=1
+        _nv.append(np.c_[xx,zz,k[0]*_u+k[1]*_v+k[2],np.full(len(_u),45.)])
+    A=[np.vstack(A)[~_bz]]+_nv;print('aut s rovnou ploškou',len(_q))
 A=np.vstack(A);l=~zr;print('parkovišť',n[0],'hřišť',n[1],'stupňovité nebo ve svahu',n[2],'bodů',len(A),'nahrazeno bodů cest',zr.sum())
 np.savez(S+'pas2.npz',X=np.r_[X[l],A[:,0]],Z=np.r_[Z[l],A[:,1]],Y=np.r_[Y[l],A[:,2]],V=np.r_[V[l],A[:,3]])
 

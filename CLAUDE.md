@@ -56,6 +56,8 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Chodníky mají obrubník a povrch z dlaždic**, ne hladký šedý pruh. Obrubníky má každá ulice, i na telefonu. Parkovací pruhy se nevymýšlejí – jen kde jsou na ortofotu.
 - **Vršek opěrné zdi je hladká linie**, ne vlny po metrech (kontrola `nastroje/teren/zdp.js`).
 - Po přepočtu terénu znovu srovnej výšky domů (`nastroje/strechy/vyk63.py`).
+- **Chodník u obrubníku jen tam, kde ho dokazuje ortofoto** (`zlin_sirky.json`, klíč `o`), nikdy automaticky. Nesmí být dva chodníky vedle sebe, tráva na chodníku ani ve vozovce, chodník přesahující do silnice; vozovka navazuje na most bez mezery a most má jen svůj chodník. Po změně cest spusť `nastroje/sirky/celek.sh` (celé město).
+- Po změně terénu porovnej s vydanou verzí: vlny do 4 m, příčný sklon, auta a parkoviště (`nastroje/teren/kolo.sh`), trhliny (`trh.js`).
 
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
