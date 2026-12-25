@@ -26,3 +26,6 @@
 ## Po změně terénu
 Po každém přepočtu terénu spusť `vyk63.py zapis` (domy, jejichž celá střecha se posunula proti laseru o víc než 0,3 m) a pak `zhor61.py`.
 Čísla dílů nad 36150 se mezi verzemi posouvají – ty porovnávej podle polohy, ne podle čísla.
+
+## r62
+- `vyk66.py` (bez `zapis` jen vypíše): opakované `zapis` u domů s nejmenší výškou 1,9 m jen zvětšuje číslo bez účinku – takové domy přeskočit. Většinou v laseru vůbec nestojí → `nes.py` je ukáže na ortofotu.

@@ -57,6 +57,10 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Vršek opěrné zdi je hladká linie**, ne vlny po metrech (kontrola `nastroje/teren/zdp.js`).
 - Po přepočtu terénu znovu srovnej výšky domů (`nastroje/strechy/vyk63.py`).
 - **Chodník u obrubníku jen tam, kde ho dokazuje ortofoto** (`zlin_sirky.json`, klíč `o`), nikdy automaticky. Nesmí být dva chodníky vedle sebe, tráva na chodníku ani ve vozovce, chodník přesahující do silnice; vozovka navazuje na most bez mezery a most má jen svůj chodník. Po změně cest spusť `nastroje/sirky/celek.sh` (celé město).
+- **Stromy nikdy na chodníku, parkovišti, v mostě ani blíž než 1,2 m od vozovky** (výjimka: široká dlážděná plocha, tam mřížka se zeminou) – `nastroje/sirky/strf.py`.
+- **Auta stojí všemi koly na nakresleném povrchu** (kola musí být vidět) a lavičky, koše i kontejnery taky. Auto u kraje ulice stojí ve vozovce nebo v pruhu stání, ne napůl na trávě (`nastroje/sirky/pruhy.py`).
+- **Parkoviště je jedna hladká plocha**; než řekneš, že je v pořádku, podívej se na ně z výšky očí, nestačí číslo.
+- **Bazény, terasy a lávky**: hladina a dlažba vodorovné podle laseru, žádné zdi ani cesty skrz; lávka má skutečnou osu (i oblouk) a šířku.
 - Po změně terénu porovnej s vydanou verzí: vlny do 4 m, příčný sklon, auta a parkoviště (`nastroje/teren/kolo.sh`), trhliny (`trh.js`).
 
 ## Další pravidla

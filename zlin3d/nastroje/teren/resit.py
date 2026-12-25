@@ -143,8 +143,8 @@ X=np.r_[X,pt[:,0]+7260];ZZ=np.r_[ZZ,pt[:,1]+6800];Y=np.r_[Y,smp(pt[:,0],pt[:,1])
 LAM=.6;DZ=2.6;RIV=np.load(S+'t5/riv.npy')
 # body dvorů a parkovišť, které se přetahují s cestou hned vedle: platí cesta
 from scipy.spatial import cKDTree
-_c=np.flatnonzero(cesta&(V>=40));_n=np.flatnonzero(cesta&(V<40)&(V>5));_t=cKDTree(np.c_[X[_c],ZZ[_c]]);_d,_i=_t.query(np.c_[X[_n],ZZ[_n]],distance_upper_bound=1.1);_i[_i>=len(_c)]=0
-_z=_n[(_d<1.1)&(abs(Y[_n]-Y[_c][_i])>.05)];_m=np.ones(len(X),bool);_m[_z]=0;print('body dvora ustoupily cestě',len(_z));X,ZZ,Y,V,cesta=X[_m],ZZ[_m],Y[_m],V[_m],cesta[_m]
+ulc=np.arange(len(X))<int(pas['n0']);kul=np.r_[pas['K2'],np.zeros(len(X)-len(pas['K2']),bool)];_c=np.flatnonzero(ulc|cesta&(V>=40));_n=np.flatnonzero(cesta&~ulc&(V<40)&(V>5));_t=cKDTree(np.c_[X[_c],ZZ[_c]]);_d,_i=_t.query(np.c_[X[_n],ZZ[_n]],distance_upper_bound=1.6);_i[_i>=len(_c)]=0
+_v4=V[_c][_i]>=40;_z=_n[(_d<np.where(_v4,1.1,1.6))&(abs(Y[_n]-Y[_c][_i])>.05)&(_v4|kul[_c][_i])];_m=np.ones(len(X),bool);_m[_z]=0;print('body dvora ustoupily cestě',len(_z));X,ZZ,Y,V,cesta,ulc,kul=X[_m],ZZ[_m],Y[_m],V[_m],cesta[_m],ulc[_m],kul[_m]
 # jemné buňky z dřívějška nejsou pevné: drží se jen pás u zdi
 _w=[]
 for _l,*_r in D['w']:
@@ -233,7 +233,20 @@ for kolo in(0,1,2):
         n=np.argsort(-sk.ravel())[:NMAX];n=n[sk.ravel()[n]>.45];print('buněk po 2 m',len(n),'vybráno z',(sk>.45).sum())
         for a_ in n:
             j_,i_=divmod(int(a_),GN);k5=np.arange(36);X5=i_*10+k5%6*2;Z5=j_*10+k5//6*2;C[j_,i_]=0;P[j_,i_]=5;v5=smp(X5-7260.,Z5-6800.);NOVE.append((a_,len(fk)));fk.append(key(X5,Z5));fv.append(v5);fz.append(np.zeros(36,bool))
-g=lambda x,z:hn[ix(key(x,z))]
+# uzly uvnitř parkovišť přesně na hladké ploše (skok u silnice jinak rozvlní i okolí); k cestě plynulý přechod podle velikosti buňky
+_q=np.load(S+'t5/plocha.npz');_G2=_q['G'].astype('f8');_M=_q['M'];_x,_z=ux-7260.,uz-6800.
+_st=np.full(N,10.);_st[ix(np.r_[key(ci*10+5,cj*10+5),key(ci*10+10,cj*10+5),key(ci*10+5,cj*10+10)])]=5
+for _k,_e in zip(fk,ZB):_n=ix(_k);_st[_n]=np.minimum(_st[_n],10/_e[1])
+for _k in fk[len(ZB):]:_n=ix(_k);_st[_n]=np.minimum(_st[_n],2.)
+_l=np.flatnonzero(free&_M[np.clip((uz/2).astype(int),0,4999),np.clip(((_x-W0)/2).astype(int),0,5624)]);_cq=np.flatnonzero(kul|cesta&(V>=40))
+_s2=lambda a,b:nd.map_coordinates(_G2,[(b+6800)/2-.5,(a-W0)/2-.5],order=1,mode='nearest')
+_dy=abs(Y[_cq]-_s2(X[_cq]-7260.,ZZ[_cq]-6800.))>.04;_cq=_cq[_dy]   # jen cesty, které na ploše parkoviště neleží
+_t4=cKDTree(np.c_[X[_cq],ZZ[_cq]]);_dd,_iq=_t4.query(np.c_[ux[_l],uz[_l]].astype(float),k=6);_yr=(Y[_cq]-_s2(X[_cq]-7260.,ZZ[_cq]-6800.))[_iq];_w6=np.exp(-((_dd-_dd[:,:1])/2.)**2);_yr=(_yr*_w6).sum(1)/_w6.sum(1);_dm=_dd[:,0];_d=_dm/_st[_l];_cil=_s2(_x[_l],_z[_l])
+# silnice jen o málo výš nebo níž: plocha se k ní zvedne plynule přes několik metrů; velký rozdíl (obrubník, svah, zídka) nechá plochu rovnou
+_mal=abs(_yr)<.4;_cil=_cil+np.where(_mal,_yr*np.exp(-(np.maximum(_dm-1.,0)/4.5)**2),0);_vh=np.clip((_d-1.)/.5,0,1);_ro=_cil-hn[_l];_vh[abs(_ro)>1.2]=0
+print('uzlů parkovišť na rovinu',(_vh>0).sum(),'z',len(_l),'oprava p50/90/99',np.percentile(abs(_ro*_vh),[50,90,99]).round(3));hn=hn.copy();hn[_l]+=_ro*_vh
+for _ in range(3):hn[vi]=(1-dw)*hn[ix(d1)]+dw*hn[ix(d2)]
+np.savez(S+'t5/ladeni.npz',ux=_x[_l],uz=_z[_l],vh=_vh,st=_st[_l],d=_d,hn=hn[_l],c=_cil,ro=_ro);g=lambda x,z:hn[ix(key(x,z))]
 H=g(NI*10,NJ*10);cj,ci=np.nonzero(C);ce[cj,ci]=g(ci*10+5,cj*10+5);ri[cj,ci]=g(ci*10+10,cj*10+5);bo[cj,ci]=g(ci*10+5,cj*10+10);zapis(H,C,ce,ri,bo);np.save(S+'t5/C.npy',C)
 Pz=np.array(Image.open(S+'t5/zdi0.png').convert('RGB')).astype(int);V1=-(-len(D['c'])//128)*11;Pz=np.vstack([Pz[:_V1],np.zeros((V1-_V1,Pz.shape[1],3),int),Pz[_V1:]]) if V1>_V1 else Pz;FD={(e[0]%GN-ZC,e[0]//GN):(e[1],n) for n,e in enumerate(ZB)};n=0;n0=len(D['d'])//2
 for a_,q_ in NOVE:D['d']+=[int(a_%GN-ZC),int(a_//GN)];FD[(D['d'][-2],D['d'][-1])]=(5,q_)

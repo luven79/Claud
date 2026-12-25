@@ -31,3 +31,8 @@ Zaparkovaná auta: `../autadup.py` (překryvy), `../autap.js` + `../autap.py` (a
 - `resit.py` → `zed(...,'auto')`: vršek i spodek každé opěrné zdi je hladká linie (medián + vyhlazení podél zdi).
 - `zdp.js` + `zdpp.py`: kontrola zvlnění zdí a vodorovnosti hřišť v celém městě.
 - `autap2.js` + `autap2.py`: přesun aut ze svahu na nejbližší rovné místo do 3 m (indexy platí jen pro data, ze kterých se měřilo).
+
+## r62
+- `ploter.py` dělá z každého parkoviště jednu hladkou plochu, `resit.py` uzly uvnitř položí přímo na ni; body ulice mají přednost jen na vozovce.
+- `prk5.py` měří prohnutí parkovišť, `auts.js` + `autsp.py` auta ve svahu, `pricd.py` místa, kde se zhoršil příčný sklon.
+- Auta a mobiliář se při startu usadí na nakreslený povrch (`carSettle`, `furSettle`), ne na terén pod ním.
