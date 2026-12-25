@@ -6,3 +6,9 @@
 4. `casti.py` → `zlin3d/zlin_casti.json` (kromě domů v `casti_ne.json` a domů, nad které sahají koruny stromů).
 5. `ykf.py` = svislé měřítko `YK` pro ručně dělané budovy (přízemí zůstává, roztáhne se zbytek).
 6. `porov.py před.pkl po.pkl` – žádný dům se nesmí zhoršit.
+
+## Střechy ručně dělaných budov proti ortofotu
+- `strl.py a b` – list výřezů ortofota (budovy a..b podle plochy) s obrysem a solárními poli, `rc.js` vypíše jejich barvu střechy.
+- `recto.py x z úhel šířka výška out.png` – výřez otočený do osy budovy s mřížkou 10 m, z něj se odečítají světlíky, vzduchotechnika a panely.
+- Střechy vysokých budov jsou na ortofotu posunuté (náklon snímku, až 5 m); posun najde `../solary/solh.py` přiložením obrysu ke hranám.
+- `../solary/solh.py` jen navrhuje pole; do dat (`solz58.py`) jdou jen budovy ověřené na kontrolních listech.
