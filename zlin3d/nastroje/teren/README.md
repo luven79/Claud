@@ -24,3 +24,10 @@ Po měření zastavit `stop2.sh`.
 
 `deska.py` porovná hřiště a parkoviště s povrchovým laserem (DMP): najde ta, která leží na střeše garáže, plošině nebo mladším násypu, a zapíše jejich výšku pro `teren5.py`. Plošiny se zdí jsou v `resit.py` (`PLOS`).
 Zaparkovaná auta: `../autadup.py` (překryvy), `../autap.js` + `../autap.py` (auta stojící přes hranu zdi nebo srázu).
+
+## r60: auta, dvory, parkoviště a vršky zdí
+- `kolot.sh` = celý přepočet terénu (`vse.sh`: `zemni.py` → `pas.py` → `teren5.py` → `plochy.py` → `resit.py`) + měření náklonu všech aut (`auts.js`, `autsp.py`).
+- `zemni.py`: výška dvorů a parkovišť z DSM (DMR je pod domy a u nich jen dopočítaný), roviny stání, podložky pod auty.
+- `resit.py` → `zed(...,'auto')`: vršek i spodek každé opěrné zdi je hladká linie (medián + vyhlazení podél zdi).
+- `zdp.js` + `zdpp.py`: kontrola zvlnění zdí a vodorovnosti hřišť v celém městě.
+- `autap2.js` + `autap2.py`: přesun aut ze svahu na nejbližší rovné místo do 3 m (indexy platí jen pro data, ze kterých se měřilo).

@@ -25,6 +25,7 @@ o=~m;num=np.zeros_like(G);den=np.zeros_like(G)
 for sg,w in((2,1),(5,1e-3)):num+=w*nd.gaussian_filter(G*o,sg);den+=w*nd.gaussian_filter(o.astype('f8'),sg)
 G=np.where(m,num/np.maximum(den,1e-9),G)
 np.save(S+'t5/G0.npy',G.astype('f4'))
+G=np.load(S+'t5/Gz.npy').astype('f8')   # opravená zem, hladká parkoviště a stání (zemni.py)
 # hřiště na deskách a násypech: výška z povrchového laseru (deska.py)
 for r,y in json.load(open(S+'t5/hrdes.json')):
     r=np.array(r).reshape(-1,2);a,b=np.floor((r.min(0)-[W0,-6800])/2).astype(int)-1;c,e_=np.ceil((r.max(0)-[W0,-6800])/2).astype(int)+1;jj,ii=np.mgrid[b:e_+1,a:c+1];x=ii*2+1+W0;z=jj*2+1-6800;m_=np.zeros(x.shape,bool)

@@ -49,6 +49,14 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Zahrady a dvory**: co je tráva a co dlažba, rozhoduje podrobné ortofoto (0,5 m) i ve stínu (`nastroje/povrch/zar.py`); tráva sahá až k domu, dlážděný dvůr jen tam, kde je vidět.
 - Když uživatel najde chybu jednoho typu, projdi stejným způsobem **celé město**, ne jen to jedno místo.
 
+- **Žádné šedé krabice bez oken**: haly, garáže i přístavky mají vrata, okna, sokl a barvu (`HALP`, `halaW` v `index.html`). Po každé změně dat ověř, že ručně dělanou budovu nezakryl kvádr z registru.
+- **Terén pod domy a hned u nich je v DMR jen dopočítaný** – dvůr u domu měř z DSM (`nastroje/teren/zem.py`, `zemni.py`). Parkoviště a stání jsou hladké roviny, auta nesmí stát ve svahu.
+- **Opěrná zeď jen tam, kde je vidět na ortofotu nebo fotce** a laser má svislý skok; travnatý svah, keře a živý plot zeď není (kontrola `nastroje/teren/zdov.py`).
+- Laser a ortofoto ukazují jen shora: fasády dělej podle **fotek z ulice** (uživatelovy, Panoramax, Commons), a kde fotka není, řekni to.
+- **Chodníky mají obrubník a povrch z dlaždic**, ne hladký šedý pruh. Obrubníky má každá ulice, i na telefonu. Parkovací pruhy se nevymýšlejí – jen kde jsou na ortofotu.
+- **Vršek opěrné zdi je hladká linie**, ne vlny po metrech (kontrola `nastroje/teren/zdp.js`).
+- Po přepočtu terénu znovu srovnej výšky domů (`nastroje/strechy/vyk63.py`).
+
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
 - Kontroluj si práci sám – „nemůžu tě pořád opravovat“. Nespěchej, pracuj kvalitně.
@@ -56,6 +64,8 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - Pořadí (uživatel 24. 12. 2026): Fryšták, Racková, Prštné, Louky a Malenovice jsou hotové. Teď **„pokračuj dál ulici po ulici ve Zlíně“** – porovnávat shora ortofoto a model po dlaždicích a opravovat rozdíly. Západ (x −7260 až −3500) je v souborech `zlin3d/zlin_zapad*`.
 
 ## Známá fakta (ověřená uživatelem)
+- **Budova 34 (Vavrečkova, svit34) zůstává v modelu ve stavu po požáru 7/2026** (portrét, ohořelá fasáda, sutiny), i když se má bourat nebo už nestojí. Obecné budovy z registru na jejím místě a kolem ní se nekreslí.
+  Půdorys podle laseru je skoro čtverec 80 × 74 m (střed asi −800, 209); dvůr má dvě rovné úrovně oddělené zdí. Fotky z ulice k ní veřejně nejsou dostupné, jen uživatelovy.
 - Racková čp. 45 (budova 14264): JZ část půdorysu = hasičská zbrojnice (přízemní, žlutá, 3 hnědá vrata do dlážděného dvora na JZ, věž = čtvercový výstupek na V straně); SV část = obecní úřad (bílá dvoupatrová, plochá střecha).
 - Racková čp. 230 (budova 14471): bílý přízemní bungalov, antracitová tašková střecha, pletivo na betonových deskách, nezpevněná cesta.
 - Racková čp. 55 (budova 14266, naproti OÚ přes silnici, u kontejnerů): stará zbrojnice – žlutá patrová budova se čtvercovou věží (jehlanová střecha, stožár); ve věži hnědá vrata. 14267 vedle = krémový přízemní dům s tmavou sedlovou střechou.

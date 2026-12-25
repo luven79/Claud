@@ -15,7 +15,7 @@ for t,i,r in Q:
     r=np.array(r).reshape(-1,2);a,b=r.min(0);c,d=r.max(0)
     if (c-a)*(d-b)<60 or (c-a)*(d-b)>6e4 or a<-7200 or None in r:continue
     P=Path(r);s=1.5;gx,gz=np.meshgrid(np.arange(a+.4,c,s),np.arange(b+.4,d,s));gx,gz=gx.ravel(),gz.ravel();m=P.contains_points(np.c_[gx,gz]);gx,gz=gx[m],gz[m]
-    if len(gx)<12:continue
+    if len(gx)<12 or t==0:continue
     y=smp(gx,gz);u,v=gx-gx.mean(),gz-gz.mean();M=np.c_[u*0+1,u,v];
     if t==0:M=np.c_[M,(u*u-v*v)/50,u*v/50] if len(gx)>150 else M
     w=np.ones(len(u))
@@ -38,6 +38,8 @@ for t,i,r in Q:
             st=np.max([abs(smp(ed[:,0]+no[0]*d_,ed[:,1]+no[1]*d_)-yf) for d_ in(0,2.5,5)],0)
             for w_ in(-1.5,.1,1.5,2.5):q2=(ed+no*w_)[st>.35];VY.update((int((z_+6800)//10)*1127+int((x_+7260)//10)) for x_,z_ in q2)
     lo,hi=np.searchsorted(Xs,[a,c]);j=o[lo:hi];j=j[(Z[j]>b)&(Z[j]<d)&(p['K'][j]<=1)];j=j[P.contains_points(np.c_[X[j],Z[j]])] if len(j) else j;zr[j]=1
+# parkoviště, dvory a stání (zemni.py): body po 2 m přímo z hladké plochy, profily pěšin a příjezdů uvnitř se nahradí
+zo=np.load(S+'t5/zona.npy');j_,i_=np.nonzero(zo);A.append(np.c_[i_*2-7249.,j_*2-6799.,G[j_,i_],np.full(len(j_),30.)]);zr|=zo[np.clip(((Z+6800)/2).astype(int),0,4999),np.clip(((X+7250)/2).astype(int),0,5624)]&(p['K']<=1)
 A=np.vstack(A);l=~zr;print('parkovišť',n[0],'hřišť',n[1],'stupňovité nebo ve svahu',n[2],'bodů',len(A),'nahrazeno bodů cest',zr.sum())
 np.savez(S+'pas2.npz',X=np.r_[X[l],A[:,0]],Z=np.r_[Z[l],A[:,1]],Y=np.r_[Y[l],A[:,2]],V=np.r_[V[l],A[:,3]])
 

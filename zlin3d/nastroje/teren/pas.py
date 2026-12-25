@@ -3,7 +3,7 @@ import json,numpy as np
 from scipy import ndimage as nd
 from scipy.linalg import solveh_banded
 S='/tmp/claude-0/s/296628641854/scratchpad/';W0=-7250
-R,ZB,PP=json.loads(json.loads(open(S+'rds2.txt').read()[5:]));G=np.hstack([np.load(S+'mal/dmr2w.npy')-224.4413,np.load(S+'dmr2.npy')-224.4413]).astype('f8');hh,ww=G.shape
+R,ZB,PP=json.loads(json.loads(open(S+'rds2.txt').read()[5:]));G=np.hstack([np.load(S+'mal/dmr2w.npy')-224.4413,np.load(S+'dmr2.npy')-224.4413]).astype('f8');hh,ww=G.shape;_o=np.load(S+'t5/oprm.npy');G=np.where(_o,np.load(S+'t5/Gz.npy'),G)
 smp=lambda x,z:nd.map_coordinates(G,[(z+6800)/2-.5,(x-W0)/2-.5],order=1,mode='nearest')
 JB=np.zeros((1002,1128),bool);o=np.array([(q[0]//1127,q[0]%1127) for q in ZB]);JB[o[:,0],o[:,1]]=1
 T=np.full((hh,ww),np.nan,'f4');L=[]

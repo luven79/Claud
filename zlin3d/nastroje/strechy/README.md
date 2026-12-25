@@ -22,3 +22,7 @@
 - `stroj.py`: strojovny na panelácích jen podle laseru (klíč `q`), vymyšlená krabice uprostřed střechy se už nekreslí.
 - `vyk60.py`: dorovnání výšek (klíč `v`), `leszam.py`: zámek Lešná po částech (klíč `kp`), `h2` = domky schované v jiné budově.
 - Kontrola: `strev4.js` → `strn4.py` → `zhor.py` (co se zlepšilo a zhoršilo, celé město).
+
+## Po změně terénu
+Po každém přepočtu terénu spusť `vyk63.py zapis` (domy, jejichž celá střecha se posunula proti laseru o víc než 0,3 m) a pak `zhor61.py`.
+Čísla dílů nad 36150 se mezi verzemi posouvají – ty porovnávej podle polohy, ne podle čísla.
