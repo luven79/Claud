@@ -11,7 +11,7 @@ class Path:
 S='/tmp/claude-0/s/296628641854/scratchpad/';Q=json.loads(json.loads(open(S+'plo.txt').read()[5:]));G=np.load(S+'t5/G.npy').astype('f8');smp=lambda x,z:nd.map_coordinates(G,[(z+6800)/2-.5,(x+7250)/2-.5],order=1,mode='nearest')
 p=np.load(S+'pas.npz');X,Z,Y,V=[p[k] for k in('X','Z','Y','V')];o=np.argsort(X);Xs=X[o];zr=np.zeros(len(X),bool);A=[];n=[0,0,0];VY=set();ROV=[];T=np.load(S+'pasT.npy')
 for t,i,r in Q:
-    if t==1 and i in(723,2277):continue   # výběh u stáje, dopravní hřiště ve svahu
+    if t==1 and i in(723,2277,330):continue   # výběh u stáje, dopravní hřiště ve svahu
     r=np.array(r).reshape(-1,2);a,b=r.min(0);c,d=r.max(0)
     if (c-a)*(d-b)<60 or (c-a)*(d-b)>6e4 or a<-7200 or None in r:continue
     P=Path(r);s=1.5;gx,gz=np.meshgrid(np.arange(a+.4,c,s),np.arange(b+.4,d,s));gx,gz=gx.ravel(),gz.ravel();m=P.contains_points(np.c_[gx,gz]);gx,gz=gx[m],gz[m]

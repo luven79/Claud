@@ -24,6 +24,13 @@ m=np.asarray(im)>0;RV=np.asarray(rv)>0
 o=~m;num=np.zeros_like(G);den=np.zeros_like(G)
 for sg,w in((2,1),(5,1e-3)):num+=w*nd.gaussian_filter(G*o,sg);den+=w*nd.gaussian_filter(o.astype('f8'),sg)
 G=np.where(m,num/np.maximum(den,1e-9),G)
+np.save(S+'t5/G0.npy',G.astype('f4'))
+# hřiště na deskách a násypech: výška z povrchového laseru (deska.py)
+for r,y in json.load(open(S+'t5/hrdes.json')):
+    r=np.array(r).reshape(-1,2);a,b=np.floor((r.min(0)-[W0,-6800])/2).astype(int)-1;c,e_=np.ceil((r.max(0)-[W0,-6800])/2).astype(int)+1;jj,ii=np.mgrid[b:e_+1,a:c+1];x=ii*2+1+W0;z=jj*2+1-6800;m_=np.zeros(x.shape,bool)
+    for (p,q),(p2,q2) in zip(r,np.roll(r,-1,0)):
+        if q!=q2:m_^=((q>z)!=(q2>z))&(x<(p2-p)*(z-q)/(q2-q)+p)
+    G[jj[m_],ii[m_]]=y
 np.save(S+'t5/G.npy',G.astype('f4'));Gs=nd.uniform_filter(G,2,origin=0)
 smp=lambda F,x,z:nd.map_coordinates(F,[(z+6800)/2-.5,(x-W0)/2-.5],order=1,mode='nearest')
 nod=lambda x,z:sum(smp(G,x+a,z+b) for a in(-1.2,0,1.2) for b in(-1.2,0,1.2))/9

@@ -21,3 +21,6 @@ Výšky jsou z laseru ČÚZK (DMR 5G). Skripty čekají stažená data v pracovn
 | `rov` | rovinnost hřišť a parkovišť | `rovp.py` |
 
 Po měření zastavit `stop2.sh`.
+
+`deska.py` porovná hřiště a parkoviště s povrchovým laserem (DMP): najde ta, která leží na střeše garáže, plošině nebo mladším násypu, a zapíše jejich výšku pro `teren5.py`. Plošiny se zdí jsou v `resit.py` (`PLOS`).
+Zaparkovaná auta: `../autadup.py` (překryvy), `../autap.js` + `../autap.py` (auta stojící přes hranu zdi nebo srázu).

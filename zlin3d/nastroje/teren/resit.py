@@ -20,6 +20,59 @@ for cl,nn,per,y0 in((D['c'],11,64,0),(D['d'],6,117,_V1)):
         n=_ix.get((cl[2*k],cl[2*k+1]))
         if n is None or ZB[n][1]!=nn-1:continue
         ox=k%per*nn;oy=y0+k//per*nn;b=_Pz[oy:oy+nn,ox:ox+nn];fv[n]=((b[...,0]*256+b[...,1]-32768)/100.).ravel()
+# plošina se zdí, kterou ZABAGED nemá (červené hřiště nad oválem na Jižních Svazích): nahoře rovina 48,9 m, pod zdí výška z laseru 3 m od líce
+VOL=(-(-len(D['c'])//128)+2)*64
+def vr(r,x,z):
+    r=np.array(r,float).reshape(-1,2);c=np.zeros(np.shape(x),bool)
+    for (a,b),(d,e) in zip(r,np.roll(r,-1,0)):
+        if b!=e:c^=((b>z)!=(e>z))&(x<(d-a)*(z-b)/(e-b)+a)
+    return c
+def plosina(ro,f,yh,otevr,od,ring=None):
+    # ro = rohy líce zdi (nahoře je kladná strana -dz,dx), otevr = o kolik se na koncích pokračuje dovnitř
+    ro=np.array(ro,float);Gg=np.load(S+'t5/G0.npy');sm_=lambda x,z:nd.map_coordinates(Gg,[(z+6800)/2-.5,(x-W0)/2-.5],order=1,mode='nearest')
+    se=list(zip(ro[:-1],ro[1:]));bu=set()
+    for a,b in se:
+        L=np.hypot(*(b-a))
+        for t in np.arange(0,L+.5,.5):
+            p=a+(b-a)*min(t/L,1)
+            for ex in(-3.2,0,3.2):
+                for ez in(-3.2,0,3.2):bu.add((int((p[0]+ex+7260)//10),int((p[1]+ez+6800)//10)))
+    # i vnitřek plošiny
+    for e in ZB:
+        j,i=divmod(e[0],GN);gx,gz=np.meshgrid(np.arange(i*10-7260,i*10-7249.),np.arange(j*10-6800,j*10-6789.));m_=np.ones(gx.shape,bool)
+        for p,q in se+[(ro[-1],ro[0])]:
+            u=(q-p)/np.hypot(*(q-p));m_&=(gx-p[0])*-u[1]+(gz-p[1])*u[0]>0
+        if ring is not None:m_=vr(ring,gx,gz)
+        if e[1]==10 and m_.any():bu.add((i,j))
+    LO=[]   # výška pod zdí podél každého úseku, vyhlazená
+    for (p,q),o_ in zip(se,od):
+        L=np.hypot(*(q-p));u=(q-p)/L;t=np.arange(0,L+.5,.5);LO.append(nd.gaussian_filter1d(sm_(p[0]+u[0]*t+u[1]*o_,p[1]+u[1]*t-u[0]*o_),5,mode='nearest'))
+    vol=VOL-len(D['c'])//2;nc=0
+    for i,j in sorted(bu):
+        a_=j*GN+i;n=next((n for n,e in enumerate(ZB) if e[0]==a_),None);k=np.arange(121);x=i*10+k%11-7260.;z=j*10+k//11-6800.
+        if n is not None and ZB[n][1]==10:v=fv[n].copy()
+        else:v=sm_(x,z)
+        # znaménková vzdálenost od líce (uvnitř kladná)
+        dn=np.full(121,9e9);pr=np.zeros(121);vn=np.ones(121,bool)
+        for (p,q),lo_ in zip(se,LO):
+            L=np.hypot(*(q-p));u=(q-p)/L;no=np.array([-u[1],u[0]]);t=np.clip((x-p[0])*u[0]+(z-p[1])*u[1],0,L);cx,cz=p[0]+u[0]*t,p[1]+u[1]*t;d=np.hypot(x-cx,z-cz);l=d<dn;dn[l]=d[l];pr[l]=np.interp(t[l]*2,np.arange(len(lo_)),lo_);vn&=(x-p[0])*no[0]+(z-p[1])*no[1]>0
+        sd=np.where(vn,dn,-dn);u0=(ro[1]-ro[0]);u0/=np.hypot(*u0);hl=(x-ro[0,0])*u0[0]+(z-ro[0,1])*u0[1]   # hloubka od otevřené strany
+        ins=(sd>=f)&(hl>=-1);out=(sd<f)&(sd>-3.2)&(hl>=0)
+        lo=pr;ins=vn&(sd>=f)&(hl>=-otevr);out=(sd<f)&(sd>-2.15)&(hl>=0)&(v>lo-1)|(~vn&(dn>2.1)&(dn<4.2)&(hl>=0)&(v>lo+.08))
+        if ring is not None:
+            hl2=(x-ro[-1,0])*(ro[-2]-ro[-1])[0]+(z-ro[-1,1])*(ro[-2]-ro[-1])[1];nad=vr(ring,x,z);ins=nad&(sd>=f)|nad&(dn>9e8);out=~vn&(dn<4)&(hl>=0)&(hl2>=-1)&(v>lo+.08)|vn&(sd<f)&nad;hl=np.full(121,9.)
+        t=np.clip(hl/3,0,1);v=np.where(ins,yh,np.where(out,lo*t+np.minimum(v,lo)*(1-t),v))
+        if n is not None and ZB[n][1]==10 and (i,j) in soub:fv[n]=v;continue
+        if nc>=vol:print('plošina: není místo',i,j);continue
+        nc+=1
+        if n is not None:fk[n]=key(i*10+k%11,j*10+k//11);fv[n]=v;fz[n]=np.ones(121,bool);ZB[n]=[a_,10]
+        else:ZB.append([a_,10]);fk.append(key(i*10+k%11,j*10+k//11));fv.append(v);fz.append(np.ones(121,bool))
+        P[j,i]=10;C[j,i]=0;D['c']+=[i-ZC,j]
+    D['w'].append([[round(float(q),1) for p in ro for q in p],f,1,0]);print('plošina: buněk',len(bu),'nových',nc)
+_a=np.array([-393.8,-955.]);_v=np.array([.41380,-.91037]);_u=np.array([-.91037,-.41380]);_q=lambda s_,t_:_a+_u*s_+_v*t_
+PLOS=[([_q(1,-7.5),_q(16.7,-7.5),_q(16.7,32.8),_q(1,32.8)],1.4,48.9,2.2,(3.4,1.6,3.4)),
+ ([(383,-1232.7),(352,-1232.7)],1.4,87.42,2.2,(3,),[351.6,-1246.9,383.2,-1246.9,383.2,-1230,351.6,-1230])]
+for q_ in PLOS:plosina(*q_)
 def pl(M,j,i):return M[np.clip(j,0,GM-1),np.clip(i,0,GN-1)]
 pas=np.load(S+'pas2.npz');X,ZZ,Y,V=pas['X']+7260,pas['Z']+6800,pas['Y'],pas['V'].astype('f8')
 G=np.load(S+'t5/G.npy').astype('f8');smp=lambda x,z:nd.map_coordinates(G,[(z+6800)/2-.5,(x-W0)/2-.5],order=1,mode='nearest')
@@ -72,7 +125,7 @@ for kolo in(0,1,2):
             if b_!=e_:c_^=((b_>pz)!=(e_>pz))&(px<(d_-a_)*(pz-b_)/(e_-b_)+a_)
             L2=(d_-a_)**2+(e_-b_)**2
             if L2>0:t_=np.clip(((px-a_)*(d_-a_)+(pz-b_)*(e_-b_))/L2,0,1);dm=np.minimum(dm,np.hypot(px-a_-(d_-a_)*t_,pz-b_-(e_-b_)*t_))
-        Lr=q_[0,3]+q_[0,4]*wx[l]+q_[0,5]*wz[l];l=l[(c_|(dm<.8))&(abs(h0[l]-Lr)<np.where(pev[l],.8,2.5))];h0[l]=q_[0,3]+q_[0,4]*wx[l]+q_[0,5]*wz[l];pev[l]=1;hr+=len(l)
+        Lr=q_[0,3]+q_[0,4]*wx[l]+q_[0,5]*wz[l];l=l[(c_|(dm<.8))&(abs(h0[l]-Lr)<np.where(pev[l]&~c_,.8,2.5))];h0[l]=q_[0,3]+q_[0,4]*wx[l]+q_[0,5]*wz[l];pev[l]=1;hr+=len(l)
     print('uzlů hřišť',hr)
     vz=np.zeros(N,bool);vi=ix(dk);vz[vi]=1;free=~vz&~pev;fi=np.full(N,-1);fi[free]=np.arange(free.sum())
     # E: uzel = kombinace volných uzlů + stálá část (vazby mohou být dvoustupňové)
@@ -104,7 +157,7 @@ for kolo in(0,1,2):
             j_,i_=divmod(int(a_),GN);k5=np.arange(36);X5=i_*10+k5%6*2;Z5=j_*10+k5//6*2;C[j_,i_]=0;P[j_,i_]=5;v5=smp(X5-7260.,Z5-6800.);NOVE.append((a_,len(fk)));fk.append(key(X5,Z5));fv.append(v5);fz.append(np.zeros(36,bool))
 g=lambda x,z:hn[ix(key(x,z))]
 H=g(NI*10,NJ*10);cj,ci=np.nonzero(C);ce[cj,ci]=g(ci*10+5,cj*10+5);ri[cj,ci]=g(ci*10+10,cj*10+5);bo[cj,ci]=g(ci*10+5,cj*10+10);zapis(H,C,ce,ri,bo);np.save(S+'t5/C.npy',C)
-Pz=np.array(Image.open(S+'t5/zdi0.png').convert('RGB')).astype(int);V1=-(-len(D['c'])//128)*11;FD={(e[0]%GN-ZC,e[0]//GN):(e[1],n) for n,e in enumerate(ZB)};n=0;n0=len(D['d'])//2
+Pz=np.array(Image.open(S+'t5/zdi0.png').convert('RGB')).astype(int);V1=-(-len(D['c'])//128)*11;Pz=np.vstack([Pz[:_V1],np.zeros((V1-_V1,Pz.shape[1],3),int),Pz[_V1:]]) if V1>_V1 else Pz;FD={(e[0]%GN-ZC,e[0]//GN):(e[1],n) for n,e in enumerate(ZB)};n=0;n0=len(D['d'])//2
 for a_,q_ in NOVE:D['d']+=[int(a_%GN-ZC),int(a_//GN)];FD[(D['d'][-2],D['d'][-1])]=(5,q_)
 vy=V1+-(-(len(D['d'])//2)//117)*6;PN=np.zeros((vy,Pz.shape[1],3),int);h_=min(vy,len(Pz));PN[:h_]=Pz[:h_];Pz=PN
 for cl,nn,per,y0 in((D['c'],11,64,0),(D['d'],6,117,V1)):
