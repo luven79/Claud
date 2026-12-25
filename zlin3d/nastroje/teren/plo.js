@@ -1,0 +1,1 @@
+(()=>{const q=[];D.g.forEach(([c,r],i)=>{if(c==='pitch'||c==='playground')q.push([c==='pitch'?1:2,i,r[0].map(v=>Math.round(v*10)/10)])});(D.pk||[]).forEach((r,i)=>q.push([0,i,(Array.isArray(r[0])?r[0]:r).map(v=>Math.round(v*10)/10)]));return JSON.stringify(q)})()

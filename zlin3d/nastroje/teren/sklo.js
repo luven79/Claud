@@ -1,0 +1,5 @@
+// okna a dveře kreslené z obyčejných ploch: tmavé (skleněné) svislé obdélníky, které mají spodek pod terénem a vršek nad ním
+(()=>{const inv=new Map();for(const k in MATS)inv.set(MATS[k],k);const R=new Map();let n=0;
+for(const m of tileMeshes){const k=inv.get(m.material);if(k!=='plain'&&k!=='glass'&&k!=='door')continue;const p=m.geometry.attributes.position.array,c=m.geometry.attributes.color,f=m.userData.f;for(let q=0;q+1<f.length;q++){if(f[q]!==f[q+1])continue;const a=q*9;const y0=p[a+1],y1=p[a+7],L=Math.hypot(p[a+3]-p[a],p[a+5]-p[a+2]);if(!(y1-y0>.45&&y1-y0<3.6&&L>.35&&L<4)||Math.abs(p[a+4]-y0)>.01||Math.abs(p[a+6]-p[a+3])>.01)continue;
+ const r=c.getX(q*3),g=c.getY(q*3),b=c.getZ(q*3);if(k==='plain'&&(r*.3+g*.59+b*.11>.4||b<r))continue;n++;const nx=-(p[a+5]-p[a+2])/L,nz=(p[a+3]-p[a])/L,x=(p[a]+p[a+3])/2+nx*.35,z=(p[a+2]+p[a+5])/2+nz*.35,h=H0(x,z);if(y0<h-.05&&y1>h+.15&&!insideB(x,z,.05)){let e=R.get(f[q]);if(!e)R.set(f[q],e=[f[q],blds[f[q]]?blds[f[q]].st:'',k,0,0,0,0]);e[3]++;if(h-y0>e[4]){e[4]=+(h-y0).toFixed(2);e[5]=+x.toFixed(1);e[6]=+z.toFixed(1)}}q++}}
+return JSON.stringify([{plain:[n,1]},[...R.values()]])})()

@@ -36,6 +36,8 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - Laser i ortofoto je posunuté o 0,75 m na západ a 0,35 m na jih a čtvercový výřez ortofota server roztáhne o 0,7 % (opraveno ve stahovacích skriptech). Střechy jsou na ortofotu nakloněné asi 2 m na východ a 1 m na jih.
 - Terén pod ulicemi se prokládá pro **všechny** ulice (i pojmenované a doplněné ze ZABAGED), aby byly napříč rovné; příčný sklon ulic hlídej (90 % pod 3,5 %).
 - Hřiště a parkoviště musí být rovina (síť po 10 m je křiví) a zdi ze ZABAGED se přichytí na skok v laseru – krok `zdi` v `zlin3d/build_domy.py`.
+- **Hřiště (kurty, fotbalová, u školek a škol) jsou VŽDY vodorovná** v laserové výšce; svah začíná až za jejich okrajem (uživatel 24. 12. 2026). Parkoviště je hladká plocha beze vln.
+- **Ulice, příjezdy a chodníky nesmí být zvlněné ani napříč šikmé** – jeden hladký podélný profil z laseru, křižovatky na sebe navazují. Nic (okna, výlohy, dveře, ploty, auta) nesmí být pod zemí a žádný terén nesmí prorazit vozovkou. Kontroluje se u **každé** budovy a ulice v celém městě, i v mobilním režimu (`zlin3d/nastroje/teren/`), nečeká se, až chybu najde uživatel.
 - DMR je starší než dálnice D49 – její násypy a mosty se berou z DMP.
 - Po každé větší změně domů spusť `zlin3d/nastroje/strechy/` (vykreslená střecha proti laseru, celé město). Strojovny a nástavby jen podle laseru, ne vymyšlené.
 - Fotky z letadla zachytí zaparkovaná auta a autobusy – ostrůvky trávy nebo hlíny uvnitř asfaltu ověř (`nastroje/ostr.py`). Skládky zeminy nejsou domy (`nastroje/hromady.py`).

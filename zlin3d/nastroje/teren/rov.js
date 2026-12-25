@@ -1,0 +1,5 @@
+(()=>{const o=[],f=(t,r,id)=>{const q=Array.isArray(r[0])?r[0]:r;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<q.length;j+=2){x0=Math.min(x0,q[j]);x1=Math.max(x1,q[j]);z0=Math.min(z0,q[j+1]);z1=Math.max(z1,q[j+1])}
+ const A=(x1-x0)*(z1-z0);if(A<120||A>4e4||x0<-7200)return;const st=Math.max(1.2,Math.sqrt(A/300)),P=[];for(let x=x0+.7;x<x1;x+=st)for(let z=z0+.7;z<z1;z+=st)if(inRing(q,x,z))P.push([x,z,H0(x,z)]);if(P.length<8)return;
+ const n=P.length,m=[0,1,2].map(k=>P.reduce((a,p)=>a+p[k],0)/n);let a=0,b=0,c=0,d=0,e=0;for(const p of P){const u=p[0]-m[0],v=p[1]-m[1],w=p[2]-m[2];a+=u*u;b+=u*v;c+=v*v;d+=u*w;e+=v*w}const D2=a*c-b*b||1,gx=(d*c-e*b)/D2,gz=(e*a-d*b)/D2;
+ const r2=P.map(p=>Math.abs(p[2]-m[2]-gx*(p[0]-m[0])-gz*(p[1]-m[1]))).sort((a,b)=>a-b);o.push([t,id,Math.round(m[0]),Math.round(m[1]),Math.round(Math.hypot(gx,gz)*1000),Math.round(r2[n*.9|0]*100),Math.round(A)])};
+ D.g.forEach(([c,r],i)=>{if(c==='pitch')f('p',r[0],i)});(D.pk||[]).forEach((r,i)=>f('k',r,i));return JSON.stringify(o)})()

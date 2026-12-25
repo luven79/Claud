@@ -1,0 +1,43 @@
+"""Hladké podélné profily všech cest z DMR 5G (cesty nižší třídy se na křížení napojí na vyšší) -> pas.npz: body x,z,cíl,váha"""
+import json,numpy as np
+from scipy import ndimage as nd
+from scipy.linalg import solveh_banded
+S='/tmp/claude-0/s/296628641854/scratchpad/';W0=-7250
+R,ZB,PP=json.loads(json.loads(open(S+'rds2.txt').read()[5:]));G=np.hstack([np.load(S+'mal/dmr2w.npy')-224.4413,np.load(S+'dmr2.npy')-224.4413]).astype('f8');hh,ww=G.shape
+smp=lambda x,z:nd.map_coordinates(G,[(z+6800)/2-.5,(x-W0)/2-.5],order=1,mode='nearest')
+JB=np.zeros((1002,1128),bool);o=np.array([(q[0]//1127,q[0]%1127) for q in ZB]);JB[o[:,0],o[:,1]]=1
+T=np.full((hh,ww),np.nan,'f4');L=[]
+for c,w,l in R:
+    p=np.array(l).reshape(-1,2);d=np.hypot(*np.diff(p,axis=0).T);k=np.r_[True,d>.05];p=p[k];s=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))]
+    if len(p)>1 and s[-1]>1:L.append((c,w or 5,p,s))
+L.sort(key=lambda q:(-q[0],-q[3][-1]));X,Z,Y,V,KL=[],[],[],[],[];kr=0
+for c,w,p,s in L:
+    n=max(3,int(np.ceil(s[-1]/2))+1);t=np.linspace(0,s[-1],n);ds=t[1];x=np.interp(t,s,p[:,0]);z=np.interp(t,s,p[:,1])
+    a=np.gradient(nd.gaussian_filter1d(x,1,mode='nearest'));b=np.gradient(nd.gaussian_filter1d(z,1,mode='nearest'));e=np.hypot(a,b)+1e-9;nx,nz=-b/e,a/e
+    e=1.7 if c==3 else w/2+(1.5 if c in(2,4) else .3);e=max(e,1.2)
+    y=np.median([smp(x+nx*q,z+nz*q) for q in(-1.2,0,1.2)],0)
+    i=np.clip(((z+6800)/2).astype(int),0,hh-1);j=np.clip(((x-W0)/2).astype(int),0,ww-1);an=T[i,j];m=~np.isnan(an)&(abs(an-y)<(.8 if c else .6))
+    wt=np.where(m,60.,1.);tg=np.where(m,an,y);out=(x<W0)|(x>3995)|(z<-6795)|(z>3195)
+    lam=(({4:55,3:80,2:45,1:35,0:28}[c]/6.283)/ds)**4
+    # odlehlé hodnoty (most, podjezd, zeď) se po prvním proložení vynechají
+    for it in range(3):
+        A=np.zeros((3,n));A[2]=wt;q=np.zeros(n);q[:-2]+=1;q[1:-1]+=4;q[2:]+=1;A[2]+=lam*q;o=np.zeros(n-1);o[:-1]-=2;o[1:]-=2;A[1,1:]=lam*o;A[0,2:]=lam;A[2]+=1e-6
+        h=solveh_banded(A,wt*tg);r=abs(h-y);wt=np.where(m,60.,1/np.maximum(1,(r/.25)**2))
+    # příčný spád: skutečný směr, nejvýš 1,8 % (ulice a příjezd 1,2 %, chodník 0,6 %)
+    sl=(np.median([smp(x+nx*q,z+nz*q) for q in(e*.6,e*.9,e*1.2)],0)-np.median([smp(x-nx*q,z-nz*q) for q in(e*.6,e*.9,e*1.2)],0))/(1.8*e);sl=np.where(abs(sl)<.35,sl,0);mx={4:.018,3:0,2:.012,1:.012,0:.006}[c]
+    sl=np.clip(nd.gaussian_filter1d(np.clip(sl,-.06,.06),5,mode='nearest'),-mx,mx)
+    kr+=m.sum();k=np.arange(-int(np.ceil((e+2)/1.4)),int(np.ceil((e+2)/1.4))+1)*1.4
+    for q in k:
+        i=np.clip(((z+nz*q+6800)/2).astype(int),0,hh-1);j=np.clip(((x+nx*q-W0)/2).astype(int),0,ww-1);u=np.isnan(T[i,j]);T[i[u],j[u]]=(h+q*sl)[u]
+    W={4:30,3:20,2:30,1:45,0:80}[c]
+    tt=np.linspace(0,n-1,2*n-1);sk=abs(np.gradient(h,ds));D2=[np.interp(tt,np.arange(n),v) for v in(x,z,nx,nz,h,sk,sl)];o2=np.interp(tt,np.arange(n),out*1.)>0
+    for q,hu in[(q,0) for q in np.linspace(-e,e,max(3,int(2*e/1.6)+1))]+[(q,1) for q in np.linspace(-e,e,max(3,int(2*e/.7)+1))]:
+        if hu:X_,Z_,NX_,NZ_,H_,K_,SL=D2
+        else:X_,Z_,NX_,NZ_,H_,K_,SL=x,z,nx,nz,h,sk,sl
+        H_=H_+q*SL;xx,zz=X_+NX_*q,Z_+NZ_*q;jb=JB[np.clip(((zz+6800)//10).astype(int),0,1001),np.clip(((xx+7260)//10).astype(int),0,1127)]
+        if hu and not jb.any():continue
+        i=np.clip(((zz+6800)/2).astype(int),0,hh-1);j=np.clip(((xx-W0)/2).astype(int),0,ww-1)
+        r=abs(smp(xx,zz)-H_);u=o2 if hu else out;t=abs(T[i,j]-H_);g=~u&(r<np.where(jb,.6,1.7))&(t<.08+1.6*K_)&(jb==bool(hu))
+        X.append(xx[g]);Z.append(zz[g]);Y.append(H_[g]);V.append(W/(1+(r[g]/(1. if c in(2,4) else .6))**4));KL.append(np.full(g.sum(),c))
+X,Z,Y,V=map(np.concatenate,(X,Z,Y,V));print('cest',len(L),'bodů',len(X),'napojených',kr,'odchylka profilu od laseru: medián',np.median(abs(smp(X,Z)-Y)).round(3),'p95',np.percentile(abs(smp(X,Z)-Y),95).round(2))
+np.savez(S+'pas.npz',X=X,Z=Z,Y=Y,V=V,K=np.concatenate(KL));np.save(S+'pasT.npy',T)

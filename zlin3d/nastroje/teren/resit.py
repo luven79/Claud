@@ -1,0 +1,116 @@
+"""Uzly terénu pro celé město najednou (nejmenší čtverce): cesty podle hladkých profilů (pas.npz), jinde laser DMR 5G. Zapíše výškové PNG."""
+import json,numpy as np,scipy.sparse as sp,time
+from scipy import ndimage as nd
+from scipy.sparse.linalg import cg
+from PIL import Image
+S='/tmp/claude-0/s/296628641854/scratchpad/';Z='/home/user/Claud/zlin3d/';W0=-7250;exec(open(S+'teren5z.py').read());t0=time.time()
+q=np.load(S+'t5/stav.npz');H,C,ce,ri,bo=[q[k].copy() for k in('H1','C','ce','ri','bo')];GM,GN=H.shape
+_,ZB,PP=json.loads(json.loads(open(S+'rds2.txt').read()[5:]));D=json.load(open(S+'t5/zdi0.json'));ZC=GN-751
+P=np.zeros((GM,GN),'i1')   # 0 síť 10 m, 2 buňka 5 m, 5/10 jemná, 9 vlastní plocha (beze změny)
+for a,b,c,d in PP:P[int((b+6800)//10):int(np.ceil((d+6800)/10)),int((a+7260)//10):int(np.ceil((c+7260)/10))]=9
+soub={(D[k][2*n]+ZC,D[k][2*n+1]) for k in('c','d') for n in range(len(D[k])//2)}
+MX=20000;key=lambda x,z:np.int64(z)*MX+np.int64(x)
+fk,fv,fz=[],[],[]
+for e in ZB:
+    j,i=divmod(e[0],GN);m=e[1];P[j,i]=m;s=10//m;v=np.array(e[2:])/100.;g=np.arange((m+1)**2);fk.append(key(i*10+g%(m+1)*s,j*10+g//(m+1)*s));fv.append(v);fz.append(np.ones(len(g),bool))
+# jemné buňky: původní hodnoty z PNG (v modelu jsou jejich okraje srovnané na hrubší sousedy)
+_Pz=np.array(Image.open(S+'t5/zdi0.png').convert('RGB')).astype(int);_V1=-(-len(D['c'])//128)*11;_ix={(e[0]%GN-ZC,e[0]//GN):n for n,e in enumerate(ZB)}
+for cl,nn,per,y0 in((D['c'],11,64,0),(D['d'],6,117,_V1)):
+    for k in range(len(cl)//2):
+        n=_ix.get((cl[2*k],cl[2*k+1]))
+        if n is None or ZB[n][1]!=nn-1:continue
+        ox=k%per*nn;oy=y0+k//per*nn;b=_Pz[oy:oy+nn,ox:ox+nn];fv[n]=((b[...,0]*256+b[...,1]-32768)/100.).ravel()
+def pl(M,j,i):return M[np.clip(j,0,GM-1),np.clip(i,0,GN-1)]
+pas=np.load(S+'pas2.npz');X,ZZ,Y,V=pas['X']+7260,pas['Z']+6800,pas['Y'],pas['V'].astype('f8')
+G=np.load(S+'t5/G.npy').astype('f8');smp=lambda x,z:nd.map_coordinates(G,[(z+6800)/2-.5,(x-W0)/2-.5],order=1,mode='nearest')
+T=np.load(S+'pasT.npy');pt=np.array(json.loads(json.loads(open(S+'ter55.txt').read()[5:]))).reshape(-1,4)[:,1:3]/10.
+k=np.isnan(T[np.clip(((pt[:,1]+6800)/2).astype(int),0,4999),np.clip(((pt[:,0]-W0)/2).astype(int),0,5624)]);pt=pt[k]
+X=np.r_[X,pt[:,0]+7260];ZZ=np.r_[ZZ,pt[:,1]+6800];Y=np.r_[Y,smp(pt[:,0],pt[:,1])];V=np.r_[V,np.full(len(pt),5.)];cesta=np.arange(len(X))<len(X)-len(pt)
+LAM=.6;RIV=np.load(S+'t5/riv.npy')
+NOVE=[];RV_=np.load(S+'t5/rov.npz')['R'];NMAX=12000;VYN=np.load(S+'t5/vyn.npy')
+for kolo in(0,1,2):
+    P[(P==2)&(P!=2)]=0;P[:-1,:-1][C&(P[:-1,:-1]==0)]=2;C[:]=P[:-1,:-1]==2
+    i=np.clip(X//10,0,GN-2).astype(int);j=np.clip(ZZ//10,0,GM-2).astype(int);t=P[j,i];ok=(t!=9)&(X>20)&(X<GN*10-30)&(ZZ>20)&(ZZ<GM*10-30);x,z,y,v,ii,jj,t=X[ok],ZZ[ok],Y[ok],V[ok],i[ok],j[ok],t[ok]
+    s=np.choose(np.searchsorted([0,2,5,10],t),[10,5,2,1]);a=(x//s).astype(int);b=(z//s).astype(int);u=x/s-a;w=z/s-b;lo=u+w<=1;a*=s;b*=s
+    K=[np.where(lo,key(a,b),key(a+s,b+s)),key(a+s,b),key(a,b+s)];WW=[np.where(lo,1-u-w,u+w-1),np.where(lo,u,1-w),np.where(lo,w,1-u)]
+    # vázané uzly: hrana mezi buňkami různé jemnosti leží na úsečce hrubší buňky
+    dk,d1,d2,dw=[],[],[],[]
+    def vaz(k,a,b,f):
+        for l,q_ in((dk,k),(d1,a),(d2,b),(dw,np.broadcast_to(f,np.shape(k)))):l.append(np.ravel(q_))
+    J,I=np.nonzero(P==2)
+    for dj,di,mx,mz,ax,az,bx,bz in((-1,0,5,0,0,0,10,0),(1,0,5,10,0,10,10,10),(0,-1,0,5,0,0,0,10),(0,1,10,5,10,0,10,10)):
+        n=pl(P,J+dj,I+di);l=(n!=2)&(n!=10);vaz(key(I*10+mx,J*10+mz)[l],key(I*10+ax,J*10+az)[l],key(I*10+bx,J*10+bz)[l],.5)
+    for m in(5,10):
+        J,I=np.nonzero(P==m);st=10//m
+        for dj,di,ox,oz,ux,uz in((-1,0,0,0,1,0),(1,0,0,10,1,0),(0,-1,0,0,0,1),(0,1,10,0,0,1)):
+            n=pl(P,J+dj,I+di);E=lambda q,l:key((I*10+ox+ux*q)[l],(J*10+oz+uz*q)[l])
+            l=(n==0)|((n==2)&(m==5))
+            for q_ in range(st,10,st):vaz(E(q_,l),E(0,l),E(10,l),q_/10)
+            if m==10:
+                l=n==2
+                for q_ in(1,2,3,4,6,7,8,9):e=0 if q_<5 else 5;vaz(E(q_,l),E(e,l),E(e+5,l),(q_-e)/5)
+                l=n==5
+                for q_ in range(1,10,2):vaz(E(q_,l),E(q_-1,l),E(q_+1,l),.5)
+    dk,d1,d2,dw=map(np.concatenate,(dk,d1,d2,dw));dk,o=np.unique(dk,return_index=True);d1,d2,dw=d1[o],d2[o],dw[o]
+    # hodnoty všech uzlů
+    NJ,NI=np.mgrid[:GM,:GN];cj,ci=np.nonzero(C);hk=np.r_[tuple(fk)+(key(NI*10,NJ*10).ravel(),key(ci*10+5,cj*10+5),key(ci*10+10,cj*10+5),key(ci*10+5,cj*10+10),dk)];hv=np.r_[tuple(fv)+(H.ravel(),ce[cj,ci],ri[cj,ci],bo[cj,ci],np.zeros(len(dk)))]
+    U,o=np.unique(hk,return_index=True);h0=hv[o];N=len(U);ix=lambda k:np.searchsorted(U,k);assert (U[np.clip(ix(np.r_[tuple(K)]),0,N-1)]==np.r_[tuple(K)]).all()
+    pev=np.zeros(N,bool);f=np.concatenate(fz);pev[ix(np.concatenate(fk)[f])]=1
+    J,I=np.nonzero(P==9)
+    if len(J):
+        l=np.arange(0,11);
+        for q_ in l:
+            for A_ in(key(I*10+q_,J*10),key(I*10+q_,J*10+10),key(I*10,J*10+q_),key(I*10+10,J*10+q_)):n=np.clip(ix(A_),0,N-1);g=U[n]==A_;pev[n[g]]=1
+    ux,uz=U%MX,U//MX;pev|=(ux<=20)|(uz<=10)|(ux>=(GN-2)*10)|(uz>=(GM-2)*10)
+    # uzly na hřišti a do 0,8 m za okrajem přesně v rovině
+    wx,wz=ux-7260.,uz-6800.;hr=0
+    for j_ in np.unique(RV_[:,0]):
+        q_=RV_[RV_[:,0]==j_];r_=q_[:,1:3];l=np.flatnonzero((wx>r_[:,0].min()-1)&(wx<r_[:,0].max()+1)&(wz>r_[:,1].min()-1)&(wz<r_[:,1].max()+1))
+        if not len(l):continue
+        px,pz=wx[l],wz[l];c_=np.zeros(len(l),bool);dm=np.full(len(l),9e9)
+        for (a_,b_),(d_,e_) in zip(r_,np.roll(r_,-1,0)):
+            if b_!=e_:c_^=((b_>pz)!=(e_>pz))&(px<(d_-a_)*(pz-b_)/(e_-b_)+a_)
+            L2=(d_-a_)**2+(e_-b_)**2
+            if L2>0:t_=np.clip(((px-a_)*(d_-a_)+(pz-b_)*(e_-b_))/L2,0,1);dm=np.minimum(dm,np.hypot(px-a_-(d_-a_)*t_,pz-b_-(e_-b_)*t_))
+        Lr=q_[0,3]+q_[0,4]*wx[l]+q_[0,5]*wz[l];l=l[(c_|(dm<.8))&(abs(h0[l]-Lr)<np.where(pev[l],.8,2.5))];h0[l]=q_[0,3]+q_[0,4]*wx[l]+q_[0,5]*wz[l];pev[l]=1;hr+=len(l)
+    print('uzlů hřišť',hr)
+    vz=np.zeros(N,bool);vi=ix(dk);vz[vi]=1;free=~vz&~pev;fi=np.full(N,-1);fi[free]=np.arange(free.sum())
+    # E: uzel = kombinace volných uzlů + stálá část (vazby mohou být dvoustupňové)
+    B=sp.csr_matrix((np.r_[np.ones((~vz).sum()),1-dw,dw],(np.r_[np.flatnonzero(~vz),vi,vi],np.r_[np.flatnonzero(~vz),ix(d1),ix(d2)])),(N,N));B=B@B@B
+    F=sp.csr_matrix((np.ones(free.sum()),(np.flatnonzero(free),np.arange(free.sum()))),(N,free.sum()));E_=B@F;h0=B@h0
+    m=len(x);A=sp.csr_matrix((np.concatenate(WW),(np.tile(np.arange(m),3),ix(np.concatenate(K)))),(m,N));r0=y-A@h0;Q=A@E_
+    # vyrovnání k laseru: jemné uzly slabší, uzly u řeky silnější (břehy)
+    s1=np.where((ux%5==0)&(uz%5==0),.5,.1);s1[(ux%10==0)&(uz%10==0)]=1.;nf=np.isin(U,np.concatenate(fk));s1[nf&(ux%10==0)&(uz%10==0)]=.4;
+    # posun uzlů se rozplývá do okolí (hrany sítě)
+    ea,eb=[],[]
+    for tp,st,nn_ in((0,10,2),(2,5,3),(5,2,6)):
+        J,I=np.nonzero(P[:-1,:-1]==tp)
+        for a1 in range(nn_):
+            for b1 in range(nn_-1):ea+=[key(I*10+b1*st,J*10+a1*st),key(I*10+a1*st,J*10+b1*st)];eb+=[key(I*10+(b1+1)*st,J*10+a1*st),key(I*10+a1*st,J*10+(b1+1)*st)]
+    ea=np.concatenate(ea);eb=np.concatenate(eb);_,o=np.unique(ea*400000007+eb,return_index=True);ea,eb=ix(ea[o]),ix(eb[o]);ng=len(ea);GR=sp.csr_matrix((np.r_[np.ones(ng),-np.ones(ng)],(np.r_[np.arange(ng)]*1 if False else np.r_[np.arange(ng),np.arange(ng)],np.r_[ea,eb])),(ng,N))@E_;GG=(GR.T@GR)*LAM;
+    ry=RIV[np.clip(uz//10,0,GM-2),np.clip(ux//10,0,GN-2)]|RIV[np.clip(uz//10-1,0,GM-2),np.clip(ux//10,0,GN-2)]|RIV[np.clip(uz//10,0,GM-2),np.clip(ux//10-1,0,GN-2)]|RIV[np.clip(uz//10-1,0,GM-2),np.clip(ux//10-1,0,GN-2)];s1[ry]=4
+    c0=cesta[ok]&(v!=40)
+    for it in range(3):   # odlehlé body (zeď, most) postupně ztrácejí váhu
+        if it:v2=np.where((v==40)&~c0,v,v/(1+(r/.35)**2))
+        else:v2=v
+        M=(Q.T@sp.diags(v2)@Q+sp.diags(s1[free])+GG).tocsr();rhs=Q.T@(v2*r0);dg=M.diagonal();d,inf=cg(M,rhs,rtol=1e-5,maxiter=300,M=sp.diags(1/dg));r=r0-Q@d
+    hn=h0+E_@d;c=cesta[ok];print('kolo',kolo,'uzlů',free.sum(),'bodů',m,'zbytek na cestách p50/p90/p99',np.percentile(abs(r[c]),[50,90,99]).round(3),'posun uzlů p99',np.percentile(abs(d),99).round(2),'max',abs(d).max().round(2),round(time.time()-t0),'s')
+    if kolo==0:
+        bad=np.zeros((GM,GN),int);l=c&(t==0)&(abs(r)>.07);np.add.at(bad,(jj[l],ii[l]),1);n=(bad>=2)[:-1,:-1]&~RIV;C|=n;print('přidat buněk',n.sum())
+    if kolo==1:   # kde nestačí ani 5 m (úzký chodník napříč svahem, dům u meze), buňka po 2 m
+        sk=np.zeros((GM,GN));e=np.where(c,np.clip((abs(r)-.035)*8,0,2),np.clip(abs(r)-.45,0,2)*1.5);l=(t==2)|(t==0);np.add.at(sk,(jj[l],ii[l]),e[l]);vj,vi_=np.divmod(VYN,GN);l=(P[vj,vi_]==2)|(P[vj,vi_]==0);sk[vj[l],vi_[l]]=99;sk[:-1,:-1][RIV]=0;sk[-1]=0;sk[:,-1]=0
+        n=np.argsort(-sk.ravel())[:NMAX];n=n[sk.ravel()[n]>.45];print('buněk po 2 m',len(n),'vybráno z',(sk>.45).sum())
+        for a_ in n:
+            j_,i_=divmod(int(a_),GN);k5=np.arange(36);X5=i_*10+k5%6*2;Z5=j_*10+k5//6*2;C[j_,i_]=0;P[j_,i_]=5;v5=smp(X5-7260.,Z5-6800.);NOVE.append((a_,len(fk)));fk.append(key(X5,Z5));fv.append(v5);fz.append(np.zeros(36,bool))
+g=lambda x,z:hn[ix(key(x,z))]
+H=g(NI*10,NJ*10);cj,ci=np.nonzero(C);ce[cj,ci]=g(ci*10+5,cj*10+5);ri[cj,ci]=g(ci*10+10,cj*10+5);bo[cj,ci]=g(ci*10+5,cj*10+10);zapis(H,C,ce,ri,bo);np.save(S+'t5/C.npy',C)
+Pz=np.array(Image.open(S+'t5/zdi0.png').convert('RGB')).astype(int);V1=-(-len(D['c'])//128)*11;FD={(e[0]%GN-ZC,e[0]//GN):(e[1],n) for n,e in enumerate(ZB)};n=0;n0=len(D['d'])//2
+for a_,q_ in NOVE:D['d']+=[int(a_%GN-ZC),int(a_//GN)];FD[(D['d'][-2],D['d'][-1])]=(5,q_)
+vy=V1+-(-(len(D['d'])//2)//117)*6;PN=np.zeros((vy,Pz.shape[1],3),int);h_=min(vy,len(Pz));PN[:h_]=Pz[:h_];Pz=PN
+for cl,nn,per,y0 in((D['c'],11,64,0),(D['d'],6,117,V1)):
+    for k in range(len(cl)//2):
+        e=FD.get((cl[2*k],cl[2*k+1]))
+        if not e or e[0]!=nn-1:continue
+        ox=k%per*nn;oy=y0+k//per*nn;b=Pz[oy:oy+nn,ox:ox+nn];hv_=g(fk[e[1]]%MX,fk[e[1]]//MX)
+        w=np.round(hv_*100).astype(int).reshape(nn,nn)+32768;b[...,0]=w>>8;b[...,1]=w&255;n+=1
+Image.fromarray(Pz.astype('u1')).save(Z+'zlin_zdi.png',optimize=True);json.dump(D,open(Z+'zlin_zdi.json','w'),separators=(',',':'));print('jemných buněk',n,'z toho nových',len(NOVE),round(time.time()-t0),'s')
