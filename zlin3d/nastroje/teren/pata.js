@@ -1,0 +1,2 @@
+(()=>{const o=[];for(const P of GPS){if(P.s!==1||P.nx!==11)continue;for(let j=0;j<11;j++)for(let i=0;i<11;i++){const a=P.h[j*11+i];for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const I=i+dx,J=j+dz;if(I<0||J<0||I>10||J>10)continue;const b=P.h[J*11+I];if(b-a<1.4)continue;
+ const x=P.x0+i,z=P.z0+j,f=k=>H(x-dx*k,z-dz*k),h3=f(3),h5=f(5);o.push([x,z,dx,dz,Math.round(a*100),Math.round(b*100),Math.round(f(1)*100),Math.round(f(2)*100),Math.round(h3*100),Math.round(f(4)*100),Math.round(h5*100)])}}}return JSON.stringify(o)})()

@@ -36,3 +36,9 @@ Zaparkovaná auta: `../autadup.py` (překryvy), `../autap.js` + `../autap.py` (a
 - `ploter.py` dělá z každého parkoviště jednu hladkou plochu, `resit.py` uzly uvnitř položí přímo na ni; body ulice mají přednost jen na vozovce.
 - `prk5.py` měří prohnutí parkovišť, `auts.js` + `autsp.py` auta ve svahu, `pricd.py` místa, kde se zhoršil příčný sklon.
 - Auta a mobiliář se při startu usadí na nakreslený povrch (`carSettle`, `furSettle`), ne na terén pod ním.
+
+## Cesty přes svislý skok, schody
+- `cesopr.py` – cesty z mapy, které vedou pod zem (garáže) nebo skrz zeď: smazat nebo zkrátit po vjezd.
+- `rampa.py` – výšky vyhloubených ramp a paty zdi před `teren5.py` (mění `t5/Gz.npy`).
+- `pata.js` – místa, kde laser po 2 m rozmazal patu zdi do hrbolu.
+- Schodiště kreslí `schody()` v `index.html`: stupně po 16 cm podle terénu, nikdy šikmý pás.

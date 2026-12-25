@@ -61,6 +61,10 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Auta stojí všemi koly na nakresleném povrchu** (kola musí být vidět) a lavičky, koše i kontejnery taky. Auto u kraje ulice stojí ve vozovce nebo v pruhu stání, ne napůl na trávě (`nastroje/sirky/pruhy.py`).
 - **Parkoviště je jedna hladká plocha**; než řekneš, že je v pořádku, podívej se na ně z výšky očí, nestačí číslo.
 - **Bazény, terasy a lávky**: hladina a dlažba vodorovné podle laseru, žádné zdi ani cesty skrz; lávka má skutečnou osu (i oblouk) a šířku.
+- **Schody se kreslí jako skutečné stupně**, nikdy jako šikmý chodník (`schody()` v `index.html`); strmý konec pěšiny (nad asi 30 %) jsou schody.
+- **Pata opěrné zdi je rovná**: laser po 2 m ji rozmaže do hrbolu, výšku ber 2–5 m před zdí (`nastroje/teren/pata.js`). Cesta z mapy, která vede pod zem nebo skrz zeď, končí u vjezdu.
+- **Koleje podle ortofota** (štěrk / zarostlá / zapuštěná v asfaltu / odstraněná, `nastroje/koleje/`); vagony nejsou auta.
+- Bez fotky z ulice nevymýšlej detaily fasád a zdí (okna, spáry, vrata) a řekni, že ověřený je jen pohled shora.
 - Po změně terénu porovnej s vydanou verzí: vlny do 4 m, příčný sklon, auta a parkoviště (`nastroje/teren/kolo.sh`), trhliny (`trh.js`).
 
 ## Další pravidla
