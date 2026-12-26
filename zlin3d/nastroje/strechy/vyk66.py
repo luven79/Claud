@@ -2,7 +2,7 @@
 import json,math,pickle,sys,numpy as np
 from jehl import _r
 ns={};exec(open('chst0.py').read(),ns);dsm=ns['dsm']
-D={q[0]:q for q in json.loads(json.loads(open('dum59.txt').read()[5:]))};B=pickle.load(open('strv4_66.pkl','rb'))
+D={q[0]:q for q in json.loads(json.loads(open('dum59.txt').read()[5:]))};B=pickle.load(open('strv4_70.pkl','rb'))
 Z='/home/user/Claud/zlin3d/';S=json.load(open(Z+'zlin_strechy.json'));C=json.load(open(Z+'zlin_casti.json'));P=json.load(open(Z+'zlin_doplnky.json'));r5=lambda v:math.floor(v*100+.5)
 cst={tuple(r[:3]) for r in C}|{tuple(r[:3]) for r in P['k']}|{tuple(r[:3]) for r in S if type(r[3]) is not int};V={tuple(e[:3]):e[3] for e in P['v']};n=0;m2=0;L=[]
 for i in B:

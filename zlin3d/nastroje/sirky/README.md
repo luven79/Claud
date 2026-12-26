@@ -9,3 +9,11 @@
 - `obrys.py` – skutečné obrysy vozovky z ortofota (klíč `v`, `pl`, `cb` v `zlin_sirky.json`).
 - `pruhy.py zapis` + `pruha.py` – podélné stání: řady aut u kraje vozovky = pruh asfaltu s obrubníkem až za ním (klíč `pp`), samostatná auta se přisunou do vozovky.
 - `strf.py sv/X zapis` – stromy na chodníku, parkovišti nebo do 1,2 m od vozovky se posunou na zeleň nebo vyřadí (klíče `st`, `sz`); stromy v mostech vyřazuje `mostS()` v `index.html`.
+
+## r64
+- `osa.py` obrázek ortofota s osami cest z modelu; `chodos.py`, `chodfin.py` – posunuté osy chodníků podle ortofota, `sirs.py` + `sirsv.py` + `sirsz.py` – ulice skutečně širší než v modelu. Výsledek je klíč `ox` v `zlin_sirky.json` (`[cesta, x, z, nová třída, nová šířka, [úseky]]`, prázdné úseky = smazat), čte ho `osyOrto()`.
+- `oxrds.py` – tytéž osy do vstupu výpočtu terénu. **Po změně os vždy přepočítat terén.** Odkazuje na výpis cest z vydané verze před opravou.
+- `dvch.py` – souvislé úseky dvou chodníků vedle sebe. Kratší než 10 m jsou skoro vždy místa, kde se dvě skutečné pěšiny sbíhají.
+- `autt.py` + `auttz.py` – auta stojící v modelu na trávě: zpevněná plocha pod nimi a kolem nich podle ortofota, auta v zeleni ven.
+- Deska ruční opěrné zdi (`GPS[].W`) je sama chodník; pěšina z mapy vedle ní = dvojitý chodník.
+- Dlaždice `hi/` mají 2000 × 2014 px: před čtením souřadnic je převést na čtverec.

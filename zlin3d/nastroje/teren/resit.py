@@ -221,7 +221,8 @@ for kolo in(0,1,2):
     for it in range(3):   # odlehlé body (zeď, most) postupně ztrácejí váhu
         if it:v2=np.where((v==40)&~c0,v,v/(1+(r/.35)**2))
         else:v2=v
-        M=(Q.T@sp.diags(v2)@Q+sp.diags(s1[free])+GG).tocsr();rhs=Q.T@(v2*r0);dg=M.diagonal();d,inf=cg(M,rhs,rtol=1e-5,maxiter=500,M=sp.diags(1/dg));r=r0-Q@d
+        M=(Q.T@sp.diags(v2)@Q+sp.diags(s1[free])+GG).tocsr();rhs=Q.T@(v2*r0);dg=M.diagonal();d,inf=cg(M,rhs,rtol=1e-5,maxiter=500,M=sp.diags(1/dg));r=r0-Q@d;rp=r if it==0 else rp;print('   cg konec',inf,'zbytek',np.linalg.norm(rhs-M@d)/np.linalg.norm(rhs))
+    if os.environ.get('LADIT') and kolo==2:np.savez(S+'lad.npz',x=x-7260,z=z-6800,y=y,v0=V[ok],v=v,v2=v2,r0=r0,rp=rp,r=r,s=s,u=ulc[ok],c=cesta[ok],pv=np.stack([pev[ix(k)]*w_ for k,w_ in zip(K,WW)]).sum(0),vz=np.stack([vz[ix(k)]*w_ for k,w_ in zip(K,WW)]).sum(0),k0=K[0],k1=K[1],k2=K[2])
     hn=h0+E_@d;c=cesta[ok];print('kolo',kolo,'uzlů',free.sum(),'bodů',m,'zbytek na cestách p50/p90/p99',np.percentile(abs(r[c]),[50,90,99]).round(3),'posun uzlů p99',np.percentile(abs(d),99).round(2),'max',abs(d).max().round(2),round(time.time()-t0),'s')
     if kolo==0:
         bad=np.zeros((GM,GN),int);l=c&(t==0)&(abs(r)>.07);np.add.at(bad,(jj[l],ii[l]),1);n=(bad>=2)[:-1,:-1]&~RIV;C|=n;print('přidat buněk',n.sum())
@@ -263,4 +264,4 @@ if os.path.exists(S+'tst.npy'):
     q=np.load(S+'tst.npy');x=q[:,0]+7260;z=q[:,1]+6800;t=P[(z//10).astype(int),(x//10).astype(int)];s=np.choose(np.searchsorted([0,2,5,10],np.where(t==9,0,t)),[10,5,2,1]);a=(x//s).astype(int);b=(z//s).astype(int);u=x/s-a;w=z/s-b;lo=u+w<=1;a*=s;b*=s
     kk=[np.where(lo,key(a,b),key(a+s,b+s)),key(a+s,b),key(a,b+s)];ww=[np.where(lo,1-u-w,u+w-1),np.where(lo,u,1-w),np.where(lo,w,1-u)]
     np.save(S+'tstv.npy',np.c_[q,sum(hn[ix(k)]*v for k,v in zip(kk,ww)),t])
-np.savez(S+'t5/hn.npz',U=U,hn=hn,P=P)
+np.savez(S+'t5/hn.npz',U=U,hn=hn,P=P);np.save(S+'t5/jemP.npy',(P==5)|(P==10));np.save(S+'t5/jem1.npy',P==10)

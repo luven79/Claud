@@ -42,3 +42,11 @@ Zaparkovaná auta: `../autadup.py` (překryvy), `../autap.js` + `../autap.py` (a
 - `rampa.py` – výšky vyhloubených ramp a paty zdi před `teren5.py` (mění `t5/Gz.npy`).
 - `pata.js` – místa, kde laser po 2 m rozmazal patu zdi do hrbolu.
 - Schodiště kreslí `schody()` v `index.html`: stupně po 16 cm podle terénu, nikdy šikmý pás.
+
+## r64 – krátké hrboly
+- `retez.sh` – celý výpočet: `rampa.py` → `predm.py` → `pas.py` → `smir.py` → `teren5.py` → `ploter.py` → `resit.py`.
+- `pas.py` – profily cest; body musí být hustší než síť terénu (v jemných buňkách po 1 m), jinak se mezi nimi terén vlní.
+- `smir.py` – dotýkající se cesty dostanou stejnou výšku. Posun má mez asi 35 cm: bez ní se v řetězu sousedních cest sčítal až na 1,7 m.
+- `rampa.py`, `predm.py` – jámy a schody vzniklé dřívějšími úpravami se vrátí na laser.
+- `vlnk.js` + `vlnkp.py` – krátké hrboly na 4 m (bez mostovek); `spor.py` – kde si cíle odporují; `cel.js` – jemné buňky chybějící na telefonu (musí být 0).
+- `zaplr.py` – ruční záplaty po 1 m proti laseru a na jejich okraji (roh u podchodu na Čepkově byl o 0,8 m níž než silnice).

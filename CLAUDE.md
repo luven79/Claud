@@ -66,6 +66,9 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Koleje podle ortofota** (štěrk / zarostlá / zapuštěná v asfaltu / odstraněná, `nastroje/koleje/`); vagony nejsou auta.
 - Bez fotky z ulice nevymýšlej detaily fasád a zdí (okna, spáry, vrata) a řekni, že ověřený je jen pohled shora.
 - Po změně terénu porovnej s vydanou verzí: vlny do 4 m, příčný sklon, auta a parkoviště (`nastroje/teren/kolo.sh`), trhliny (`trh.js`).
+- **Dotýkající se cesty mají stejnou výšku**, ale žádná neodejde od laseru víc než asi 35 cm (`nastroje/teren/smir.py`); ruční záplaty terénu hlídej i na okraji (`zaplr.py`).
+- **Osy a šířky cest podle ortofota** jsou v klíči `ox` (`zlin_sirky.json`); po změně přenést do výpočtu terénu (`nastroje/sirky/oxrds.py`) a přepočítat. Nová zóna terénu musí být i ve `FINE` (telefon).
+- **Pod autem musí být zpevněná plocha** – stín domu na asfaltu není tráva (`nastroje/sirky/autt.py`).
 
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.

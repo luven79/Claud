@@ -92,6 +92,11 @@ if __import__('os').path.exists(S+'auts_nak.npy'):
     A=[np.vstack(A)[~_bz]]+_nv;print('aut s rovnou ploškou',len(_q))
 np.savez(S+'t5/plocha.npz',G=G.astype('f4'),M=_M0)
 A=np.vstack(A);l=~zr;print('parkovišť',n[0],'hřišť',n[1],'stupňovité nebo ve svahu',n[2],'bodů',len(A),'nahrazeno bodů cest',zr.sum())
+if __import__('os').path.exists(S+'t5/jemP.npy'):   # dvory v jemných buňkách: body po 1 m (jinak uzly mezi nimi kmitají)
+    _P=np.load(S+'t5/jemP.npy');_a=A[(A[:,3]==30)&(A[:,0]%2==1)&(A[:,1]%2==1)] if len(A) else A;_a=_a[_P[np.clip((_a[:,1]+6800)//10,0,_P.shape[0]-1).astype(int),np.clip((_a[:,0]+7260)//10,0,_P.shape[1]-1).astype(int)]];_z=np.zeros(zo.shape,bool);_z[np.clip(((A[:,1]+6800)/2).astype(int),0,4999),np.clip(((A[:,0]+7250)/2).astype(int),0,5624)]=1;_N=[]
+    for dx_,dz_ in((1,0),(0,1),(1,1)):
+        x_,z_=_a[:,0]+dx_,_a[:,1]+dz_;j_=((_a[:,1]+6800)/2).astype(int);i_=((_a[:,0]+7250)/2).astype(int);m_=_z[np.clip(j_+(dz_>0),0,4999),np.clip(i_+(dx_>0),0,5624)];y_=smp(x_,z_);m_&=abs(y_-_a[:,2])<.4;_N.append(np.c_[x_,z_,y_,np.full(len(x_),30.)][m_])
+    A=np.vstack([A]+_N);print('dvory: bodů navíc',sum(map(len,_N)))
 np.savez(S+'pas2.npz',n0=np.array(l.sum()),K2=(p['K'][l]==2)&(V[l]<40),X=np.r_[X[l],A[:,0]],Z=np.r_[Z[l],A[:,1]],Y=np.r_[Y[l],A[:,2]],V=np.r_[V[l],A[:,3]])
 
 np.save(S+'t5/vyn.npy',np.array(sorted(VY)));print('hrany hřišť: buněk po 2 m',len(VY))

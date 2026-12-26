@@ -8,12 +8,15 @@ smp=lambda x,z:nd.map_coordinates(G,[(z+6800)/2-.5,(x-W0)/2-.5],order=1,mode='ne
 JB=np.zeros((1002,1128),bool);o=np.array([(q[0]//1127,q[0]%1127) for q in ZB]);JB[o[:,0],o[:,1]]=1
 import os
 if os.path.exists(S+'sik10.npy'):_s=np.load(S+'sik10.npy');JB[_s[:,1],_s[:,0]]=1   # buňky po 1 m potřebují husté body
+if os.path.exists(S+'t5/jemP.npy'):_s=np.load(S+'t5/jemP.npy');JB[:_s.shape[0],:_s.shape[1]]|=_s   # všechny jemné buňky z minulého výpočtu: body musí být hustší než síť
+J1=np.zeros_like(JB)
+if os.path.exists(S+'t5/jem1.npy'):_s=np.load(S+'t5/jem1.npy');J1[:_s.shape[0],:_s.shape[1]]|=_s   # buňky po 1 m: ještě hustší
 T=np.full((hh,ww),np.nan,'f4');To=T.copy();L=[]   # To = jen skutečná šířka cesty (kdo leží výš v pořadí, má přednost)
 for c,w,l in R:
     p=np.array(l).reshape(-1,2);d=np.hypot(*np.diff(p,axis=0).T);k=np.r_[True,d>.05];p=p[k];s=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))]
     if len(p)>1 and s[-1]>1:L.append((c,w or 5,p,s))
-L.sort(key=lambda q:(-q[0],-q[3][-1]));X,Z,Y,V,KL=[],[],[],[],[];kr=0
-for c,w,p,s in L:
+L.sort(key=lambda q:(-q[0],-q[3][-1]));X,Z,Y,V,KL,II,NN,SS=[],[],[],[],[],[],[],[];kr=0
+for ci_,(c,w,p,s) in enumerate(L):
     n=max(3,int(np.ceil(s[-1]/2))+1);t=np.linspace(0,s[-1],n);ds=t[1];x=np.interp(t,s,p[:,0]);z=np.interp(t,s,p[:,1])
     a=np.gradient(nd.gaussian_filter1d(x,1,mode='nearest'));b=np.gradient(nd.gaussian_filter1d(z,1,mode='nearest'));e=np.hypot(a,b)+1e-9;nx,nz=-b/e,a/e
     e=1.7 if c==3 else w/2+(1.5 if c in(2,4) else .3);e=max(e,1.2)
@@ -34,14 +37,17 @@ for c,w,p,s in L:
         if abs(q)<=e+.2:u=np.isnan(To[i,j]);To[i[u],j[u]]=(h+q*sl)[u]
     eo=e if c in(2,3,4) else e+.6   # vodorovný pás o kousek širší než cesta, aby se okraj nenaklonil k sousednímu uzlu
     W={4:30,3:20,2:30,1:45,0:80}[c]
-    tt=np.linspace(0,n-1,2*n-1);sk=abs(np.gradient(h,ds));D2=[np.interp(tt,np.arange(n),v) for v in(x,z,nx,nz,h,sk,sl)];o2=np.interp(tt,np.arange(n),out*1.)>0
-    for q,hu in[(q,0) for q in np.linspace(-eo,eo,max(3,int(2*eo/(1. if c==0 else 1.5))+1))]+[(q,1) for q in np.linspace(-eo,eo,max(3,int(2*eo/.7)+1))]:
-        if hu:X_,Z_,NX_,NZ_,H_,K_,SL=D2
-        else:X_,Z_,NX_,NZ_,H_,K_,SL=x,z,nx,nz,h,sk,sl
-        H_=H_+q*SL;xx,zz=X_+NX_*q,Z_+NZ_*q;jb=JB[np.clip(((zz+6800)//10).astype(int),0,1001),np.clip(((xx+7260)//10).astype(int),0,1127)]
+    tt=np.linspace(0,n-1,2*n-1);sk=abs(np.gradient(h,ds));rc=nd.maximum_filter1d(abs(smp(x,z)-h),3,mode='nearest');D2=[np.interp(tt,np.arange(n),v) for v in(x,z,nx,nz,h,sk,sl,rc)];D3=[(v[1:]+v[:-1])/2 for v in D2];o2=np.interp(tt,np.arange(n),out*1.)>0
+    for q,hu in[(q,0) for q in np.linspace(-eo,eo,max(3,int(2*eo/(1. if c==0 else 1.5))+1))]+[(q,1) for q in np.linspace(-eo,eo,max(3,int(2*eo/.7)+1))]+[(q,2) for q in np.linspace(-eo+.25,eo-.25,max(3,int(2*eo/.5)))]:
+        if hu==2:X_,Z_,NX_,NZ_,H_,K_,SL,RC=D3
+        elif hu:X_,Z_,NX_,NZ_,H_,K_,SL,RC=D2
+        else:X_,Z_,NX_,NZ_,H_,K_,SL,RC=x,z,nx,nz,h,sk,sl,rc
+        H_=H_+q*SL;xx,zz=X_+NX_*q,Z_+NZ_*q;jb=(J1 if hu==2 else JB)[np.clip(((zz+6800)//10).astype(int),0,1001),np.clip(((xx+7260)//10).astype(int),0,1127)]
         if hu and not jb.any():continue
         i=np.clip(((zz+6800)/2).astype(int),0,hh-1);j=np.clip(((xx-W0)/2).astype(int),0,ww-1)
-        r=abs(smp(xx,zz)-H_);u=o2 if hu else out;t=np.nan_to_num(abs(To[i,j]-H_));g=~u&(r<np.where(jb,1.2,2.2))&(t<.1+1.7*K_)&(jb==bool(hu))
-        X.append(xx[g]);Z.append(zz[g]);Y.append(H_[g]);V.append(W/(1+(r[g]/(1.3 if c in(2,4) else 1.1))**4));KL.append(np.full(g.sum(),c))
+        r=abs(smp(xx,zz)-H_);u=o2[1:] if hu==2 else o2 if hu else out;t=np.nan_to_num(abs(To[i,j]-H_));vn=(RC<.5)&(abs(q)<=w/2+.25)&(c!=3);g=~u&((r<np.where(jb,1.2,2.2))|vn&(r<4))&(t<.1+1.7*K_)&(jb==bool(hu))
+        X.append(xx[g]);Z.append(zz[g]);Y.append(H_[g]);V.append(W*np.where(vn[g],np.maximum(.5,1/(1+(r[g]/1.3)**4)),1/(1+(r[g]/(1.3 if c in(2,4) else 1.1))**4)));KL.append(np.full(g.sum(),c));II.append(np.full(g.sum(),ci_));NN.append(np.full(g.sum(),q));SS.append((((np.arange(len(H_))+(.5 if hu==2 else 0))*ds*(.5 if hu else 1))[g]))
 X,Z,Y,V=map(np.concatenate,(X,Z,Y,V));print('cest',len(L),'bodů',len(X),'napojených',kr,'odchylka profilu od laseru: medián',np.median(abs(smp(X,Z)-Y)).round(3),'p95',np.percentile(abs(smp(X,Z)-Y),95).round(2))
-np.savez(S+'pas.npz',X=X,Z=Z,Y=Y,V=V,K=np.concatenate(KL));np.save(S+'pasT.npy',T)
+np.savez(S+'pas.npz',X=X,Z=Z,Y=Y,V=V,K=np.concatenate(KL),I=np.concatenate(II),N=np.concatenate(NN),A=np.concatenate(SS));np.save(S+'pasT.npy',T)
+
+import json as _j;_j.dump([[int(c),float(w),np.round(p,2).ravel().tolist()] for c,w,p,s in L],open(S+'pasL.json','w'))

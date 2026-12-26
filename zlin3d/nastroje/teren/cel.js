@@ -1,0 +1,1 @@
+(()=>{if(!CELL)return 'neni';let n=0,b=0;const o={};const CN=(GN-1)/2;for(let a=0;a<GPI.length;a++){if(!GPI[a])continue;const i=a%GN,j=(a-i)/GN;n++;if(!CELL[(j>>1)*CN+(i>>1)]){b++;const k=[DEM.x0+(i>>1)*20,DEM.z0+(j>>1)*20,GPS[GPI[a]-1].nx].join();o[k]=1}}return n+' '+b+' '+Object.keys(o).slice(0,60).join(' ')})()

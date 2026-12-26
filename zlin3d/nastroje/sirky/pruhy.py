@@ -10,7 +10,7 @@ A=np.array(json.load(open(Z+'zlin_auta.json'))['a'],float).reshape(-1,4);T=np.lo
 TR=np.load(S+'sv/g/trida3.npy',mmap_mode='r');tr=lambda x,z:TR[np.clip(((z+6800)/.4).astype(int),0,TR.shape[0]-1),np.clip(((x+7260)/.4).astype(int),0,TR.shape[1]-1)]
 @functools.lru_cache(40)
 def tile(a,b):
-    try:return np.asarray(Image.open(f'{S}hi/{a}_{b}.jpg').convert('RGB')).astype('f4')
+    try:return np.asarray(Image.open(f'{S}hi/{a}_{b}.jpg').convert('RGB').resize((2000,2000))).astype('f4')
     except Exception:return None
 def zelen(x,z):
     r=np.full(len(x),np.nan);a=np.floor(x/250).astype(int);b=np.floor(z/250).astype(int)
