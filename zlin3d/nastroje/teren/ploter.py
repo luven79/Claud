@@ -64,7 +64,7 @@ G=np.where(zo,G+_K0[tuple(_r[1])]*np.exp(-(_r[0]*2/4.)**2)*np.clip((_du-2.)/5.,0
 _dv=nd.distance_transform_edt(np.pad(_M0,1))[1:-1,1:-1]*2.;_jj=np.clip(((Z+6800)/2).astype(int),0,4999);_ii=np.clip(((X+7250)/2).astype(int),0,5624)
 _o=(_dv[_jj,_ii]>2.5)&(p['K']<=1)&(abs(nd.map_coordinates(G,[(Z+6800)/2-.5,(X+7250)/2-.5],order=1,mode='nearest')-Y)>.18);zr|=_o;print('body cest vyřazené z parkovišť',_o.sum())
 print('parkoviště hladké: rovina',_np[0],'dlouhé vlny',_np[1],'dvě úrovně (beze změny)',_np[2])
-_gy,_gx=np.gradient(nd.gaussian_filter(G,1.),2.);_s=np.hypot(_gx,_gy);_c=zo&~np.isnan(T)&(abs(np.nan_to_num(T)-G)<.8);_w=np.clip((_s-.03)/.02,0,1)*_c
+_gy,_gx=np.gradient(nd.gaussian_filter(G,1.),2.);_s=np.hypot(_gx,_gy);_c=zo&~np.isnan(T)&(abs(np.nan_to_num(T)-G)<.8);_w=_c*1.   # cesta přes dvůr drží svůj hladký profil vždy (dřív jen ve sklonu nad 3 %, jinde ji zvlnil laser dvora)
 # parkoviště a stání (auta z ortofota) zůstávají hladkou rovinou, cesta jimi jde v jejich spádu
 from PIL import Image as _I,ImageDraw as _ID
 _im=_I.new('L',(5625,5000));_dr=_ID.Draw(_im);_J=json.loads(json.loads(open(S+'auts60.txt').read()[5:]))
@@ -97,7 +97,7 @@ if __import__('os').path.exists(S+'t5/jemP.npy'):   # dvory v jemných buňkách
     for dx_,dz_ in((1,0),(0,1),(1,1)):
         x_,z_=_a[:,0]+dx_,_a[:,1]+dz_;j_=((_a[:,1]+6800)/2).astype(int);i_=((_a[:,0]+7250)/2).astype(int);m_=_z[np.clip(j_+(dz_>0),0,4999),np.clip(i_+(dx_>0),0,5624)];y_=smp(x_,z_);m_&=abs(y_-_a[:,2])<.4;_N.append(np.c_[x_,z_,y_,np.full(len(x_),30.)][m_])
     A=np.vstack([A]+_N);print('dvory: bodů navíc',sum(map(len,_N)))
-np.savez(S+'pas2.npz',n0=np.array(l.sum()),K2=(p['K'][l]==2)&(V[l]<40),X=np.r_[X[l],A[:,0]],Z=np.r_[Z[l],A[:,1]],Y=np.r_[Y[l],A[:,2]],V=np.r_[V[l],A[:,3]])
+np.savez(S+'pas2.npz',n0=np.array(l.sum()),K2=(p['K'][l]==2)&(V[l]<40),KA=p['K'][l],UA=p['U'][l],X=np.r_[X[l],A[:,0]],Z=np.r_[Z[l],A[:,1]],Y=np.r_[Y[l],A[:,2]],V=np.r_[V[l],A[:,3]])
 
 np.save(S+'t5/vyn.npy',np.array(sorted(VY)));print('hrany hřišť: buněk po 2 m',len(VY))
 np.savez(S+'t5/rov.npz',R=np.array([(j,x_,z_,a_,b_,c_) for j,(i_,r_,a_,b_,c_) in enumerate(ROV) for x_,z_ in r_]))

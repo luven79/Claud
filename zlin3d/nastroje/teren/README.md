@@ -50,3 +50,13 @@ Zaparkovaná auta: `../autadup.py` (překryvy), `../autap.js` + `../autap.py` (a
 - `rampa.py`, `predm.py` – jámy a schody vzniklé dřívějšími úpravami se vrátí na laser.
 - `vlnk.js` + `vlnkp.py` – krátké hrboly na 4 m (bez mostovek); `spor.py` – kde si cíle odporují; `cel.js` – jemné buňky chybějící na telefonu (musí být 0).
 - `zaplr.py` – ruční záplaty po 1 m proti laseru a na jejich okraji (roh u podchodu na Čepkově byl o 0,8 m níž než silnice).
+
+## r66 – jedna plocha, rovný příčný řez, okraje ručních záplat
+- `konec.sh` – poslední část výpočtu (`teren5.py` → `ploter.py` → `slouc.py` → `resit.py` → sestavení); po změně cest nejdřív `retez.sh`.
+- `slouc.py` – všechna překrývající se zadání (cesty, dvory, parkoviště) se sloučí do jedné hladké plochy po 1 m (`F.npy`). Hlídá příčnou rovinu cest (nejvýš 1,2 %)
+  a rovinu pod stojícími auty (napříč 3 %, podélně 8 %) – bez toho sloučení zvedlo podíl nakloněných chodníků na dvojnásobek.
+- `pas.py` – chodník vedle ulice bere její výšku opravenou o sklon (dřív schod po 2 m); dlouhé úseky, kde se profil vzdálil od laseru, se k němu vrací.
+- `zapok.py`, `okr.js`, `okraj.py` – okraj ruční záplaty se napojí na výšku okolí. Kontrola: schod nejvýš 0,25 m (byl až 3,2 m – roztržený chodník u nadjezdu Gahurovy).
+  Buňky těsně u záplat se nesmí zjemňovat (`jemne66.py` je vynechá), jinak se okraj znovu rozejde.
+- `jemne66.py` – kde nestačí síť po 2 m; `prkl.py` – odkud je příčný sklon (cíl, nebo síť); `mer66.sh` – měření hrbolů.
+- Terén u řeky se zjemňuje jen v pásu cest a ne do 32 m od mostů (trhliny).

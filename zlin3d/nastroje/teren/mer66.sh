@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/296628641854/scratchpad; bash evz.sh r55.html vlnk.js vlnk66.txt >/dev/null; python3 vlnkp.py vlnk66.txt; bash evz.sh r55.html vlna.js vlna66.txt >/dev/null; python3 vlnap.py vlna66.txt 0 | grep průhyb; bash evz.sh r55.html vlnd.js vlnd.txt >/dev/null; bash stop2.sh; python3 mvr1.py >/dev/null; timeout 100 python3 cilb.py | cut -c1-900

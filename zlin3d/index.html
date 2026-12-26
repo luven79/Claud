@@ -6565,6 +6565,7 @@ const terasy=(t,i,H2)=>{const [ux,uz,u0,tm,ta,tb,L,v0,v1,V0,V1,y0,y1,y2,yg,ys,g]
   // svislý bok obrubníku chodníku (9 cm) a pod ním plynulý přechod do okolního terénu ve stejném povrchu
   const fs={p:[],n:[],u:[]};
   fo.bk=(x0,z0,x1,z1,nx,nz,Y)=>{const y=0,fy=typeof Y==='function',a=H(x0,z0)+(fy?Y(x0,z0):Y),b=H(x1,z1)+(fy?Y(x1,z1):Y),fl=(x1-x0)*nz-(z1-z0)*nx>0,A=[x0,a+y,z0],B=[x1,b+y,z1],D0=[x0,touch?H(x0,z0)-.03:a+y-.09,z0],E0=[x1,touch?H(x1,z1)-.03:b+y-.09,z1],k=.7,X0=x0+nx*k,Z0=z0+nz*k,X1=x1+nx*k,Z1=z1+nz*k,F0=[X0,H(X0,Z0)-.03,Z0],G0=[X1,H(X1,Z1)-.03,Z1];
+    if(touch&&!insideB((X0+X1)/2,(Z0+Z1)/2,.1)&&!(VOZG&&(vVoz((X0+X1)/2,(Z0+Z1)/2)||vVoz(X0,Z0)||vVoz(X1,Z1)))){for(const v of fl?[A,F0,B,B,F0,G0]:[A,B,F0,B,G0,F0]){fs.p.push(...v);fs.n.push(0,1,0);fs.u.push((v[0]-DEM.x0)/((GN-1)*GS),1-(v[2]-DEM.z0)/((GM-1)*GS))}return}
     if(!touch&&!insideB((X0+X1)/2,(Z0+Z1)/2,.1))for(const v of fl?[D0,F0,E0,E0,F0,G0]:[D0,E0,F0,E0,G0,F0]){fs.p.push(...v);fs.n.push(0,1,0);fs.u.push((v[0]-DEM.x0)/((GN-1)*GS),1-(v[2]-DEM.z0)/((GM-1)*GS))}
     for(const v of fl?[A,D0,B,B,D0,E0]:[A,B,D0,B,E0,D0]){fb.p.push(...v);fb.n.push(nx,0,nz);fb.c.push(FBC.r,FBC.g,FBC.b)}};
   const inSq=l=>{for(let j=0;j<l.length;j+=2)if(l[j]<SQR.x0||l[j]>SQR.x1||l[j+1]<SQR.z0||l[j+1]>SQR.z1+4)return false;return true};
@@ -9591,9 +9592,10 @@ function riverBed(){const wp=[],wn=[],wc=[],wat=[],watL=[],ST=C('#6f6b62'),WET=C
       // posun dovnitř vodní plochy o d (normála v rohu jako průměr sousedních hran)
       const off=dv=>P.map((p,j)=>{const d=typeof dv==='number'?dv:dv[j],a=P[(j-1+P.length)%P.length],b=P[(j+1)%P.length];let e1x=p[0]-a[0],e1z=p[1]-a[1],e2x=b[0]-p[0],e2z=b[1]-p[1];const l1=Math.hypot(e1x,e1z)||1,l2=Math.hypot(e2x,e2z)||1;
         let nx=-(e1z/l1+e2z/l2)*s,nz=(e1x/l1+e2x/l2)*s;const ln=Math.hypot(nx,nz)||1;nx/=ln;nz/=ln;const cs=Math.max(.5,((-e1z/l1*s)*nx+(e1x/l1*s)*nz));return [p[0]+nx*d/cs,p[1]+nz*d/cs]});
-      const RWw=ri===0?riverWide().get(r):null,T1=RWw&&RWw.P.length===P.length?off(RWw.a.map(v=>.7-v)):off(isLake?1.25:.7),T2=off(isLake?1.4:4.1),W=off(isLake?1.3:3.8),gy=T1.map(p=>H(p[0],p[1]));return {T1,T2,W,gy,T0:off(.7)}});
+      const RWw=ri===0?riverWide().get(r):null,T1=RWw&&RWw.P.length===P.length?off(RWw.a.map(v=>.7-v)):off(isLake?1.25:.7),T2=off(isLake?1.4:4.1),W=off(isLake?1.3:3.8),gy=T1.map(p=>H(p[0],p[1]));return {T1,T2,W,gy,T0:off(.7),TS:isLake?null:RWw&&RWw.P.length===P.length?off(RWw.a.map(v=>-1.2-v)):off(-1.2)}});
     // nádrž (podle fotografií Kudlovské přehrady): betonová obruba břehu, svislá stěna, hladina těsně pod obrubou; řeka: kamenný svah
-    for(const {T0,T1,T2,gy} of rings)for(let j=0;j<T1.length;j++){const k=(j+1)%T1.length,ya=gy[j],yb=gy[k];
+    for(const {T0,T1,T2,gy,TS} of rings)for(let j=0;j<T1.length;j++){const k=(j+1)%T1.length,ya=gy[j],yb=gy[k];
+      if(TS){const p=TS[j],q=TS[k];if(Math.hypot(p[0]-q[0],p[1]-q[1])<14)quad([p[0],Math.min(H(p[0],p[1])-.09,ya+.6),p[1]],[q[0],Math.min(H(q[0],q[1])-.09,yb+.6),q[1]],[T1[k][0],yb+.03,T1[k][1]],[T1[j][0],ya+.03,T1[j][1]],GRB,GRB)}
       if(isLake){const CB=C('#bdb9ae'),a0=[T0[j][0],ya+.22,T0[j][1]],b0=[T0[k][0],yb+.22,T0[k][1]],a=[T1[j][0],ya+.22,T1[j][1]],b=[T1[k][0],yb+.22,T1[k][1]];
         quad(a0,b0,b,a,CB,CB);quad([a0[0],ya-.1,a0[2]],[b0[0],yb-.1,b0[2]],b0,a0,CB,CB);
         const c=[T2[k][0],yb-2.4,T2[k][1]],d=[T2[j][0],ya-2.4,T2[j][1]];quad(a,b,c,d,CB,WET);quad(d,c,[c[0],c[1]-5,c[2]],[d[0],d[1]-5,d[2]],WET,BED);continue}
@@ -10081,7 +10083,7 @@ for(let q=14,k=0;q<78;q+=1,k++)for(const e of [0,1.1]){const d=17.6+e;SHR.push([
      if(hw>3.5){for(const y of [.5,1])R(0,2*e,.05,gy+y-.05,gy+y);for(let a=-e;a<=e+.01;a+=2)R(a,.05,.05,gy,gy+1)}}}
   // opěrná zeď nadjezdu Gahurovy k parkovišti Čepkov (uživatel, výšky z laserového měření ČÚZK): svislá betonová stěna 4–6 m, římsa, ocelové zábradlí;
   // na konci dvouramenné schodiště od zastávky dolů (OSM steps)
-  const DZ={p:[],n:[],c:[],wk:[]},DZC=C('#a29c92');
+  const DZ={p:[],n:[],c:[],wk:[]},DZC=C('#a29c92'),DW={p:[],n:[],c:[]},quadW=(a,b,c,d,col,n)=>{const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],up=(e[1]*f[2]-e[2]*f[1])*n[0]+(e[0]*f[1]-e[1]*f[0])*n[2]>0;for(const v of up?[a,b,c,a,c,d]:[a,c,b,a,d,c]){DW.p.push(...v);DW.n.push(...n);DW.c.push(col.r,col.g,col.b)}};
   for(const gp of GPS)for(const wd of gp.W){const W=wd.p,GRS=C('#5f7a3c'),NR=wd.nr||[],GRN=wd.gr||[],WC=C('#a7a49c'),CP=C('#bdbab2'),PV=C('#9a9489'),RL2=C('#7d858b'),FT=C('#8a877e'),nS=W.length-1,dir=k=>{const a=W[k],b=W[k+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);return [(b[0]-a[0])/l,(b[1]-a[1])/l]};
    // normála k zastávce (nahoru): vlevo od směru na severozápad; v lomech pokos
    const N=W.map((_,k)=>{const u=dir(Math.max(0,k-1)),v=dir(Math.min(nS-1,k)),a=[u[1],-u[0]],b=[v[1],-v[0]];let x=a[0]+b[0],z=a[1]+b[1];const l=Math.hypot(x,z)||1;x/=l;z/=l;const m=Math.min(1.6,1/Math.max(.4,x*b[0]+z*b[1]));return [-x*m,-z*m]});
@@ -10091,7 +10093,7 @@ for(let q=14,k=0;q<78;q+=1,k++)for(const e of [0,1.1]){const d=17.6+e;SHR.push([
    for(let k=0;k<nS;k++){const a=W[k],b=W[k+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(l)),u=dir(k),nx=M[k][0],nz=M[k][1];
      for(let q=0;q<n;q++){const t0=q/n,t1=(q+1)/n,y0=top(k,t0),y1=top(k,t1),g0=bot(k,t0)-.5,g1=bot(k,t1)-.5;if(y0-g0<.75&&y1-g1<.75)continue;
        const P=(t,d,y)=>{const p=at(k,t,d);return [p[0],y,p[1]]},f=-1.45,f2=-1.1,sH=k<(wd.hi||99)?.09:.21,cY=sH+.1,stair=wd.st&&k===wd.st[0]&&t0>wd.st[1]&&t1<wd.st[2],top2=NR.includes(k)?null:GRN.includes(k)?GRS:PV;
-       quad(P(t0,f,g0),P(t1,f,g1),P(t1,f,y1+cY),P(t0,f,y0+cY),wd.z?WC.clone().multiplyScalar(.94+.1*rnd(k*7.3+Math.floor(q/3)*1.7)):WC,[-nx,0,-nz]);
+       quadW(P(t0,f,g0),P(t1,f,g1),P(t1,f,y1+cY),P(t0,f,y0+cY),wd.z?WC.clone().multiplyScalar(.94+.1*rnd(k*7.3+Math.floor(q/3)*1.7)):WC,[-nx,0,-nz]);
        if(wd.z){quad(P(t0,f-.012,g0),P(t1,f-.012,g1),P(t1,f-.012,g1+.85),P(t0,f-.012,g0+.85),FT,[-nx,0,-nz]);if(q%3===0){const e=.03/l;quad(P(t0,f-.02,g0),P(t0+e,f-.02,g0),P(t0+e,f-.02,y0+sH),P(t0,f-.02,y0+sH),FT,[-nx,0,-nz])}}
        quad(P(t0,f,y0+cY),P(t1,f,y1+cY),P(t1,f2,y1+cY),P(t0,f2,y0+cY),CP,[0,1,0]);quad(P(t0,f2,y0),P(t1,f2,y1),P(t1,f2,y1+cY),P(t0,f2,y0+cY),CP,[nx,0,nz]);
        if(!top2)continue;
@@ -10108,6 +10110,7 @@ for(let q=14,k=0;q<78;q+=1,k++)for(const e of [0,1.1]){const d=17.6+e;SHR.push([
        const g=Math.floor(((p[0]+q[0])/2)/30)*100000+Math.floor(((p[1]+q[1])/2)/30);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)put(BRG,g+a*100000+b,[p[0],p[1],q[0],q[1],ya,yb,1.2])};
      run(S[0],S[1],yT,yM);run(S[2],S[3],yM,yB);
      const ux=-.688,uz=-.726;box((S[1][0]+S[2][0])/2+ux*.95,(S[1][1]+S[2][1])/2+uz*.95,ux,uz,1.9,4.5,yB-.6,yM,ST2)}}
+  if(DW.p.length){const m=mesh(DW.p,DW.n,DW.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'gfwall',.8));m.castShadow=m.receiveShadow=true;scene.add(m)}
   if(DZ.p.length){const m=dlazba(mesh(DZ.p,DZ.n,DZ.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),'groadw',.35)),DZ.wk);m.receiveShadow=true;scene.add(m)}
   {const l=D.r[2326][3],AX=(s,d)=>{for(let j=0,a=0;j+3<l.length;j+=2){const dx=l[j+2]-l[j],dz=l[j+3]-l[j+1],L=Math.hypot(dx,dz);if(s<=a+L){const t=s-a;return [l[j]+dx/L*t-dz/L*d,l[j+1]+dz/L*t+dx/L*d]}a+=L}return [0,0]},
      AS=C('#565759'),WL=C('#d9d8d2'),D0=6.4,w=s=>D0+3.5*Math.max(0,Math.min(1,(s-203)/9,(254-s)/10)),Q=(s0,s1,a0,a1,b0,b1,y,c)=>{const a=AX(s0,a0),b=AX(s1,a1),c2=AX(s1,b1),d=AX(s0,b0);dTri(o,...a,...b,...c2,y,c);dTri(o,...a,...c2,...d,y,c)};
@@ -11086,7 +11089,8 @@ if(D.pk[472]&&Math.abs(D.pk[472][0]+649.2)<.1){const p=D.pk[472];p[0]=-642.6;p[1
 if(D.r[2334]&&Math.abs(D.r[2334][3][0]+595.2)<.1)D.r[2334][3]=[-595.2,109.5,-641.5,128];if(D.r[2336]&&Math.abs(D.r[2336][3][0]+585.5)<.1)D.r[2336][3]=[-585.5,133.2,-633.5,152.5];
 if(D.r[2157]&&Math.abs(D.r[2157][3][0]+567.5)<.1)D.r[2157][3]=[-565,-856,-565,-831,-567.3,-822,-567.3,-786.3];
 for(const b of BRIDGES)if(b[0]==='Gahurova')b[2]=13;for(const k of [2326,2377,3552,3508])if(D.r[k]&&D.r[k][2]==='Gahurova')D.r[k][1]=13.4;   // 2 + 2 pruhy (ortofoto ČÚZK)
-D.r.push(['footway',4.4,null,[-487.3,-223.6,-490.5,-228.7,-494.3,-234.7,-497.9,-239.5,-502.2,-244.8,-506.2,-249.3,-510.1,-253.9,-516,-259.5]],['footway',2.6,null,[-429.5,-29,-423.2,-14.6,-416.8,.1,-410.4,14.8,-404,29.5,-400.4,43.5,-396.5,54]]);   // nástupiště Čepkov, chodník pod zdí u autobusového nádraží
+D.r.push(['footway',4.4,null,[-487.3,-223.6,-490.5,-228.7,-494.3,-234.7,-497.9,-239.5,-502.2,-244.8,-506.2,-249.3,-510.1,-253.9,-516,-259.5]],['footway',3.1,null,[-431.7,-29,-425.4,-14.6,-418.9,.1,-412.6,14.8,-406.3,29.5,-401.6,43.5,-397,54]]);   // nástupiště Čepkov, chodník pod zdí u autobusového nádraží
+if(D.r[2387]&&D.r[2387][3][0]===-395.2){D.r[2387][0]='path';D.r[2387][1]=1.6;D.r[2387][3].splice(0,4,-395.3,57,-394.9,61.6,-393.5,64.5,-393.6,68.4,-392.7,72,-392.5,76,-393.6,80,-395.5,85)}
 {const l=D.r[2287]&&D.r[2287][3],k=l?l.indexOf(-522.6):-1;if(k>0&&l[k+1]===-266)l.splice(k,2,-523.4,-263.9,-533.4,-273.8)}
 const BYTD=[[2791,[5.35,[52.2,-489,45.4,-487,48.5,-476.4,47.1,-475.9,49.3,-468.3,47.7,-467.8,48.8,-464,50.4,-464.5,51.5,-461.1,49.9,-460.6,51.1,-456.6,52.7,-457,53.7,-453.8,52.1,-453.3,53.4,-448.6,55.1,-449.1,56.1,-445.8,73.3,-450.8,68.2,-467.7,69.8,-468.2,68.8,-471.4,67.3,-471,63.7,-483,65.2,-483.5,62.2,-493.5,55.6,-491.5,56.2,-489.6,53.7,-488.9,54.1,-487.8,52.7,-487.4],1]],[2789,[3.75,[38.7,-440.8,22.3,-436.2,30.7,-406.5,47.5,-411.1,46.6,-414.2,41.9,-429.5],1],[-6.35,[41.9,-429.5,46.6,-414.2,55.1,-416.5,50.6,-431.9],0],[3.75,[55.1,-416.5,56.5,-411.6,73.1,-416.2,72.2,-419.4,67.6,-434.4,67,-436.7,58.6,-434.3,57.8,-436.9,49.8,-434.7,50.6,-431.9],1],[-6.3,[72.2,-419.4,80.8,-421.9,84.5,-440.1,73.1,-437,73.4,-436.1,67.6,-434.4],0],[3.75,[80.8,-421.9,82.2,-417,98.6,-421.6,97.5,-425.5,92.9,-441.9,91.9,-445.4,83.6,-443.1,84.5,-440.1],1]],[2792,[5.4,[83.4,-489.7,74.1,-486.8,75.3,-483.6,76.9,-484,77.6,-481.6,76.1,-481.1,77,-477.9,78.7,-478.4,79.2,-476.6,77.6,-476.2,78.5,-473,79.9,-473.4,80.4,-472.1,78.9,-471.6,79.8,-468.5,81.4,-468.7,85.5,-455,89.9,-456.1,89.2,-458.6,100.5,-461.9,94.4,-481.4,92.8,-486.1,87.2,-484.5,86.4,-487.6,84.3,-487.1],1],[-1,[100.5,-461.9,121.2,-468,119.4,-473.5,117.5,-474.6,115.9,-474.3,115.2,-476.2,108,-480,102.8,-478.5,101.5,-483.5,94.4,-481.4],1]],[2795,[3.85,[101.4,-444.4,106.1,-428,107.8,-422.4,124.3,-427.2,115.7,-456.8,99.1,-452.1],1],[-6.3,[101.4,-444.4,92.9,-441.9,97.5,-425.5,106.1,-428],0]]];
 for(const [i,...cs] of BYTD)cs.forEach(([y,r,dum],n)=>{const b=D.b[i];if(!b)return;if(DOMY){if(DOMY.c)delete DOMY.c[i];if(DOMY.v)delete DOMY.v[i]}let j=i;if(n){j=D.b.length;const c=b.slice();c[3]='';D.b.push(c)}const c=D.b[j];c[4]=[r];c[5]=0;c[7]=dum?'panel':'plain';SPL.set(j,y);SPC.set(j,dum?(y<0?[133,122,112]:n===0&&i===2789?[92,92,98]:[88,101,112]):[140,132,124]);STENA.set(j,dum?'#eeece7':'#cfcbc4')});

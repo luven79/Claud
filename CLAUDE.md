@@ -73,6 +73,9 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Vozovka sahá až po skutečný okraj asfaltu** (odbočovací pruhy, zálivy; klíč `av`, `nastroje/sirky/asfo.py`); žádná čára nesmí ležet na trávě nebo béžové ploše a v rozšířené vozovce nesmí nic stát (lampy, značky, přístřešky).
 - **Střecha bez stěn (čerpací stanice, velký přístřešek, altán) není krabice** – kreslí se na sloupech (`nastroje/pristresky/`).
 - **Každou ručně dělanou stavbu (podchod, zeď, konec mostu) si před vydáním prohlédni zblízka z výšky očí**, ne jen shora.
+- **Okraj každé ruční záplaty terénu musí navazovat na okolí** (`nastroje/teren/okraj.py`, schod nejvýš 0,25 m) – uživatel našel roztržený chodník u nadjezdu.
+- **Vyhlazení hrbolů nesmí zhoršit příčný sklon ani auta**: po každém přepočtu terénu porovnej s vydanou verzí hrboly, příčný sklon, auta, trhliny i terén u domů zároveň.
+- **Chodník v trávě nesmí stát na svislém boku** – i na telefonu plynule přechází do trávy; vyšlapaná pěšina se kreslí jako pěšina (`path`), ne jako dlážděný chodník.
 
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
