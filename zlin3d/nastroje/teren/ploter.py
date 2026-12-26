@@ -81,10 +81,15 @@ _n=_k.copy();_j=np.clip(((Z[~zr]+6800)/2).astype(int),0,4999);_i=np.clip(((X[~zr
 # auto na přechodu mezi chodníkem a stáním: pod ním rovná ploška (spád nejvýš 8 %)
 if __import__('os').path.exists(S+'auts_nak.npy'):
     from scipy.spatial import cKDTree
-    _q=np.load(S+'auts_nak.npy');_t=cKDTree(np.c_[X,Z]);_B=np.vstack(A)[:,:2];_tb=cKDTree(_B);_bz=np.zeros(len(_B),bool);_nv=[]
+    _q=np.load(S+'auts_nak.npy');_t=cKDTree(np.c_[X,Z]);_B=np.vstack(A)[:,:2];_BY=np.vstack(A)[:,2];_tb=cKDTree(_B);_bz=np.zeros(len(_B),bool);_nv=[]
     _u,_v=[k.ravel() for k in np.meshgrid(np.arange(-2.6,2.7,.65),np.arange(-1.3,1.4,.65))]
     for x_,z_,a_,*h_ in _q:
         c_,s_=np.cos(np.radians(a_)),np.sin(np.radians(a_));h_=np.array(h_);xx,zz=x_+c_*_u-s_*_v,z_+s_*_u+c_*_v;g_=smp(xx,zz);k=np.linalg.lstsq(np.c_[_u,_v,_u*0+1],g_,rcond=None)[0];n_=np.hypot(k[0],k[1]);k[:2]*=min(1,.08/(n_+1e-9))
+        _dv=[]   # výška podle zadaných bodů v okolí (okraj parkoviště by jinak spadl do svahu)
+        for t_,P_,W_,Y_ in((_t,np.c_[X,Z],zr,Y),(_tb,_B,_bz,_BY)):
+            j=np.array(t_.query_ball_point((x_,z_),4.),int)
+            if len(j):j=j[~W_[j]];d_=P_[j]-(x_,z_);_dv+=(Y_[j]-(k[0]*(d_[:,0]*c_+d_[:,1]*s_)+k[1]*(-d_[:,0]*s_+d_[:,1]*c_)+k[2])).tolist()
+        if len(_dv)>3:_m=float(np.median(_dv));k[2]+=_m if abs(_m)<1.2 else 0
         for t_,P_,mk in((_t,np.c_[X,Z],zr),(_tb,_B,_bz)):
             j=np.array(t_.query_ball_point((x_,z_),3.2),int)
             if len(j):d_=P_[j]-(x_,z_);mk[j[(abs(d_[:,0]*c_+d_[:,1]*s_)<2.9)&(abs(-d_[:,0]*s_+d_[:,1]*c_)<1.6)]]=1

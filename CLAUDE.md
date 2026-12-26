@@ -77,6 +77,9 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Vyhlazení hrbolů nesmí zhoršit příčný sklon ani auta**: po každém přepočtu terénu porovnej s vydanou verzí hrboly, příčný sklon, auta, trhliny i terén u domů zároveň.
 - **Chodník v trávě nesmí stát na svislém boku** – i na telefonu plynule přechází do trávy; vyšlapaná pěšina se kreslí jako pěšina (`path`), ne jako dlážděný chodník.
 
+- **Auto jen tam, kde je na ortofotu opravdu vidět** (ne stín, keř, kontejner, prázdné stání), přesně v poloze a natočení z ortofota (`nastroje/auta/`). Chodník nesmí vést skrz řadu stojících aut – přeloží se za ni.
+- **Pás mezi obrubníkem a chodníkem je v jedné rovině s nimi**, obrubník nesmí mít zezadu holý svislý bok. **Přes koleje nevede obrubník**; přejezd má panely přes celou šířku silnice i chodníků a kolejnice jsou v rovině povrchu.
+
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
 - Kontroluj si práci sám – „nemůžu tě pořád opravovat“. Nespěchej, pracuj kvalitně.
