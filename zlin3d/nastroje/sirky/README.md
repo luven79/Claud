@@ -17,3 +17,9 @@
 - `autt.py` + `auttz.py` – auta stojící v modelu na trávě: zpevněná plocha pod nimi a kolem nich podle ortofota, auta v zeleni ven.
 - Deska ruční opěrné zdi (`GPS[].W`) je sama chodník; pěšina z mapy vedle ní = dvojitý chodník.
 - Dlaždice `hi/` mají 2000 × 2014 px: před čtením souřadnic je převést na čtverec.
+
+## r65: vozovka až po skutečný okraj asfaltu (klíč `av` v zlin_sirky.json)
+`asfo.py` (hledání okraje v ortofotu) → `asff.py` (výběr) → `asfz.py` (zápis) → `avf.py zapis` (vyřazení trávy, stromů, mostů) → `avm65.py` (ruční pruhy, Mostní, křižovatka Lípa) → `avp.py` (výšky, součást `retez.sh`).
+`asfz.py` samotné nespouštět, zahodilo by další kroky; indexy v `avf.py` platí jen pro stav hned po `asfz.py`.
+`trpas.py zapis` = travnaté pásy podél ulic (vždy ze zálohy, pak znovu `nastroje/pristresky/vpr*.py`). Kontrola: `avo.js`, `avv.js` → `avr.py`; pohled `avk.py`.
+`lipa.py` = plocha nad opěrnou zdí u mostu Cecilka (v DMR chybí, je to stavba).

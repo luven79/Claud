@@ -1,0 +1,2 @@
+(()=>{vozG();const V=(x,z)=>vVoz(x,z);const o=[];for(const [cl,r] of SIR.av){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<r.length;j+=2){x0=Math.min(x0,r[j]);x1=Math.max(x1,r[j]);z0=Math.min(z0,r[j+1]);z1=Math.max(z1,r[j+1])}const P=[];for(let x=Math.ceil(x0/2)*2;x<x1;x+=2)for(let z=Math.ceil(z0/2)*2;z<z1;z+=2)if(inRing(r,x,z)&&V(x+2,z)&&V(x-2,z)&&V(x,z+2)&&V(x,z-2))P.push(x,z,Math.round(H0(x,z)*100),Math.round(H0(x+2,z)*100),Math.round(H0(x-2,z)*100),Math.round(H0(x,z+2)*100),Math.round(H0(x,z-2)*100));o.push(P)}
+return JSON.stringify({o,l:0})})()

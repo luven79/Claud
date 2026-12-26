@@ -70,6 +70,10 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Osy a šířky cest podle ortofota** jsou v klíči `ox` (`zlin_sirky.json`); po změně přenést do výpočtu terénu (`nastroje/sirky/oxrds.py`) a přepočítat. Nová zóna terénu musí být i ve `FINE` (telefon).
 - **Pod autem musí být zpevněná plocha** – stín domu na asfaltu není tráva (`nastroje/sirky/autt.py`).
 
+- **Vozovka sahá až po skutečný okraj asfaltu** (odbočovací pruhy, zálivy; klíč `av`, `nastroje/sirky/asfo.py`); žádná čára nesmí ležet na trávě nebo béžové ploše a v rozšířené vozovce nesmí nic stát (lampy, značky, přístřešky).
+- **Střecha bez stěn (čerpací stanice, velký přístřešek, altán) není krabice** – kreslí se na sloupech (`nastroje/pristresky/`).
+- **Každou ručně dělanou stavbu (podchod, zeď, konec mostu) si před vydáním prohlédni zblízka z výšky očí**, ne jen shora.
+
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
 - Kontroluj si práci sám – „nemůžu tě pořád opravovat“. Nespěchej, pracuj kvalitně.
