@@ -1570,13 +1570,24 @@ function vozG(){VOZG=new Map();D.r.forEach(([cl,w,,l])=>{if(!/^(primary|secondar
 const vVoz=(x,z)=>{if(OBR.length&&vObr(x,z)||PRH.length&&vPrh(x,z))return true;for(const s of VOZG.get(Math.floor(x/16)*100000+Math.floor(z/16))||[])if(segD(s,x,z)<s[4]-.05&&!(RIB_SKIP&&RIB_SKIP(x,z,s[5],s[6])))return true;
   for(const f of FILG.get(Math.floor(x/20)*100000+Math.floor(z/20))||[]){const dx=x-f.K[0],dz=z-f.K[1],a=dx*f.ua[0]+dz*f.ua[1],b=dx*f.ub[0]+dz*f.ub[1];if(Math.hypot(x-f.C[0],z-f.C[1])>f.R&&a<f.t&&b<f.t&&dx*f.na[0]+dz*f.na[1]>-.1&&dx*f.nb[0]+dz*f.nb[1]>-.1&&dx*f.bs[0]+dz*f.bs[1]>-.1)return true}return false};
 // části osy mimo vozovku: [body, zdvihy, řez na začátku, řez na konci]
-const MSOUB=[];
+const MSOUB=[],KON=2;
 function mostSoub(l){const o=[];for(const br of BRIDGES){if(!br.P)continue;if(!br.sb){let a=1e9,b=-1e9,c=1e9,d=-1e9;const M=br.P.filter(p=>p[3]);for(const p of M){a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);d=Math.max(d,p[1])}const e=br[2]/2+(BRW[BRIDGES.indexOf(br)]||[0,Math.min(2,.5+br[2]*.12)])[1]+1.8;br.sb={M,e,b:[a-e,c-e,b+e,d+e]}}
     const {M,e,b}=br.sb;if(M.length<2)continue;let hit=false;for(let j=0;j+3<l.length&&!hit;j+=2)hit=Math.max(l[j],l[j+2])>b[0]&&Math.min(l[j],l[j+2])<b[2]&&Math.max(l[j+1],l[j+3])>b[1]&&Math.min(l[j+1],l[j+3])<b[3];if(!hit)continue;
     const near=p=>{let m=1e9;for(let j=0;j+3<l.length;j+=2)m=Math.min(m,segD([l[j],l[j+1],l[j+2],l[j+3]],p[0],p[1]));return m};if([0,.25,.5,.75,1].every(t=>near(M[Math.round(t*(M.length-1))])<e))o.push(br)}return o}
 const vMost=(B,x,z)=>B.some(({sb:{M,e}})=>{for(let k=0;k+1<M.length;k++){const ex=M[k+1][0]-M[k][0],ez=M[k+1][1]-M[k][1],t=((x-M[k][0])*ex+(z-M[k][1])*ez)/(ex*ex+ez*ez||1);if(t>=0&&t<=1&&Math.hypot(x-M[k][0]-ex*t,z-M[k][1]-ez*t)<e)return true}return false});
-function orezF(l,zv){const P=[],MB=mostSoub(l);if(MB.length)MSOUB.push(l[0],l[1]);let any=false;for(let j=0;j+3<l.length;j+=2){const L=Math.hypot(l[j+2]-l[j],l[j+3]-l[j+1]),k=Math.max(1,Math.ceil(L/.3));for(let q=0;q<k;q++){const t=q/k,x=l[j]+(l[j+2]-l[j])*t,z=l[j+1]+(l[j+3]-l[j+1])*t,v=vVoz(x,z)||MB.length>0&&vMost(MB,x,z);if(v)any=true;P.push([x,z,zv?zv[j/2]+(zv[j/2+1]-zv[j/2])*t:0,q===0,v])}}
-  const n=l.length;P.push([l[n-2],l[n-1],zv?zv[n/2-1]:0,true,vVoz(l[n-2],l[n-1])]);if(!any)return [[l,zv,0,0]];{for(let a=1;a<P.length-1;a++)if(P[a][4]&&!P[a-1][4]){let b=a,L=0;while(b<P.length-1&&P[b][4]){L+=Math.hypot(P[b+1][0]-P[b][0],P[b+1][1]-P[b][1]);b++}if(!P[b][4]&&L<2.2&&!MB.length)for(let q=a;q<b;q++)P[q][4]=false;a=b}}const O=[];
+let SILG=null;
+function silG(){SILG={s:new Map(),v:new Map(),p:new Map()};const br=new Set(BRIDGES.map(b=>b[3]));
+  D.r.forEach(([cl,w,,l])=>{if(/^(footway|pedestrian|cycleway|path|steps)$/.test(cl)){for(let j=0;j<l.length;j+=2)put(SILG.v,Math.round(l[j])*100000+Math.round(l[j+1]),l);return}
+    if(cl!=='service'||br.has(l))return;const h=(w||4)/2-.05;for(let j=0;j+3<l.length;j+=2){const q=[l[j],l[j+1],l[j+2],l[j+3],h];for(let gx=Math.floor((Math.min(q[0],q[2])-h)/16);gx<=Math.floor((Math.max(q[0],q[2])+h)/16);gx++)for(let gz=Math.floor((Math.min(q[1],q[3])-h)/16);gz<=Math.floor((Math.max(q[1],q[3])+h)/16);gz++)put(SILG.s,gx*100000+gz,q)}});
+  for(const P of D.pk||[]){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let j=0;j<P.length;j+=2){a=Math.min(a,P[j]);c=Math.max(c,P[j]);b=Math.min(b,P[j+1]);d=Math.max(d,P[j+1])}for(let gx=Math.floor(a/16);gx<=Math.floor(c/16);gx++)for(let gz=Math.floor(b/16);gz<=Math.floor(d/16);gz++)put(SILG.p,gx*100000+gz,P)}}
+const vSil=(x,z)=>{const k=Math.floor(x/16)*100000+Math.floor(z/16);for(const q of SILG.s.get(k)||[])if(segD(q,x,z)<q[4])return true;for(const P of SILG.p.get(k)||[])if(inRing(P,x,z))return true;return vVoz(x,z)};
+// navazuje v tomto bodě jiný chodník?
+const navaz=(l,x,z)=>{const X=Math.round(x),Z=Math.round(z);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const q of SILG.v.get((X+a)*100000+Z+b)||[])if(q!==l)for(let j=0;j<q.length;j+=2)if(Math.hypot(q[j]-x,q[j+1]-z)<.8)return true;return false};
+function orezF(l,zv){if(!SILG)silG();const P=[],MB=mostSoub(l);if(MB.length)MSOUB.push(l[0],l[1]);let any=false;for(let j=0;j+3<l.length;j+=2){const L=Math.hypot(l[j+2]-l[j],l[j+3]-l[j+1]),k=Math.max(1,Math.ceil(L/.3));for(let q=0;q<k;q++){const t=q/k,x=l[j]+(l[j+2]-l[j])*t,z=l[j+1]+(l[j+3]-l[j+1])*t,v=vVoz(x,z)||MB.length>0&&vMost(MB,x,z);if(v)any=true;P.push([x,z,zv?zv[j/2]+(zv[j/2+1]-zv[j/2])*t:0,q===0,v])}}
+  const n=l.length;P.push([l[n-2],l[n-1],zv?zv[n/2-1]:0,true,vVoz(l[n-2],l[n-1])]);
+  {let L=0;for(let j=1;j<P.length;j++)L+=Math.hypot(P[j][0]-P[j-1][0],P[j][1]-P[j-1][1]);if(L<15&&P.every(p=>vSil(p[0],p[1]))&&!navaz(l,P[0][0],P[0][1])&&!navaz(l,P[P.length-1][0],P[P.length-1][1]))return []}   // celý krátký kus leží v příjezdu
+  for(const o of [0,1]){const E=o?P.length-1:0,s2=o?-1:1;if(!vSil(P[E][0],P[E][1])||navaz(l,P[E][0],P[E][1]))continue;let k=E,L=0;while(k>=0&&k<P.length&&L<9&&vSil(P[k][0],P[k][1])){const m=k+s2;if(m<0||m>=P.length){L=99;break}L+=Math.hypot(P[m][0]-P[k][0],P[m][1]-P[k][1]);k=m}if(L<9){for(let q=E;q!==k;q+=s2)P[q][4]=KON;any=true}}
+  if(!any)return [[l,zv,0,0]];{for(let a=1;a<P.length-1;a++)if(P[a][4]&&!P[a-1][4]){let b=a,L=0;while(b<P.length-1&&P[b][4]){if(P[b][4]===KON)L=99;L+=Math.hypot(P[b+1][0]-P[b][0],P[b+1][1]-P[b][1]);b++}if(!P[b][4]&&L<2.2&&!MB.length)for(let q=a;q<b;q++)P[q][4]=false;a=b}}const O=[];
   for(let a=0;a<P.length;){if(P[a][4]){a++;continue}let b=a;while(b+1<P.length&&!P[b+1][4])b++;const p=[],v=[];let len=0;for(let q=a;q<=b;q++){if(q>a)len+=Math.hypot(P[q][0]-P[q-1][0],P[q][1]-P[q-1][1]);if(q===a||q===b||P[q][3]){p.push(P[q][0],P[q][1]);v.push(P[q][2])}}
     if(len>1.2)O.push([p,zv?v:null,a>0,b<P.length-1]);a=b+1}return O}
 function ribbon(o,pts,w,y,col,vod){const e=w/2,vb=o.wk;let zv=o.zv,PK=null;
@@ -6583,7 +6594,7 @@ const terasy=(t,i,H2)=>{const [ux,uz,u0,tm,ta,tb,L,v0,v1,V0,V1,y0,y1,y2,yg,ys,g]
   for(const r of OBR){const V=[];for(let j=0;j<r.length;j+=2)V.push(new T.Vector2(r[j],r[j+1]));const c=C((RC[r.au?r.cl:SIR.vk&&SIR.vk[OBR.indexOf(r)]||'primary']||RC.unknown)[0]),yV=r.au?(RC[r.cl]||RC.unknown)[1]+.17:RC.primary[1]+.17,mV=r.au?3:2.6,dl=(A,B,D,n)=>{const l=[Math.hypot(A[0]-B[0],A[1]-B[1]),Math.hypot(B[0]-D[0],B[1]-D[1]),Math.hypot(D[0]-A[0],D[1]-A[1])],m=Math.max(...l);if(m<mV||n>12){dTri(ro,...A,...B,...D,yV,c);return}const k=l.indexOf(m),P=[A,B,D],a=P[k],b=P[(k+1)%3],o=P[(k+2)%3],h=[(a[0]+b[0])/2,(a[1]+b[1])/2];dl(a,h,o,n+1);dl(h,b,o,n+1)};for(const [a,b,d] of T.ShapeUtils.triangulateShape(V,[]))dl([V[a].x,V[a].y],[V[b].x,V[b].y],[V[d].x,V[d].y],0)}
   for(const [k,r,dy] of SIR&&SIR.pl||[]){const V=[];for(let j=0;j<r.length;j+=2)V.push(new T.Vector2(r[j],r[j+1]));for(const [a,b,d] of T.ShapeUtils.triangulateShape(V,[]))dTri(ro,V[a].x,V[a].y,V[b].x,V[b].y,V[d].x,V[d].y,RC.primary[1]+.19+(dy||0),C(k))}
   for(const r of PRH){const N=r.length/2,K=N/2,y=RC[r.cl][1]+.185,c=C(RC[r.cl][0]);for(let k=0;k+1<K;k++){const I=j=>[r[2*j],r[2*j+1]],O=j=>[r[2*(N-1-j)],r[2*(N-1-j)+1]],a=I(k),b=I(k+1),d=O(k+1),e=O(k),n=Math.max(1,Math.ceil(Math.hypot(e[0]-a[0],e[1]-a[1])/2.2)),L=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];for(let j=0;j<n;j++){const A=L(a,e,j/n),B=L(b,d,j/n),D=L(b,d,(j+1)/n),E=L(a,e,(j+1)/n);dTri(ro,...A,...B,...D,y,c);dTri(ro,...A,...D,...E,y,c)}}}
-  corners(RC,ro);vozG();for(const f of FOQ)f();VOZG=null;
+  corners(RC,ro);vozG();for(const f of FOQ)f();VOZG=null;SILG=null;
   if(fo.p.length){const m=dlazba(mesh(fo.p,fo.n,fo.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),'groadw',.35)),fo.wk);m.receiveShadow=true;scene.add(m);
     const k=mesh(fb.p,fb.n,fb.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true}),'gcurb',.3));k.receiveShadow=true;scene.add(k);
     if(fs.p.length&&TMAT){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(fs.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(fs.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(fs.u,2));g.computeBoundingSphere();const q=new T.Mesh(g,TMAT);q.receiveShadow=true;scene.add(q)}
@@ -8046,7 +8057,7 @@ function churchGarden(){const o={p:[],n:[],c:[]},PV=C('#c9c1b3'),CO=C('#8d8c88')
    for(let k=0;k+1<PL.length;k++){const [ax,az]=PL[k],[bx,bz]=PL[k+1],n=Math.ceil((bz-az)/2);for(let q=0;q<n;q++){const X=t=>ax+(bx-ax)*t/n,Z=t=>az+(bz-az)*t/n;dTri(o,X(q),Z(q),X(q+1),Z(q+1),X(q+1)+1.75,Z(q+1),.505,PC);dTri(o,X(q),Z(q),X(q+1)+1.75,Z(q+1),X(q)+1.75,Z(q),.505,PC)}}
    const r=[126.5,84,134,84,132,126,126.5,126];for(let gx=5;gx<=7;gx++)for(let gz=3;gz<=7;gz++){const k=gx*100000+gz;let a=NOGR.get(k);if(!a)NOGR.set(k,a=[]);a.push(r)}}
   // Dlouhá u křižovatky s Vodní, západní strana (Commons „křižovatka s Vodní“): dlážděný chodník hned za obrubníkem, ne pás trávy
-  {const PL=[[190.8,-272.8],[194.5,-281.4],[200.8,-294.6],[206,-305.5]],PC2=C('#66635f');
+  {const PL=[[196.6,-285.8],[200.8,-294.6],[206,-305.5]],PC2=C('#a4988a');
     for(let k=0;k+1<PL.length;k++){const [ax,az]=PL[k],[bx,bz]=PL[k+1],L=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/L,uz=(bz-az)/L,px=uz,pz=-ux,n=Math.ceil(L/2);   // p = západ
       for(let q=0;q<n;q++){const t0=L*q/n,t1=L*(q+1)/n,A=(t,w)=>[ax+ux*t+px*w,az+uz*t+pz*w],a=A(t0,6.25),b=A(t1,6.25),c=A(t1,9.8),d=A(t0,9.8);
         dTri(o,a[0],a[1],b[0],b[1],c[0],c[1],.505,PC2);dTri(o,a[0],a[1],c[0],c[1],d[0],d[1],.505,PC2)}}
@@ -9767,7 +9778,7 @@ function chodUObr(){const CL=/^(primary|secondary|tertiary|residential|unclassif
     if(!P.length)return;P.push([l[l.length-2],l[l.length-1],P[P.length-1][2],P[P.length-1][3]]);let any=false;
     for(const p of P){let b=null;p[4]=p[5]=0;p[6]=0;if(inRK(p[0],p[1])||p[0]>SQR.x0-6&&p[0]<SQR.x1+6&&p[1]>SQR.z0-6&&p[1]<SQR.z1+10)continue;
       for(const s of G.get(Math.floor(p[0]/CW)*100000+Math.floor(p[1]/CW))||[]){const vx=p[0]-s[0],vz=p[1]-s[1],t=vx*s[6]+vz*s[7],o=-vx*s[7]+vz*s[6],d=Math.hypot(vx-s[6]*Math.max(0,Math.min(s[8],t)),vz-s[7]*Math.max(0,Math.min(s[8],t))),pa=Math.abs(p[2]*s[6]+p[3]*s[7]);
-        if(d<s[4]+.2&&pa<.85)p[6]=1;if(!s[5]||pa<.93||t<-1||t>s[8]+1)continue;const g=d-s[4]-e-.03,a=Math.abs(g);if(g>-2.5*e&&g<1.6&&(!b||a<b[0]))b=[a,g,Math.sign(o)||1,s]}
+        if(d<s[4]+.2&&pa<.85)p[6]=1;if(!s[5]||pa<.93||t<-1||t>s[8]+1)continue;const sg=Math.sign(o)||1;let dp=0;if(PRH.length)for(let q=.3;q<6.6;q+=.3)if(vPrh(p[0]+s[7]*sg*(d-s[4]-q),p[1]-s[6]*sg*(d-s[4]-q)))dp=q+.15;else if(dp)break;const g=d-s[4]-dp-e-.03,a=Math.abs(g);if(g>-2.5*e-dp&&g<1.6&&(!b||a<b[0]))b=[a,g,sg,s]}
       if(b&&!p[6]){const [,g,sg,s]=b,dx=s[7]*sg*g,dz=-s[6]*sg*g;if(g<0&&vD(p[0]+dx*(1+e/Math.abs(g)),p[1]+dz*(1+e/Math.abs(g))))continue;p[4]=dx;p[5]=dz;p[7]=1;any=true}}
     if(!any)return;
     // osamělé vzorky pryč, posuny vyhladit
@@ -11222,7 +11233,7 @@ if(DOPL){if(DOPL.na){NAK=new Map();for(let k=0;k<DOPL.na.length;k+=2)put(NAK,Mat
   for(const [a,b,c2,d2,dr] of DOPL.s)for(const q of D.r){const l=q[3],n=l.length,e=(x,z,X,Z)=>Math.hypot(x-X/10,z-Z/10)<2.5;if(e(l[0],l[1],a,b)&&e(l[n-2],l[n-1],c2,d2))q[4]=dr;else if(e(l[0],l[1],c2,d2)&&e(l[n-2],l[n-1],a,b))q[4]=-dr}
   for(let i=ZR0;i<D.r.length;i++){const q=D.r[i];if(q[0]==='primary')q[1]=q[4]?8.6:15}
   for(const [r,kd,t,y,k,c,dr] of DOPL.n){const g=dm(r);if(!ZAP&&g[0]<-3490||touch&&kd===0&&Math.abs(area(g))<14)continue;const i=D.b.length;D.b.push([[2.8,6,7,16,9,9,9][kd],0,['garage','house','warehouse','apartments','civic','warehouse','apartments'][kd],null,dr?[g,...dr.map(dm)]:[g],0,1,['plain','house','plain','panelak','panel','bata','hbrick'][kd]]);SPL.set(i,{t,y:y/10,k});if(c)SPC.set(i,[0,2,4].map(q=>parseInt(c.substr(q,2),16)))}DOPL=null}
-slozStrechy();castiDomu();kostry();jehly();cestyOpr();kolejeOpr();fitRoads();chodUObr();osyOrto();cestyKoup();initDem(dem);if(MRC){const L=DOPR;for(let q=0;q<L.length;q+=4)for(let k=0;k<3;k++)MRC[L[q]*3+k]=L[q+1+k];console.log('barvy střech',L.length/4)}status.textContent='Stavím 3D model…';bar.style.width='94%';
+slozStrechy();castiDomu();kostry();jehly();cestyOpr();kolejeOpr();D.r.push(['residential',6.2,'Hradská',[-192,446.9,-178,447.1,-160,447.5,-138,448.1,-118,448.9,-106,449.45,-93,450,-80,450.65,-60,451.4,-42,452.3,-17.3,454.1]],['footway',2,'',[-119,455,-98,455.9,-86,456.1]]);fitRoads();chodUObr();osyOrto();cestyKoup();initDem(dem);if(MRC){const L=DOPR;for(let q=0;q<L.length;q+=4)for(let k=0;k<3;k++)MRC[L[q]*3+k]=L[q+1+k];console.log('barvy střech',L.length/4)}status.textContent='Stavím 3D model…';bar.style.width='94%';
   setTimeout(()=>{try{build();drawMap();initPlaces();bar.style.width='100%';
     const [x,z]=freeSpot(P.x,P.z);P.x=x;P.z=z;P.y=H(x,z)+EYE;P.yaw=1.45;
     scene.updateMatrixWorld();buildSurf();carSettle();furSettle();splitStatic();$('go').disabled=false;requestAnimationFrame(frame);

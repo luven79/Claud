@@ -7,3 +7,12 @@
 - `chcar.py` → `chcar2.py` → `chcarz.py zapis` – chodník vedený skrz řadu aut se přeloží za ni (klíč `ox`) a vedle vozovky vznikne pruh stání (`pp`).
   `rdsc.py` přenese nové osy do výpočtu terénu. Zápis je jednorázový, nespouštět znovu na už opravených datech.
 - `sikm.py` – auta na sklonu nad 15 % na ortofotu; `ploter.py` (teren/) jim pod koly zadá rovnou plošku (`auts_nak.npy`, po změně aut sestavit znovu z `auts.js`).
+
+## Hledání chybějících aut v celém městě (r69)
+
+- `dlz4.py` (ortofoto 4 px/m do jednoho pole) + `mas4.py` (mapa povrchů po 1 m) → `carnet.py` (malá neuronová síť v JAX, učí se na známých autech; druhé kolo `carnet.py uc` s nálezy z prvního, připraví `kolo2.py`) → `autnn.npy` (x, z, úhel, jistota).
+- `auta69.py p=.4 [zapis]` – výběr zaparkovaných aut: bez střech, jízdních pruhů a překryvů; v řadě aut stačí nižší jistota, na zeleni je potřeba vyšší; úhel podle sousedů v řadě. Vždy zkontrolovat list výřezů (`arch.py`), práh nebrat jen z čísel.
+- `plo69.py [zapis]` – kde auto stojí v modelu na zeleni a na ortofotu ne, dostane mapa povrchů zpevněnou plochu.
+- `sirky/pruh69.py [zapis]` – řada aut u obrubníku = pruh stání (`pp`); `chodUObr()` odsune chodník za něj. `sirky/strau.py sv/X [zapis]` – stromy uvnitř aut.
+- `chau.py` – ortofoto s osami cest a obrysy aut (červeně ta na chodníku).
+- Rovná ploška pod autem (`auts_nak.npy`) patří jen autům mimo vozovku; auto v prudké ulici má kopírovat spád ulice, jinak v ní vznikne zlom.
