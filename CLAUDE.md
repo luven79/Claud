@@ -85,6 +85,8 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Dlaždice ortofota `hi/` mají 2000 × 2014 px na 250 m** – řádky a sloupce vždy přepočítat zvlášť, jinak vše vyjde až o 1,75 m jižněji.
 - **Výchozí šířce ulice (6 m) nevěř**: šířku a osu změř na narovnaném pruhu ortofota (`nastroje/sirky/osy68.py`). Po rozšíření ulice posuň i chodník, stání, značení a stromy, ať obrubník nevede středem chodníku.
 - **Mezi obrubníkem a chodníkem nesmí zůstat tenký proužek trávy**, který na ortofotu není (`nastroje/povrch/pasky*.py`).
+- **PBR povrchy a barevné ladění** (`pbr`, `ladit` v `index.html`): po každé změně porovnat den, večer i noc na telefonu i počítači; přepínače `?nopbr`, `?nograd`. Reliéf nesmí přebít kreslené cihly a dlaždice.
+- Po přepočtu terénu projdi strmá auta (`nastroje/auta/strmaut.py`): posunout na rovinu, nebo vyřadit; skutečný svah nechat.
 - **Cesty pod mosty** (cyklostezky, podchody) si prohlédni z výšky očí; mají mít výšku podle laseru DMP a povrch chodníku, ne tmavou jámu.
 
 ## Další pravidla

@@ -83,8 +83,11 @@ if __import__('os').path.exists(S+'auts_nak.npy'):
     from scipy.spatial import cKDTree
     _q=np.load(S+'auts_nak.npy');_t=cKDTree(np.c_[X,Z]);_B=np.vstack(A)[:,:2];_BY=np.vstack(A)[:,2];_tb=cKDTree(_B);_bz=np.zeros(len(_B),bool);_nv=[]
     _u,_v=[k.ravel() for k in np.meshgrid(np.arange(-2.6,2.7,.65),np.arange(-1.3,1.4,.65))]
+    _voz=np.load(S+'t5/voz1.npy',mmap_mode='r')   # vozovka po 1 m: ploška do ní nesmí
+    _vv=lambda x,z:_voz[np.clip((np.asarray(z)+6800).astype(int),0,9999),np.clip((np.asarray(x)+7260).astype(int),0,11259)]>0
     for x_,z_,a_,*h_ in _q:
         c_,s_=np.cos(np.radians(a_)),np.sin(np.radians(a_));h_=np.array(h_);xx,zz=x_+c_*_u-s_*_v,z_+s_*_u+c_*_v;g_=smp(xx,zz);k=np.linalg.lstsq(np.c_[_u,_v,_u*0+1],g_,rcond=None)[0];n_=np.hypot(k[0],k[1]);k[:2]*=min(1,.08/(n_+1e-9))
+        if n_>.35:k=np.array([0,0,float(np.median(g_))])   # auto přes hranu zdi: úroveň, na které stojí větší část
         _dv=[]   # výška podle zadaných bodů v okolí (okraj parkoviště by jinak spadl do svahu)
         for t_,P_,W_,Y_ in((_t,np.c_[X,Z],zr,Y),(_tb,_B,_bz,_BY)):
             j=np.array(t_.query_ball_point((x_,z_),4.),int)
@@ -92,8 +95,8 @@ if __import__('os').path.exists(S+'auts_nak.npy'):
         if len(_dv)>3:_m=float(np.median(_dv));k[2]+=_m if abs(_m)<1.2 else 0
         for t_,P_,mk in((_t,np.c_[X,Z],zr),(_tb,_B,_bz)):
             j=np.array(t_.query_ball_point((x_,z_),3.2),int)
-            if len(j):d_=P_[j]-(x_,z_);mk[j[(abs(d_[:,0]*c_+d_[:,1]*s_)<2.9)&(abs(-d_[:,0]*s_+d_[:,1]*c_)<1.6)]]=1
-        _nv.append(np.c_[xx,zz,k[0]*_u+k[1]*_v+k[2],np.full(len(_u),45.)])
+            if len(j):d_=P_[j]-(x_,z_);mk[j[(abs(d_[:,0]*c_+d_[:,1]*s_)<2.9)&(abs(-d_[:,0]*s_+d_[:,1]*c_)<1.6)&~_vv(P_[j,0],P_[j,1])]]=1
+        _o=~_vv(xx,zz);_nv.append(np.c_[xx,zz,k[0]*_u+k[1]*_v+k[2],np.full(len(_u),45.)][_o])
     A=[np.vstack(A)[~_bz]]+_nv;print('aut s rovnou ploškou',len(_q))
 np.savez(S+'t5/plocha.npz',G=G.astype('f4'),M=_M0)
 A=np.vstack(A);l=~zr;print('parkovišť',n[0],'hřišť',n[1],'stupňovité nebo ve svahu',n[2],'bodů',len(A),'nahrazeno bodů cest',zr.sum())
