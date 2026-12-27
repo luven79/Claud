@@ -29,3 +29,13 @@ Po každém přepočtu terénu spusť `vyk63.py zapis` (domy, jejichž celá st�
 
 ## r62
 - `vyk66.py` (bez `zapis` jen vypíše): opakované `zapis` u domů s nejmenší výškou 1,9 m jen zvětšuje číslo bez účinku – takové domy přeskočit. Většinou v laseru vůbec nestojí → `nes.py` je ukáže na ortofotu.
+
+## r71 – střecha sleduje skutečný půdorys
+Uživatel našel dům, jehož střecha trčela daleko za zdi: šikmé střechy se kreslily nad **opsaným obdélníkem**, ne nad skutečným obrysem.
+- `presah.js` → `presap.py`: střecha mimo půdorys, kterou laser nepotvrzuje, a mezera mezi zdí a střechou (celé město).
+- `kryt.js` → `krytp.py`: budovy bez víka nebo jen zčásti zakryté (`box` u ručně dělaných domů kreslí jen čtyři stěny, víko ne).
+- `por71.py před po`: každá změněná budova proti laseru před a po; `prof.py x z ux uz L W krok` = tabulka laserových výšek podél osy domu.
+- Obecné domy s více výškami: `delk.py` → `delz.py` → `cast2z.py` (druhé kolo v `zlin_casti.json` za značkou `0`, zamítnuté v `cast2v.json`) → kontrola `cast2t.py`.
+- Ručně dělané domy: `delr.py` → `orez.py` → `orezp.py` (`OREZ` = nižší dvorní křídla se seříznou, `NADS` = vyšší nástavby) → kontrola `orezt.py`.
+- `vysk71.py` = posun výšky střechy ručně dělaných budov.
+- Chatky pod stromy vypadají v porovnání jako chyba, laser tam vidí koruny – ověř ve `strob.py`.

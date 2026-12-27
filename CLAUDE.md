@@ -88,6 +88,9 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **PBR povrchy a barevné ladění** (`pbr`, `ladit` v `index.html`): po každé změně porovnat den, večer i noc na telefonu i počítači; přepínače `?nopbr`, `?nograd`. Reliéf nesmí přebít kreslené cihly a dlaždice.
 - Po přepočtu terénu projdi strmá auta (`nastroje/auta/strmaut.py`): posunout na rovinu, nebo vyřadit; skutečný svah nechat.
 - **Cesty pod mosty** (cyklostezky, podchody) si prohlédni z výšky očí; mají mít výšku podle laseru DMP a povrch chodníku, ne tmavou jámu.
+- **Střecha sleduje skutečný půdorys**, nikdy opsaný obdélník: nesmí trčet za zdi, vznášet se nad nimi ani chybět (`box` víko nekreslí). Po každé změně domů zkontroluj **celé město** (`nastroje/strechy/presah.js`, `kryt.js`, `strev4.js`).
+- **Ručně dělané domy mají i dvorní křídla a nástavby podle laseru** (`OREZ`, `NADS` v `index.html`, `nastroje/strechy/orez.py`); stěny musí dosáhnout až k laserovému okapu. Druhé kolo dělení domů je v `zlin_casti.json` za značkou `0`.
+- Racková 14509 (bílý dům s červeným soklem u křižovatky) stojí na půdorysu RÚIAN 18037, ne v zahradě vedle.
 
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
