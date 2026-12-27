@@ -1,40 +1,39 @@
-# sirs.py : ulice, které jsou ve skutečnosti širší než v modelu (asfalt stejné barvy až k zeleni) -> sirs.json
-import json,numpy as np,re
-q=np.load('sir.npz');K=q['k'];S=q['s'];P=q['P'];kn,gn=q['kn'],q['gn'];sm=q['sm'].astype('f4');eg=q['eg'];O=np.arange(-10,10.01,.25)
-C=json.loads(json.loads(open('cst2.txt').read()[5:]));Z='/home/user/Claud/zlin3d/';si=json.load(open(Z+'zlin_sirky.json'))
-from scipy.spatial import cKDTree
-FP=[]
-for c in C:
-    if c[1] in('footway','path','cycleway','pedestrian','steps'):
-        l=np.array(c[4],float).reshape(-1,2)
-        for a,b in zip(l,l[1:]):n=max(2,int(np.hypot(*(b-a)))+1);FP.append(a+(b-a)*np.linspace(0,1,n)[:,None])
-FT=cKDTree(np.vstack(FP));RP=[];RI=[]
-for c in C:
-    if c[1] not in('footway','path','cycleway','pedestrian','steps','rail'):
-        l=np.array(c[4],float).reshape(-1,2)
-        for a,b in zip(l,l[1:]):n=max(2,int(np.hypot(*(b-a)))+1);RP.append(a+(b-a)*np.linspace(0,1,n)[:,None]);RI+=[c[0]]*n
-RT=cKDTree(np.vstack(RP));RI=np.array(RI);W={c[0]:c for c in C};src=open('r51_vydano.html').read();RUC=set(re.findall(r'D\.r\[(\d+)\]',src))|set(re.findall(r'ri===(\d+)',src))
-R=[];co=np.abs(O)<=1.2
-for k in np.unique(K):
-    m=np.flatnonzero(K==k)
-    if len(m)<6:continue
-    # šířka v modelu: nejbližší cesta v modelu
-    d,i=RT.query(P[m,:2]);u,n=np.unique(RI[i],return_counts=True);r=W[u[n.argmax()]]
-    if n.max()<.8*len(m) or str(r[0]) in RUC:continue
-    w=r[2] or 5;ref=np.array([np.median(sm[j][co&kn[j]]) if (co&kn[j]).sum()>3 else np.nan for j in m]);L=np.full((len(m),2),np.nan)
-    for a,j in enumerate(m):
-        if not np.isfinite(ref[a]):continue
-        s=sm[j]/ref[a];good=kn[j]&~gn[j]&(abs(s-1)<.13)&(eg[j]<.05)
-        for sd in(0,1):
-            idx=np.arange(40,81) if sd else np.arange(40,-1,-1);g=good[idx];b=0;e=None
-            for t,v in enumerate(g):
-                b=0 if v else b+1
-                if b>=3:e=t-2;break
-            if e is None:continue
-            nx=idx[min(e+1,40):min(e+7,41)]
-            if gn[j][nx].mean()>.5:L[a,sd]=e*.25   # hned za asfaltem je zeleň
-    both=L.sum(1);ok=np.isfinite(both)
-    if ok.sum()<max(4,.25*len(m)):continue
-    T=np.median(both[ok]);iq=np.subtract(*np.percentile(both[ok],(75,25)));of=np.median((L[:,1]-L[:,0])[ok])/2;fd=FT.query(P[m,:2])[0]
-    if T>w+1.1 and iq<1.6 and T<13:R.append((round(float((T-w)*len(m)*2)),k,r[0],r[1],r[3],round(float(w),1),round(float(T),1),round(float(of),1),round(float(iq),1),len(m)*2,round(float((fd<T/2+1).mean()),2),round(float(ok.mean()),2),np.round(P[m[len(m)//2],:2]).astype(int).tolist()))
-R.sort(key=lambda r:-r[0]);json.dump(R,open('sirs.json','w'),ensure_ascii=False);print(len(R),'ulic',sum(r[9] for r in R),'m');[print(r) for r in R[:60]]
+"""Skutečné okraje asfaltu ulic z podrobného ortofota (příčné profily po 2 m, medián podél ulice)."""
+import json,sys,numpy as np
+from multiprocessing import Pool
+from collections import defaultdict
+import autg_f as g
+U=[o for o in json.load(open('uzke.json'))];C={p[0]:p for p in json.loads(json.loads(open('cst.txt').read()[5:]))};S=json.load(open('/home/user/Claud/zlin3d/zlin_sirky.json'))
+H=defaultdict(float);
+for o in U:
+    if 1<=o[0]:H[o[2]]+=o[1]
+def dl(p):q=np.array(p[4]).reshape(-1,2);return np.hypot(*np.diff(q,axis=0).T).sum()
+K=[k for k,v in H.items() if C[k][1] in('residential','unclassified','tertiary') and C[k][4][0]>-7000 and v>.35*dl(C[k]) and dl(C[k])>=24]
+def osa(p,kr=1.5):
+    q=np.array(p[4],'f8').reshape(-1,2);D=np.hypot(*np.diff(q,axis=0).T);q=q[np.r_[True,D>.01]];D=np.hypot(*np.diff(q,axis=0).T);s=np.r_[0,np.cumsum(D)];t=np.arange(kr/2,s[-1],kr);j=np.clip(np.searchsorted(s,t)-1,0,len(D)-1);u=(np.diff(q,axis=0)/D[:,None])[j];return np.c_[np.interp(t,s,q[:,0]),np.interp(t,s,q[:,1])],u,t,s[-1]
+OF=np.arange(-11,11.01,.25)
+def prof(k):
+    p=C[k];X,u,t,L=osa(p);n=np.c_[-u[:,1],u[:,0]];R=np.full((len(X),len(OF),3),np.nan)
+    for a in range(0,len(X),12):
+        x=X[a:a+12];c=(x.min(0)+x.max(0))/2;r=max(x.max(0)-x.min(0))/2+12;px=int(r*2*8);im=np.asarray(g.vyr(c[0],c[1],r,px),'f4')
+        P=x[:,None]+n[a:a+12,None]*OF[None,:,None];i=((P-(c-r))*8).astype(int);i=np.clip(i,0,px-1);v=im[i[...,1],i[...,0]];R[a:a+12]=v
+    e=p[2]/2;cen=np.abs(OF)<e*.6;ref=np.nanmedian(R[:,cen],1)          # barva vozovky v každém řezu
+    lum=R.mean(2);lr=ref.mean(1)[:,None]
+    ch=(R-lum[...,None])/np.maximum(lum,20)[...,None]-((ref-lr)/np.maximum(lr,20))[:,None]
+    d=np.abs(ch).max(2);rat=lum/np.maximum(lr,8)
+    ok=(d<.10)&(rat>.72)&(rat<1.3)|(d<.13)&(rat>.25)&(rat<=.72)|(d<.13)&(rat<3.2)&(rat>=1.3)&(lr<62)      # stejná barva, stín na světlé, světlo na stinné
+    ok&=lum>3;f=ok.mean(0);ff=np.convolve(f,np.ones(3)/3,'same');out=[]
+    for sd in(-1,1):
+        o=OF*sd;I=np.argsort(o);I=I[o[I]>=e*.6];b=e*.6;mi=0
+        for i in I:
+            if ff[i]>=.52:b=o[i]+.12;mi=0
+            else:
+                mi+=1
+                if mi>5:break
+        out.append(round(float(b),2))
+    return k,out,round(float(L),1),[round(float(v),2) for v in f[::2]]
+if __name__=='__main__':
+    K.sort(key=lambda k:(C[k][4][0]//250,C[k][4][1]//250));print(len(K))
+    with Pool(4) as P:R=P.map(prof,K,chunksize=8)
+    json.dump(R,open('sirs.json','w'));z=[(k,C[k][3],C[k][2],a,b,round(a+b,1),L) for k,(a,b),L,_ in R];z.sort(key=lambda q:-(q[5]-q[2])*q[6]);print(sum(1 for q in z if q[5]>q[2]+.8),sum(q[6] for q in z if q[5]>q[2]+.8))
+    for q in z[:40]:print(q)

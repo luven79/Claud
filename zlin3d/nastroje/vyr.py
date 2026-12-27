@@ -9,6 +9,6 @@ for k in range(n):
     for f in __import__('glob').glob(S_+'hi/*_*.jpg'):
         i,j=map(int,os.path.basename(f)[:-4].split('_')[:2]);X,Y=i*250,j*250
         if X+250<x0 or X>x0+2*hw or Y+250<z0 or Y>z0+2*hh:continue
-        t=Image.open(f).convert('RGB');s=t.size[0]/250;t=t.resize((2000,2000)) if t.size[0]!=2000 else t;im.paste(t,(int((X-x0)*8),int((Y-z0)*8)))
+        t=Image.open(f).convert('RGB');s=t.size[0]/250;t=t if t.size==(2000,2000) else t.resize((2000,2000));im.paste(t,(int((X-x0)*8),int((Y-z0)*8)))
     W.paste(im.resize((946,431)),((k%2)*952,(k//2)*437))
 W.save(S_+'vyr.png')

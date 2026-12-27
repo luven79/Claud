@@ -1358,7 +1358,7 @@ function HB(x,z,dx,dz){for(const b of BRG.get(Math.floor(x/30)*100000+Math.floor
     let t=((x-ax)*ex+(z-az)*ez)/(L*L);if(t<-.02||t>1.02)continue;t=Math.max(0,Math.min(1,t));if(Math.hypot(x-ax-ex*t,z-az-ez*t)>w/2+1.2)continue;
     if(dx!==undefined&&Math.abs((dx*ex+dz*ez)/L)<.75)continue;return ya+(yb-ya)*t}return H(x,z)}
 // povrch pod chodcem: mostovka/nájezd (vč. chodníků), pokud na ni dosáhne krokem, jinak terén
-function walkH(x,z,feet){let best=H(x,z);for(const b of BRG.get(Math.floor(x/30)*100000+Math.floor(z/30))||[]){const [ax,az,bx,bz,ya,yb,w]=b,ex=bx-ax,ez=bz-az,L2=ex*ex+ez*ez;if(!L2)continue;
+function walkH(x,z,feet){const pq=PRU.pod(x,z,feet+1,1.25);if(pq)return pq[0].f(pq[1]);const cy=TRENCH?CYK.y(x,z,.1):null;if(cy!==null&&feet<cy+1.9)return cy;let best=Math.max(H(x,z),PRU.nad(x,z,feet));for(const b of BRG.get(Math.floor(x/30)*100000+Math.floor(z/30))||[]){const [ax,az,bx,bz,ya,yb,w]=b,ex=bx-ax,ez=bz-az,L2=ex*ex+ez*ez;if(!L2)continue;
     let t=((x-ax)*ex+(z-az)*ez)/L2;if(t<-.02||t>1.02)continue;t=Math.max(0,Math.min(1,t));const d=Math.hypot(x-ax-ex*t,z-az-ez*t);if(d>w/2+1.8)continue;
     const y=ya+(yb-ya)*t+(d>w/2?.18:0);if(y>best&&y<=feet+.7)best=y}return best}
 // výšky vozovky mostů změřené z povrchu DMP ČÚZK, po 2 m od 30 m před mostem do 30 m za ním; šířka vozovky a chodníku
@@ -1576,7 +1576,7 @@ function mostSoub(l){const o=[];for(const br of BRIDGES){if(!br.P)continue;if(!b
     const near=p=>{let m=1e9;for(let j=0;j+3<l.length;j+=2)m=Math.min(m,segD([l[j],l[j+1],l[j+2],l[j+3]],p[0],p[1]));return m};if([0,.25,.5,.75,1].every(t=>near(M[Math.round(t*(M.length-1))])<e))o.push(br)}return o}
 const vMost=(B,x,z)=>B.some(({sb:{M,e}})=>{for(let k=0;k+1<M.length;k++){const ex=M[k+1][0]-M[k][0],ez=M[k+1][1]-M[k][1],t=((x-M[k][0])*ex+(z-M[k][1])*ez)/(ex*ex+ez*ez||1);if(t>=0&&t<=1&&Math.hypot(x-M[k][0]-ex*t,z-M[k][1]-ez*t)<e)return true}return false});
 function orezF(l,zv){const P=[],MB=mostSoub(l);if(MB.length)MSOUB.push(l[0],l[1]);let any=false;for(let j=0;j+3<l.length;j+=2){const L=Math.hypot(l[j+2]-l[j],l[j+3]-l[j+1]),k=Math.max(1,Math.ceil(L/.3));for(let q=0;q<k;q++){const t=q/k,x=l[j]+(l[j+2]-l[j])*t,z=l[j+1]+(l[j+3]-l[j+1])*t,v=vVoz(x,z)||MB.length>0&&vMost(MB,x,z);if(v)any=true;P.push([x,z,zv?zv[j/2]+(zv[j/2+1]-zv[j/2])*t:0,q===0,v])}}
-  const n=l.length;P.push([l[n-2],l[n-1],zv?zv[n/2-1]:0,true,vVoz(l[n-2],l[n-1])]);if(!any)return [[l,zv,0,0]];const O=[];
+  const n=l.length;P.push([l[n-2],l[n-1],zv?zv[n/2-1]:0,true,vVoz(l[n-2],l[n-1])]);if(!any)return [[l,zv,0,0]];{for(let a=1;a<P.length-1;a++)if(P[a][4]&&!P[a-1][4]){let b=a,L=0;while(b<P.length-1&&P[b][4]){L+=Math.hypot(P[b+1][0]-P[b][0],P[b+1][1]-P[b][1]);b++}if(!P[b][4]&&L<2.2&&!MB.length)for(let q=a;q<b;q++)P[q][4]=false;a=b}}const O=[];
   for(let a=0;a<P.length;){if(P[a][4]){a++;continue}let b=a;while(b+1<P.length&&!P[b+1][4])b++;const p=[],v=[];let len=0;for(let q=a;q<=b;q++){if(q>a)len+=Math.hypot(P[q][0]-P[q-1][0],P[q][1]-P[q-1][1]);if(q===a||q===b||P[q][3]){p.push(P[q][0],P[q][1]);v.push(P[q][2])}}
     if(len>1.2)O.push([p,zv?v:null,a>0,b<P.length-1]);a=b+1}return O}
 function ribbon(o,pts,w,y,col,vod){const e=w/2,vb=o.wk;let zv=o.zv,PK=null;
@@ -1652,8 +1652,8 @@ function initDem(img){lesyZapad();const RN=DEM.nx;if(ZAP){ZC=376;DEM.x0-=ZC*10;D
     zonyTeren(L);for(const [a,h,m] of L)if(m===2){h[0]=HG[a];h[2]=HG[a+1];h[6]=HG[a+GN];h[8]=HG[a+GN+1]}
     ZBUN=L;okrajBunek();
     GPS.push({x0:0,z0:0,x1:0,z1:0,s:1,nx:0,nz:0,h:new Float32Array(0),W:ZDI.w.map(([l,f,pv,rl])=>{const p=[];for(let j=0;j<l.length;j+=2)p.push([l[j],l[j+1]]);const T2=p.slice(1).map((q,k)=>{const e=Math.hypot(q[0]-p[k][0],q[1]-p[k][1])||1;return [(q[0]-p[k][0])/e,(q[1]-p[k][1])/e]});
-      return {p:p.map((q,k)=>{const u=T2[Math.max(0,k-1)],v=T2[Math.min(T2.length-1,k)],x=u[0]+v[0],z=u[1]+v[1],e=Math.hypot(x,z)||1;return [q[0]-z/e*f,q[1]+x/e*f]}),gr:pv?[]:p.map((_,k)=>k),z:1,rl}}).concat([{p:KSTR.l.reduce((a,v,k)=>(k%2?a[a.length-1].push(v):a.push([v]),a),[]),gr:[],z:1,rl:0}])});ZDIM=null}
-  flatten();fineGround();coarsen();if(GPI){zacel();PCH.jemne()}HG0=Float32Array.from(HG);carveUnderpass()}
+      return {p:p.map((q,k)=>{const u=T2[Math.max(0,k-1)],v=T2[Math.min(T2.length-1,k)],x=u[0]+v[0],z=u[1]+v[1],e=Math.hypot(x,z)||1;return [q[0]-z/e*f,q[1]+x/e*f]}),gr:pv?[]:p.map((_,k)=>k),z:1,rl,pv}}).concat([{p:KSTR.l.reduce((a,v,k)=>(k%2?a[a.length-1].push(v):a.push([v]),a),[]),gr:[],z:1,rl:0}])});ZDIM=null}
+  flatten();fineGround();coarsen();if(GPI){zacel();PCH.jemne();PRU.teren()}HG0=Float32Array.from(HG);carveUnderpass()}
 let T5=null,ZBUN=null;function okrajBunek(){
     for(const [a,h,m] of ZBUN)if(m===2)for(const [nb,s,p,q,k] of [[a-GN,1,0,2,115],[a+GN,7,6,8,5],[a-1,3,0,6,65],[a+1,5,2,8,55]]){const P=GPI[nb]&&GPS[GPI[nb]-1],M=P?P.nx-1:0;if(M===10)h[s]=P.h[k];else if(M!==2)h[s]=(h[p]+h[q])/2}
 for(const [a,h,m] of ZBUN){const nn=m+1;for(const [nb,s0,st] of [[a-GN,0,1],[a+GN,m*nn,1],[a-1,0,nn],[a+1,m,nn]]){if(m===2)continue;if(m===10&&GPI[nb]&&GPS[GPI[nb]-1].nx===3){for(const q of [1,2,3,4,6,7,8,9]){const e=q<5?0:5;h[s0+st*q]=h[s0+st*e]+(h[s0+st*(e+5)]-h[s0+st*e])*(q-e)/5}}else if(!GPI[nb]||GPS[GPI[nb]-1].nx===3)for(let q=1;q<m;q++)h[s0+st*q]=h[s0]+(h[s0+m*st]-h[s0])*q/m;else if(m===10&&GPS[GPI[nb]-1].nx===6)for(let q=1;q<10;q+=2)h[s0+st*q]=(h[s0+st*(q-1)]+h[s0+st*(q+1)])/2}}}
@@ -1784,7 +1784,7 @@ function terrain(){
   const SW=Math.max(3.4,2.3/ts),cc=document.createElement('canvas');cc.width=c.width;cc.height=c.height;const gc=cc.getContext('2d');gc.fillStyle='#000';gc.fillRect(0,0,cc.width,cc.height);
   gc.setTransform(ts,0,0,ts,-DEM.x0*ts,-DEM.z0*ts);gc.lineCap=gc.lineJoin='round';gc.strokeStyle='#0f0';gc.lineWidth=9;{const RQ=riverWide();for(const r of D.w)if(bedOK(r)){const o=r[0];let a=1e9,b=-1e9,c0=1e9,d0=-1e9;for(let j=0;j<o.length;j+=2){a=Math.min(a,o[j]);b=Math.max(b,o[j]);c0=Math.min(c0,o[j+1]);d0=Math.max(d0,o[j+1])}if(b-a<200&&d0-c0<200)continue;const w=RQ.get(r);for(const e of w?[w.ext]:r){gc.beginPath();gc.moveTo(e[0],e[1]);for(let j=2;j<e.length;j+=2)gc.lineTo(e[j],e[j+1]);gc.closePath();gc.stroke()}}}gc.strokeStyle='#fff';g.strokeStyle='#6a6248';
   for(const [cl,w,l,tu] of D.wl){if(tu||cl==='river')continue;for(const q of [g,gc]){q.lineWidth=SW;q.beginPath();q.moveTo(l[0],l[1]);for(let j=2;j<l.length;j+=2)q.lineTo(l[j],l[j+1]);q.stroke()}}
-  if(TRENCH){gc.lineWidth=3.6;gc.beginPath();TRENCH.forEach(([x,z],k)=>k?gc.lineTo(x,z):gc.moveTo(x,z));gc.stroke()}
+  if(TRENCH){gc.lineWidth=4.6;gc.beginPath();TRENCH.forEach(([x,z],k)=>k?gc.lineTo(x,z):gc.moveTo(x,z));gc.stroke()}
   const cutT=new T.CanvasTexture(cc);cutT.generateMipmaps=false;cutT.minFilter=T.LinearFilter;
   g.strokeStyle='#5f93b5';
   // koryta řek a nádrží: plocha označená purpurovou se v terénu vyřízne (místo ní zahloubené koryto), okraj = kamenná hrana břehu
@@ -1801,7 +1801,7 @@ function terrain(){
   for(let j=0;j<GM;j++)for(let i=0;i<GN;i++){const n=j*GN+i,a=mp[n];if(a<0)continue;pos[a*3]=DEM.x0+i*GS;pos[a*3+1]=HG[n];pos[a*3+2]=DEM.z0+j*GS;uv[a*2]=i/(GN-1);uv[a*2+1]=1-j/(GM-1)}
   let F0=N0;for(const F of [FG,...GPS]){const n=F.nx;
     for(let j=0;j<F.nz;j++)for(let i=0;i<n;i++){const a=F0+j*n+i,x=F.x0+i*F.s,z=F.z0+j*F.s;pos[a*3]=x;pos[a*3+1]=F.h[j*n+i];pos[a*3+2]=z;uv[a*2]=(x-DEM.x0)/GS/(GN-1);uv[a*2+1]=1-(z-DEM.z0)/GS/(GM-1)}
-    for(let j=0;j<F.nz-1;j++)for(let i=0;i<n-1;i++){const a=F0+j*n+i;tr.push(a,a+n,a+1,a+n,a+n+1,a+1)}
+    const ven=PRU.ven(F);for(let j=0;j<F.nz-1;j++)for(let i=0;i<n-1;i++){if(ven&&ven(i,j))continue;const a=F0+j*n+i;tr.push(a,a+n,a+1,a+n,a+n+1,a+1)}
     F0+=n*F.nz}
   const idx=new Uint32Array(tr);
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('uv',new T.BufferAttribute(uv,2));
@@ -1824,7 +1824,7 @@ vec4 cutM=texture2D(cutT,vUv);if(cutM.r>.5)discard;
 {float mg=min(diffuseColor.r,diffuseColor.b)-diffuseColor.g;if(mg>.22)discard;if(cutM.g>.4&&mg>-.24)diffuseColor.rgb=vec3(.44,.585,.3);else if(mg>.03)diffuseColor.rgb=vec3(.55,.53,.49);}
 {vec3 bc=diffuseColor.rgb;float fd=1.-smoothstep(35.,320.,vGD);
  {float t=clamp((bc.g-max(bc.r,bc.b))/.12,0.,1.),nf=1.-smoothstep(60.,160.,vGD);if(t>.02&&t<.98&&nf>0.){float te=smoothstep(.42,.58,t+(texture2D(gD,vGW/1.3).g-.5)*.35+(texture2D(gN,vGW/5.).r-.5)*.3);
-  vec3 bG=(bc-(1.-t)*vec3(.447,.439,.42))/max(t,.35),bP=(bc-t*vec3(.44,.59,.3))/max(1.-t,.35);bc=mix(bc,clamp(mix(bP,bG,te),0.,1.),nf);}}
+  vec3 bG=(bc-(1.-t)*vec3(.447,.439,.42))/max(t,.35),bP=(bc-t*vec3(.44,.59,.3))/max(1.-t,.35);bP=mix(bP,vec3(.33,.337,.353),smoothstep(-.01,.03,bP.b-bP.r));bc=mix(bc,clamp(mix(bP,bG,te),0.,1.),nf);}}
  float gr=smoothstep(.015,.08,bc.g-max(bc.r,bc.b));
  vec3 d1=texture2D(gD,vGW/2.2).rgb,d2=texture2D(gD,vGW/9.).rgb;float mc=texture2D(gN,vGW/70.).r,mc2=texture2D(gN,vGW/13.).r;
  vec3 gc=bc*vec3(.86,.94,.78);gc=mix(gc,gc*vec3(1.22,1.08,.78),smoothstep(.5,.8,mc)*.8);gc*=.78+.44*mc2;
@@ -7814,7 +7814,7 @@ function initLamps(){if(SHGL.length){const g=new T.BufferGeometry();g.setAttribu
       while(acc<L){const off=(w||6)/2+.9,nx=-uz*side,nz=ux*side,x=ax+ux*acc+nx*off,z=az+uz*acc+nz*off;
         if(!(nz>0&&x>-6&&x<166&&z>454&&z<468)&&!near(x,z,sp*.55)&&!mapped(x,z)&&!insideB(x,z,.8)&&H(x,z)>-90&&!NOLAMP.some(([x0,z0,x1,z1])=>x>x0&&x<x1&&z>z0&&z<z1)){pts.push([x,z,-nx,-nz,cl==='primary'||cl==='secondary']);const k=Math.floor(x/20)*100000+Math.floor(z/20);let a=G.get(k);if(!a)G.set(k,a=[]);a.push([x,z])}
         if(cl!=='primary')side=-side;acc+=sp}acc-=L}}
-  for(const q of pts){const [x,z]=filOut(q[0],q[1],.75);q[0]=x;q[1]=z}
+  for(const q of pts){const [x,z]=filOut(q[0],q[1],.75);q[0]=x;q[1]=z;if(TRENCH&&CYK.y(x,z,.5)!==null)for(let d=.4;d<4;d+=.3)if(CYK.y(x-0,z-d,.5)===null){q[1]=z-d;break}}
   const n=pts.length;if(!n)return;
   // stožár s výložníkem a plochým svítidlem (jedna geometrie), výložník míří nad silnici
   const parts=[];{const p=new T.CylinderGeometry(.05,.085,7.7,8,1,true);p.translate(0,3.85,0);parts.push(p);const p2=new T.CylinderGeometry(.11,.12,1.1,8,1,true);p2.translate(0,.55,0);parts.push(p2);{let y0=7.7,z0=0;for(let k=1;k<=4;k++){const t=k/4*1.35,y1=7.7+Math.sin(t)*.28,z1=(1-Math.cos(t))*1.72,L=Math.hypot(y1-y0,z1-z0),a=new T.CylinderGeometry(.036,.04,L+.02,6,1,true);a.rotateX(Math.atan2(z1-z0,y1-y0));a.translate(0,(y0+y1)/2,(z0+z1)/2);parts.push(a);y0=y1;z0=z1}}
@@ -7977,7 +7977,7 @@ function insideB(x,z,pad=0){for(const i of bGrid.get(gk(x,z))||[]){const b=D.b[i
 function segD(s,x,z){const [ax,az,bx,bz]=s,dx=bx-ax,dz=bz-az,L=dx*dx+dz*dz;let t=L?((x-ax)*dx+(z-az)*dz)/L:0;t=Math.max(0,Math.min(1,t));
   return Math.hypot(x-ax-t*dx,z-az-t*dz)}
 function collide(p){for(let it=0;it<3;it++){let hit=false;
-  for(const [ax,az,bx,bz] of segGrid.get(gk(p.x,p.z))||[]){const dx=bx-ax,dz=bz-az,L=dx*dx+dz*dz;let t=L?((p.x-ax)*dx+(p.z-az)*dz)/L:0;t=Math.max(0,Math.min(1,t));
+  for(const [ax,az,bx,bz,yo] of segGrid.get(gk(p.x,p.z))||[]){if(yo!==undefined&&p.y<yo)continue;const dx=bx-ax,dz=bz-az,L=dx*dx+dz*dz;let t=L?((p.x-ax)*dx+(p.z-az)*dz)/L:0;t=Math.max(0,Math.min(1,t));
     const qx=ax+t*dx,qz=az+t*dz;let ex=p.x-qx,ez=p.z-qz,d=Math.hypot(ex,ez);
     if(d<RAD){if(d<1e-4){ex=-dz;ez=dx;d=Math.hypot(ex,ez)||1}p.x=qx+ex/d*RAD;p.z=qz+ez/d*RAD;hit=true}}
   if(!hit)break}}
@@ -8903,7 +8903,7 @@ function curbs(RC){const o={p:[],n:[],c:[]},CF=C('#b3b0a8'),CT=C('#c6c3bb'),CL=/
       const n=V.length;for(let a=0;a<n;){let b=a;while(b<n&&V[b]===V[a])b++;if(V[a]&&(b-a)*KR<9&&!(a===0&&b===n)){for(let q=a;q<b;q++)V[q]=0;nKr+=b-a}a=b}o[sd]=V}return (S,sd)=>{const V=o[sd];return !!V[Math.max(0,Math.min(V.length-1,Math.floor(S/3)))]}};
   const sw={p:[],n:[],c:[],wk:[]},SWC=C('#a29c92');let nsw=0;const gs={p:[],n:[],u:[]};
   // travnatý svah od horní hrany (výška y nad terénem) ven k terénu – stejný materiál jako okolní trávník
-  const skirt=(x0,z0,x1,z1,X0,Z0,X1,Z1,y,yk=-.04,y2=yk)=>{const a=[x0,H(x0,z0)+y,z0],b=[x1,H(x1,z1)+y,z1],c=[X1,H(X1,Z1)+y2,Z1],d=[X0,H(X0,Z0)+yk,Z0];
+  const skirt=(x0,z0,x1,z1,X0,Z0,X1,Z1,y,yk=-.04,y2=yk)=>{if(PRU.dno(X0,Z0,.6)!==null||PRU.dno(X1,Z1,.6)!==null)return;const a=[x0,H(x0,z0)+y,z0],b=[x1,H(x1,z1)+y,z1],c=[X1,H(X1,Z1)+y2,Z1],d=[X0,H(X0,Z0)+yk,Z0];
     const fl=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2])<0,T6=fl?[a,c,b,a,d,c]:[a,b,c,a,c,d];for(const v of T6){gs.p.push(...v);gs.n.push(0,1,0);gs.u.push((v[0]-DEM.x0)/((GN-1)*GS),1-(v[2]-DEM.z0)/((GM-1)*GS))}};
   const kCh=(x,z,px,pz)=>{const gx=Math.floor((x+px*1.4)/12),gz=Math.floor((z+pz*1.4)/12);let m=9;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)for(const s of FWB.get((gx+a)*100000+gz+c)||[]){if(Math.abs(s[2]*px+s[3]*pz)>.6)continue;const cr=px*s[3]-pz*s[2];if(Math.abs(cr)<.3)continue;const wx=s[0]-x,wz=s[1]-z,d=(wx*s[3]-wz*s[2])/cr,t=(wx*pz-wz*px)/cr;if(d>0&&t>-.4&&t<s[4]+.4)m=Math.min(m,d-s[5]/Math.abs(cr))}return m};
   const pasC=(X0,Z0,X1,Z1,a,b,y,hl=0)=>{const mx=(X0+X1)/2,mz=(Z0+Z1)/2,q=Math.hypot(a[0]+b[0],a[1]+b[1])||1,u=[(a[0]+b[0])/q,(a[1]+b[1])/q];let d0=kCh(X0,Z0,a[0],a[1]),d1=kCh(X1,Z1,b[0],b[1]);const dm=kCh(mx,mz,u[0],u[1]),DM=2.8,e=Math.min(d0,d1,dm);if(e>DM)return false;
@@ -9136,6 +9136,62 @@ const BAZ={y:-.8,deck:zb(380,185,473,213,510,92,755,165,722,288,797,310,716,652,
 const KSTR={s:[248,355.6,278,406.2,245,425.9,226.2,370.2],p:[247.53,357.66,276.02,405.7,245.8,423.73,227.93,370.79],l:[261.77,381.68,276.02,405.7,245.8,423.73,227.93,370.79,247.53,357.66,261.77,381.68],y:23};
 const SKH={"A":[[-1044.01,688.54],[-1000.88,680.2],21.2,8.67],"B":[[1330.97,-6639.26],[1356.44,-6613.81],15.8,54.86],"As":[-1056.07,707.66,-948.57,686.39,-947.37,692.68,-1045.21,712.32,-1055.08,713.88],"Bw":[1316.47,-6646.68,1319.66,-6643.5,1318.11,-6629.21,1308.56,-6638.75],"Bn":[1332.31,-6660.4,1379.7,-6613.04,1377.51,-6610.85,1330.12,-6658.21],"Cg":[-305.07,-1639.01,-298.58,-1638.84,-297.02,-1635.96,-291.97,-1632.06,-290.61,-1626.52,-292.2,-1616.83,-291.29,-1611.5,-290.19,-1606.62,-306.86,-1568.07,-313.17,-1566.18,-319.85,-1568.39,-330.81,-1573.29,-333.88,-1561.52,-336.8,-1562.82,-330.06,-1582.81],"E":[1944,923.1,1909.6,908.4,1908.3,911.4,1902.1,925.7,1925.1,935.5,1919.5,948.4,1931,953.3,1936.5,940.6]};
 const TUN={o:[3037.0,446.0,3040.0,440.0,3046.0,433.0,3053.0,429.0,3062.0,428.0,3070.0,431.0,3074.4,437.0,3076.0,444.0,3074.4,451.0,3070.0,456.0,3062.0,457.0,3052.0,454.4,3043.0,451.0],i:[3043.0,445.0,3047.0,439.0,3054.0,435.0,3062.0,433.0,3068.0,436.0,3071.0,442.0,3070.0,448.0,3064.0,451.0,3059.0,447.0,3054.0,450.4,3047.0,448.4],v:[3035.5,446.4,3038.7,439.1,3045.0,431.8,3052.5,427.5,3062.2,426.4,3070.9,429.7,3075.9,436.3,3077.6,444.0,3075.8,451.7,3070.7,457.4,3061.9,458.6,3051.5,455.9,3042.2,452.4],z:[3028.3,448.4,3032.6,434.9,3040.2,426.1,3050.3,420.4,3063.1,419.1,3075.3,423.7,3082.6,433.2,3085.0,444.0,3082.4,455.0,3073.9,464.1,3061.2,466.0,3049.3,463.0,3038.6,458.9],y:1.62,f:(x,z)=>{const g=2.1+(x-3056)*.006,a=segDR(TUN.o,x,z),b=segDR(TUN.i,x,z),io=inRing(TUN.o,x,z),ii=inRing(TUN.i,x,z),w=io&&!ii,d=Math.min(a,b);return w?1.62-Math.min(.9,d*.45):ii?1.62+Math.min(.6,b*.3):Math.min(g,1.62+a*.25)}};
+// podchody pro pěší: o,e = konce podle ZABAGED, s = roviny portálů (m od o), w = půlka šířky, y = terén v ústích, h = světlá výška, cut = zářezy [x,z,terén]
+const PRU=[{o:[-367.4,-19.6],e:[-380.3,-30.1],s:[-1.1,16.75],w:1.5,y:[-9.72,-9.5],h:2.6,z:[1,0],cut:[{w:1.6,p:[[-367.4,-19.6,-9.72],[-366,-18.4,-9.72],[-361.9,-14.1,-9.9]]}]},
+  {o:[-395.4,41.6],e:[-378.1,34.2],s:[-.95,19.3],w:1.5,y:[-8.55,-8.95],h:2.6,z:[0,1],cut:[{w:1.6,p:[[-377.65,34.01,-8.95],[-375.3,33.2,-8.95],[-369.9,31.4,-9.15]]},{w:1.15,p:[[-375.3,33.2,-8.95],[-374.87,34.1,-8.95],[-370.71,42.85,-5.42],[-370.5,43.3,-5.42]],st:1}]}];
+for(const t of PRU){const dx=t.e[0]-t.o[0],dz=t.e[1]-t.o[1],L=Math.hypot(dx,dz);t.u=[dx/L,dz/L];t.P=(s,o)=>[t.o[0]+t.u[0]*s-t.u[1]*o,t.o[1]+t.u[1]*s+t.u[0]*o];t.S=(x,z)=>[(x-t.o[0])*t.u[0]+(z-t.o[1])*t.u[1],(z-t.o[1])*t.u[0]-(x-t.o[0])*t.u[1]];
+  t.f=s=>t.y[0]+(t.y[1]-t.y[0])*Math.max(0,Math.min(1,(s-t.s[0])/(t.s[1]-t.s[0])))+.31;t.c=s=>t.f(s)+t.h}
+// vzdálenost od osy zářezu a výška dna
+PRU.osa=(c,x,z)=>{let b=[1e9,0];for(let k=0;k+1<c.p.length;k++){const [ax,az,ay]=c.p[k],[bx,bz,by]=c.p[k+1],dx=bx-ax,dz=bz-az,q=((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),f=Math.max(0,Math.min(1,q)),d=Math.hypot(x-ax-dx*f,z-az-dz*f);if(d<b[0])b=[d,ay+(by-ay)*f]}return b};
+PRU.dno=(x,z,m)=>{let y=null;for(const t of PRU){if(Math.abs(x-t.o[0])>40||Math.abs(z-t.o[1])>40)continue;const [s]=t.S(x,z);for(const c of t.cut){const [d,h]=PRU.osa(c,x,z);if(d<c.w+m&&!(s>t.s[0]+m&&s<t.s[1]-m))y=y===null?h:Math.min(y,h)}}return y};
+PRU.teren=()=>{const R=[];for(const [x0,z0] of [[-370,-20],[-370,-30],[-380,30],[-370,30],[-380,40]]){const h=new Float32Array(1681);for(let q=0;q<1681;q++)h[q]=H(Math.min(x0+(q%41)*.25,x0+9.9995),Math.min(z0+(q/41|0)*.25,z0+9.9995));R.push([x0,z0,h])}
+  PRU.R=R.map(([x0,z0,h])=>({x0,z0,x1:x0+10,z1:z0+10,s:.25,nx:41,nz:41,h:Float32Array.from(h),W:[]}));PRU.big=[];
+  for(const [x0,z0,h] of R){for(let q=0;q<1681;q++){const y=PRU.dno(x0+(q%41)*.25,z0+(q/41|0)*.25,.36);if(y!==null&&y<h[q])h[q]=y;else if(y===null){const x=x0+(q%41)*.25,z=z0+(q/41|0)*.25;for(const t of PRU){const [s,o]=t.S(x,z);if(s>t.s[0]&&s<t.s[1]&&Math.abs(o)<t.w+1.4)h[q]=Math.max(h[q],t.c(s)+.5-Math.max(0,Math.abs(o)-t.w-.4)*.5)}}}
+    const a=Math.round((z0-DEM.z0)/GS)*GN+Math.round((x0-DEM.x0)/GS),P=GPI[a]?GPS[GPI[a]-1]:null;if(CELL&&!CELL[((a/GN|0)>>1)*((GN-1)/2)+((a%GN)>>1)])console.log('CHYBA podchod: hrubá buňka',x0,z0);
+    if(P&&P.x1-P.x0===10){P.h=h;P.nx=P.nz=41;P.s=.25}else{if(P){PRU.big.push([P,x0,z0]);if(!PRU.O)PRU.O=[P,Float32Array.from(P.h)]}GPS.push({x0,z0,x1:x0+10,z1:z0+10,s:.25,nx:41,nz:41,h,W:[]});GPI[a]=GPS.length}}
+  for(const q of TRHL)for(const p of [q[0],q[1]])for(const t of PRU){const [s,o]=t.S(p[0],p[1]);if(s>t.s[0]-1&&s<t.s[1]+1&&Math.abs(o)<t.w+1.2)for(const k of [2,3])p[k]=Math.max(p[k],t.c(s)+.15)}
+  // ústí ve zdi nadjezdu: dno před zdí a pod prahem rovné, nic nesmí čnít do průchodu
+  const F=PRU.O&&PRU.O[0];if(F)for(let j=0;j<F.nz;j++)for(let i=0;i<F.nx;i++){const x=F.x0+i,z=F.z0+j;for(const t of PRU)t.z.forEach((v,k)=>{if(v)return;const [s,o]=t.S(x,z),q=k?s-t.s[1]:t.s[0]-s;if(q<-.7||q>5||Math.abs(o)>(q<0?t.w+.9:3.2))return;const a=j*F.nx+i,y=t.y[k];if(F.h[a]>y)F.h[a]=y+(F.h[a]-y)*Math.max(0,Math.min(1,(q-2.5)/2.5))})}};
+// původní terén (před zářezem)
+PRU.n0=(x,z)=>{for(const p of PRU.R)if(x>=p.x0&&x<p.x1&&z>=p.z0&&z<p.z1)return fineH(x,z,p);const O=PRU.O;if(O&&x>=O[0].x0&&x<O[0].x1&&z>=O[0].z0&&z<O[0].z1)return fineH(x,z,{...O[0],h:O[1]});return H(x,z)};
+// trojúhelníky terénu, které se nekreslí: buňky s jemnější sítí a svislé stěny napříč průchodem
+PRU.ven=F=>{const B=PRU.big?PRU.big.filter(b=>b[0]===F):[],N=PRU.filter(t=>{const m=[(t.o[0]+t.e[0])/2,(t.o[1]+t.e[1])/2];return F.nx>1&&F.x0<m[0]+13&&F.x1>m[0]-13&&F.z0<m[1]+13&&F.z1>m[1]-13});if(!B.length&&!N.length)return null;
+  return (i,j)=>{const x=F.x0+i*F.s,z=F.z0+j*F.s;for(const [,a,b] of B)if(x>=a&&x<a+10&&z>=b&&z<b+10)return true;for(const t of N){const [s,o]=t.S(x+F.s/2,z+F.s/2);if(s<t.s[0]-F.s||s>t.s[1]+F.s||Math.abs(o)>t.w+F.s*.5)continue;const a=j*F.nx+i,v=[F.h[a],F.h[a+1],F.h[a+F.nx],F.h[a+F.nx+1]];if(Math.min(...v)<t.c(s)-.1&&(Math.max(...v)-Math.min(...v)>.9||s>t.s[0]+.3&&s<t.s[1]-.3))return true}return false}};
+// otvor v opěrné zdi: výška nadpraží, jinak null
+PRU.otv=([x,z])=>{for(const t of PRU){const [s,o]=t.S(x,z);if(Math.abs(o)<t.w+.5&&s>t.s[0]-2&&s<t.s[1]+2)return t.c(s)}return null};
+PRU.pod=(x,z,y,m)=>{for(const t of PRU){if(Math.abs(x-t.o[0])>30||Math.abs(z-t.o[1])>30)continue;const [s,o]=t.S(x,z);if(s>t.s[0]-m&&s<t.s[1]+m&&Math.abs(o)<t.w+.6&&y<t.c(s))return [t,s,o]}return null};
+// nad průchodem se chodí po původním terénu, i když je síť pod ním proříznutá
+PRU.nad=(x,z,y)=>{for(const t of PRU){if(Math.abs(x-t.o[0])>30||Math.abs(z-t.o[1])>30)continue;const [s,o]=t.S(x,z);if(s>t.s[0]&&s<t.s[1]&&Math.abs(o)<t.w+3&&y>t.c(s)-.3)return PRU.n0(x,z)}return -1e9};
+PRU.drz=p=>{const q=PRU.pod(p.x,p.z,p.y,-.1);if(q&&Math.abs(q[2])>q[0].w-RAD){const [x,z]=q[0].P(q[1],Math.sign(q[2])*(q[0].w-RAD));p.x=x;p.z=z}};
+function podchodyG(){const o={p:[],n:[],c:[]},l={p:[],n:[],c:[]},B=C('#a5a199'),B2=C('#9a968e'),ST=C('#c9c7c0'),DL=C('#8f8b84'),RL=C('#5d656b');
+  const q=(O,a,b,c,d,n,k)=>{const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],up=(e[1]*f[2]-e[2]*f[1])*n[0]+(e[2]*f[0]-e[0]*f[2])*n[1]+(e[0]*f[1]-e[1]*f[0])*n[2]>0;for(const v of up?[a,b,c,a,c,d]:[a,c,b,a,d,c]){O.p.push(...v);O.n.push(...n);O.c.push(k.r,k.g,k.b)}};
+  // hranol nad půdorysem 4 bodů [x,z,y pata,y koruna]
+  const ho=(Q,k)=>{const cx=(Q[0][0]+Q[2][0])/2,cz=(Q[0][1]+Q[2][1])/2,t=Q.map(p=>[p[0],p[3],p[1]]),b=Q.map(p=>[p[0],p[2],p[1]]);q(o,...t,[0,1,0],k);q(o,...b,[0,-1,0],k);for(let j=0;j<4;j++){const e=(j+1)%4,mx=(t[j][0]+t[e][0])/2-cx,mz=(t[j][2]+t[e][2])/2-cz;let nx=t[e][2]-t[j][2],nz=t[j][0]-t[e][0];const L=Math.hypot(nx,nz)||1,g=nx*mx+nz*mz<0?-1:1;q(o,b[j],b[e],t[e],t[j],[nx/L*g,0,nz/L*g],k)}};
+  const tyc=(a,b,r)=>{const dx=b[0]-a[0],dz=b[2]-a[2],L=Math.hypot(dx,dz)||1,nx=-dz/L*r,nz=dx/L*r;for(const g of [1,-1])q(o,[a[0]+nx*g,a[1]-r,a[2]+nz*g],[b[0]+nx*g,b[1]-r,b[2]+nz*g],[b[0]+nx*g,b[1]+r,b[2]+nz*g],[a[0]+nx*g,a[1]+r,a[2]+nz*g],[nx/r*g,0,nz/r*g],RL);q(o,[a[0]+nx,a[1]+r,a[2]+nz],[b[0]+nx,b[1]+r,b[2]+nz],[b[0]-nx,b[1]+r,b[2]-nz],[a[0]-nx,a[1]+r,a[2]-nz],[0,1,0],RL)};
+  const zab=(a,b)=>{for(const y of [.55,1.02])tyc([a[0],a[1]+y,a[2]],[b[0],b[1]+y,b[2]],.025)},slp=a=>{const r=.03;ho([[a[0]-r,a[2]-r,a[1]-.05,a[1]+1.04],[a[0]+r,a[2]-r,a[1]-.05,a[1]+1.04],[a[0]+r,a[2]+r,a[1]-.05,a[1]+1.04],[a[0]-r,a[2]+r,a[1]-.05,a[1]+1.04]],RL)};
+  const sg=(a,b)=>{const m=[a[0],a[1],b[0],b[1]],K=new Set();for(const [x,z] of [a,b])for(const [e,h] of [[1,1],[1,-1],[-1,1],[-1,-1]])K.add(gk(x+e,z+h));for(const k of K)put(segGrid,k,m)};
+  for(const t of PRU){const [s0,s1]=t.s,w=t.w,V=(s,d,y)=>{const p=t.P(s,d);return [p[0],y,p[1]]},n=Math.ceil((s1-s0)/2),U=t.u,N=[-U[1],U[0]];
+    // zářezy: opěrné zídky s korunou podle původního svahu
+    for(const c of t.cut)for(const g of [-1,1]){const P=c.p,M=P.map((_,k)=>{const d=j=>{const a=P[j],b=P[j+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);return [-(b[1]-a[1])/L,(b[0]-a[0])/L]},a=d(Math.max(0,k-1)),b=d(Math.min(P.length-2,k));let x=a[0]+b[0],z=a[1]+b[1];const L=Math.hypot(x,z)||1;x/=L;z/=L;const m=1/Math.max(.5,x*b[0]+z*b[1]);return [x*m*g,z*m*g]}),X=[];
+      for(let k=0;k+1<P.length;k++){const a=P[k],b=P[k+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.round(L/.5));for(let j=k?1:0;j<=m;j++){const f=j/m,x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f,nx=M[k][0]+(M[k+1][0]-M[k][0])*f,nz=M[k][1]+(M[k+1][1]-M[k][1])*f,y=a[2]+(b[2]-a[2])*f,e=d=>[x+nx*d,z+nz*d],hv=Math.max(PRU.n0(...e(c.w+.75)),PRU.n0(...e(c.w+.3)));
+        let ok=hv-y>.35||!!c.st,tp=hv+.14;if(c.st)tp=Math.max(tp,y+.31+.3);for(const d of t.cut)if(d!==c&&PRU.osa(d,...e(c.w+.25))[0]<d.w+.12)ok=null;X.push([e(c.w),e(c.w+.5),y-.6,tp,ok,y])}}
+      // stěna je souvislá: za prvním koncem už nepokračuje
+      {let j=0;while(j<X.length&&!X[j][4])j++;while(j<X.length&&X[j][4]!==false)j++;for(;j<X.length;j++)X[j][4]=false}
+      let last=-9;for(let j=0;j+1<X.length;j++){const a=X[j],b=X[j+1];if(!a[4]||!b[4])continue;ho([[...a[0],a[2],a[3]],[...b[0],b[2],b[3]],[...b[1],b[2],b[3]],[...a[1],a[2],a[3]]],B);sg([(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],[(b[0][0]+b[1][0])/2,(b[0][1]+b[1][1])/2]);
+        if(a[3]-a[5]>1&&b[3]-b[5]>1){const r=v=>[(v[0][0]+v[1][0])/2,v[3],(v[0][1]+v[1][1])/2];zab(r(a),r(b));if(j-last>=4){slp(r(a));last=j}if(!X[j+2]||!X[j+2][4]||X[j+2][3]-X[j+2][5]<=1)slp(r(b))}}}
+    for(const [a,b] of [[s0-1.9,s0],[s1,s1+1.9]]){const f=t.f(a),h=e=>H(...t.P(e,0))+.2,fa=a<s0?h(a):f+.004,fb=a<s0?f+.004:h(b);q(o,V(a,-w,fa),V(b,-w,fb),V(b,w,fb),V(a,w,fa),[0,1,0],DL);for(const [c,e,g,h2,m] of [[a,-w,b,-w,[-N[0],0,-N[1]]],[a,w,b,w,[N[0],0,N[1]]],[a<s0?a:b,-w,a<s0?a:b,w,[U[0]*(a<s0?-1:1),0,U[1]*(a<s0?-1:1)]]])q(o,V(c,e,f-.5),V(g,h2,f-.5),V(g,h2,g===a?fa:fb),V(c,e,c===a?fa:fb),m,DL)}
+    // průchod
+    for(let j=0;j<n;j++){const a=s0+(s1-s0)*j/n,b=s0+(s1-s0)*(j+1)/n,fa=t.f(a),fb=t.f(b),ca=t.c(a),cb=t.c(b);q(o,V(a,-w,fa),V(b,-w,fb),V(b,w,fb),V(a,w,fa),[0,1,0],DL);q(o,V(a,-w,ca),V(b,-w,cb),V(b,w,cb),V(a,w,ca),[0,-1,0],ST);
+      for(const g of [-1,1])q(o,V(a,g*w,fa-.4),V(b,g*w,fb-.3),V(b,g*w,cb),V(a,g*w,ca),[-N[0]*g,0,-N[1]*g],ST);
+      if(j%2===1){const m=(a+b)/2,y=t.c(m)-.03;q(l,V(m-.6,-.12,y),V(m+.6,-.12,y),V(m+.6,.12,y),V(m-.6,.12,y),[0,-1,0],C('#fff6e0'))}}
+    // portály
+    [s0,s1].forEach((s,k)=>{const g=k?-1:1,f=t.f(s),c=t.c(s),H8=(a,b,d,e,y0,y1,col)=>ho([[...t.P(a,d),y0,y1],[...t.P(b,d),y0,y1],[...t.P(b,e),y0,y1],[...t.P(a,e),y0,y1]],col);
+      if(t.z[k]){// čelní zeď v zářezu
+        const top=Math.max(c+.45,...[-w-.4,0,w+.4].map(d=>PRU.n0(...t.P(s+g*.85,d))+.16)),a=s,b=s+g*.85;H8(a,b,-w-.6,-w,f-.9,top,B);H8(a,b,w,w+.6,f-.9,top,B);H8(a,b,-w,w,c,top,B);H8(a-g*.06,b,-w-.6,w+.6,top,top+.1,B2);
+        const r=[-w-.45,-.5,.5,w+.45].map(d=>V(s+g*.3,d,top+.1));for(let j=0;j<3;j++)zab(r[j],r[j+1]);r.forEach(slp);sg(t.P(s+g*.3,-w-.45),t.P(s+g*.3,w+.45));segGrid.forEach(L=>{const e=L[L.length-1];if(e&&e.length===4&&Math.abs(e[0]-t.P(s+g*.3,-w-.45)[0])<.01)e.push(c)})}
+      else{// rám otvoru ve zdi nadjezdu
+        const a=s-g*.14,b=s+g*1.3;H8(a,b,-w-.95,-w,f-.9,c+.35,B2);H8(a,b,w,w+.95,f-.9,c+.35,B2);H8(a,b,-w,w,c,c+.35,B2)}})}
+  const m=mesh(o.p,o.n,o.c,null,grainify(new T.MeshLambertMaterial({vertexColors:true}),'gfwall',.6));m.castShadow=m.receiveShadow=true;scene.add(m);scene.add(mesh(l.p,l.n,l.c,null,new T.MeshBasicMaterial({vertexColors:true})))}
 const PCH={P:(s,o)=>[-558+.845*s-.535*o,-326.5+.535*s+.845*o],S:(x,z)=>[(x+558)*.845+(z+326.5)*.535,-(x+558)*.535+(z+326.5)*.845],
   // hrany podle ortofota: jižní stěna průchodu, zídka mezi rameny rampy, zídka k parkovišti; povrch dvorku pod úrovní okolí
   j:s=>s<6.6?2.1:2.1-(s-6.6)/13.4*.8,l:o=>21.55+(Math.max(-6.1,o)+6.1)*.245,p:o=>Math.min(23.55,23.1+(o+7.3)*.13),
@@ -9245,7 +9301,7 @@ function cestyOpr(){const T9=[[236.9,-1637.2,224.6,-1637.4,null],[287.8,-1656.5,
   if(ZDI&&ZDI.w)ZDI.w=ZDI.w.filter(([l])=>![[-535.4,-322.2],[1793.8,-4201.6],[1796.1,-4171.6],[1786.2,-4147.1],[1805.6,-4149.2],[1799.9,-4127]].some(q=>Math.abs(l[0]-q[0])<.1&&Math.abs(l[1]-q[1])<.1));
   {const r=D.r.find(r=>Math.abs(r[3][0]-1640.9)<.1&&Math.abs(r[3][1]+4076.8)<.1);if(r)r[1]=5.6;else console.log('CHYBA hráz')}if(D.pk){const P=[1629,-4092.5,1631,-4089,1636,-4087.5,1640,-4080,1648,-4068,1651,-4069,1651.5,-4076,1655,-4083,1661,-4089,1657,-4092,1650,-4089,1643,-4088.7,1635,-4091.5];P.bare=1;P.col='#95938f';D.pk.push(P)}
   // strmé konce pěšin jsou ve skutečnosti schody: [začátek cesty, konec, odkud kam (index bodu nebo souřadnice)]
-  for(const [a,b,c,d,A,S,B] of [[515.8,-1368,623.3,-1279.1,[515.8,-1368,515.8,-1367,515.7,-1364.4,515.9,-1336.9,569.7,-1337.2,623.5,-1337.4,623.3,-1305.2,623.3,-1296.4],[623.3,-1296.4,623.3,-1289],[623.3,-1289,623.3,-1279.1]],[-256.1,-925.5,-254.6,-905,[-256.1,-925.5,-256.2,-914.2],[-256.2,-914.2,-256.2,-909.9],[-256.2,-909.9,-254.6,-905]],[-577.8,-1085.9,-680,-1079.3,[-577.8,-1085.9,-609.8,-1088,-616.4,-1092.1,-621.1,-1094.8,-648.3,-1083.8,-674.3,-1079.8,-675.8,-1079.7],[-675.8,-1079.7,-680,-1079.3],null],[-375.3,33.2,-366,30.1,null,[-375.3,33.2,-366,30.1],null]]){const r=D.r.find(r=>{const l=r[3],m=l.length;return Math.abs(l[0]-a)<.15&&Math.abs(l[1]-b)<.15&&Math.abs(l[m-2]-c)<.15&&Math.abs(l[m-1]-d)<.15});if(!r){console.log('CHYBA schody',a,b);continue}
+  for(const [a,b,c,d,A,S,B] of [[515.8,-1368,623.3,-1279.1,[515.8,-1368,515.8,-1367,515.7,-1364.4,515.9,-1336.9,569.7,-1337.2,623.5,-1337.4,623.3,-1305.2,623.3,-1296.4],[623.3,-1296.4,623.3,-1289],[623.3,-1289,623.3,-1279.1]],[-256.1,-925.5,-254.6,-905,[-256.1,-925.5,-256.2,-914.2],[-256.2,-914.2,-256.2,-909.9],[-256.2,-909.9,-254.6,-905]],[-577.8,-1085.9,-680,-1079.3,[-577.8,-1085.9,-609.8,-1088,-616.4,-1092.1,-621.1,-1094.8,-648.3,-1083.8,-674.3,-1079.8,-675.8,-1079.7],[-675.8,-1079.7,-680,-1079.3],null]]){const r=D.r.find(r=>{const l=r[3],m=l.length;return Math.abs(l[0]-a)<.15&&Math.abs(l[1]-b)<.15&&Math.abs(l[m-2]-c)<.15&&Math.abs(l[m-1]-d)<.15});if(!r){console.log('CHYBA schody',a,b);continue}
     if(A){r[3]=A;D.r.push(['steps',r[1],null,S])}else{r[0]='steps'}if(B)D.r.push([r[0],r[1],r[2],B])}}
 function cestyKoup(){const u=(x,z)=>inRing(KOUP.up,x,z)||inRing(KOUP.dn,x,z)||inRing(LAZ.d,x,z);let n=0;for(const r of [...D.r]){const l=r[3];if(!/foot|path|steps|pedestrian/.test(r[0]))continue;let h=0;for(let j=0;j<l.length;j+=2)if(l[j]>-130&&l[j]<-45&&l[j+1]>-960&&l[j+1]<-900||l[j]>120&&l[j]<260&&l[j+1]>480&&l[j+1]<620)h=1;if(!h)continue;
     const O=[];let c=null,uv=0;for(let j=0;j+3<l.length;j+=2){const L=Math.hypot(l[j+2]-l[j],l[j+3]-l[j+1]),N=Math.max(1,Math.ceil(L/.7));for(let q=j?1:0;q<=N;q++){const x=l[j]+(l[j+2]-l[j])*q/N,z=l[j+1]+(l[j+3]-l[j+1])*q/N;if(u(x,z)){uv=1;c=null;continue}if(!c)O.push(c=[]);c.push(x,z)}}
@@ -9400,7 +9456,7 @@ zab(DN.slice(14,30),49.08);
    // obdélníková kašna v úrovni dlažby
    {const r=[-177.7,384.3,-170.9,381.4,-169.8,384.1,-176.6,386.9],y=Math.max(...[0,2,4,6].map(j=>H(r[j],r[j+1])))+.2;F(r,y,'#3c4246');pas(o,r,y+.03,.3,'#8d8983',1)}}
   {const q={p:[],n:[],c:[]};fillPoly(q,[TUN.v],TUN.y,C('#34504a'));scene.add(mesh(q.p,q.n,q.c,null,new T.MeshPhongMaterial({vertexColors:true,shininess:60,specular:'#26343a'})))}
-  podchodInst();
+  podchodInst();podchodyG();
   /* venkovní bazén Městských lázní */
   {const y=LAZ.y,W=LAZ.w,yw=y-.12,L=(s,t)=>{const a=[W[0]+(W[2]-W[0])*s,W[1]+(W[3]-W[1])*s],b=[W[6]+(W[4]-W[6])*s,W[7]+(W[5]-W[7])*s];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
    F([LAZ.d,W],y+.02,'#cdc3b3');zed(o,LAZ.d,y-2.4,y+.02,'#b9b1a3',1);F(W,yw-1.3,'#6fc6e2');zed(o,W,yw-1.3,y+.02,'#8fd4ea',1);pas(o,W,y+.04,.35,'#eef0ee',1);F(W,yw,'#5cc3dd',w);
@@ -9568,22 +9624,26 @@ function streams(){const WB=D.w.filter(bedOK).map(r=>{let x0=1e9,x1=-1e9,z0=1e9,
   wm.customProgramCacheKey=()=>'stream';const wmesh=new T.Mesh(gw,wm);wmesh.receiveShadow=true;wmesh.name='potokVoda';scene.add(wmesh);
   console.log('štíty potoky',nseg,P.length/9);for(const a of [P,N,Cc,Wt,Wf])a.length=0}
 // u mostu Dlouhé (hotel Saloon) je koryto hlubší: mostovka je ~4,5 m nad vodou na dvou pilířích (Commons „most Dlouhé ulice přes Dřevnici…“)
+const PZD=[0,0,new T.Color('#6c6c6e'),new T.Color('#3a5220')];
 let TRENCH=null,SALG=null,BATG=null;
 const DEEP=(x,z)=>{const d=Math.hypot(x-298,z+476);return d<45?1.8:d<110?1.8*(110-d)/65:0};
-// zahloubený průjezd cyklostezky pod mostem Dlouhé: rampy z obou stran, pod mostovkou ~3 m pod ulicí, betonové opěrné zdi s krycí deskou a zábradlím
-function cycleTrench(){if(!TRENCH)return;const p=[],n=[],c=[],RD=C('#a0675a'),CO=C('#b9b5ad'),RLc=C('#5b6066'),cum=[0];
-  for(let k=1;k<TRENCH.length;k++)cum.push(cum[k-1]+Math.hypot(TRENCH[k][0]-TRENCH[k-1][0],TRENCH[k][1]-TRENCH[k-1][1]));
-  const Lt=cum[cum.length-1],sb=cum[3],D0=3.1,dep=s2=>{const d=Math.abs(s2-sb);if(d<6)return D0;const r=s2<sb?sb-6:Lt-sb-6;return Math.max(0,D0*(1-(d-6)/r))};
-  const q=(a,b,cc,dd,col,nx,ny,nz)=>{for(const v of [a,b,cc,a,cc,dd]){p.push(...v);n.push(nx,ny,nz);c.push(col.r,col.g,col.b)}};
-  const pts=[];for(let k=0;k+1<TRENCH.length;k++){const [ax,az]=TRENCH[k],[bx,bz]=TRENCH[k+1],L=cum[k+1]-cum[k],m=Math.max(1,Math.ceil(L/1.5));for(let i=0;i<m;i++){const t=i/m;pts.push([ax+(bx-ax)*t,az+(bz-az)*t,cum[k]+L*t])}}
-  pts.push([...TRENCH[TRENCH.length-1],Lt]);
-  for(let k=0;k+1<pts.length;k++){const [ax,az,sa]=pts[k],[bx,bz,sb2]=pts[k+1],L=Math.hypot(bx-ax,bz-az)||1,ux=(bx-ax)/L,uz=(bz-az)/L,px=-uz,pz=ux;
-    const ga=H0(ax,az),gb=H0(bx,bz),fa=ga-dep(sa),fb=gb-dep(sb2),A=(o,y)=>[ax+px*o,y,az+pz*o],B=(o,y)=>[bx+px*o,y,bz+pz*o];
-    q(A(-1.25,fa+.02),B(-1.25,fb+.02),B(1.25,fb+.02),A(1.25,fa+.02),RD,0,1,0);
-    for(const sg of [-1,1]){const o=sg*1.75,ta=ga+.15,tb=gb+.15;q(A(o,fa-.3),B(o,fb-.3),B(o,tb),A(o,ta),CO,-px*sg,0,-pz*sg);q(A(o+sg*.3,fa-.3),B(o+sg*.3,fb-.3),B(o+sg*.3,tb),A(o+sg*.3,ta),CO,px*sg,0,pz*sg);
-      q(A(o,ta),B(o,tb),B(o+sg*.3,tb),A(o+sg*.3,ta),CO,0,1,0);q(A(sg*1.25,fa+.02),B(sg*1.25,fb+.02),B(o,fb+.02),A(o,fa+.02),CO,0,1,0);
-      if(dep(sa)>.8&&dep(sb2)>.8){const r=o+sg*.15;q(A(r,ta+.95),B(r,tb+.95),B(r,tb+1.02),A(r,ta+1.02),RLc,px*sg,0,pz*sg);q(A(r,ta+.95),B(r,tb+.95),B(r,tb+1.02),A(r,ta+1.02),RLc,-px*sg,0,-pz*sg);
-        if(k%2===0){const x=ax+px*r,z=az+pz*r;q([x-ux*.03,ta,z-uz*.03],[x+ux*.03,ta,z+uz*.03],[x+ux*.03,ta+1.02,z+uz*.03],[x-ux*.03,ta+1.02,z-uz*.03],RLc,px,0,pz)}}}}
+// cyklostezka pod mostem Dlouhé: osa podle ortofota, výška vršku podle DMP (x, z, y)
+const CYK=[[229.5,-471.3,-8.62],[237.3,-472.9,-8.76],[244.9,-474.1,-8.93],[252.5,-477.1,-9.17],[260.3,-480.7,-9.66],[267.1,-483,-10.25],[274.9,-484.9,-10.88],[282.6,-487.1,-11.35],[287.1,-488.7,-11.5],[294.2,-490.6,-11.55],[300.7,-492.4,-11.52],[305.6,-495.7,-11.4],[311.3,-499.3,-10.82],[317.1,-502.3,-10.12],[323.8,-504.8,-9.36],[331.7,-506.8,-8.58],[337,-507.9,-8.2]];
+CYK.w=1.45;CYK.y=(x,z,m)=>{if(x<226||x>341||z<-512||z>-468)return null;let b=CYK.w+(m||0),y=null;for(let k=0;k+1<CYK.length;k++){const [ax,az,ay]=CYK[k],[bx,bz,by]=CYK[k+1],dx=bx-ax,dz=bz-az,t=((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),f=Math.max(0,Math.min(1,t)),d=Math.hypot(x-ax-dx*f,z-az-dz*f);if(d<b&&(t>=0||k)&&(t<=1||k<CYK.length-2)){b=d;y=ay+(by-ay)*f}}return y};
+function cycleTrench(){if(!TRENCH)return;const p=[],n=[],c=[],AS=C('#b3aca0'),CO=C('#c2bcb0'),GR=C('#48622b'),RL=C('#8d9499'),W=CYK.w;
+  const q=(a,b,d,e,col)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=e[0]-a[0],vy=e[1]-a[1],vz=e[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1,f=ny<-1e-4?-1:1;for(const v of f>0?[a,b,d,a,d,e]:[a,d,b,a,e,d]){p.push(...v);n.push(nx/l*f,ny/l*f,nz/l*f);c.push(col.r,col.g,col.b)}};
+  const P=[];for(let k=0;k+1<CYK.length;k++){const a=CYK[k],b=CYK[k+1],m=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.2);for(let i=0;i<m+(k===CYK.length-2?1:0);i++){const t=i/m;P.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t])}}
+  // konce plynule na úroveň navazující cesty
+  {const m=8,L=P.length-1,a=H(P[0][0],P[0][1])+.31-P[0][2],b=H(P[L][0],P[L][1])+.31-P[L][2];for(let k=0;k<m;k++){P[k][2]+=a*(1-k/m);P[L-k][2]+=b*(1-k/m)}for(const v of CYK){let e=1e9,y=0;for(const u of P){const d=Math.hypot(u[0]-v[0],u[1]-v[1]);if(d<e){e=d;y=u[2]}}v[2]=y}}
+  const K=P.map((v,k)=>{const a=P[Math.max(0,k-1)],b=P[Math.min(P.length-1,k+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/l,nz=(b[0]-a[0])/l,A=(o,y)=>[v[0]+nx*o,y,v[1]+nz*o],S={A,y:v[2]};
+    for(const sg of [-1,1]){let d=W+1.35,h=H(v[0]+nx*sg*d,v[1]+nz*sg*d);if(h<v[2]-.25)for(;d<6;d+=.25){h=H(v[0]+nx*sg*d,v[1]+nz*sg*d);if(v[2]-h<(d-W)*.75)break}else if(h>v[2]+.4)for(;d<3.8;d+=.2){h=H(v[0]+nx*sg*d,v[1]+nz*sg*d);if(h-v[2]<(d-W)*.8)break}S[sg]=[d,h]}return S});
+  for(const sg of [-1,1]){const e=K.map(k=>k[sg][0]);K.forEach((k,i)=>{const d=(e[Math.max(0,i-1)]+e[i]*2+e[Math.min(e.length-1,i+1)])/4;const u=k.A(sg*d,0);k[sg]=[d,H(u[0],u[2])]})}
+  for(let k=0;k+1<K.length;k++){const a=K[k],b=K[k+1];q(a.A(-W,a.y),b.A(-W,b.y),b.A(W,b.y),a.A(W,a.y),AS);
+    for(const sg of [-1,1]){q(a.A(sg*W,a.y+.05),b.A(sg*W,b.y+.05),b.A(sg*(W+.14),b.y+.05),a.A(sg*(W+.14),a.y+.05),CO);q(a.A(sg*W,a.y-.02),b.A(sg*W,b.y-.02),b.A(sg*W,b.y+.05),a.A(sg*W,a.y+.05),CO);
+      const [da,ha]=a[sg],[db,hb]=b[sg];q(a.A(sg*(W+.14),a.y+.04),b.A(sg*(W+.14),b.y+.04),b.A(sg*db,hb+.04),a.A(sg*da,ha+.04),GR);
+      q(a.A(sg*da,ha+.04),b.A(sg*db,hb+.04),b.A(sg*(db+.4),hb-.5),a.A(sg*(da+.4),ha-.5),GR)}
+    if(k>12){for(const h of [.55,1.05]){q(a.A(W-.06,a.y+h),b.A(W-.06,b.y+h),b.A(W-.06,b.y+h+.05),a.A(W-.06,a.y+h+.05),RL);q(a.A(W-.11,a.y+h+.05),b.A(W-.11,b.y+h+.05),b.A(W-.06,b.y+h+.05),a.A(W-.06,a.y+h+.05),RL)}
+      if(k%2===0){const u=a.A(W-.085,a.y);for(const [x,z] of [[.03,0],[0,.03]])q([u[0]-x,a.y,u[2]-z],[u[0]+x,a.y,u[2]+z],[u[0]+x,a.y+1.08,u[2]+z],[u[0]-x,a.y+1.08,u[2]-z],RL)}}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));
   const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));m.receiveShadow=true;m.castShadow=true;scene.add(m)}
 function riverBed(){const wp=[],wn=[],wc=[],wat=[],watL=[],ST=C('#6f6b62'),WET=C('#5a574f'),BED=C('#3b3a33'),GRB=C('#4b6a2c'),GRB2=C('#3c5722');let nb=0;
@@ -9691,7 +9751,7 @@ function riverBed(){const wp=[],wn=[],wc=[],wat=[],watL=[],ST=C('#6f6b62'),WET=C
    zúží se na dostupný prostor (min. 3,6 m). Silnice, které budovou procházejí (průjezdy, mosty), se nemění ---------- */
 // souběžný chodník: podél ulic s obrubníkem se osa posune tak, aby vnitřní hrana ležela na obrubníku; r.zv = zdvih nad povrch cesty ve vrcholech
 // osy chodníků a pěšin podle ortofota; r.ox = nová osa, chodUObr ji už neposouvá k obrubníku
-function osyOrto(){if(!SIR||!SIR.ox)return;let a=0,d=0,e=0;for(const [i,x,z,c,w,S] of SIR.ox){let r=D.r[i];const ok=r=>r&&/foot|path|steps|service|pedestrian|residential|unclassified|tertiary/.test(r[0])&&Math.hypot(r[3][0]-x,r[3][1]-z)<1.2;if(!ok(r)){e++;console.log('osa nesedí',i,r&&r[3].slice(0,2),x,z);continue}
+function osyOrto(){if(!SIR||!SIR.ox)return;let a=0,d=0,e=0;for(const [i,x,z,c,w,S] of SIR.ox){let r=D.r[i];const ok=r=>r&&/foot|cycle|path|steps|service|pedestrian|residential|unclassified|tertiary/.test(r[0])&&Math.hypot(r[3][0]-x,r[3][1]-z)<3.2;if(!ok(r)){e++;console.log('osa nesedí',i,r&&r[3].slice(0,2),x,z);continue}
     const o=r[3],zo=r.zv;if(!S.length){r[3]=[x,z,x+.04,z];r[1]=.05;r.zv=null;d++;continue}
     if(c)r[0]=c;if(w)r[1]=w;S.forEach((s,k)=>{const q=k?[r[0],r[1],r[2],s]:r;q[3]=s;if(zo&&!c){const v=[];for(let j=0;j<s.length;j+=2){let b=0;for(let m=0;m+3<o.length;m+=2)if(segD([o[m],o[m+1],o[m+2],o[m+3]],s[j],s[j+1])<.12){b=Math.min(zo[m/2],zo[m/2+1]);break}v.push(b)}q.zv=v}else q.zv=null;if(k)D.r.push(q)});a++}
   D.r.push(['footway',4.8,'',[-384.4,68.6,-379.3,81.1]]);   // Gahurova u nádraží: chodník od konce zdi k zastávce
@@ -10111,8 +10171,8 @@ for(let q=14,k=0;q<78;q+=1,k++)for(const e of [0,1.1]){const d=17.6+e;SHR.push([
    const top=(k,t)=>{const l=Math.hypot(W[k+1][0]-W[k][0],W[k+1][1]-W[k][1]);if(NR.includes(k+1))t=Math.min(t,1-3/l);if(NR.includes(k-1))t=Math.max(t,3/l);return NR.includes(k)?H(...at(k,.5,2.2)):H(...at(k,t,wd.to||1.7))},bot=(k,t)=>H(...at(k,t,-1.9));let post=0;
    for(let k=0;k<nS;k++){const a=W[k],b=W[k+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(l)),u=dir(k),nx=M[k][0],nz=M[k][1];
      for(let q=0;q<n;q++){const t0=q/n,t1=(q+1)/n,y0=top(k,t0),y1=top(k,t1),g0=bot(k,t0)-.5,g1=bot(k,t1)-.5;if(y0-g0<.75&&y1-g1<.75)continue;
-       const P=(t,d,y)=>{const p=at(k,t,d);return [p[0],y,p[1]]},f=-1.45,f2=-1.1,sH=k<(wd.hi||99)?.09:.21,cY=sH+.1,stair=wd.st&&k===wd.st[0]&&t0>wd.st[1]&&t1<wd.st[2],top2=NR.includes(k)?null:GRN.includes(k)?GRS:PV;
-       quadW(P(t0,f,g0),P(t1,f,g1),P(t1,f,y1+cY),P(t0,f,y0+cY),wd.z?WC.clone().multiplyScalar(.94+.1*rnd(k*7.3+Math.floor(q/3)*1.7)):WC,[-nx,0,-nz]);
+       const P=(t,d,y)=>{const p=at(k,t,d);return [p[0],y,p[1]]},f=-1.45,f2=-1.1,sH=k<(wd.hi||99)?.09:.21,cY=sH+.1,stair=wd.st&&k===wd.st[0]&&t0>wd.st[1]&&t1<wd.st[2],top2=NR.includes(k)?null:GRN.includes(k)?GRS:wd.z&&wd.pv>1?PZD[wd.pv]:PV;
+       const ot=PRU.otv(at(k,(t0+t1)/2,-1.45));quadW(P(t0,f,ot===null?g0:ot),P(t1,f,ot===null?g1:ot),P(t1,f,y1+cY),P(t0,f,y0+cY),wd.z?WC.clone().multiplyScalar(.94+.1*rnd(k*7.3+Math.floor(q/3)*1.7)):WC,[-nx,0,-nz]);
        if(wd.z){quad(P(t0,f-.012,g0),P(t1,f-.012,g1),P(t1,f-.012,g1+.85),P(t0,f-.012,g0+.85),FT,[-nx,0,-nz]);if(q%3===0){const e=.03/l;quad(P(t0,f-.02,g0),P(t0+e,f-.02,g0),P(t0+e,f-.02,y0+sH),P(t0,f-.02,y0+sH),FT,[-nx,0,-nz])}}
        quad(P(t0,f,y0+cY),P(t1,f,y1+cY),P(t1,f2,y1+cY),P(t0,f2,y0+cY),CP,[0,1,0]);quad(P(t0,f2,y0),P(t1,f2,y1),P(t1,f2,y1+cY),P(t0,f2,y0+cY),CP,[nx,0,nz]);
        if(!top2)continue;
@@ -10120,7 +10180,7 @@ for(let q=14,k=0;q<78;q+=1,k++)for(const e of [0,1.1]){const d=17.6+e;SHR.push([
        if(stair||wd.z&&(!wd.rl||y0-g0<1.6)){const A=at(k,t0,-1.45),B=at(k,t1,-1.45),sgm=[A[0],A[1],B[0],B[1]],ks=new Set();if(stair)continue;for(const [x,z] of [A,B])for(const [e,h] of [[1,1],[1,-1],[-1,1],[-1,-1]])ks.add(gk(x+e,z+h));for(const key of ks)put(segGrid,key,sgm);continue}
        for(const [e0,e1] of [[1.08,1.14],[.6,.63]])for(const s2 of [1,-1])quad(P(t0,-1.28,y0+cY+e0),P(t1,-1.28,y1+cY+e0),P(t1,-1.28,y1+cY+e1),P(t0,-1.28,y0+cY+e1),RL2,[nx*s2,0,nz*s2]);
        {const p=at(k,t0,-1.28),ym=y0+cY;if(!wd.z||q%2===0)box(p[0],p[1],u[0],u[1],.05,.05,ym,ym+1.12,RL2);if(!wd.z)for(let e=1;e<6;e++){const r=at(k,t0+(t1-t0)*e/6,-1.28);box(r[0],r[1],u[0],u[1],.016,.016,ym+.1,ym+1.1,RL2)}}
-       const A=at(k,t0,-1.45),B=at(k,t1,-1.45),sgm=[A[0],A[1],B[0],B[1]],ks=new Set();for(const [x,z] of [A,B])for(const [e,h] of [[1,1],[1,-1],[-1,1],[-1,-1]])ks.add(gk(x+e,z+h));for(const key of ks)put(segGrid,key,sgm)}}
+       const A=at(k,t0,-1.45),B=at(k,t1,-1.45),sgm=ot===null?[A[0],A[1],B[0],B[1]]:[A[0],A[1],B[0],B[1],ot],ks=new Set();for(const [x,z] of [A,B])for(const [e,h] of [[1,1],[1,-1],[-1,1],[-1,-1]])ks.add(gk(x+e,z+h));for(const key of ks)put(segGrid,key,sgm)}}
    // schodiště: horní rameno podél zdi na mezipodestu, dolní zpět k parkovišti
    if(wd.st){const S=[[-519.7,-267.8],[-525.1,-273.5],[-523.3,-275.2],[-517.7,-269.4]],yT=H(-519.4,-264.2)+.21,yB=H(-515.6,-271.4)+.08,yM=(yT+yB)/2,ST2=C('#b4b0a7'),run=(p,q,ya,yb)=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1]),ux=(q[0]-p[0])/l,uz=(q[1]-p[1])/l,n=Math.round(Math.abs(ya-yb)/.165),e=l/n;
        for(let j=0;j<n;j++){const y=ya+(yb-ya)*(j+.5)/n+Math.abs(ya-yb)/n/2-(ya>yb?0:0),c2=(j+.5)*e;box(p[0]+ux*c2,p[1]+uz*c2,ux,uz,e+.01,2,yB-.6,y,ST2)}
@@ -10612,8 +10672,8 @@ function step(dt){if(RIDE)return;
   if(P.fly){const v=(run?160:45)*dt,cp=Math.cos(P.pitch),sp=Math.sin(P.pitch);
     P.x+=(-sy*cp*f+cy*s)*v;P.z+=(-cy*cp*f-sy*s)*v;P.y+=sp*f*v+((keys.Space?1:0)-(keys.KeyC||keys.ControlLeft?1:0))*v;P.y=Math.max(H(P.x,P.z)+2,Math.min(1800,P.y));return}
   const v=(run?11:4.5)*dt,dx=(-sy*f+cy*s)*v,dz=(-cy*f-sy*s)*v,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.2));
-  for(let i=0;i<n;i++){P.x+=dx/n;P.z+=dz/n;collide(P)}
-  const wh=walkH(P.x,P.z,P.y-EYE),sfy=wh>H(P.x,P.z)+.05?0:surfH(P.x,P.z);SURF.y+=(sfy-SURF.y)*Math.min(1,dt*9);const gy=wh+SURF.y+EYE;P.vy-=14*dt;P.y+=P.vy*dt;if(P.y<gy||(P.vy<=0&&P.y-gy<.6)){P.y=gy;P.vy=0}}
+  for(let i=0;i<n;i++){P.x+=dx/n;P.z+=dz/n;collide(P);PRU.drz(P)}
+  const wh=walkH(P.x,P.z,P.y-EYE),sfy=wh>H(P.x,P.z)+.05||PRU.pod(P.x,P.z,P.y-EYE+1,1.25)?0:surfH(P.x,P.z);SURF.y+=(sfy-SURF.y)*Math.min(1,dt*9);const gy=wh+SURF.y+EYE;P.vy-=14*dt;P.y+=P.vy*dt;if(P.y<gy||(P.vy<=0&&P.y-gy<.6)){P.y=gy;P.vy=0}}
 /* ---------- MHD Zlín (DSZO) a regionální linky z autobusového nádraží: podle jízdních řádů CIS JŘ ---------- */
 let MHD=null;
 const CLK={ms:Date.now(),speed:1,key:-1,info:null};
@@ -11006,7 +11066,7 @@ const mosty=fetch('zlin_mosty.json').then(r=>r.ok?r.json():null).then(j=>{MOSTY=
 const ulice=fetch('zlin_ulice.json').then(r=>r.ok?r.json():null).then(j=>{if(j)for(const r of j)if(r[2]==='Pod Vrchovicí'&&Math.abs(r[3][0]-725.2)<.1){r[0]='track';r[1]=2.4}ULICE=j}).catch(()=>{});
 const domy=fetch('zlin_domy.json').then(r=>r.ok?r.json():null).then(j=>{DOMY=j}).catch(()=>{});
 const lesy=fetch('zlin_lesy.png').then(r=>r.ok?r.blob():null).then(b=>b&&createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'})).then(im=>{if(!im)return;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height).data,o=new Uint8Array(c.width*c.height);for(let q=0;q<o.length;q++)o[q]=d[q*4];LESY=o}).catch(()=>{});
-const povrch=fetch('zlin_povrch.png').then(r=>r.ok?r.blob():null).then(b=>b&&createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'})).then(im=>{POVRCH=im||null;if(im){const v=document.createElement('canvas');v.width=3750;v.height=500;const q=v.getContext('2d',{willReadFrequently:true});ASF=new Uint8Array(3750*5000);let r1=-1;for(let y=0;y<5000;y+=500){q.drawImage(im,0,y,3750,500,0,0,3750,500);const d=q.getImageData(0,0,3750,500).data;for(let k=0;k<1875000;k++){const c=d[k*4]<<16|d[k*4+1]<<8|d[k*4+2];if(c===ASFB)ASF[y*3750+k]=1}}v.width=v.height=0}}).catch(()=>{});
+const povrch=fetch('zlin_povrch.png').then(r=>r.ok?r.blob():null).then(b=>b&&createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'})).then(im=>{POVRCH=im||null;if(im){const v=document.createElement('canvas');v.width=3750;v.height=500;const q=v.getContext('2d',{willReadFrequently:true});ASF=new Uint8Array(3750*5000);let r1=-1;for(let y=0;y<5000;y+=500){q.drawImage(im,0,y,3750,500,0,0,3750,500);const d=q.getImageData(0,0,3750,500).data;for(let k=0;k<1875000;k++){const c=d[k*4]<<16|d[k*4+1]<<8|d[k*4+2];if(c===ASFB||c===5527130)ASF[y*3750+k]=1}}v.width=v.height=0}}).catch(()=>{});
 const stromy=fetch('zlin_stromy.png').then(r=>r.ok?r.blob():null).then(b=>b&&createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'})).then(im=>{if(!im)return;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height).data,n=d.length/4;let o=new Uint8Array(n*3);for(let q=0;q<n;q++){o[q*3]=d[q*4];o[q*3+1]=d[q*4+1];o[q*3+2]=d[q*4+2]}let e=Math.floor(n/2);while(e>0&&!o[e*6-6]&&!o[e*6-5]&&!o[e*6-4])e--;STROMY=o.subarray(0,e*6)}).catch(()=>{});
 const pixely=(f,k)=>fetch(f).then(r=>r.ok?r.blob():null).then(b=>b&&createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'})).then(im=>{if(!im)return null;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);if(im.close)im.close();const d=g.getImageData(0,0,c.width,c.height).data;if(k===4)return d;const n=d.length/4,o=new Uint8Array(n*k);for(let q=0;q<n;q++)for(let a=0;a<k;a++)o[q*k+a]=d[q*4+a];return o});
 let STRE=null;const strechy=fetch('zlin_strechy.json').then(r=>r.ok?r.json():null).then(j=>{STRE=j}).catch(()=>{});
@@ -11098,7 +11158,7 @@ if(D.r[SE1]&&D.r[SE1][2]==='Štefánikova')D.r[SE1][1]=9.8;
 if(D.b[3243]&&D.b[3243][3]===null){for(const [i,h,n] of [[3239,13.4,4],[3243,13.5,4],[3238,9.5,2],[3237,10,2],[3236,10,2],[3278,10,2],[3279,10,2],[3280,10,2],[3281,13.6,4],[3241,8.8,2],[3242,7.5,1],[3245,8.6,1],[3246,10,2],[3282,8.4,3],[3284,6.1,1],[3258,22,6]]){D.b[i][0]=h;D.b[i][5]=n}
   if(D.b[3244]&&!D.b[3244][2])D.b[3244][1]=99}
 // cyklostezka na severním břehu Dřevnice vede pod mostem Dlouhé (uživatel; Commons „most Dlouhé ulice přes Dřevnici…“): úsek u mostu je zahloubený průjezd, kreslí ho cycleTrench()
-if(D.r[1014]&&D.r[1014][0]==='cycleway'&&Math.abs(D.r[1014][3][0]-225)<1){D.r[1014][3]=[225,-468,227,-469,243,-472,258,-478];D.r.push(['cycleway',2.2,null,[318,-501.4,325,-504,350,-511]]);TRENCH=[[258,-478],[263,-480],[283,-485],[294,-488.6],[304,-492],[315,-500],[318,-501.4]]}
+if(D.r[1014]&&D.r[1014][0]==='cycleway'&&Math.abs(D.r[1014][3][0]-225)<1){D.r[1014][3]=[224.8,-467.8,227.2,-469.6,229.9,-471.4];D.r.push(['cycleway',2.6,null,[336.6,-507.8,339.6,-508.3,346.2,-510,350.3,-511.4]]);TRENCH=CYK.map(p=>[p[0],p[1]])}
 if(D.r[2319]&&D.r[2319][0]==='steps')D.r.splice(2319,1,['footway',2,null,[-514,-272.8,-516.2,-270.8]]);if(D.r[2285]&&D.r[2285][3].at(-2)===-517.7)D.r[2285][3].splice(-2);
 {const N=[[-487.5,299.5],[-469.5,290.5],[-453.5,283],[-425.5,271],[-410,267.5]],S=[[-481,316.5],[-468,313.6],[-448,303.2],[-425,287.6],[-409,279.6]];
   for(let a=0;a<4;a++){const m=(n,t)=>[N[n][0]+(S[n][0]-N[n][0])*t,N[n][1]+(S[n][1]-N[n][1])*t];for(const t of [1/6,.5,5/6])D.r.push(['pedestrian',a<2?8.2:7,null,[...m(a,t),...m(a+1,t)]])}

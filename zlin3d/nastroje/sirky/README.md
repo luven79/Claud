@@ -23,3 +23,12 @@
 `asfz.py` samotné nespouštět, zahodilo by další kroky; indexy v `avf.py` platí jen pro stav hned po `asfz.py`.
 `trpas.py zapis` = travnaté pásy podél ulic (vždy ze zálohy, pak znovu `nastroje/pristresky/vpr*.py`). Kontrola: `avo.js`, `avv.js` → `avr.py`; pohled `avk.py`.
 `lipa.py` = plocha nad opěrnou zdí u mostu Cecilka (v DMR chybí, je to stavba).
+
+## r68: skutečné šířky a osy ulic na narovnaných pruzích
+- **Dlaždice `hi/` jsou 2000 × 2014 px na 250 × 250 m**: řádky a sloupce mají jiné měřítko. Starší výřez (`autg_f.vyr`) bral obě stejně a na jihu dlaždice byl až o 1,75 m vedle; opraveno (`auta/opr67.py` vrátil auta, stání a chodníky z r67).
+- `uzke.py` (kde je ulice v modelu užší než asfalt) → `osy68.py` (okraje odečtené na narovnaných pruzích, tabulky `T`, `AV`, `E`) → `osy68.json`. Pořadí zápisu: `osy68.py zapis` → `auta/opr67.py` → `pp68.py` → `chodp68.py zapis` → `chodr68.py` → `ciste68.py` → přepočet terénu.
+- `chodp68.py` odsune chodníky u obrubníku za okraj rozšířené vozovky; kontrola `chpn.py` (pruhy podél chodníků na ortofotu).
+- Značení po posunu ulic: `znaceni/znac68.py` → `zsloz68.py` → `zpridat68.py` → `zrucne.py` (ručně odečtené šipky a stopčáry); kontrola `zpas.py`.
+- `povrch/pasky.py` → `pasky2.py` → `pasky4.py`: proužky trávy do 1,3 m mezi zpevněnými plochami, které na ortofotu nejsou.
+- Třída **11 = asfalt** v `zlin_povrch.png` (`povrch/asfm.py` → `asfn.py` → `stinz.py` → `stinb.py` → `asfw.py`).
+- Cyklostezka pod mostem Dlouhé = `CYK` v `index.html` (osa ortofoto, výška DMP `teren/cyk.py`); podchody pod Gahurovou = `PRU` (ZABAGED, výška laser; vzhled a výška portálů odhad, fotka není).

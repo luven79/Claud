@@ -13,7 +13,7 @@ def vyr(x,z,r,px):
         for b in range(int((z-r)//250),int((z+r)//250)+1):
             t=T(a,b)
             if t is None:continue
-            s=t.size[0]/250;X0,X1=max(x-r,a*250),min(x+r,a*250+250);Z0,Z1=max(z-r,b*250),min(z+r,b*250+250);w,h=int(round((X1-X0)*k)),int(round((Z1-Z0)*k))
+            s=t.size[0]/250;sz=t.size[1]/250;X0,X1=max(x-r,a*250),min(x+r,a*250+250);Z0,Z1=max(z-r,b*250),min(z+r,b*250+250);w,h=int(round((X1-X0)*k)),int(round((Z1-Z0)*k))
             if w<1 or h<1:continue
-            im.paste(t.crop((int((X0-a*250)*s),int((Z0-b*250)*s),int((X1-a*250)*s),int((Z1-b*250)*s))).resize((w,h),3),(int((X0-x+r)*k),int((Z0-z+r)*k)))
+            im.paste(t.crop((round((X0-a*250)*s),round((Z0-b*250)*sz),round((X1-a*250)*s),round((Z1-b*250)*sz))).resize((w,h),3),(round((X0-x+r)*k),round((Z0-z+r)*k)))
     return im

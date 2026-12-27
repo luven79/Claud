@@ -75,3 +75,9 @@ Pracovní složka musí obsahovat stažená data z `../build_domy.py stahni` (`d
 ## povrch/ – zahrady a dvory mezi domy
 - `stmu.py`: rozlišení trávy a asfaltu ve stínu, naučené na silnicích a trávnících z mapy → `stmu.json`.
 - `zar.py mesto|zapad [zapis]`: zeleň a zpevněné plochy z ortofota 0,5 m (i u zdí a ve stínu) → `zlin_povrch.png`, `zlin_zapad_povrch.png`. Vstup je vždy záloha původní mapy (`zm_povrch0.png`, `zz_povrch0.png`), aby se výsledek nehromadil. `zarv.py x z …`: ortofoto × stará × nová mapa × maska.
+
+## r68
+- `auta/mriz.py out.jpg "x z r …"` – výřez ortofota se sítí po 1 m: řady aut se odečítají rovnou v souřadnicích (`auta/autruc68.py`).
+- `teren/zdbar.py` – barva plochy nad opěrnou zdí podle mapy povrchů (dlažba / asfalt / tráva); spouští se vždy po přepočtu terénu.
+- `davkav.sh`, `ocima.sh` – dávkové porovnání shora a pohledy z výšky očí. Dva rendery nesmí běžet zároveň, výstup by byl starý snímek.
+- `sirky/pr87.py`–`pr90.py` – úpravy `index.html` pro r68 (asfalt jako povrch, podchody, osy, cyklostezka pod mostem Dlouhé).

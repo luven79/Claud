@@ -80,6 +80,11 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Auto jen tam, kde je na ortofotu opravdu vidět** (ne stín, keř, kontejner, prázdné stání), přesně v poloze a natočení z ortofota (`nastroje/auta/`). Chodník nesmí vést skrz řadu stojících aut – přeloží se za ni.
 - **Pás mezi obrubníkem a chodníkem je v jedné rovině s nimi**, obrubník nesmí mít zezadu holý svislý bok. **Přes koleje nevede obrubník**; přejezd má panely přes celou šířku silnice i chodníků a kolejnice jsou v rovině povrchu.
 
+- **Dlaždice ortofota `hi/` mají 2000 × 2014 px na 250 m** – řádky a sloupce vždy přepočítat zvlášť, jinak vše vyjde až o 1,75 m jižněji.
+- **Výchozí šířce ulice (6 m) nevěř**: šířku a osu změř na narovnaném pruhu ortofota (`nastroje/sirky/osy68.py`). Po rozšíření ulice posuň i chodník, stání, značení a stromy, ať obrubník nevede středem chodníku.
+- **Mezi obrubníkem a chodníkem nesmí zůstat tenký proužek trávy**, který na ortofotu není (`nastroje/povrch/pasky*.py`).
+- **Cesty pod mosty** (cyklostezky, podchody) si prohlédni z výšky očí; mají mít výšku podle laseru DMP a povrch chodníku, ne tmavou jámu.
+
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
 - Kontroluj si práci sám – „nemůžu tě pořád opravovat“. Nespěchej, pracuj kvalitně.
