@@ -1,0 +1,1 @@
+JSON.stringify(D.b.map((b,i)=>{const o=b&&b[4]&&b[4][0];if(!o||b[1]===99||!blds[i])return 0;const A=Math.abs(area(o));return A<200?[i,o.map(v=>Math.round(v*10)/10),b[5]||0,SPL.get(i)||0,CST.has(i)?1:0]:0}).filter(Boolean))

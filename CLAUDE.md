@@ -102,6 +102,11 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Parkovací dům ani střecha s parkovištěm nesmí být prázdná krabice**: paluby ve výškách z laseru, auta a čáry stání podle ortofota, trávník nad podzemní garáží je trávník (ne asfalt až k chodníku). Uživatel 28. 12. 2026: šedá budova u třídy T. Bati (1401) = parkovací dům.
 - **Jedoucí auta a autobusy stojí koly na nakresleném povrchu** (`nastroje/auta/kola.js`). Široká ulice má po celé šířce jednu hladkou plochu z laseru (`nastroje/teren/tbter.py`).
 - Číslování domů se nesmí posunout (část dat je vázaná na čísla dílů) – po změně porovnat podle polohy (`nastroje/strechy/zhorp.py`).
+- **Náměstí a předprostory jsou jedna souvislá dlážděná plocha** (klíč `pl` v `zlin_sirky.json`), nikdy překládané pruhy chodníků – jinak vzniknou šedé desky a schody (uživatel 28. 12. 2026: „Toto je nějaké divné“, náměstí Práce).
+- **Čísla budov musí být na telefonu i počítači stejná**: vynechaná stavba se nahradí prázdným místem (`b[1]=99`), jinak se ruční opravy uplatní na cizím domě (`nastroje/stromy_vysky/malp.py`).
+- **Kůlna nebo chata pod korunou stromu nesmí mít výšku stromu** (klíč `nz`, `nastroje/stromy_vysky/`); laser tam vidí jen korunu.
+- Stíny ve dne nesmí být skoro černé; po změně světla porovnat ráno, večer a noc na telefonu i počítači (`nastroje/svetla.sh`).
+- Před vyřazením stromu se podívej na ortofoto – řada stromů na dláždění náměstí Práce je skutečná.
 
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.

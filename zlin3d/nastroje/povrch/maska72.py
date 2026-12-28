@@ -30,6 +30,9 @@ lb,k=nd.label(nf);s=nd.sum(nf,lb,range(k+1));wb=nd.mean(rb,lb,range(k+1));zle=np
 print('vyřazeno velkých hliněných skvrn',len(zle),int(s[zle].sum()*4),'m²');near&=~nd.binary_dilation(np.isin(lb,zle),iterations=2)
 OB=np.repeat(np.repeat(near.astype('u1'),4,0),4,1)[:NY,:NX];del T
 Z=np.repeat(np.repeat(z0.astype('u1'),4,0),4,1)[:NY,:NX];M=np.where(OB>0,M,Z);n0=int((M!=Z).sum())
+RU=[[(-796,500),(-790.6,498),(-789,505),(-787.9,510),(-785.9,520),(-783.4,529.5),(-780.2,540),(-777.8,548.5),(-775.5,556.5),(-775.3,558.7),(-784,558.7),(-795,506)],[(-781,502.8),(-779.7,512),(-777.8,518.3),(-775.6,520.3),(-773.4,520.2),(-774.2,516.5),(-776.4,510),(-778.6,503.6)]]   # ručně: trávník v odrazu budovy, který rozpoznání minulo
+for q in RU:
+    w=[np.round((np.array(q)+[7250,6800])*2*16).astype(np.int32)];cv2.fillPoly(M,w,1,shift=4);cv2.fillPoly(OB,w,1,shift=4)
 k7=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5));k3=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7))
 ch=[0,0]
 for a in range(0,NY,2500):                                   # proužky užší než 1,25 m do 2 m od cesty: připojit k druhé straně
@@ -70,7 +73,7 @@ t=cv2.GaussianBlur(np.repeat(np.repeat(t,4,0),4,1).astype('f4'),(9,9),0)>.5;v_=M
 for r_ in ([(-6837,282),(-6840,300),(-6847,340),(-6853,380),(-6858.6,420),(-6866,460),(-6868,470),(-6852,470),(-6850,460),(-6837,380),(-6823,300),(-6820,282)],[(2318,670),(2324,673),(2346,672),(2346,706),(2334,706),(2332,698),(2328,690),(2324,682),(2320,676)]):
     cv2.fillPoly(M,[np.round((np.array(r_)+[7250,6800])*2*16).astype(np.int32)],0,shift=4)
 # zelené pásy podél třídy T. Bati odečtené z narovnaného ortofota (znaceni/tb7.py)
-for r_ in json.load(open('zelen75.json')):
+for r_ in json.load(open('zelen75.json'))+json.load(open('zelen76.json')):
     q_=[np.round((np.array(r_)+[7250,6800])*2*16).astype(np.int32)];cv2.fillPoly(M,q_,1,shift=4);cv2.fillPoly(OB,q_,1,shift=4)
 # auto na kraji parkoviště nebo ulice: když se obrys auta aspoň z pětiny dotýká zpevněné plochy, je zpevněno i pod ním (řady aut se doplní postupně)
 AK=np.array(json.load(open('/home/user/Claud/zlin3d/zlin_auta.json'))['a']).reshape(-1,4)
@@ -100,6 +103,7 @@ for k9,q in enumerate(J):
 c_=C.astype('f4')+1;eg=(2*c_[...,1]-c_[...,0]-c_[...,2])/c_.sum(2);r2=R[::4,::4]
 t=near&(nd.distance_transform_edt(GB==0)*2<5)&(nd.distance_transform_edt(r2==0)*2<5)&((eg<.05)|(c_.mean(2)<60));print('před garážemi',(t&(f_:=M[::4,::4]>0)&(B2==0)&(r2==0)).sum()*4,'m²',GB.sum()*4)
 M[np.repeat(np.repeat(t,4,0),4,1)]=0
+for q in RU:cv2.fillPoly(M,[np.round((np.array(q)+[7250,6800])*2*16).astype(np.int32)],1,shift=4)
 np.save('hrM.npy',M);np.save('hrR5.npy',R)
 f=1-M.reshape(5000,4,5625,4).mean((1,3));N=P.copy();ob=near
 dl=ob&z0&(f>=.5);ze=ob&~z0&(P>0)&(f<.5)
