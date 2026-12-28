@@ -19,3 +19,6 @@
 
 ## Auta v hlubokém stínu (r72)
 `carstin.py` srovná stíny jasem i barvou se sluncem a pustí stejnou síť (`autst.npy`) → `autast.py` výběr → `stl.py` list výřezů k prohlédnutí → zápis. `stdv.py` – dva dvory s vlastním prahem. `atr.py` – auta, která podle masky stojí v trávě (kůlny a keře vyřadit). `strmp.py` – odsun od hrany svahu, pak `strmaut.py zapis`.
+
+## r75 – jen skutečně zaparkovaná auta
+- `ps1.py` roztřídí auta (v jízdním pruhu / osamělá / na chodníku), `ps11.py` najde jedoucí auta (na hlavní třídě souběžně do 4,5 m od okraje vozovky, v boční ulici uprostřed), `ps5.py` tmavé stíny vedle světlých dodávek a střech, `ps4.py` listy výřezů ke kontrole, `ps2.py` vyřazení. `ps12.py` a `ps13.py` jsou jednorázové zápisy (nespouštět znovu); `ps13.py` je řada šikmých stání ve stínu domů na třídě T. Bati.

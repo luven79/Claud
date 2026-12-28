@@ -9,3 +9,7 @@
 - `car73u.py zapis`: falešné čáry ven, čáry vedené po tětivě zatáčky přichytit (kontrolní listy `carl.py`).
 - `bat73.py`: třída T. Bati u náměstí ručně (přechod, příčné čáry, šipky, BUS). `stop73.py` → `stl.py` → `stopz.py`: příčné čáry u přechodů po kontrole listu. Zápisy jsou jednorázové.
 - `znv.py out.jpg x0,z0,w,h,16,1`: ortofoto s překreslenými čarami z modelu.
+
+## r75 – třída Tomáše Bati (x 225 až 1790)
+- `tb1.py` narovná ortofoto podél osy (s = metry po ose, o = metry napříč, + = jih), `tb2.py` kontrastní mapa čar, `tb3.py` průběhy čar, `tb4.py` rozteč a začátek čárek, `tb5.py` zapíše čáry, šipky, přechody, zálivy a osu (vychází ze zálohy z r74 – jednorázové), `tb6.py` zesvětlený narovnaný pruh, `tb7.py` zelené pásy -> `povrch/zelen75.json`.
+- Šířka v `zlin_znaceni.json` (`l` i `r`) je 100 × celá šířka čáry v metrech (kreslí se na obě strany osy po polovině).

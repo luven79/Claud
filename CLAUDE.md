@@ -96,6 +96,9 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Hluboký stín na ortofotu si před rozhodnutím zesvětli** (`nastroje/povrch/svet.py`) – schovávají se v něm celé dvory a stovky aut.
 - **Skutečné modely** (chodci, dodávky, kola, listí, kůra) jsou v `zlin_lide.*`, `zlin_vozy.json`, `zlin_listi.webp`, `zlin_kura.webp` (postup v `nastroje/modely/`, licence v `LICENCE_MODELY.md`); jen volné licence, bez log a skutečných osob, vždy se záložní jednoduchou verzí. Chodidla se nesmějí zabořit ani klouzat (délka kroku je v souboru).
 - **Reliéf povrchů** (normály) se počítá v `pbr` i pro kreslené spáry, cihly a římsy; vzor musí v dálce plynule zmizet, jinak zrní. **Objemový vzduch** (opar v údolí, paprsky, světlo kolem lamp) kontrolovat ráno, v poledne, večer i v noci – v poledne má být sotva znatelný a nesmí zakrýt město.
+- **Auto na ortofotu uprostřed jízdního pruhu jede, neparkuje** – do modelu nepatří (uživatel 28. 12. 2026: auta rozházená po třídě T. Bati). Parkuje jen auto v pruhu stání, na stání, ve dvoře nebo v řadě u obrubníku; tmavý flek vedle světlé dodávky nebo střechy je stín. Naopak řady aut v hlubokém stínu domů se nesmí vynechat (`nastroje/auta/ps*.py`).
+- **Dlouhou ulici narovnej do pruhu** (`nastroje/znaceni/tb1.py`) a čáry, šipky, přechody, zálivy i obrubníky zapiš v souřadnicích podél osy – ne po kouskách z dlaždic, jinak jsou trhané a zubaté.
+- **Přístřešek ani sloupek zastávky nesmí stát ve vozovce** a u zastávky, která má přístřešek v mapě, se nekreslí druhý (`zeSil` v `index.html`, kontrola `nastroje/pristresky/zastavky75.js`).
 
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.

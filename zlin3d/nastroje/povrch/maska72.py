@@ -69,6 +69,9 @@ t=cv2.GaussianBlur(np.repeat(np.repeat(t,4,0),4,1).astype('f4'),(9,9),0)>.5;v_=M
 # ručně ověřené dvory v hlubokém stínu (zesvětlené ortofoto, svet.py)
 for r_ in ([(-6837,282),(-6840,300),(-6847,340),(-6853,380),(-6858.6,420),(-6866,460),(-6868,470),(-6852,470),(-6850,460),(-6837,380),(-6823,300),(-6820,282)],[(2318,670),(2324,673),(2346,672),(2346,706),(2334,706),(2332,698),(2328,690),(2324,682),(2320,676)]):
     cv2.fillPoly(M,[np.round((np.array(r_)+[7250,6800])*2*16).astype(np.int32)],0,shift=4)
+# zelené pásy podél třídy T. Bati odečtené z narovnaného ortofota (znaceni/tb7.py)
+for r_ in json.load(open('zelen75.json')):
+    q_=[np.round((np.array(r_)+[7250,6800])*2*16).astype(np.int32)];cv2.fillPoly(M,q_,1,shift=4);cv2.fillPoly(OB,q_,1,shift=4)
 # auto na kraji parkoviště nebo ulice: když se obrys auta aspoň z pětiny dotýká zpevněné plochy, je zpevněno i pod ním (řady aut se doplní postupně)
 AK=np.array(json.load(open('/home/user/Claud/zlin3d/zlin_auta.json'))['a']).reshape(-1,4)
 def obd(q,hl,hw):
