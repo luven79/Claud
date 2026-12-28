@@ -16,3 +16,6 @@
 - `sirky/pruh69.py [zapis]` – řada aut u obrubníku = pruh stání (`pp`); `chodUObr()` odsune chodník za něj. `sirky/strau.py sv/X [zapis]` – stromy uvnitř aut.
 - `chau.py` – ortofoto s osami cest a obrysy aut (červeně ta na chodníku).
 - Rovná ploška pod autem (`auts_nak.npy`) patří jen autům mimo vozovku; auto v prudké ulici má kopírovat spád ulice, jinak v ní vznikne zlom.
+
+## Auta v hlubokém stínu (r72)
+`carstin.py` srovná stíny jasem i barvou se sluncem a pustí stejnou síť (`autst.npy`) → `autast.py` výběr → `stl.py` list výřezů k prohlédnutí → zápis. `stdv.py` – dva dvory s vlastním prahem. `atr.py` – auta, která podle masky stojí v trávě (kůlny a keře vyřadit). `strmp.py` – odsun od hrany svahu, pak `strmaut.py zapis`.

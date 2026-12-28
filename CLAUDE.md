@@ -91,6 +91,8 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Střecha sleduje skutečný půdorys**, nikdy opsaný obdélník: nesmí trčet za zdi, vznášet se nad nimi ani chybět (`box` víko nekreslí). Po každé změně domů zkontroluj **celé město** (`nastroje/strechy/presah.js`, `kryt.js`, `strev4.js`).
 - **Ručně dělané domy mají i dvorní křídla a nástavby podle laseru** (`OREZ`, `NADS` v `index.html`, `nastroje/strechy/orez.py`); stěny musí dosáhnout až k laserovému okapu. Druhé kolo dělení domů je v `zlin_casti.json` za značkou `0`.
 - Racková 14509 (bílý dům s červeným soklem u křižovatky) stojí na půdorysu RÚIAN 18037, ne v zahradě vedle.
+- **Hranice trávy a zpevněných ploch se bere z ortofota po 0,5 m** (`zlin_trava.png`, `nastroje/povrch/maska72.py`), ne z čtverečků po 2 m; hliněný záhon není beton a malý ostrůvek trávy mezi auty je stín. Po změně aut nebo cest masku přepočítat (`maska72.py`, `hrexp.py zapis`).
+- **Hluboký stín na ortofotu si před rozhodnutím zesvětli** (`nastroje/povrch/svet.py`) – schovávají se v něm celé dvory a stovky aut.
 
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.

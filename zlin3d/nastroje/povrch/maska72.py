@@ -1,0 +1,128 @@
+"""maska72.py – z hr/*.npz (0,5 m) složí masku zeleně celého města, očistí proužky u silnic a upraví mapu povrchů po 2 m.
+Mimo zástavbu, na polích a u stavby D49 zůstává všechno, jak bylo. → hrM.npy (0,5 m), hrPn.npy (2 m), hrOb.npy (kde platí)"""
+import numpy as np,cv2,json,glob,sys
+from scipy import ndimage as nd
+S='/tmp/claude-0/s/296628641854/scratchpad/'
+P=np.load('hrP.npy');B2=np.load('hrB.npy');C=np.load('hrC.npy');F=np.load('hrF.npy');T=np.load('sv/u/trida3.npy',mmap_mode='r')
+NY,NX=20000,22500                                            # 0,5 m; x od -7250, z od -6800
+M=np.repeat(np.repeat(((P>=4)&(P<=10)).astype('u1'),4,0),4,1)[:NY,:NX]
+for f in glob.glob('hr/*.npz'):
+    i,j=map(int,f[3:-4].split('_'));g=np.unpackbits(np.load(f)['g'])[:250000].reshape(500,500);a,b=j*500+13600,i*500+14500
+    ya,yb,xa,xb=max(0,a),min(NY,a+500),max(0,b),min(NX,b+500)
+    if ya<yb and xa<xb:M[ya:yb,xa:xb]=g[ya-a:yb-a,xa-b:xb-b]
+iz=np.clip(((np.arange(NY)*.5+.25)/.4).astype(int),0,T.shape[0]-1);ix=np.clip(((np.arange(NX)*.5+10.25)/.4).astype(int),0,T.shape[1]-1)
+R=np.zeros((NY,NX),'u1')
+for a in range(0,NY,2000):R[a:a+2000]=T[iz[a:a+2000]][:,ix]>0
+B=np.repeat(np.repeat(B2,4,0),4,1)[:NY,:NX]
+# kde nová hranice platí: do 40 m od domu nebo 12 m od auta, ne u D49, ne kde už není ortofoto
+near=nd.distance_transform_edt(B2==0)*2<40
+A=np.array(json.load(open('/home/user/Claud/zlin3d/zlin_auta.json'))['a'],float).reshape(-1,4)[:,:2]/10;q=np.ones_like(B2);q[np.clip(((A[:,1]+6800)/2).astype(int),0,4999),np.clip(((A[:,0]+7250)/2).astype(int),0,5624)]=0
+near|=nd.distance_transform_edt(q)*2<12
+D=np.ones_like(B2)
+for r in json.loads(json.loads(open('cst.txt').read()[5:])):
+    if r[3]=='D49' or r[1]=='motorway':cv2.polylines(D,[np.round((np.array(r[4]).reshape(-1,2)+[7250,6800])/2).astype(np.int32)],False,0,3)
+near&=nd.distance_transform_edt(D)*2>75;near&=np.isfinite(F)
+near[:4]=near[-4:]=0;near[:,:4]=near[:,-4:]=0
+z0=((P>=4)&(P<=10))
+# velké plochy holé hlíny a suché trávy (pole) nejsou dlažba
+nf=near&z0&(F>=.5)&(B2==0);rb=C[...,0].astype('f4')-C[...,2];V=C.astype('f4').mean(2)
+lb,k=nd.label(nf);s=nd.sum(nf,lb,range(k+1));wb=nd.mean(rb,lb,range(k+1));zle=np.flatnonzero((s>60)&(wb>34)|(s>1500));zle=zle[zle>0]
+print('vyřazeno velkých hliněných skvrn',len(zle),int(s[zle].sum()*4),'m²');near&=~nd.binary_dilation(np.isin(lb,zle),iterations=2)
+OB=np.repeat(np.repeat(near.astype('u1'),4,0),4,1)[:NY,:NX];del T
+Z=np.repeat(np.repeat(z0.astype('u1'),4,0),4,1)[:NY,:NX];M=np.where(OB>0,M,Z);n0=int((M!=Z).sum())
+k7=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5));k3=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7))
+ch=[0,0]
+for a in range(0,NY,2500):                                   # proužky užší než 1,25 m do 2 m od cesty: připojit k druhé straně
+    y0,y1=max(0,a-20),min(NY,a+2520);m,r,o,b=M[y0:y1].copy(),R[y0:y1],OB[y0:y1],B[y0:y1];u=cv2.dilate(r,k3)&(1-r)
+    t=(1-m)&(1-r)&(1-b);t2=cv2.morphologyEx(t,cv2.MORPH_OPEN,k7);d=(t&(1-t2)&u&o)>0
+    e=m&(1-r)&(1-b);e2=cv2.morphologyEx(e,cv2.MORPH_OPEN,k7);f=(e&(1-e2)&(u|(cv2.dilate(b,k3)&cv2.dilate(r,np.ones((13,13),'u1'))))&o)>0
+    m[d]=1;m[f]=0;ch[0]+=d.sum();ch[1]+=f.sum();y=a-y0;M[a:a+2500]=m[y:y+2500]
+print('proužky u cest: dlažba→zeleň',ch[0]/4,'m², zeleň→dlažba',ch[1]/4,'m²')
+# ostrůvek trávy mezi stojícími auty (pod 45 m², auto do 3 m) je jen stín nebo zakrytý asfalt
+CB=np.ones((NY//2,NX//2),'u1');CB[np.clip((A[:,1]+6800).astype(int),0,NY//2-1),np.clip((A[:,0]+7250).astype(int),0,NX//2-1)]=0;dc_=cv2.distanceTransform(CB,cv2.DIST_L2,3)
+ze_=((M>0)&(R==0)&(B==0)).astype('u1');q,lb,st,_=cv2.connectedComponentsWithStats(ze_,connectivity=4);mi=np.full(q,1e9);y,x=np.nonzero(ze_[::2,::2]);np.minimum.at(mi,lb[::2,::2][y,x],dc_[y,x]);bad=np.flatnonzero((st[:,4]<180)&(mi<4.2));bad=bad[bad>0]
+f=np.zeros(q,bool);f[bad]=1;t=f[lb]&(OB>0);M[t]=0;print('ostrůvky mezi auty',len(bad),t.sum()/4,'m²');del lb,ze_,CB,dc_
+# osamocená zpevněná skvrna v zeleni (záhon, vyschlá tráva): pod 120 m², nedotýká se cesty, domu ani auta a stará mapa ji neměla z většiny zpevněnou → zeleň
+ze_=((M==0)&(R==0)&(B==0)).astype('u1');q,lb,st,_=cv2.connectedComponentsWithStats(ze_,connectivity=4);k3=np.ones((3,3),'u1')
+RB=cv2.dilate(((R>0)|(B>0)).astype('u1'),k3,iterations=3)>0;f=np.zeros(q,bool);f[np.unique(lb[RB])]=1;del RB
+ci=np.clip(((A[:,1]+6800)*2).astype(int),0,NY-1),np.clip(((A[:,0]+7250)*2).astype(int),0,NX-1);f[lb[ci]]=1;f[0]=1
+oh=np.isin(P,(1,3,11));y,x=np.nonzero(ze_[::2,::2]);l2=lb[::2,::2][y,x];po=np.bincount(l2,oh[np.minimum(y//2,P.shape[0]-1),np.minimum(x//2,P.shape[1]-1)],q)/np.maximum(np.bincount(l2,minlength=q),1)
+bad=(~f)&(st[:,4]<480)&(po<.6);t=bad[lb]&(OB>0);M[t]=1;print('osamocené skvrny',bad.sum(),t.sum()/4,'m²');del lb,ze_
+# nově zpevněné flíčky hnědé barvy (sytost nad 0,165) jsou záhony a hlína, ne dlažba → zeleň; auto do 4 m je nechá
+sy_=cv2.GaussianBlur(np.where(np.isfinite(rb),rb,0).astype('f4'),(3,3),0)/np.maximum(cv2.GaussianBlur(C[...,0].astype('f4'),(3,3),0),30)
+hh=M[:NY//4*4,:NX//4*4].reshape(NY//4,4,NX//4,4).mean((1,3))<.5;ny_,nx_=hh.shape
+ca=np.zeros((ny_,nx_),'u1');ca[np.clip(((A[:,1]+6800)/2).astype(int),0,ny_-1),np.clip(((A[:,0]+7250)/2).astype(int),0,nx_-1)]=1;ca=cv2.dilate(ca,np.ones((5,5),'u1'))>0
+t=(hh&~np.isin(P[:ny_,:nx_],(1,3,11))&(sy_[:ny_,:nx_]>.165)&~ca).astype('u1');q,lb,st,_=cv2.connectedComponentsWithStats(t,connectivity=4);bad=st[:,4]<60;bad[0]=0;t=np.repeat(np.repeat(bad[lb].astype('u1'),4,0),4,1)
+t=(cv2.GaussianBlur(cv2.dilate(t,np.ones((3,3),'u1')).astype('f4'),(5,5),0)>.5)&(OB[:t.shape[0],:t.shape[1]]>0)&(M[:t.shape[0],:t.shape[1]]==0);M[:t.shape[0],:t.shape[1]][t]=1;print('záhony',t.sum()/4,'m²');del t,sy_
+# tenké proužky zeleně (do 3 m) přiléhající k cestě, které na ortofotu nejsou zelené → dlažba
+ze_=((M>0)&(R==0)&(B==0)).astype('u1');dt=cv2.distanceTransform(ze_,cv2.DIST_L2,3);core=cv2.dilate((dt>3.2).astype('u1'),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9)));del dt
+q,lb,st,_=cv2.connectedComponentsWithStats(ze_&(1-core),connectivity=4);eg=C[...,1].astype('f4')-(C[...,0].astype('f4')+C[...,2])/2
+RB=cv2.dilate((R>0).astype('u1'),np.ones((3,3),'u1'),iterations=2)>0;f=np.zeros(q,bool);f[np.unique(lb[RB&(lb>0)])]=1;del RB,core
+y,x=np.nonzero(lb);l2=lb[y,x];n_=np.maximum(np.bincount(l2,minlength=q),1);ev=np.nan_to_num(eg[np.minimum(y//4,eg.shape[0]-1),np.minimum(x//4,eg.shape[1]-1)]);em=np.bincount(l2,ev,q)/n_
+bad=f&(em<5)&(st[:,4]<800);bad[0]=0;t=bad[lb]&(OB>0);M[t]=0;print('proužky bez zeleně',bad.sum(),t.sum()/4,'m²; ponecháno',(f&~bad).sum());del lb,ze_,y,x,l2,ev
+# asfalt v hlubokém stínu domů u stojících aut: tráva má i ve stínu zelený přebytek (medián 4), asfalt ne (-0,5); vyhlazeno na 4 m
+C4=np.nan_to_num(C.astype('f4'));sh=(C4.mean(2)>3)&(C4.mean(2)<48)&(C4[...,2]-C4[...,0]>18);g3=lambda q:cv2.GaussianBlur(q.astype('f4'),(0,0),2.)
+es=g3((C4[...,1]-(C4[...,0]+C4[...,2])/2)*sh)/np.maximum(g3(sh),1e-3);nc=np.zeros(sh.shape,'f4')
+np.add.at(nc,(np.clip(((A[:,1]+6800)/2).astype(int),0,sh.shape[0]-1),np.clip(((A[:,0]+7250)/2).astype(int),0,sh.shape[1]-1)),1);nc=cv2.filter2D(nc,-1,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(11,11)).astype('f4'))
+t=(sh&(es<2.2)&(nc>1.5)&(B[2::4,2::4][:sh.shape[0],:sh.shape[1]]==0)).astype('u1');t=cv2.morphologyEx(cv2.morphologyEx(t,cv2.MORPH_CLOSE,np.ones((3,3),'u1')),cv2.MORPH_OPEN,np.ones((3,3),'u1'))
+t=cv2.GaussianBlur(np.repeat(np.repeat(t,4,0),4,1).astype('f4'),(9,9),0)>.5;v_=M[:t.shape[0],:t.shape[1]];t=t[:v_.shape[0],:v_.shape[1]]&(v_>0)&(OB[:t.shape[0],:t.shape[1]]>0);v_[t]=0;print('asfalt ve stínu u aut',t.sum()/4,'m²');del t,es,sh,C4,nc
+# ručně ověřené dvory v hlubokém stínu (zesvětlené ortofoto, svet.py)
+for r_ in ([(-6837,282),(-6840,300),(-6847,340),(-6853,380),(-6858.6,420),(-6866,460),(-6868,470),(-6852,470),(-6850,460),(-6837,380),(-6823,300),(-6820,282)],[(2318,670),(2324,673),(2346,672),(2346,706),(2334,706),(2332,698),(2328,690),(2324,682),(2320,676)]):
+    cv2.fillPoly(M,[np.round((np.array(r_)+[7250,6800])*2*16).astype(np.int32)],0,shift=4)
+# auto na kraji parkoviště nebo ulice: když se obrys auta aspoň z pětiny dotýká zpevněné plochy, je zpevněno i pod ním (řady aut se doplní postupně)
+AK=np.array(json.load(open('/home/user/Claud/zlin3d/zlin_auta.json'))['a']).reshape(-1,4)
+def obd(q,hl,hw):
+    a=np.radians(q[2]);best=None
+    x,z=(q[0]/10+7250)*2,(q[1]/10+6800)*2
+    return x,z,a,hl*2,hw*2
+nk=0;hot=np.zeros(len(AK),bool)
+for ko in range(3):
+    for n,q in enumerate(AK):
+        if hot[n]:continue
+        x,z,a,hl,hw=obd(q,2.3,1.0);i,j=int(x),int(z)
+        if not(12<i<NX-12 and 12<j<NY-12) or OB[j,i]==0 or R[j,i]:hot[n]=1;continue
+        w=M[j-9:j+10,i-9:i+10]
+        if ko==0 and M[j-2:j+3,i-2:i+3].mean()<.2 and w.mean()<.05:hot[n]=1;continue
+        yy,xx=np.mgrid[-9:10,-9:10];ux,uz=np.cos(a),np.sin(a);l=np.abs(xx*ux+yy*uz);b=np.abs(-xx*uz+yy*ux);ins=(l<=hl)&(b<=hw);rim=(l<=hl+1.6)&(b<=hw+1.6)&~ins
+        hd=(w==0)|(R[j-9:j+10,i-9:i+10]>0);
+        if hd[rim].mean()>=.2:
+            u=ins|(rim&(l<=hl+.8)&(b<=hw+.8));nk+=int((w[u]>0).any());w[u]=0;hot[n]=1
+print('aut s doplněným povrchem',nk)
+# před garážemi až k cestě je zpevněno, pokud tam snímek neukazuje trávu
+J=json.loads(open('ringy2.txt').read()[5:]);J=json.loads(J) if isinstance(J,str) else J
+GB=np.zeros_like(B2)
+GI=json.loads(open('gar.txt').read()[5:]);GI=set(json.loads(GI) if isinstance(GI,str) else GI);print('garáží',len(GI))
+for k9,q in enumerate(J):
+    if q and k9 in GI:cv2.fillPoly(GB,[np.round((np.array(q[0][0]).reshape(-1,2)+[7250,6800])/2*16).astype(np.int32)],1,shift=4)
+c_=C.astype('f4')+1;eg=(2*c_[...,1]-c_[...,0]-c_[...,2])/c_.sum(2);r2=R[::4,::4]
+t=near&(nd.distance_transform_edt(GB==0)*2<5)&(nd.distance_transform_edt(r2==0)*2<5)&((eg<.05)|(c_.mean(2)<60));print('před garážemi',(t&(f_:=M[::4,::4]>0)&(B2==0)&(r2==0)).sum()*4,'m²',GB.sum()*4)
+M[np.repeat(np.repeat(t,4,0),4,1)]=0
+np.save('hrM.npy',M);np.save('hrR5.npy',R)
+f=1-M.reshape(5000,4,5625,4).mean((1,3));N=P.copy();ob=near
+dl=ob&z0&(f>=.5);ze=ob&~z0&(P>0)&(f<.5)
+# barva nové dlažby: sousední zpevněná buňka podobné barvy, jinak podle jasu a teploty snímku
+h=np.isin(P,(1,3,11));_,(iy,ixx)=nd.distance_transform_edt(~h,return_indices=True);dd=np.hypot(iy-np.arange(5000)[:,None],ixx-np.arange(5625)[None])
+c=C.astype('i2');dc=np.abs(c-c[iy,ixx]).max(2);sou=(dd<7)&(dc<26);N[dl]=np.where(sou[dl],P[iy,ixx][dl],np.where((V[dl]>168)&(rb[dl]>20),3,np.where(V[dl]<115,11,1)))
+g=(P>=4)&(P<=9);_,(iy,ixx)=nd.distance_transform_edt(~g,return_indices=True);N[ze]=P[iy,ixx][ze]
+print('zelené→dlažba',dl.sum()*4,'m²; dlažba→zeleň',ze.sum()*4,'m²',np.bincount(N[dl],minlength=12))
+# béžové skvrny v asfaltu: malá plocha třídy 2/3 (nebo 1), kterou snímek od okolí nerozezná
+n=0
+for cl,mx in((2,400),(3,400),(1,250),(11,250)):
+    w=(N==cl)&ob;lb,k=nd.label(w);sl=nd.find_objects(lb)
+    for q,o in enumerate(sl):
+        o2=tuple(slice(max(0,p.start-3),p.stop+3) for p in o);t=lb[o2]==q+1;A_=t.sum()
+        if A_>mx or A_<2:continue
+        e=nd.binary_dilation(t,iterations=3)&~t;nn=N[o2];hard=np.isin(nn,(1,2,3,11))&e
+        if hard.sum()<.55*e.sum():continue
+        v,ct=np.unique(nn[hard&(nn!=cl)],return_counts=True)
+        if not len(v):continue
+        t9=v[ct.argmax()];ef=hard&(nn==t9)&(B2[o2]==0);tf=t&(B2[o2]==0)
+        if ef.sum()<4:continue
+        cc=C[o2].astype('f4')
+        if tf.sum()<2 or np.abs(np.median(cc[tf],0)-np.median(cc[ef],0)).max()<(38 if cl in(1,11) and t9 in(1,11) else 15):nn[t]=t9;n+=A_
+# asfalt (11), nebo dlažba a beton (1): podle barvy na slunci, vyhlazeno v okolí 10 m uvnitř souvislé plochy
+h=ob&np.isin(N,(1,11))&(B2==0);sl=np.clip((V-75)/25,0,1)
+a9=np.clip((19-rb)/7,-1,1)*.6+np.clip((168-V)/22,-1,1)*.6+np.where(P==11,.45,np.where(P==1,-.45,0))
+wt=(h*(.12+sl)).astype('f4');g1=lambda q:cv2.GaussianBlur(q.astype('f4'),(0,0),4.5);r_=g1(a9*wt)/np.maximum(g1(wt),1e-5);pr_=N.copy();N[h&(r_>0)]=11;N[h&(r_<=0)]=1;print('asfalt/beton změněno',(pr_!=N).sum()*4,'m²; asfalt',(h&(N==11)).sum()*4,'beton',(h&(N==1)).sum()*4)
+print('skvrny sjednoceny',n*4,'m²')
+np.save('hrPn.npy',N);np.save('hrOb.npy',near)
