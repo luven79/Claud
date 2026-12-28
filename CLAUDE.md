@@ -94,6 +94,8 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Hranice trávy a zpevněných ploch se bere z ortofota po 0,5 m** (`zlin_trava.png`, `nastroje/povrch/maska72.py`), ne z čtverečků po 2 m; hliněný záhon není beton a malý ostrůvek trávy mezi auty je stín. Po změně aut nebo cest masku přepočítat (`maska72.py`, `hrexp.py zapis`).
 - **Osy a šířky všech ulic** se měří na snímku po metru (`nastroje/posun73/`); podezřelé výsledky projít na narovnaných pruzích – do vozovky se nesmí započítat chodník ze stejně šedé dlažby. **Každá čára značení musí být na snímku vidět** (`znaceni/cary73.py`, šířka do 0,5 m); vyjetá kolej, trolej ani obrubník není čára. U přechodu patří příčná čára.
 - **Hluboký stín na ortofotu si před rozhodnutím zesvětli** (`nastroje/povrch/svet.py`) – schovávají se v něm celé dvory a stovky aut.
+- **Skutečné modely** (chodci, dodávky, kola, listí, kůra) jsou v `zlin_lide.*`, `zlin_vozy.bin`, `zlin_listi.webp`, `zlin_kura.webp` (postup v `nastroje/modely/`, licence v `LICENCE_MODELY.md`); jen volné licence, bez log a skutečných osob, vždy se záložní jednoduchou verzí. Chodidla se nesmějí zabořit ani klouzat (délka kroku je v souboru).
+- **Reliéf povrchů** (normály) se počítá v `pbr` i pro kreslené spáry, cihly a římsy; vzor musí v dálce plynule zmizet, jinak zrní. **Objemový vzduch** (opar v údolí, paprsky, světlo kolem lamp) kontrolovat ráno, v poledne, večer i v noci – v poledne má být sotva znatelný a nesmí zakrýt město.
 
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
