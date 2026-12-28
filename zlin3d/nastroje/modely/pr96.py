@@ -6,7 +6,7 @@ r96("function updatePeds(dt){","""/* ---------- skutečné postavy: 12 lidí (Ma
 const LIDE_T=[.0,.25,.3,1,.3,.0,1,.25,.35,1,.35,1];   // jak silně se u kusu obleku smí měnit barva (1 = jen svršek, kalhoty zůstanou)
 async function realniLide(){if(!PEDS||!R.capabilities.isWebGL2||/[?&]nolide/.test(location.search))return;
   const im=async(f,sc)=>{const r=await fetch(f);if(!r.ok)throw new Error(f);const b=await r.blob();return createImageBitmap(b,Object.assign({colorSpaceConversion:'none',premultiplyAlpha:'none'},sc||{}))};
-  const [bf,ba,bn]=await Promise.all([fetch('zlin_lide.bin').then(r=>{if(!r.ok)throw new Error('lidé '+r.status);return r.arrayBuffer()}),im('zlin_lide.webp',touch?{resizeWidth:1024,resizeHeight:1536,resizeQuality:'high'}:null),touch?null:im('zlin_lide_n.webp')]);
+  const [bf,ba,bn]=await Promise.all([fetch('zlin_lide.json').then(r=>{if(!r.ok)throw new Error('lidé '+r.status);return r.json()}).then(z64),im('zlin_lide.webp',touch?{resizeWidth:1024,resizeHeight:1536,resizeQuality:'high'}:null),touch?null:im('zlin_lide_n.webp')]);
   const n=new DataView(bf).getUint32(4,true),HD=JSON.parse(new TextDecoder().decode(new Uint8Array(bf,8,n))),O=8+n,NP=HD.p.length,NF=HD.nf,NB=HD.nb;
   const tex=i=>{const t=new T.Texture(i);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=touch?2:8;t.needsUpdate=true;return t},MAP=tex(ba),NOR=bn?tex(bn):null;
   // matice kostí: řádek = postava × snímek, sloupec = kost × 3 řádky matice
@@ -148,7 +148,7 @@ r96("sh=.66+.3*f+.12*rnd(k+L*3.3);","sh=.62+.3*f+.16*rnd(k+L*3.3);")
 r96("const c=document.createElement('canvas'),Q=touch?.5:1;c.width=1024*Q","const c=document.createElement('canvas'),Q=1;c.width=1024*Q")
 # ---------- dodávky, náklaďáky a kola ve stojanech (munim-maps-vehicles, Apache-2.0) ----------
 r96("async function realniLide(){","""const KOLA=[];
-async function realneVozy(){if(!MV||/[?&]nolide/.test(location.search))return;const bf=await fetch('zlin_vozy.bin').then(r=>{if(!r.ok)throw new Error('vozy '+r.status);return r.arrayBuffer()}),n=new DataView(bf).getUint32(4,true),HD=JSON.parse(new TextDecoder().decode(new Uint8Array(bf,8,n))),O=8+n;
+async function realneVozy(){if(!MV||/[?&]nolide/.test(location.search))return;const bf=await fetch('zlin_vozy.json').then(r=>{if(!r.ok)throw new Error('vozy '+r.status);return r.json()}).then(z64),n=new DataView(bf).getUint32(4,true),HD=JSON.parse(new TextDecoder().decode(new Uint8Array(bf,8,n))),O=8+n;
   // alfa barvy 0 = lak, který se přebarví
   const geo=(k,lak)=>{const [,vo,nv,io,ni]=HD.find(q=>q[0]===k),g=new T.BufferGeometry(),i16=new Int16Array(bf.slice(O+vo,O+vo+nv*16)),i8=new Int8Array(i16.buffer),u8=new Uint8Array(i16.buffer),P3=new Float32Array(nv*3),N3=new Float32Array(nv*3),C3=new Float32Array(nv*3),L=C(lak);
     for(let i=0;i<nv;i++){for(let c=0;c<3;c++){P3[i*3+c]=i16[i*8+c]/2000;N3[i*3+c]=i8[i*16+8+c]/120}const p=u8[i*16+15]<9;C3[i*3]=p?L.r:u8[i*16+12]/255;C3[i*3+1]=p?L.g:u8[i*16+13]/255;C3[i*3+2]=p?L.b:u8[i*16+14]/255}
@@ -169,3 +169,5 @@ r96("nearLamps();vzduchKrok();","nearLamps();vzduchKrok();kolaKresli();")
 r96('<p id="src">','<p id="src">Postavy: MakeHuman (CC0). Dodávky a kola: munim-maps-vehicles (Apache 2.0). Listí: ez-tree © 2024 Daniel Greenheck (MIT), kůra: Poly Haven (CC0) – <a href="LICENCE_MODELY.md">licence</a>. ')
 # stíny domů z obou stran stěn: u paty a v koutech nezůstává osvětlená linka
 r96("buildSurf();carSettle();furSettle();splitStatic();","buildSurf();carSettle();furSettle();scene.traverse(m=>{if(m.isMesh&&m.castShadow)for(const q of [].concat(m.material))if(!q.transparent&&q.side===T.FrontSide&&/^(glass|gplain)/.test(q.customProgramCacheKey?q.customProgramCacheKey():''))q.shadowSide=T.DoubleSide});splitStatic();")
+# veřejný odkaz nedostane .bin, proto base64 v JSON
+r96("const KOLA=[];","const z64=s=>{const b=atob(s),n=b.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=b.charCodeAt(i);return u.buffer};\nconst KOLA=[];")

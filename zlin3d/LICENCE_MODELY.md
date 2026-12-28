@@ -2,8 +2,8 @@
 
 | Soubor | Obsah | Zdroj | Licence |
 |---|---|---|---|
-| `zlin_lide.bin`, `zlin_lide.webp`, `zlin_lide_n.webp` | těla, oblečení, vlasy a boty chodců | MakeHuman (data z balíku `ara3d-data`) | CC0 |
-| `zlin_vozy.bin` | dodávka, skříňový náklaďák, městské kolo | npm balík `munim-maps-vehicles`, Copyright 2026 sheehanmunim | Apache License 2.0 – http://www.apache.org/licenses/LICENSE-2.0 |
+| `zlin_lide.json`, `zlin_lide.webp`, `zlin_lide_n.webp` | těla, oblečení, vlasy a boty chodců | MakeHuman (data z balíku `ara3d-data`) | CC0 |
+| `zlin_vozy.json` | dodávka, skříňový náklaďák, městské kolo | npm balík `munim-maps-vehicles`, Copyright 2026 sheehanmunim | Apache License 2.0 – http://www.apache.org/licenses/LICENSE-2.0 |
 | `zlin_listi.webp` | listí a smrkové větve | `ez-tree`, © 2024 Daniel Greenheck | MIT |
 | `zlin_kura.webp` | kůra (`bark_brown_02`) | Poly Haven, přes `ez-tree` | CC0 |
 
