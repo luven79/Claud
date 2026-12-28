@@ -99,6 +99,9 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Auto na ortofotu uprostřed jízdního pruhu jede, neparkuje** – do modelu nepatří (uživatel 28. 12. 2026: auta rozházená po třídě T. Bati). Parkuje jen auto v pruhu stání, na stání, ve dvoře nebo v řadě u obrubníku; tmavý flek vedle světlé dodávky nebo střechy je stín. Naopak řady aut v hlubokém stínu domů se nesmí vynechat (`nastroje/auta/ps*.py`).
 - **Dlouhou ulici narovnej do pruhu** (`nastroje/znaceni/tb1.py`) a čáry, šipky, přechody, zálivy i obrubníky zapiš v souřadnicích podél osy – ne po kouskách z dlaždic, jinak jsou trhané a zubaté.
 - **Přístřešek ani sloupek zastávky nesmí stát ve vozovce** a u zastávky, která má přístřešek v mapě, se nekreslí druhý (`zeSil` v `index.html`, kontrola `nastroje/pristresky/zastavky75.js`).
+- **Parkovací dům ani střecha s parkovištěm nesmí být prázdná krabice**: paluby ve výškách z laseru, auta a čáry stání podle ortofota, trávník nad podzemní garáží je trávník (ne asfalt až k chodníku). Uživatel 28. 12. 2026: šedá budova u třídy T. Bati (1401) = parkovací dům.
+- **Jedoucí auta a autobusy stojí koly na nakresleném povrchu** (`nastroje/auta/kola.js`). Široká ulice má po celé šířce jednu hladkou plochu z laseru (`nastroje/teren/tbter.py`).
+- Číslování domů se nesmí posunout (část dat je vázaná na čísla dílů) – po změně porovnat podle polohy (`nastroje/strechy/zhorp.py`).
 
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.

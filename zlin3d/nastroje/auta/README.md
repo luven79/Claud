@@ -22,3 +22,5 @@
 
 ## r75 – jen skutečně zaparkovaná auta
 - `ps1.py` roztřídí auta (v jízdním pruhu / osamělá / na chodníku), `ps11.py` najde jedoucí auta (na hlavní třídě souběžně do 4,5 m od okraje vozovky, v boční ulici uprostřed), `ps5.py` tmavé stíny vedle světlých dodávek a střech, `ps4.py` listy výřezů ke kontrole, `ps2.py` vyřazení. `ps12.py` a `ps13.py` jsou jednorázové zápisy (nespouštět znovu); `ps13.py` je řada šikmých stání ve stínu domů na třídě T. Bati.
+
+`kola.js` + `kolap.py` (r76): výška kol jedoucích i stojících aut nad skutečně vykresleným povrchem.

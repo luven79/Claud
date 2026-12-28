@@ -60,3 +60,6 @@ Zaparkovaná auta: `../autadup.py` (překryvy), `../autap.js` + `../autap.py` (a
   Buňky těsně u záplat se nesmí zjemňovat (`jemne66.py` je vynechá), jinak se okraj znovu rozejde.
 - `jemne66.py` – kde nestačí síť po 2 m; `prkl.py` – odkud je příčný sklon (cíl, nebo síť); `mer66.sh` – měření hrbolů.
 - Terén u řeky se zjemňuje jen v pásu cest a ne do 32 m od mostů (trhliny).
+
+## r76
+`tbter.py` (jedna hladká plocha celé šířky třídy T. Bati a začátku Štefánikovy) → `resit.py` → `zdbar.py` → `zaplt.py` (ruční záplata u náměstí Práce: chodník, pata zdi, schody a trávník u parkovacího domu; spustit po každém přepočtu). `prkr.sh` = příčný řez vykreslenou geometrií, `prdif.py` = příčné sklony proti minulé verzi.
