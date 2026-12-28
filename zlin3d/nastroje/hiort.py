@@ -12,7 +12,7 @@ for x,z in P:
 T=[k for k,n in C.items() if n>=int(os.environ.get("MINN","4")) and not(os.path.exists(S+f'hi/{k[0]}_{k[1]}.jpg') and os.path.getsize(S+f'hi/{k[0]}_{k[1]}.jpg')>30000)]
 print('dlaždic',len(T),flush=True)
 def job(k):
-    x0,z0=k[0]*250-.75,k[1]*250+.35;b=(mx(LON0+x0/KX),my(LAT0-(z0+250)/KY),mx(LON0+(x0+250)/KX),my(LAT0-z0/KY));f=S+f'hi/{k[0]}_{k[1]}.jpg'
+    x0,z0=k[0]*250.,k[1]*250.;b=(mx(LON0+x0/KX),my(LAT0-(z0+250)/KY),mx(LON0+(x0+250)/KX),my(LAT0-z0/KY));f=S+f'hi/{k[0]}_{k[1]}.jpg'
     for _ in range(3):
         r=subprocess.run(['curl','-sL','-m','60','-o',f,'-w','%{http_code}','https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO/MapServer/export?bbox='+','.join('%.3f'%v for v in b)+'&bboxSR=3857&imageSR=3857&size=2000,2014&format=jpg&f=image'],capture_output=True,text=True).stdout
         if r=='200' and os.path.getsize(f)>30000:return 1

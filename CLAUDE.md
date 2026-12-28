@@ -33,7 +33,7 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Ortofoto ČÚZK** (`arcgis1/rest/services/ORTOFOTO/MapServer/export`, vždy v EPSG:3857) = zdroj pro povrchy, počet pruhů, zálivy, chodníky, zeleň a pro to, co už nestojí. Nové stavby a demolice poznáš i z rozdílu `dmp` − `dmp1g`.
 - **Půdorysy, druh stavby, podlaží, čísla popisná a jména ulic = RÚIAN; silnice, cesty, zdi, mosty, živé ploty = ZABAGED**
   (`https://ags.cuzk.gov.cz/arcgis/rest/services/{RUIAN,ZABAGED_POLOHOPIS}/MapServer/<vrstva>/query`, postup v `zlin3d/build_domy.py`). Sedí na model na centimetry – nejdřív se dívej sem, neodhaduj.
-- Laser i ortofoto je posunuté o 0,75 m na západ a 0,35 m na jih a čtvercový výřez ortofota server roztáhne o 0,7 % (opraveno ve stahovacích skriptech). Střechy jsou na ortofotu nakloněné asi 2 m na východ a 1 m na jih.
+- **O 0,75 m na západ a 0,35 m na jih je posunutý jen laser (DMR, DMP), ortofoto se čte BEZ posunu** (do r72 byla oprava omylem i u něj a všechno odečtené ze snímku leželo 0,8 m vedle). Než se ze snímku začne číst, ověř polohu proti RÚIAN a osám ulic (`nastroje/posun73/posorto.py`, `posov.py`). Čtvercový výřez ortofota server roztáhne o 0,7 %. Střechy jsou na ortofotu nakloněné asi 2 m na východ a 1 m na jih.
 - Terén pod ulicemi se prokládá pro **všechny** ulice (i pojmenované a doplněné ze ZABAGED), aby byly napříč rovné; příčný sklon ulic hlídej (90 % pod 3,5 %).
 - Hřiště a parkoviště musí být rovina (síť po 10 m je křiví) a zdi ze ZABAGED se přichytí na skok v laseru – krok `zdi` v `zlin3d/build_domy.py`.
 - **Hřiště (kurty, fotbalová, u školek a škol) jsou VŽDY vodorovná** v laserové výšce; svah začíná až za jejich okrajem (uživatel 24. 12. 2026). Parkoviště je hladká plocha beze vln.
@@ -92,6 +92,7 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Ručně dělané domy mají i dvorní křídla a nástavby podle laseru** (`OREZ`, `NADS` v `index.html`, `nastroje/strechy/orez.py`); stěny musí dosáhnout až k laserovému okapu. Druhé kolo dělení domů je v `zlin_casti.json` za značkou `0`.
 - Racková 14509 (bílý dům s červeným soklem u křižovatky) stojí na půdorysu RÚIAN 18037, ne v zahradě vedle.
 - **Hranice trávy a zpevněných ploch se bere z ortofota po 0,5 m** (`zlin_trava.png`, `nastroje/povrch/maska72.py`), ne z čtverečků po 2 m; hliněný záhon není beton a malý ostrůvek trávy mezi auty je stín. Po změně aut nebo cest masku přepočítat (`maska72.py`, `hrexp.py zapis`).
+- **Osy a šířky všech ulic** se měří na snímku po metru (`nastroje/posun73/`); podezřelé výsledky projít na narovnaných pruzích – do vozovky se nesmí započítat chodník ze stejně šedé dlažby. **Každá čára značení musí být na snímku vidět** (`znaceni/cary73.py`, šířka do 0,5 m); vyjetá kolej, trolej ani obrubník není čára. U přechodu patří příčná čára.
 - **Hluboký stín na ortofotu si před rozhodnutím zesvětli** (`nastroje/povrch/svet.py`) – schovávají se v něm celé dvory a stovky aut.
 
 ## Další pravidla
