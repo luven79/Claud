@@ -1,0 +1,4 @@
+(()=>{const o={c:[],b:[],w:[]};const RW=[...riverWide().values()].find(w=>w.RE);const ext=RW.ext;const inE=(x,z)=>VODY(x,z,null)!=null&&inRing(ext,x,z);
+D.r.forEach((r,i)=>{const l=r[3];for(let j=0;j+3<l.length;j+=2){const L=Math.hypot(l[j+2]-l[j],l[j+3]-l[j+1]),n=Math.max(1,Math.ceil(L/4));for(let k=0;k<n;k++){const x=l[j]+(l[j+2]-l[j])*k/n,z=l[j+1]+(l[j+3]-l[j+1])*k/n;if(!inE(x,z)){const v=VODY(x,z,null);if(v!=null&&H(x,z)<v+.1)o.c.push([i,r[0],+x.toFixed(1),+z.toFixed(1),+(H(x,z)-v).toFixed(2)]);continue}
+ if(BRIDGES.some(b=>b[3]===l))continue;const y=typeof HB==='function'?HB(x,z,l[j+2]-l[j],l[j+3]-l[j+1]):null;o.w.push([i,r[0],+x.toFixed(1),+z.toFixed(1),y])}}});
+D.b.forEach((b,i)=>{if(b[1]===99)return;const q=b[4][0];let m=0;for(let j=0;j<q.length;j+=2)if(inE(q[j],q[j+1])){const v=VODY(q[j],q[j+1],null);m++}if(m)o.b.push([i,b[2],b[3],q[0],q[1],m,q.length/2])});return JSON.stringify(o)})()

@@ -120,6 +120,12 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Šířka cyklostezek** je z ortofota (`nastroje/sirky/ces80.py`, většinou 3–5 m, ne 2,2 m). Malá hřiště (pod 14 × 8 m) se nesmí vynechat.
 - **Srovnaná plocha (stadion, nádrž, hřiště) nesmí přetéct do ulice ani ji zakrýt betonovou deskou** (uživatel 29. 12. 2026: stadion Letná). Po změně podstav porovnat výšky všech cest s laserem (`nastroje/teren/uh.js`, `uhp.py`).
 - **Nemovitosti (Agentura Zvonek)** mají vypínač: když uživatel napíše, ať je schovám nebo vrátím, spustit `zlin3d/nastroje/nemovitosti/prepnout.py vyp|zap` a vydat jen `zlin_nemovitosti.json` (uživatel 29. 12. 2026). Nikdy fotky, texty ani jména makléřů; u nabídky se rozsvítí **celá ulice**, a jen když nabídka budovu jmenuje, rozsvítí se **ten dům** (uživatel 29. 12. 2026: „není jasné, kde to přesně je“, „buď rozsviť dům nebo ulici“). Konkrétní dům nikdy neodhadovat, číslo Zvonek neuvádí. U ceny hlídat jednotku (za měsíc / za m² měsíčně / za m² ročně).
+- **Řeka Dřevnice**: šířka hladiny je z břehové čáry ZABAGED (klíč `re`), výška hladiny z laseru (`rh`, napříč vodorovná, po proudu jen klesá) a jezy mají skutečný spád (`jz`) – vše v `zlin_sirky.json`, postup `nastroje/reka/` (`bre.py`, `jez.py`, `hlad.py`). Hladina se nikdy neodvozuje od terénu. Z vody nesmí růst tráva a po změně ověřit cesty a mosty (`ces.js`).
+- **Čáry stání** jsou z ortofota (`zlin_znaceni.json`, klíč `s`) se změřenou výškou povrchu – po změně povrchů nebo parkovišť znovu `cary83.js` → `znaceni/stan83z.py zapis`. Zeleň, ostrůvky a červená dlažba parkovišť jsou v klíčích `pe`, `pi`, `pc`, `pb` (`parkoviste/parw.py`).
+- **Cesty mimo ulice** mají terén po 5 m z laseru (`teren/pes83.py`); srovnaná plocha vedle ulice potřebuje buňky po 2 m nebo 1 m, jinak ulici nakloní (Na Požáře u nádrže). Pořadí: `nadrz83.py` → `dvur84.py`.
+- **„Dlažba“ ve stínu bez ostré hrany je tráva** – po `maska78.py` vždy i `skv5.py`, `masr.py` a `hrexp.py zapis`.
+- `roofPoly` bere druhý obrys jako **díru**; oddělené části ručně dělané budovy se kreslí po jedné (kostel na Jižních Svazích byl bez střechy křídla).
+- **Auto v trávě nebo uvnitř domu** po každé změně zkontrolovat na výřezech (`nastroje/auta/autz84.py`, `autl84.py`) – síť si plete auta se solárními panely, skleníky a kůlnami.
 
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
