@@ -1,0 +1,1 @@
+JSON.stringify(D.g.map((g,i)=>{if(g[0]!=='pitch'||g[3]==='-')return 0;const m=mrect(g[1][0]);const A=m?[+(m.a1-m.a0).toFixed(1),+(m.b1-m.b0).toFixed(1),+m.fill.toFixed(2)]:null;return [i,g[2],g[3],A,(typeof ZNAC!="undefined"&&ZNAC&&ZNAC.h||{})[i],MALN.includes(i),HRO[i]||HRB[i]||0,g[1][0].map(v=>Math.round(v*10)/10)]}).filter(Boolean))

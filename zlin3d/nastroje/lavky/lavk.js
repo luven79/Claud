@@ -1,0 +1,3 @@
+(()=>{const o=[];FOOTB.forEach((f,i)=>{for(const [k,p,q] of [['a',f.a,f.b],['b',f.b,f.a]]){let best=[99];D.r.forEach((r,ri)=>{if(/foot|cycle|path|steps|rail/.test(r[0]))return;const l=r[3];for(let j=0;j+3<l.length;j+=2){const ax=l[j],az=l[j+1],ex=l[j+2]-ax,ez=l[j+3]-az,L=ex*ex+ez*ez||1,t=Math.max(0,Math.min(1,((p[0]-ax)*ex+(p[1]-az)*ez)/L)),d=Math.hypot(p[0]-ax-t*ex,p[1]-az-t*ez)-r[1]/2;if(d<best[0])best=[+d.toFixed(2),ri,r[0],r[2]]}});o.push([i,k,p.map(v=>+v.toFixed(1)),q.map(v=>+v.toFixed(1)),best])}});
+const near=(x,z,R)=>D.r.map((r,i)=>[i,r[0],r[1],r[2],r[3]]).filter(r=>r[4].some((v,j)=>j%2===0&&Math.hypot(v-x,r[4][j+1]-z)<R));
+return JSON.stringify([o,near(-190,-300,45),near(222,-466,40),near(247,-428,30)])})()

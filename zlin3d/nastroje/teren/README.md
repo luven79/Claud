@@ -63,3 +63,7 @@ Zaparkovaná auta: `../autadup.py` (překryvy), `../autap.js` + `../autap.py` (a
 
 ## r76
 `tbter.py` (jedna hladká plocha celé šířky třídy T. Bati a začátku Štefánikovy) → `resit.py` → `zdbar.py` → `zaplt.py` (ruční záplata u náměstí Práce: chodník, pata zdi, schody a trávník u parkovacího domu; spustit po každém přepočtu). `prkr.sh` = příčný řez vykreslenou geometrií, `prdif.py` = příčné sklony proti minulé verzi.
+
+## Výšky všech cest proti laseru (r80)
+`uh.js` vypíše výšku terénu v ose každé cesty po 5 m, `uhp.py uh.txt` ji porovná s laserem (`t5/F.npy`, počátek x = −7260, z = −6800) a sečte místa s rozdílem nad 0,6 m. V pořádku: polovina do 2 cm, 99 % do 0,63 m; zbytek jsou hlavně mosty a podchody.
+`uhf.py`, `cu.py`: ulice ovlivněné srovnanými podstavami (`FLATS` v `index.html`) – stadion Letná a Kudlovská nádrž nesmějí zvedat okolní ulice.

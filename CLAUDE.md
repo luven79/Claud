@@ -115,6 +115,10 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Po každé změně domů porovnat půdorysy z registru a laser se vším, co je nakreslené** (`nastroje/strechy/chyu.py`) – žádná část budovy nesmí chybět; při dělení podle výšek musí díly pokrýt celý půdorys. Dvůr domu není křídlo (laser 0–1 m).
 - **Čáry hřišť, branky, přechody, šrafy a zastávkové cikcaky jen podle ortofota** (`nastroje/znaceni/`), nic se nevymýšlí; značení patří i na mosty. **Keře a stromy v zahradách** jen tam, kde je ukazuje laser i snímek (`nastroje/zelen/`).
 - Pás mezi silnicí a tratí je zelený; skleněný altán, pergola a vodní hřiště nejsou domy.
+- **Konec lávky nesmí ležet ve vozovce** (uživatel 29. 12. 2026: Tyršovo nábřeží): mostovka končí tam, kde na ortofotu, nájezd se kreslí tak, jak skutečně vede (třeba podél silnice). Kontrola všech lávek `nastroje/lavky/lavk.js`.
+- **Tyršovo nábřeží**: jednosměrka směrem k Čepkovu (na západ), u řeky chodník a protisměrný pruh pro kola; mezi OC Čepkov a s ≈ 160 m obousměrná cyklostezka oddělená čárou. U každé ulice podél řeky ověřit, jestli světlý pruh u kraje není chodník.
+- **Šířka cyklostezek** je z ortofota (`nastroje/sirky/ces80.py`, většinou 3–5 m, ne 2,2 m). Malá hřiště (pod 14 × 8 m) se nesmí vynechat.
+- **Srovnaná plocha (stadion, nádrž, hřiště) nesmí přetéct do ulice ani ji zakrýt betonovou deskou** (uživatel 29. 12. 2026: stadion Letná). Po změně podstav porovnat výšky všech cest s laserem (`nastroje/teren/uh.js`, `uhp.py`).
 
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
