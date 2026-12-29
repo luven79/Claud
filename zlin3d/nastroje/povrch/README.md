@@ -8,3 +8,7 @@ Pořadí: `hraall.py k n` (3 procesy; počítá `hra72.py` na každé dlaždici 
 - `maska72.py` – úklid po celém městě: ostrůvky mezi auty, záhony (hnědá barva), proužky u obrubníků, vjezdy ke garážím, asfalt v hlubokém stínu u aut, povrch pod auty na kraji ploch, barva asfalt/beton. Platí jen v zástavbě, ne u D49.
 - `hrexp.py zapis` – `zlin_trava.png` (maska jen v dlaždicích 32 m s hranicí) a mapy tříd `zlin_povrch.png`, `zlin_zapad_povrch.png`. Základem je `zaloha72/`.
 - `hrv.py`, `svet.py` – náhledy: ortofoto | stará | nová mapa; zesvětlené stíny.
+
+## r78 – barvy země a maska zeleně
+`parc.py` → `parr.py` (druh pozemku z RÚIAN po 1 m) → `korun.py`, `stinz.py` (koruny a barva trávy ve stínu) → `hraall78.py k n` (dlaždice `hr78/`) → `maska78.py` (celé město, ruční plochy v `zelen78.json`) → `hrexp.py zapis`.
+Kontrola: `md.py` (stará a nová maska), `hr78v.py` (snímek, rozhodnutí, maska, pozemky), `lsk.py` (největší změny). Barvy země: `barvy.py`, `barvs.py`, `barve.py` → `zlin_barvy.webp`.

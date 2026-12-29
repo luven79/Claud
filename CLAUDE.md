@@ -107,6 +107,11 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Kůlna nebo chata pod korunou stromu nesmí mít výšku stromu** (klíč `nz`, `nastroje/stromy_vysky/`); laser tam vidí jen korunu.
 - Stíny ve dne nesmí být skoro černé; po změně světla porovnat ráno, večer a noc na telefonu i počítači (`nastroje/svetla.sh`).
 - Před vyřazením stromu se podívej na ortofoto – řada stromů na dláždění náměstí Práce je skutečná.
+- **Barva země je z ortofota** (`zlin_barvy.webp`, `nastroje/povrch/barv*.py`); hřiště mají vlastní materiál `groadh` bez dlaždic. Stání na parkovišti jen tam, kde jsou čáry na snímku vidět.
+- **Zahrada ve stínu je tráva nebo záhon, ne dlažba**: rozhoduje i druh pozemku z RÚIAN (`parr.npy`), dlažba musí být na snímku vidět jako světlá a neutrální plocha nebo pruh před skutečnými vraty (`nastroje/povrch/maska78.py`). Změnu masky vždy prohlédnout v místech s největším rozdílem (`lsk.py`, `mda.py`) – světlá hlína (pole, staveniště) nesmí zezelenat.
+- **Živé ploty** jsou z hřebene v laseru a ortofota (`nastroje/zive_ploty/`), po výpočtu projít očima.
+- **Čísla dílů domů nad 24000 se v běžícím modelu liší od seznamu v souborech** – opravu jednotlivé budovy vázat na polohu, ne na číslo.
+- Dům z registru, který nemá střechu v laseru ani na ortofotu, nahradit tím, co tam je (příklad: 2080 u haly Novesta).
 
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.

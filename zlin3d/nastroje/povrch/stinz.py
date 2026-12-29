@@ -1,25 +1,25 @@
-"""Zelené skvrny ve stínu domu, které přiléhají k asfaltu a nejsou strom: tráva, nebo asfalt? (stínový model stmu, jen u asfaltu) -> stinz.npz + náhled"""
-import json,sys,os,numpy as np
-from PIL import Image,ImageDraw
-from scipy import ndimage as nd
-from multiprocessing import Pool
-Z='/home/user/Claud/zlin3d/';MU,SD,WT=(np.array(v,'f4') for v in json.load(open('stmu.json')))
-F=np.concatenate([np.array(Image.open(Z+'zlin_zapad_povrch.png')),np.array(Image.open(Z+'zlin_povrch.png'))],1)
-def uk(a):
-    zap,n,i,j=a;f=('mal/' if zap else '')+f'ort/{i}_{j}.jpg';o=(0 if zap else 1875)+n*625
-    if not os.path.exists(f):return a,None
-    t=F[j*625:j*625+625,o:o+625];gr=(t>=4)&(t<=10)
-    O=np.asarray(Image.open(f).convert('RGB')).astype('f4');O5=nd.uniform_filter(O,(5,5,1));q=np.maximum(O5.sum(2),1);v=np.sqrt(np.maximum(nd.uniform_filter(O.sum(2)**2,5)-nd.uniform_filter(O.sum(2),5)**2,0))
-    Q=(np.stack([(O5[...,1]-O5[...,2])/q,(O5[...,1]-O5[...,0])/q,(O5[...,0]-O5[...,2])/q,q/170,v/q],-1)-MU)/SD;pr=1/(1+np.exp(-(Q@WT[:5]+(Q*Q)@WT[5:10]+WT[10])))
-    c=lambda a:a.reshape(625,4,625,4).mean((1,3));return a,(c(pr).astype('f4'),c(q).astype('f4'))
-if __name__=='__main__':
-    from chst0 import dsm
-    PR=np.ones((5000,5625),'f4');S=np.full((5000,5625),600,'f4')
-    with Pool(4) as P:
-        for (zap,n,i,j),r in P.imap_unordered(uk,[(0,n,n,j) for n in range(6) for j in range(8)]+[(1,n,n-3,j) for n in range(3) for j in range(8)]):
-            if r is None:continue
-            o=(0 if zap else 1875)+n*625;PR[j*625:j*625+625,o:o+625]=r[0];S[j*625:j*625+625,o:o+625]=r[1]
-    np.savez_compressed('stinz.npz',p=PR,s=S)
-    A=F==11;gr=(F>=4)&(F<=10);m=gr&(S<190)&(PR<.35)&nd.binary_dilation(A,iterations=5);m=nd.binary_opening(m,np.ones((2,2)));y,x=np.nonzero(m)
-    G=np.load('t5/G0.npy',mmap_mode='r');X=x*2-7250+1.;Y=y*2-6800+1.;o=np.lexsort((X//250,Y//250));h=np.empty(len(X));h[o]=dsm(X[o],Y[o]);h-=nd.map_coordinates(np.asarray(G),[(Y+6800)/2-.5,(X+7250)/2-.5],order=1);k=h<.8;m[y[~k],x[~k]]=False
-    L,n=nd.label(m);a=nd.sum(m,L,range(1,n+1));ok=np.flatnonzero(a>=4)+1;m=np.isin(L,ok);np.save('stinm.npy',m);print('skvrn',len(ok),'m2',int(m.sum()*4))
+import numpy as np,json,cv2
+D=np.load('dl4.npy',mmap_mode='r');I=np.load('dl4_i.npy').tolist();T=np.load('sv/u77/trida3.npy',mmap_mode='r');M=np.load('hrM.npy',mmap_mode='r');KO=np.load('bv_kor.npy',mmap_mode='r')
+R=json.loads(json.loads(open('cst.txt').read()[5:]));A=[[],[]]
+rng=np.random.default_rng(1)
+for t in rng.permutation(len(I))[:160]:
+    i,j=I[t];x0,z0=i*250,j*250
+    if not(-6800<x0<3500 and -6000<z0<2700):continue
+    C=np.array(D[t][::2,::2]).astype('f4');K=np.zeros((500,500),'u1')
+    for r in R:
+        if r[1] in('residential','tertiary','secondary','primary'):
+            p=np.array(r[4]).reshape(-1,2)
+            if p[:,0].max()<x0 or p[:,0].min()>x0+250 or p[:,1].max()<z0 or p[:,1].min()>z0+250:continue
+            cv2.polylines(K,[np.round((p-[x0,z0])*2).astype(np.int32)],False,1,max(1,int((r[2]-2)*2)))
+    a,b=(z0+6800)*2,(x0+7250)*2;g=np.array(M[a:a+500,b:b+500]);ko=np.repeat(np.repeat(np.array(KO[a//4:a//4+125,b//4:b//4+125]),4,0),4,1)
+    if g.shape!=(500,500) or ko.shape!=(500,500):continue
+    b2=cv2.GaussianBlur(C,(0,0),.8);v=b2.mean(2);ge=cv2.erode(g,np.ones((9,9)));s=(v>16)&(v<62)&(b2[...,2]>b2[...,0]-2)
+    for k,m in enumerate((s&(K>0)&(ko==0),s&(K==0)&(ge>0)&(ko==0))):A[k].append(b2[m][::7])
+w=np.array([2.6,1.55,1.05])
+for k in(0,1):
+    q=np.vstack(A[k]);print(('silnice','tráva')[k],len(q),np.percentile(q,[10,50,90],0).round().tolist());f=q*w;e=(2*f[:,1]-f[:,0]-f[:,2])/f.sum(1);rb=(q[:,2]-q[:,0])/q.sum(1);eg=(2*q[:,1]-q[:,0]-q[:,2])/q.sum(1);print(' eg_wb',np.percentile(e,[5,10,25,50,75,90,95]).round(3),'\n eg',np.percentile(eg,[5,10,25,50,75,90,95]).round(3),'\n b-r',np.percentile(rb,[5,25,50,75,95]).round(3));A[k]=q
+# lineární rozlišení
+X=np.vstack(A);y=np.r_[np.zeros(len(A[0])),np.ones(len(A[1]))];L=np.log(X+6);F=np.c_[L[:,1]-L[:,0],L[:,1]-L[:,2],L.mean(1),np.ones(len(L))];W=np.where(y>0,1/len(A[1]),1/len(A[0]))*len(y)/2;th=np.zeros(4)
+for _ in range(25):
+    p=1/(1+np.exp(-F@th));g=F.T@(W*(y-p));H=(F*(W*p*(1-p))[:,None]).T@F+1e-3*np.eye(4);th+=np.linalg.solve(H,g)
+p=F@th;print('váhy',th.round(2).tolist(),'přesnost',((p[y>0]>0).mean()+(p[y==0]<0).mean())/2,(p[y>0]>0).mean(),(p[y==0]<0).mean())
