@@ -1,0 +1,34 @@
+#nem{position:fixed;inset:0;overflow:hidden;pointer-events:none;display:none;z-index:2}
+#nem.on{display:block}
+#nem button.np{position:absolute;left:0;top:0;min-height:0;padding:5px 11px 6px;border:0;border-radius:9px;white-space:nowrap;text-align:center;color:#fff;background:#b5532f;box-shadow:0 2px 10px rgba(0,0,0,.4);pointer-events:auto;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:16px;line-height:1.15;will-change:transform}
+#nem .np small{display:block;font-size:12.5px;font-weight:600;opacity:.88}
+#nem .np.r{background:#17637c}
+#nem .np.m{background:#33302d}
+#nem .np::after{content:'';position:absolute;left:calc(50% + var(--x,0px));top:100%;width:2px;height:var(--s,20px);margin-left:-1px;background:linear-gradient(rgba(255,255,255,.95),rgba(255,255,255,.25))}
+#nemf{position:fixed;left:12px;top:12px;display:none;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 216px);z-index:3}
+#nemf.on{display:flex}
+#nemf button,#nemf select{min-height:40px;padding:0 12px;font-size:15px}
+#nemf .p.on{background:#b5532f;border-color:#b5532f}#nemf .n.on{background:#17637c;border-color:#17637c}#nemf .k.on{background:#6b6259;border-color:#8b8177}
+#nemk{position:fixed;right:12px;top:12px;bottom:12px;width:min(350px,calc(100vw - 24px));display:none;flex-direction:column;background:#211d1a;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);z-index:5;overflow:hidden}
+#nemk.on{display:flex}
+#nemk header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 8px 8px 16px}
+#nemk h2{margin:0;font-size:20px;line-height:1.15;font-weight:700}
+#nemk header button{min-width:44px;padding:0;border:0;background:none;font-size:22px}
+#nemk .l{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px;flex:1;touch-action:pan-y}
+#nemk article{padding:12px 0;border-top:1px solid rgba(255,255,255,.14)}
+#nemk .c{font-size:25px;font-weight:700;line-height:1.1}
+#nemk .c small{font-size:15px;font-weight:600;color:var(--mute)}
+#nemk .t{font-size:17px;font-weight:600;margin-top:3px}
+#nemk .d{color:var(--mute);font-size:15px}
+#nemk .b{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:5px;background:#b5532f;color:#fff;margin-bottom:5px}
+#nemk .b.r{background:#17637c}
+#nemk .a{display:flex;gap:8px;margin-top:9px}
+#nemk .a a,#nemk .a button{display:flex;align-items:center;min-height:44px;padding:0 13px;font:600 15px 'Barlow Semi Condensed',system-ui,sans-serif;border-radius:9px;border:1px solid rgba(255,255,255,.22);background:none;color:var(--ink);text-decoration:none}
+#nemk .a a{background:#f6f1e8;border-color:#f6f1e8;color:#211d1a}
+#nemk footer{padding:9px 16px 11px;font-size:13px;line-height:1.35;color:var(--mute);border-top:1px solid rgba(255,255,255,.14)}
+@media(max-width:600px){#nemk{top:auto;left:12px;right:12px;width:auto;max-height:min(64vh,560px)}#nemf button,#nemf select{padding:0 10px}}
+body.nemo #joy,body.nemo #act{visibility:hidden}
+#nemk .f{display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 12px}#nemk .f button,#nemk .f select{min-height:40px;padding:0 11px;font-size:15px;background:#332d28}#nemk .f .on{background:#6b6259;border-color:#8b8177}#nemk .f select{flex:1 1 150px}
+body.nemz #tag{display:none}
+@media(max-width:600px){body.nemz #info{top:142px}body.nemo #info{display:none}}
+@media(max-height:500px){#info{bottom:4px;padding:5px 12px}body.nemo #info{display:none}}
