@@ -39,11 +39,12 @@ M=mapa();P=seznam();print('na mapě v modelu',len(M),'v seznamech',len(P))
 D={m[3]:detail(m[3]) for m in M}
 if co=='stahni':sys.exit()
 UL={(x,z):P[l] for x,z,t,l in M if P.get(l) and P[l]!='Zlín'};B=json.load(open(Z+'zlin.json'))['b']
+def pudorys(j):return next([round(v,1) for v in b[4][0]] for b in B if b[3]==j)
 def stred(j):
     for b in B:
         if b[3]==j:r=b[4][0];n=len(r)//2;return round(sum(r[::2])/n),round(sum(r[1::2])/n)
-# budova jmenovaná v nabídce, která je pod stejným jménem i v mapě: přesná poloha
-PR=[(r'budova-69-zlin','Areál Svit budova 69','budova 69'),(r'budovy-75-a-76','Areál Svit budova 75','budovy 75 a 76'),(r'byvaly-hotel-sole','Sole','bývalý hotel Sole')]
+# budova jmenovaná v nabídce, která je pod stejným jménem i v mapě: přesná poloha, půdorys a výška střechy v souřadnicích modelu (z laseru)
+PR=[(r'budova-69-zlin',{'Areál Svit budova 69':-7.1},'budova 69'),(r'budovy-75-a-76',{'Areál Svit budova 75':-6.2,'Areál Svit budova 76':-6.5},'budovy 75 a 76'),(r'byvaly-hotel-sole',{'Sole':21.9},'bývalý hotel Sole')]
 stredM=collections.Counter((x,z) for x,z,t,l in M if (P.get(l) or 'Zlín')=='Zlín' and (x,z) not in UL);O=[];vid=set();ven=collections.Counter()
 for x,z,t,l in M:
     d=D[l]
@@ -64,16 +65,17 @@ for x,z,t,l in M:
     elif 'dom' in tn or 'dům' in tn or 'vil' in tn or re.search('dum|vila',s):k,n=1,'Čtvrtdomek' if 'ctvrtdom' in s else 'Půldomek' if 'puldom' in s or 'poldom' in s else 'Vila' if 'vila' in s else 'Rodinný dům'
     else:k,n=2,tn.capitalize() or 'Nemovitost'
     if n=='Byt' and 'puldom' in s:k,n=1,'Půldomek'
-    c=d.get('Cena','');cc=re.match(r'([\d ]+) Kč',c);cc=int(cc.group(1).replace(' ','')) if cc else 0;jed=1 if 'm²' in c else 0   # 1 = cena za m² měsíčně
+    c=d.get('Cena','');cc=re.match(r'([\d ]+) Kč',c);cc=int(cc.group(1).replace(' ','')) if cc else 0;jed=0 if 'm²' not in c else 2 if 'rok' in c else 1   # 1 = cena za m² měsíčně, 2 = za m² ročně
     u=(P.get(l) or UL.get((x,z)) or '').replace(', Zlín','');X,Y,p=round(x),round(z),0
     if u in('','Zlín') and stredM[(x,z)]>1:X=Y=0;p=1                                    # jen „Zlín“ bez ulice: pouze v seznamu
+    HD=0
     for v,j,u2 in PR:
-        if re.search(v,s) and stred(j):X,Y=stred(j);p=2;u=u2
+        if re.search(v,s) and all(stred(q) for q in j):HD=[[y,pudorys(q)] for q,y in j.items()];X,Y=stred(next(iter(j)));p=2;u=u2
     pa=d.get('Podlaží','') if k==0 else '';pa=pa+(' z '+d['Počet podlaží v domě'] if pa and d.get('Počet podlaží v domě') else '') if re.fullmatch(r'\d+',pa) else ''
     pl=pl.group(1).strip() if pl else (lambda m:m.group(1) if m and k<2 else '')(re.search(r'-(\d{2,3})-m-2',s))
     key=(r,cc,u,X,Y,pl or ds) if cc and k<2 else (r,n,ds,pl,cc,u,X,Y) if cc else (l,)   # táž nemovitost vyvěšená dvakrát
     if key in vid:ven['stejná dvakrát']+=1;continue
-    vid.add(key);m=re.search(r'zlin-(lhotka|malenovice|prstne|mladcova)',s);O.append([X,Y,r,k,n,ds,pl,u if u not in('','Zlín') else 'Zlín-'+m.group(1).capitalize().replace('Prstne','Prštné') if m else 'Zlín',cc,s,p,jed,pa])
+    vid.add(key);m=re.search(r'zlin-(lhotka|malenovice|prstne|mladcova)',s);O.append([X,Y,r,k,n,ds,pl,u if u not in('','Zlín') else 'Zlín-'+m.group(1).capitalize().replace('Prstne','Prštné') if m else 'Zlín',cc,s,p,jed,pa]+([HD] if HD else []))
 print('vyřazeno',dict(ven),'zbývá',len(O),collections.Counter((o[2],o[4]) for o in O))
 json.dump({'d':sys.argv[3] if len(sys.argv)>3 else time.strftime('%-d. %-m. %Y'),'n':'Agentura Zvonek','w':W+'/nemovitosti/','o':O},open(Z+'zlin_nemovitosti.json','w'),ensure_ascii=False,separators=(',',':'))
 for o in O:print(*o,sep=' | ')

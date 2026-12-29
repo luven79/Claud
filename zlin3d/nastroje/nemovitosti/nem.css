@@ -31,4 +31,7 @@ body.nemo #joy,body.nemo #act{visibility:hidden}
 #nemk .f{display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 12px}#nemk .f button,#nemk .f select{min-height:40px;padding:0 11px;font-size:15px;background:#332d28}#nemk .f .on{background:#6b6259;border-color:#8b8177}#nemk .f select{flex:1 1 150px}
 body.nemz #tag{display:none}
 @media(max-width:600px){body.nemz #info{top:142px}body.nemo #info{display:none}}
-@media(max-height:500px){#info{bottom:4px;padding:5px 12px}body.nemo #info{display:none}}
+@media(max-height:500px){#info{bottom:4px;padding:5px 12px}body.nemz #info{display:none}}
+#nemv{position:fixed;left:12px;top:62px;display:none;align-items:center;gap:9px;max-width:min(430px,calc(100vw - 216px));padding:2px 2px 2px 13px;border-radius:11px;background:rgba(33,29,26,.93);color:var(--ink);font-size:15px;line-height:1.25;z-index:3}
+#nemv.on{display:flex}#nemv i{flex:none;width:12px;height:12px;border-radius:50%}#nemv button{min-width:42px;min-height:42px;padding:0;border:0;background:none;font-size:18px}
+@media(max-width:600px){#nemv{top:142px;max-width:calc(100vw - 24px)}body.nemo #nemv{display:none}body.nemz #info{display:none}}

@@ -119,7 +119,7 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Tyršovo nábřeží**: jednosměrka směrem k Čepkovu (na západ), u řeky chodník a protisměrný pruh pro kola; mezi OC Čepkov a s ≈ 160 m obousměrná cyklostezka oddělená čárou. U každé ulice podél řeky ověřit, jestli světlý pruh u kraje není chodník.
 - **Šířka cyklostezek** je z ortofota (`nastroje/sirky/ces80.py`, většinou 3–5 m, ne 2,2 m). Malá hřiště (pod 14 × 8 m) se nesmí vynechat.
 - **Srovnaná plocha (stadion, nádrž, hřiště) nesmí přetéct do ulice ani ji zakrýt betonovou deskou** (uživatel 29. 12. 2026: stadion Letná). Po změně podstav porovnat výšky všech cest s laserem (`nastroje/teren/uh.js`, `uhp.py`).
-- **Nemovitosti (Agentura Zvonek)** mají vypínač: když uživatel napíše, ať je schovám nebo vrátím, spustit `zlin3d/nastroje/nemovitosti/prepnout.py vyp|zap` a vydat jen `zlin_nemovitosti.json` (uživatel 29. 12. 2026). Nikdy fotky, texty ani jména makléřů; poloha je „přibližně tady“.
+- **Nemovitosti (Agentura Zvonek)** mají vypínač: když uživatel napíše, ať je schovám nebo vrátím, spustit `zlin3d/nastroje/nemovitosti/prepnout.py vyp|zap` a vydat jen `zlin_nemovitosti.json` (uživatel 29. 12. 2026). Nikdy fotky, texty ani jména makléřů; u nabídky se rozsvítí **celá ulice**, a jen když nabídka budovu jmenuje, rozsvítí se **ten dům** (uživatel 29. 12. 2026: „není jasné, kde to přesně je“, „buď rozsviť dům nebo ulici“). Konkrétní dům nikdy neodhadovat, číslo Zvonek neuvádí. U ceny hlídat jednotku (za měsíc / za m² měsíčně / za m² ročně).
 
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
