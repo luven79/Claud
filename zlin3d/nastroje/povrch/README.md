@@ -12,3 +12,6 @@ Pořadí: `hraall.py k n` (3 procesy; počítá `hra72.py` na každé dlaždici 
 ## r78 – barvy země a maska zeleně
 `parc.py` → `parr.py` (druh pozemku z RÚIAN po 1 m) → `korun.py`, `stinz.py` (koruny a barva trávy ve stínu) → `hraall78.py k n` (dlaždice `hr78/`) → `maska78.py` (celé město, ruční plochy v `zelen78.json`) → `hrexp.py zapis`.
 Kontrola: `md.py` (stará a nová maska), `hr78v.py` (snímek, rozhodnutí, maska, pozemky), `lsk.py` (největší změny). Barvy země: `barvy.py`, `barvs.py`, `barve.py` → `zlin_barvy.webp`.
+
+## r79
+- `stt79.py`, `stz79.py`, `sttv.py`: zpevněné cesty a dvory v hlubokém stínu; `maska78.py` má seznam `RUCT` (ručně ověřená tráva) a `ruct_trat.json` (zelený pás mezi Vizovickou a tratí).

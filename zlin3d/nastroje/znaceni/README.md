@@ -13,3 +13,9 @@
 ## r75 – třída Tomáše Bati (x 225 až 1790)
 - `tb1.py` narovná ortofoto podél osy (s = metry po ose, o = metry napříč, + = jih), `tb2.py` kontrastní mapa čar, `tb3.py` průběhy čar, `tb4.py` rozteč a začátek čárek, `tb5.py` zapíše čáry, šipky, přechody, zálivy a osu (vychází ze zálohy z r74 – jednorázové), `tb6.py` zesvětlený narovnaný pruh, `tb7.py` zelené pásy -> `povrch/zelen75.json`.
 - Šířka v `zlin_znaceni.json` (`l` i `r`) je 100 × celá šířka čáry v metrech (kreslí se na obě strany osy po polovině).
+
+## r79 – přechody, šrafy, BUS a hřiště
+- Celý postup spouští `znz.sh` (vždy od původního souboru `zn_pred_sraf.json`): šrafy `srafz.py`, `srafe.py`, zastávkové cikcaky `cikz.py`, čáry hřišť `hrzap.py`.
+- Přechody hledá malá síť (`zebnet.py`, `zebf.py`), přesně zaměří `zebm.py`/`zebp.py`; kontrola `znk.py` a `lupa.py`.
+- Hřiště: `hri79.js` → `hrik.py` (listy) → `hrcar.py` (skutečné čáry a kruhy) → `hrzap.py`; klíč `h` v `zlin_znaceni.json` (`null` = hřiště na snímku není).
+- `kru79.py` = kruhový objezd u Cecilky; `avn.py` = obrysy vozovky (`av`) a masky trávy přes ortofoto.

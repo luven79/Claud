@@ -112,6 +112,9 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Živé ploty** jsou z hřebene v laseru a ortofota (`nastroje/zive_ploty/`), po výpočtu projít očima.
 - **Čísla dílů domů nad 24000 se v běžícím modelu liší od seznamu v souborech** – opravu jednotlivé budovy vázat na polohu, ne na číslo.
 - Dům z registru, který nemá střechu v laseru ani na ortofotu, nahradit tím, co tam je (příklad: 2080 u haly Novesta).
+- **Po každé změně domů porovnat půdorysy z registru a laser se vším, co je nakreslené** (`nastroje/strechy/chyu.py`) – žádná část budovy nesmí chybět; při dělení podle výšek musí díly pokrýt celý půdorys. Dvůr domu není křídlo (laser 0–1 m).
+- **Čáry hřišť, branky, přechody, šrafy a zastávkové cikcaky jen podle ortofota** (`nastroje/znaceni/`), nic se nevymýšlí; značení patří i na mosty. **Keře a stromy v zahradách** jen tam, kde je ukazuje laser i snímek (`nastroje/zelen/`).
+- Pás mezi silnicí a tratí je zelený; skleněný altán, pergola a vodní hřiště nejsou domy.
 
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.

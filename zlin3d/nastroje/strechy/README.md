@@ -39,3 +39,8 @@ Uživatel našel dům, jehož střecha trčela daleko za zdi: šikmé střechy s
 - Ručně dělané domy: `delr.py` → `orez.py` → `orezp.py` (`OREZ` = nižší dvorní křídla se seříznou, `NADS` = vyšší nástavby) → kontrola `orezt.py`.
 - `vysk71.py` = posun výšky střechy ručně dělaných budov.
 - Chatky pod stromy vypadají v porovnání jako chyba, laser tam vidí koruny – ověř ve `strob.py`.
+
+## r79 – chybějící části budov
+Tabulka `VYS` v `index.html` (dělení budov podle výšek z 24. 12.) u 7 budov obsahovala jen část dílů a zbytek domu nebyl vidět (vozovna, 15. budova, hala 339, domov u Broučkovy …). Kontroly střech to nenašly, protože porovnávají jen to, co je nakreslené.
+- `ringy2.js` (výpis nakreslených obrysů) → `chyu.py` → `chyu.json`: co je v registru a má v laseru výšku, ale v modelu chybí; `chyo.py` = list výřezů. **Spustit po každé změně domů.** Zbylé položky v seznamu jsou ručně dělané stavby, stromy, kurty a pruh země u domu 1389.
+- `chyd.py` rozřízne chybějící kus podle laseru na díly s rovnou střechou (`DOPD`, funkce `doplnDily` – přidává až na konec, čísla ostatních budov se nehýbou).

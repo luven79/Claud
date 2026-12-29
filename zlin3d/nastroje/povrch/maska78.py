@@ -130,6 +130,17 @@ ca_=np.ones_like(B2);ca_[np.clip(((A[:,1]+6800)/2).astype(int),0,4999),np.clip((
 zp_=np.isin(np.asarray(PAR)[::2,::2],(1,3))[:5000,:5625]
 t=zp_&~b_&(nd.distance_transform_edt(VR==0)*2>4.5)&(dc_>5)&((v5<74)|((r5>.10)&(v5<92))|(e5>.035))&(r2==0)&near
 t=cv2.GaussianBlur(np.repeat(np.repeat(t.astype('u1'),4,0),4,1).astype('f4'),(9,9),0)>.5;t&=(M==0)&(R==0);M[t]=1;print('stinné dvory v zahradách',t.sum()/4,'m²');del t,ca_,dc_
+# r79: zpevněné plochy v hlubokém stínu domů podle barvy zesvětleného stínu (stz79.py)
+n9=0
+import glob as gl_
+for f9 in gl_.glob('stz/*.npz'):
+    i9,j9=map(int,f9[4:-4].split('_'));d9=np.unpackbits(np.load(f9)['d'])[:250000].reshape(500,500)>0;y9,x9=(j9*250+6800)*2,(i9*250+7250)*2;ya,xa,yb,xb=max(0,y9),max(0,x9),min(NY,y9+500),min(NX,x9+500)
+    if yb<=ya or xb<=xa:continue
+    w9=M[ya:yb,xa:xb];t9=d9[ya-y9:yb-y9,xa-x9:xb-x9]&(w9>0);n9+=t9.sum()/4;w9[t9]=0
+print('dlažba a asfalt ve stínu domů',n9,'m²')
+RUCT=([(-1364,960),(-1353,958),(-1345,958),(-1352.5,966),(-1352.5,979),(-1363,979)],[(3659.5,439.5),(3664,438),(3669,439),(3673.5,441.3),(3677,445),(3678.7,450),(3679,458),(3678.5,466),(3677.3,476),(3672,483),(3667,481),(3661.5,476),(3657.7,469.5),(3655.4,462.5),(3654.7,455),(3655,447),(3656.3,442.5)],[(3634.5,430.7),(3637,431),(3640,433.5),(3640.4,436),(3640,448.8),(3635.3,448.8),(3634.3,440)],[(3674.4,424),(3675.2,418.5),(3679,427),(3684,443),(3681.5,438.5),(3677.5,432.3)],[(3658.8,407.6),(3661.2,406.2),(3667,403.2),(3667.9,404.2),(3663,407.8),(3659.5,408.9)],[(3654.5,404.3),(3655,402),(3660,400.6),(3667,399.6),(3666,401.2),(3660,404)],[(3643,461.5),(3645.5,470.8),(3650,476.5),(3660,486.5),(3664,490),(3658,498),(3655,496.5),(3657,488),(3650,475),(3641.5,460.5)])
+RUCT=list(RUCT)+__import__('json').load(open('/tmp/claude-0/s/296628641854/scratchpad/ruct_trat.json'))   # zelený pás mezi Vizovickou a tratí
+for r_ in RUCT:cv2.fillPoly(M,[np.round((np.array(r_)+[7250,6800])*2*16).astype(np.int32)],1,shift=4)   # trávník ve stínu
 ze_=(M==0).astype('u1');q,lb,st,_=cv2.connectedComponentsWithStats(ze_,connectivity=4);f=st[:,4]<14;f[0]=0;t=f[lb]&(R==0)&(OB>0);M[t]=1;print('drobné tečky v trávě',f.sum(),t.sum()/4,'m²');del lb,ze_
 np.save('hrM.npy',M);np.save('hrR5.npy',R)
 f=1-M.reshape(5000,4,5625,4).mean((1,3));N=P.copy();ob=near
@@ -159,4 +170,7 @@ h=ob&np.isin(N,(1,11))&(B2==0);sl=np.clip((V-75)/25,0,1)
 a9=np.clip((19-rb)/7,-1,1)*.6+np.clip((168-V)/22,-1,1)*.6+np.where(P==11,.45,np.where(P==1,-.45,0))
 wt=(h*(.12+sl)).astype('f4');g1=lambda q:cv2.GaussianBlur(q.astype('f4'),(0,0),4.5);r_=g1(a9*wt)/np.maximum(g1(wt),1e-5);pr_=N.copy();N[h&(r_>0)]=11;N[h&(r_<=0)]=1;print('asfalt/beton změněno',(pr_!=N).sum()*4,'m²; asfalt',(h&(N==11)).sum()*4,'beton',(h&(N==1)).sum()*4)
 print('skvrny sjednoceny',n*4,'m²')
-np.save('hrPn.npy',N);np.save('hrOb.npy',near)
+tr_=np.zeros(N.shape,'u1')
+for r_ in RUCT:cv2.fillPoly(tr_,[np.round((np.array(r_)+[7250,6800])/2*16).astype(np.int32)],1,shift=4)
+N[(tr_>0)&~((N>=4)&(N<=9))]=8
+np.save('hrPn.npy',N);near=near|(cv2.dilate(tr_,np.ones((3,3),'u1'))>0);np.save('hrOb.npy',near)

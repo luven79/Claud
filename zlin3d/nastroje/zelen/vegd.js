@@ -1,0 +1,1 @@
+(()=>{const o=[];for(const t of MAINT)o.push(Math.round(t.x*10),Math.round(t.z*10),Math.round(t.sx*10),Math.round((t.kh||0)*10),t.con?1:0);const b=[];for(const [x,z,m,M] of BUSHI)b.push(Math.round(x*10),Math.round(z*10),Math.round(M.elements[5]*100));return JSON.stringify({o,b})})()
