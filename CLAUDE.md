@@ -132,6 +132,8 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Náměstí Míru je bez vánočního stromku, stánků a zaparkovaných aut** (uživatel 30. 12. 2026).
 - Klíč `pe` v `zlin_sirky.json` = **asfaltové části** parkoviště (ne zelené ostrůvky), `pt` = stromy na parkovištích; před přidáním nového klíče ověřit, že je volný. Parkoviště se stromy bez ostrůvků hledá `nastroje/parkoviste/ostrv.py`.
 
+- **Panelák nesmí mít slepou stěnu, kde ve skutečnosti jsou okna** (uživatel 30. 12. 2026, Nad Stráněmi): slepý barevný štít je jen krátká strana podlouhlého domu nebo stěna, která je slepá na ortofotu – nikdy podle délky kusu zalomené stěny. Ortofoto je šikmé a u řady domů ukazuje celou stěnu (barva, pásy oken, lodžie, i strana vchodu). Každý panelák má vchod, dveře a chodníček k nim podle ortofota. Po změně fasád spustit `nastroje/panelaky/slep.js` + `por.py` na celé město.
+
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
 - Kontroluj si práci sám – „nemůžu tě pořád opravovat“. Nespěchej, pracuj kvalitně.
