@@ -1,0 +1,3 @@
+# memd3.sh soubor datadir výstup – špička paměti po 1 s
+cd /tmp/claude-0/s/296628641854/scratchpad; (DATA=$2 FILE=$PWD/$1 VIEWS='[["ld",300,-300,0,60,-0.35]]' timeout 500 node lesd4.js > $3.ldd 2>&1; echo kod $? >> $3.ldd) & sleep 2; mr=0; mg=0; mt=0
+while pgrep -f lesd4.js >/dev/null; do read r g o < <(ps -eo rss,args | awk '/headless/&&!/awk/{if($0~/type=renderer/)r+=$1;else if($0~/gpu-process/)g+=$1;else o+=$1}END{printf "%d %d %d\n",r/1024,g/1024,o/1024}'); t=$((r+g+o)); [ $r -gt $mr ] && mr=$r; [ $g -gt $mg ] && mg=$g; [ $t -gt $mt ] && mt=$t; sleep 1; done; echo "spicka renderer $mr gpu $mg celkem $mt"; grep -aE "^ld|^kod" $3.ldd
