@@ -1,0 +1,1 @@
+JSON.stringify([[self.__nF,FIL.length,self.__nP,PCARS.length],PCARS.filter(q=>q[7]!=null).map(q=>[+q[0].toFixed(1),+q[1].toFixed(1),Math.round(q[3].elements[1]*100),Math.round(q[3].elements[9]*100),q[9]?1:0])])

@@ -24,3 +24,11 @@
 - `ps1.py` roztřídí auta (v jízdním pruhu / osamělá / na chodníku), `ps11.py` najde jedoucí auta (na hlavní třídě souběžně do 4,5 m od okraje vozovky, v boční ulici uprostřed), `ps5.py` tmavé stíny vedle světlých dodávek a střech, `ps4.py` listy výřezů ke kontrole, `ps2.py` vyřazení. `ps12.py` a `ps13.py` jsou jednorázové zápisy (nespouštět znovu); `ps13.py` je řada šikmých stání ve stínu domů na třídě T. Bati.
 
 `kola.js` + `kolap.py` (r76): výška kol jedoucích i stojících aut nad skutečně vykresleným povrchem.
+
+## r89 – auta rovně a rovnoběžně („dost šikmé stání“, uživatel 30. 12. 2026)
+- `sil.js` + `sil.py` + `silz.py zapis`: auta podél ulice podle osy ulice, ostatní podle směru sousedů (začíná vždy z uložené zálohy).
+- `nak.js` + `nak.py`: povrch pod autem po 0,4 m napříč; `nakz.py zapis`: auto napůl na obrubníku nebo na chodníku se posune nejvýš o 0,75 m na rovnou plochu (jednorázové).
+- `rad.py`, `radv.py`: auto křivě uvnitř řady + výřezy z ortofota k ověření.
+- `tl.js` + `tl.py`: **výsledný náklon aut** staré a nové verze (z natočení auta; `nak.js` po načtení nevidí skryté vzdálené plochy). r88: 839 aut nad 12 % do strany, r89: 0.
+- V `carSettle()` dostane auto, pod kterým je schod přes 12 cm nebo náklon přes 11 %, vlastní rovnou zpevněnou plochu; její okraj nesmí pod kola sousedního auta.
+- `les.py`: Lešetín V – pruh stání až k rohu, chodník 1,3 m podle ortofota.

@@ -1,0 +1,2 @@
+(()=>{const q=v=>Math.round(v*100),C=[];for(let i=0;i<AUTA.a.length;i+=4){const x=AUTA.a[i]/10,z=AUTA.a[i+1]/10,t=AUTA.a[i+2]*Math.PI/180,c=Math.cos(t),s=Math.sin(t),y=(u,v)=>q(H(x+c*u-s*v,z+s*u+c*v)+vozUp(x+c*u-s*v,z+s*u+c*v,1,0));C.push([AUTA.a[i],AUTA.a[i+1],AUTA.a[i+2],AUTA.a[i+3],y(1.6,.8),y(1.6,-.8),y(-1.6,-.8),y(-1.6,.8)])}
+return JSON.stringify({c:C,r:D.r.map(r=>[r[0],r[1],r[2],r[3].map(v=>Math.round(v*100)/100)])})})()

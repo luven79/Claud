@@ -67,3 +67,6 @@ Zaparkovaná auta: `../autadup.py` (překryvy), `../autap.js` + `../autap.py` (a
 ## Výšky všech cest proti laseru (r80)
 `uh.js` vypíše výšku terénu v ose každé cesty po 5 m, `uhp.py uh.txt` ji porovná s laserem (`t5/F.npy`, počátek x = −7260, z = −6800) a sečte místa s rozdílem nad 0,6 m. V pořádku: polovina do 2 cm, 99 % do 0,63 m; zbytek jsou hlavně mosty a podchody.
 `uhf.py`, `cu.py`: ulice ovlivněné srovnanými podstavami (`FLATS` v `index.html`) – stadion Letná a Kudlovská nádrž nesmějí zvedat okolní ulice.
+
+## r89 – podezřelé uzly terénu
+`uz.js` + `uz.py`: okraj jemné buňky, který se od laseru liší o víc než vnitřek (většina jsou skutečné zdi a násypy, projít ručně). Opraveno jen (695, −1335) parkoviště za opěrnou zdí a (−4997, 2410) dvůr nad příjezdem (`ZR89` v `index.html`).

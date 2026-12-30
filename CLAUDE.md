@@ -137,6 +137,9 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 - **Čerpací stanice nesmí být dům ani hala** (uživatel 30. 12. 2026: „Tady má být benzinka“, ORLEN u Středové): zastřešení na sloupech s ostrůvky a stojany, vedle prosklená prodejna, v noci světla pod střechou. Seznam je v ZABAGED (vrstva 35), popis a postup v `nastroje/cerpacky/`. Značku psát jen ověřenou; bílá nádrž na plyn není auto.
 
 - **Ručně dělaná budova se nesmí po změně dat ztratit** (uživatel 30. 12. 2026: „Tady bylo Roko motor a tys to předělal na špatný dům“): po každé změně domů spustit kontroly z `nastroje/vzhled/` (ruční styly, styl proti způsobu využití z RÚIAN, snímky). Přístavek haly, školy nebo baťovské budovy není žlutý rodinný domek.
+- **Dveře nikdy nevisí ve vzduchu** (uživatel 30. 12. 2026: „dveře ve výšce, nejsou tam terasy?“): dům ve svahu má vchod od ulice, výš jsou jen balkonové dveře s balkonem, jinak k nim vedou skutečné schody; vrata garáže jsou v úrovni příjezdu. Kontrola `nastroje/vzhled/dvere.py` na celé město.
+- **Baťovský domek jen podle RÚIAN** (rok dokončení do 1949, čtvrť): řadovky z 80.–90. let, dřevěné dvojdomky, nové vily a bytovky jím nejsou (`nastroje/vzhled/`, `rada0.json`, `rada1.json`).
+- **Auta stojí rovně a rovnoběžně** (uživatel 30. 12. 2026: „Tady je dost šikmé stání“, Lešetín V): auto podél ulice má směr ulice, auto v řadě směr řady, všechna kola na stejné ploše – nikdy jedním bokem na chodníku nebo obrubníku. Náklon do strany nejvýš asi 11 %, kontrola celého města `nastroje/auta/tl.js` + `tl.py`. Pruh stání sahá až k rohu, jak je na ortofotu, a oblouk obrubníku před ním netrčí do ulice.
 - Auta před Roko-Motorem (Sokolská) stojí **kolmo**, ne šikmo – směr stání vždy podle ortofota.
 
 ## Další pravidla
