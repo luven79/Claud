@@ -134,6 +134,8 @@ Komunikace vždy česky. Model: `zlin3d/index.html` (Three.js), data `zlin3d/zli
 
 - **Panelák nesmí mít slepou stěnu, kde ve skutečnosti jsou okna** (uživatel 30. 12. 2026, Nad Stráněmi): slepý barevný štít je jen krátká strana podlouhlého domu nebo stěna, která je slepá na ortofotu – nikdy podle délky kusu zalomené stěny. Ortofoto je šikmé a u řady domů ukazuje celou stěnu (barva, pásy oken, lodžie, i strana vchodu). Každý panelák má vchod, dveře a chodníček k nim podle ortofota. Po změně fasád spustit `nastroje/panelaky/slep.js` + `por.py` na celé město.
 
+- **Čerpací stanice nesmí být dům ani hala** (uživatel 30. 12. 2026: „Tady má být benzinka“, ORLEN u Středové): zastřešení na sloupech s ostrůvky a stojany, vedle prosklená prodejna, v noci světla pod střechou. Seznam je v ZABAGED (vrstva 35), popis a postup v `nastroje/cerpacky/`. Značku psát jen ověřenou; bílá nádrž na plyn není auto.
+
 ## Další pravidla
 - Upravuj jen to, co víš jistě podle fotek. Nevymýšlej.
 - Kontroluj si práci sám – „nemůžu tě pořád opravovat“. Nespěchej, pracuj kvalitně.

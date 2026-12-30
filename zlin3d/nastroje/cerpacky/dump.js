@@ -1,0 +1,3 @@
+const S=[[-3,-1115],[-495,-350],[-740,-148],[1847,37],[1633,-2418],[-1758,715],[2972,620],[-2945,1115],[-3215,1165],[-2943,1222],[-2588,1525],[3735,430],[-4108,1746],[-5862,1319],[-6095,95],[1337,-5790],[1094,-6501],[-645,2902],[-691,2853]];
+const O=S.map(([x,z])=>{const o=[];for(let i=0;i<D.b.length;i++){const b=D.b[i],B=blds[i];if(!B||b[1]===99)continue;const r=b[4]&&b[4][0];if(!r)continue;let d=1e9;for(let k=0;k<r.length;k+=2)d=Math.min(d,Math.hypot(r[k]-x,r[k+1]-z));if(d<24)o.push([i,B.st,+(+B.h).toFixed(1),b[2],r.map(v=>Math.round(v*10)/10),!!(typeof VPR!=='undefined'&&VPR[i])])}return[x,z,+H(x,z).toFixed(2),o]});
+JSON.stringify(O)
