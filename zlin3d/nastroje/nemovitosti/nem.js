@@ -1,7 +1,8 @@
 // ---- nemovitosti (vypínač: "z":0 v zlin_nemovitosti.json, nastroje/nemovitosti/prepnout.py): cedulky nabídek nad ulicí, karta, filtr a seznam (data zlin_nemovitosti.json, jen údaje a odkaz)
 const NEM={d:null,on:false,f:{p:1,r:1,k:[1,1,1],c:0},L:[]};
 function nemInit(q){NEM.d=q;const el=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)k==='text'?e.textContent=a[k]:k==='on'?e.addEventListener('click',a[k]):e.setAttribute(k,a[k]);e.append(...c);return e};
-  NEM.o=q.o.map(([x,z,r,k,n,d,m,u,c,l,b,e,q,h])=>({x,z,r,k,n,d,m,u,c,l,b:b===1?1:0,j:b===2,e,q,h}));
+  const AG=[{n:q.n,w:q.w,d:q.d},...(q.a||[])];   // realitky: jméno, začátek odkazu, datum načtení
+  NEM.o=q.o.map(([x,z,r,k,n,d,m,u,c,l,b,e,q,h,s])=>({s:AG[s||0],x,z,r,k,n,d,m,u,c,l,b:b===1?1:0,j:b===2,e,q,h}));
   const kc=(c,r)=>!c?'':r||c<1e6?c.toLocaleString('cs-CZ')+' Kč':(c/1e6).toLocaleString('cs-CZ',{maximumFractionDigits:2})+' mil. Kč';
   const nm=o=>o.d?(o.n==='Byt'?o.d:o.n+' '+o.d):o.n;
   const lay=el('div',{id:'nem'}),vidi=el('div',{id:'nemv'}),bar=el('div',{id:'nemf'}),card=el('div',{id:'nemk'}),btn=el('button',{id:'nemb',text:'Nemovitosti'});
@@ -15,13 +16,13 @@ function nemInit(q){NEM.d=q;const el=(t,a={},...c)=>{const e=document.createElem
     s.addEventListener('change',()=>{NEM.f.c=+s.value;kresliF();seznam()});f.append(s);return f};
   const zavri=()=>{card.classList.remove('on');document.body.classList.remove('nemo')};
   const karta=(L,t,sez)=>{card.textContent='';const l=el('div',{class:'l'});card.append(el('header',{},el('h2',{text:t}),el('button',{text:'✕','aria-label':'Zavřít',on:zavri})),l);if(sez)l.append(filtr());
-    for(const o of L){const a=el('div',{class:'a'},el('a',{href:q.w+o.l,target:'_blank',rel:'noopener',text:'Otevřít nabídku'}));
+    for(const o of L){const a=el('div',{class:'a'},el('a',{href:o.s.w+o.l,target:'_blank',rel:'noopener',text:'Otevřít nabídku'}));
       if(!o.b)a.append(el('button',{text:o.j?'Ukázat dům':cesty(o).L.length?'Ukázat ulici':'Ukázat místo',on:()=>{zavri();skok(o)}}));
-      l.append(el('article',{},el('div',{class:'b'+(o.r?' r':''),text:o.r?'Pronájem':'Prodej'}),el('div',{class:'c'},o.c?kc(o.c,o.r):'Cena u makléře',o.r&&o.c?el('small',{text:[' měsíčně',' za m² měsíčně',' za m² ročně'][o.e]}):''),el('div',{class:'t',text:nm(o)+(o.m?', '+o.m+' m²':'')+(o.q?', podlaží '+o.q:'')}),el('div',{class:'d',text:kde(o)}),a))}
+      l.append(el('article',{},el('div',{class:'b'+(o.r?' r':''),text:o.r?'Pronájem':'Prodej'}),el('div',{class:'c'},o.c?kc(o.c,o.r):'Cena u makléře',o.r&&o.c?el('small',{text:[' měsíčně',' za m² měsíčně',' za m² ročně'][o.e]}):''),el('div',{class:'t',text:nm(o)+(o.m?', '+o.m+' m²':'')+(o.q?', podlaží '+o.q:'')}),el('div',{class:'d',text:kde(o)}),el('div',{class:'d',text:'Nabízí '+o.s.n}),a))}
     if(!L.length)l.append(el('p',{class:'d',text:'Filtru teď žádná nabídka neodpovídá. Zvyš cenu nebo zapni další druh.'}));
-    card.append(el('footer',{text:'Nabízí '+q.n+'. Načteno '+q.d+', cenu a dostupnost ověř v nabídce.'}));card.classList.add('on');document.body.classList.add('nemo');l.scrollTop=0};
-  // kde to je: dům, který nabídka jmenuje, jinak celá ulice (Zvonek číslo domu neuvádí)
-  const kde=o=>o.b?(o.u==='Zlín'?'Zlín':o.u)+', ulice není uvedená':o.j?'Přímo '+(o.h.length>1?'tyto domy: ':'tento dům: ')+o.u:cesty(o).L.length?'Někde v této ulici: '+o.u+' (číslo domu Zvonek neuvádí)':o.u+', ulice není uvedená';
+    card.append(el('footer',{text:'Načteno '+[...new Set(L.map(o=>o.s.d))].concat(L.length?[]:[q.d]).join(' a ')+', cenu a dostupnost ověř v nabídce.'}));card.classList.add('on');document.body.classList.add('nemo');l.scrollTop=0};
+  // kde to je: dům, který nabídka jmenuje, jinak celá ulice (číslo domu nabídka neuvádí)
+  const kde=o=>o.b?(o.u==='Zlín'?'Zlín':o.u)+', ulice není uvedená':o.j?'Přímo '+(o.h.length>1?'tyto domy: ':o.k===2?'tato budova: ':'tento dům: ')+o.u:cesty(o).L.length?'Někde v této ulici: '+o.u+' (číslo domu nabídka neuvádí)':o.u+', ulice není uvedená';
   const UC=new Map(),cesty=o=>{const key=o.u+'|'+o.l;let c=UC.get(key);if(c)return c;c={L:[],len:0};if(o.j||o.b||typeof D==='undefined'||!D||!D.r)return c;
     // jen souvislá část ulice u nabídky – stejně pojmenovaná ulice v jiné obci se nerozsvítí
     const V=D.r.filter(w=>w&&w[2]===o.u&&w[3]&&w[3].length>3),dm=(a,b)=>{let m=1e9;for(const [p,q] of [[a,b],[b,a]])for(const e of [0,p.length-2])for(let i=0;i<q.length-2;i+=2)m=Math.min(m,segD([q[i],q[i+1],q[i+2],q[i+3]],p[e],p[e+1]));return m};
