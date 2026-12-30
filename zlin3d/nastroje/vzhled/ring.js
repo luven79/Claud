@@ -1,0 +1,1 @@
+JSON.stringify(D.b.map((b,i)=>{if(!b||b[1]===99||!b[4]||!b[4][0]||b[4][0].length<6)return 0;const q=SPL.get(i);return [i,b[4][0].map(v=>Math.round(v*10)/10),blds[i]?blds[i].st:'-',b[3]||'',b[2]||'',q&&typeof q==='object'?q.t:-1,q&&typeof q==='object'?+(+q.y).toFixed(1):0,KIM.has(i)?KIM.get(i):-1,blds[i]?+blds[i].h.toFixed(1):0,STENA.get(i)||'',CST.has(i)?1:0]}).filter(Boolean))

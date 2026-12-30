@@ -1,0 +1,2 @@
+JSON.stringify((()=>{const R=[];D.b.forEach((b,i)=>{if(!b||!b[4]||!b[4][0]||i>24000)return;const s7=b[7],b1=b[1];let S;try{b[7]=undefined;b[1]=0;S=classify(b,i,new Set())}catch(e){S={st:'ERR '+e.message}}finally{b[7]=s7;b[1]=b1}
+ const o=b[4][0];let x=0,z=0;for(let j=0;j<o.length;j+=2){x+=o[j];z+=o[j+1]}const now=b1===99?'skryto':blds[i]?blds[i].st:'není';if(S&&S.st!==now)R.push([i,Math.round(x/o.length*2),Math.round(z/o.length*2),S.st,now,s7||'',b[2],b[3]||'',Math.round(Math.abs(area(o)))])});return R})())

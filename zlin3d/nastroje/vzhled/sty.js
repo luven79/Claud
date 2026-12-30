@@ -1,0 +1,1 @@
+JSON.stringify(D.b.map((b,i)=>{if(!b||!b[4]||!b[4][0])return 0;const o=b[4][0];let x=0,z=0;for(let j=0;j<o.length;j+=2){x+=o[j];z+=o[j+1]}return [i,Math.round(x/o.length*20)/10,Math.round(z/o.length*20)/10,blds[i]?blds[i].st:'-',b[3]||'',Math.round(Math.abs(area(o))),b[1],blds[i]?+blds[i].h.toFixed(1):0]}).filter(Boolean))
